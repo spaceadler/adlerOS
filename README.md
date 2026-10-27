@@ -232,8 +232,12 @@ any).
   from the app's own page (its apple-touch-icon or favicon). Each icon
   belongs to its app's project.
 
+## Licence
+
 adlerOS is under the [PolyForm Noncommercial License 1.0.0](LICENSE),
 copyright spaceadler: use it, change it and share it for anything that isn't
 commercial (at home, for a hobby, in a school or a charity). Using it in a
 business, selling it, or selling machines with it on needs a commercial
-licence from spaceadler (contact@spaceadler.com).
+licence from spaceadler (contact@spaceadler.com). Fonts, pdf.js and the
+other files in `app/static/vendor/` and `app/static/fonts/` keep their own
+licences, next to them.
