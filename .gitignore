@@ -8,4 +8,3 @@
 /icons/
 __pycache__/
 .env.bak*
-.claude/
