@@ -691,8 +691,12 @@ that only what changed, so it opens straight away.
   in the song, the heart, shuffle, repeat and the volume, in the window as
   big as it was (a wide one puts the cover beside the rest; on a desktop
   with room, shuffle and repeat on the left of the buttons and the volume
-  on the right, all in one row); the cover or Escape goes back. Podcasts'
-  is the same, with its speed and sleep timer where shuffle and repeat are.
+  on the right, all in one row); the cover or Escape goes back. Behind it
+  are the cover's colours, as a lava lamp; in desktop mode, the **glass**
+  button (after shuffle and repeat, or in the top corner of a narrow
+  window) shows the window's own glass instead, like every other window,
+  with only the cover in colour (each device remembers). Podcasts' is the
+  same, with its speed and sleep timer where shuffle and repeat are.
 - Your keyboard's media keys work, and so does a phone's lock screen
   (previous and next song, play, and dragging along the song; next only when
   there's a song after this one). An iPhone shows either song buttons or

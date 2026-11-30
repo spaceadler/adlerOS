@@ -3121,7 +3121,7 @@ body:not(.wm) .mu-mini-body { padding-top: max(64px, calc(env(safe-area-inset-to
    side of the buttons, unless there's room for one row (below). */
 .mu-mini-modes { display: contents; }
 .mu-mini-modes > :first-child { order: -1; }
-.mu-mini-modes > :last-child { order: 1; }
+.mu-mini-modes > :nth-child(2) { order: 1; }
 .mu-mini-ctls .mu-mini-modes > .mu-icon { width: 36px; height: 36px; color: rgb(255 255 255 / 0.75); }
 .mu-mini-ctls .mu-mini-modes > .mu-icon svg { width: 20px; height: 20px; }
 .mu-mini-ctls .mu-mini-modes > :is(.pc-mini-rate, .pc-mini-sleep) { width: auto; min-width: 36px; padding: 0 8px; border-radius: 18px; grid-auto-flow: column; gap: 4px; font-size: 13px; font-weight: 700; }
@@ -3142,7 +3142,7 @@ body:not(.wm) .mu-mini-body { padding-top: max(64px, calc(env(safe-area-inset-to
 /* A desktop window with room: one row, shuffle and repeat on the left, the
    volume on the right, previous, play and next in the middle between them. */
 @container mu-deck (min-width: 460px) {
-  body.wm .mu-mini-ctls { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); column-gap: 14px; }
+  body.wm .mu-mini-ctls { display: grid; grid-template-columns: minmax(min-content, 1fr) auto auto auto minmax(min-content, 1fr); column-gap: 14px; }
   body.wm .mu-mini-ctls > * { grid-row: 1; }
   body.wm .mu-mini-ctls .mu-mini-modes { display: flex; align-items: center; gap: 8px; grid-column: 1; justify-self: start; }
   body.wm .mu-mini-ctls .mu-mini-prev { grid-column: 2; }
@@ -3150,11 +3150,25 @@ body:not(.wm) .mu-mini-body { padding-top: max(64px, calc(env(safe-area-inset-to
   body.wm .mu-mini-ctls .mu-mini-next { grid-column: 4; }
   body.wm .mu-mini-ctls .mu-mini-volrow { grid-column: 5; justify-self: end; }
 }
+/* Its look (music.js: miniLook), in desktop mode only: the button after the
+   modes in one row, else in the top corner across from the way back; on,
+   the window's own glass shows instead of the cover's colours, the cover
+   alone keeping them. */
+.mu-mini-look { display: none; }
+body.wm .mu-mini-look { display: grid; }
+.mu-mini-modes > .mu-mini-look { order: 2; }
+.mu-mini > .mu-mini-look.corner { position: absolute; top: 46px; right: 10px; z-index: 1; background: rgb(0 0 0 / 0.25); }
+.mu-mini > .mu-mini-look.corner svg { width: 16px; height: 16px; }
+.mu-mini-look.on { color: var(--mu-accent); }
+.mu-mini { transition: background-color 0.45s ease; }
+.mu-mini :is(.mu-mini-bg, .cover-lava) { transition: opacity 0.45s ease, visibility 0s; }
+body.wm .mu-mini.glass { background-color: transparent; }
+body.wm .mu-mini.glass :is(.mu-mini-bg, .cover-lava) { opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s 0.45s; }
 /* In and out (music.js: musicMini). */
 .mu-mini.opening { animation: mu-mini-in 0.4s ease-out both; }
 .mu-mini.opening .mu-mini-art { animation: mu-mini-art-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
 .mu-mini.opening .mu-mini-body > :not(.mu-mini-art) { animation: mu-mini-rise 0.45s 0.12s ease-out both; }
-.mu-mini.opening .mu-mini-back { animation: mu-mini-in 0.4s 0.15s ease-out both; }
+.mu-mini.opening :is(.mu-mini-back, .mu-mini-look.corner) { animation: mu-mini-in 0.4s 0.15s ease-out both; }
 .mu-mini.closing { animation: mu-mini-in 0.36s ease-in reverse both; pointer-events: none; }
 .mu-mini.closing .mu-mini-art { animation: mu-mini-art-in 0.36s ease-in reverse both; }
 .mu-mini.closing .mu-mini-body > :not(.mu-mini-art) { animation: mu-mini-rise 0.25s ease-in reverse both; }
@@ -5675,6 +5689,7 @@ body.wm.land :is(#music, #podcasts).is-mini { left: 0 !important; top: 0 !import
 body.wm.land :is(#music, #podcasts).is-mini > :is(.win-bar, .win-grip, .sheet-close) { display: none; }
 body.wm.land .is-mini .mu-mini { border-radius: 0; }
 body.wm.land .is-mini .mu-mini-back { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); }
+body.wm.land .is-mini .mu-mini > .mu-mini-look.corner { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
 body.wm.land .is-mini .mu-mini-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; justify-content: stretch; column-gap: max(28px, 5cqw); row-gap: 12px;
   align-items: center; padding: max(18px, env(safe-area-inset-top)) max(36px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(70px, calc(env(safe-area-inset-left) + 56px)); }
 body.wm.land .is-mini .mu-mini-art { grid-column: 1; grid-row: 1 / -1; width: min(82cqh, 44cqw); border-radius: 14px; }

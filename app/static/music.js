@@ -1474,6 +1474,7 @@ function musicMiniView() {
         muVolumeSettable() ? el("div", { class: "mu-mini-volrow" },
           musicIconButton("Mute", "volume", () => { music.audio.muted = !music.audio.muted; musicBarUpdate(); }, "mu-mini-mute"), volume) : ""))));
   view.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); musicMini(false); } });
+  miniLook(view, "adleros.musicMiniGlass");
   // The next line, tapped (or clicked): there, as a line of the full lyrics is.
   nextLine.addEventListener("click", () => {
     const l = music.lyrics;
@@ -1532,6 +1533,43 @@ function miniRestore(id, key, apply = true) {
   wm.geometry[id] = before;
   if (apply) winApply(id);
   winRemember();
+}
+
+// Shared with Podcasts': the mini player's look, in desktop mode. Behind it
+// the cover's colours (the lava lamp), or, with this button, the window's
+// own glass like every other window, the cover alone keeping its colours
+// (app.css: .mu-mini.glass). Kept per app, on this device. The button goes
+// after the modes (shuffle and repeat; speed and sleep) when the buttons
+// are one row, else in the top corner, across from the way back.
+const MINI_GLASS_ICON = ["M9 16a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M15 22a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"];
+function miniLook(view, key) {
+  const label = "Glass background";
+  const b = el("button", { type: "button", class: "mu-icon mu-mini-look", title: label, "aria-label": label }, svg(MINI_GLASS_ICON));
+  const set = (on) => {
+    view.classList.toggle("glass", on);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  };
+  set(winLoad(key, false) === true);
+  b.addEventListener("click", () => {
+    const on = !view.classList.contains("glass");
+    winSave(key, on);
+    set(on);
+  });
+  // One row is app.css's call (the deck's width): asked, not worked out again.
+  const modes = view.querySelector(".mu-mini-modes");
+  const ctls = view.querySelector(".mu-mini-ctls");
+  const place = () => {
+    const row = getComputedStyle(ctls).display === "grid";
+    const where = row ? modes : view;
+    if (b.parentNode === where) return;
+    const had = document.activeElement === b;
+    where.append(b);
+    b.classList.toggle("corner", !row);
+    if (had) b.focus({ preventScroll: true });
+  };
+  place();
+  new ResizeObserver(place).observe(view.querySelector(".mu-mini-deck"));
 }
 
 function musicMiniUpdate() {
