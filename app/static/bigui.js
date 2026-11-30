@@ -19,7 +19,6 @@
 // carOn/carShow/carGo (car.js) and tvOn/tvFocusSoon (tv.js).
 "use strict";
 
-const BIG_RECENT_KEY = "adleros.bigRecent"; // the albums and playlists you played, newest first
 const big = { built: false, mode: "", app: "", stack: [], gen: 0, timer: null, viewer: null, live: null, videoWatch: null };
 
 const BIG_ICONS = {
@@ -691,16 +690,6 @@ function bigKeys(e) {
 
 // ------------------------------------------------------------- Music
 
-function bigNoteMusic(ids, from) {
-  if (!from) return;
-  const p = music.playlists.find((x) => x.name === from && x.items.length === ids.length);
-  let entry = p ? { kind: "playlist", key: p.id } : null;
-  if (!entry) for (const a of music.albums.values()) if (a.title === from && a.ids.length === ids.length) { entry = { kind: "album", key: a.key }; break; }
-  if (!entry) return;
-  const list = winLoad(BIG_RECENT_KEY, []).filter((r) => !(r.kind === entry.kind && r.key === entry.key));
-  winSave(BIG_RECENT_KEY, [entry, ...list].slice(0, 30));
-}
-
 async function bigMusicReady() {
   if (typeof musicBuild === "function") musicBuild();
   if (!music.loaded) await musicLoad();
@@ -716,20 +705,9 @@ function bigListItem(p) {
   return { title: p.name, sub: bigCount(p.items.length, "song"), art: () => musicListArt(p), page: () => bigPlaylistPage(p) };
 }
 
-// Recently played: the albums and playlists you played (here or in Music),
-// then the albums of the songs you played.
+// Recently played: Music's own (music.js musicRecent), the same everywhere.
 function bigMusicRecent() {
-  const out = [], seen = new Set();
-  for (const r of winLoad(BIG_RECENT_KEY, [])) {
-    const it = r.kind === "album" ? music.albums.get(r.key) : music.playlists.find((p) => p.id === r.key);
-    if (it && !seen.has(`${r.kind}|${r.key}`)) { seen.add(`${r.kind}|${r.key}`); out.push(r.kind === "album" ? bigAlbumItem(it) : bigListItem(it)); }
-  }
-  for (const id of music.plays.recent) {
-    if (out.length >= 30) break;
-    const key = musicAlbumKey(muSong(id));
-    if (key && music.albums.has(key) && !seen.has(`album|${key}`)) { seen.add(`album|${key}`); out.push(bigAlbumItem(music.albums.get(key))); }
-  }
-  return out;
+  return musicRecent(30).map((r) => (r.kind === "album" ? bigAlbumItem(r.item) : bigListItem(r.item)));
 }
 
 async function bigMusicRoot() {

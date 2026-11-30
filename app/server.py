@@ -2969,7 +2969,8 @@ def radio_listed(stations=None):
 # tags are read once and kept (data/music.json, by each file's size and
 # time), and looked over again (only what changed) when Music asks and it's
 # been a minute. Playlists are its .m3u8 (.m3u) files, as spotdl and other
-# players write them; plays are counted in data/music-plays.json, and
+# players write them; plays are counted in data/music-plays.json (with the
+# albums and playlists you started, for Recently Played), and
 # favorites kept in data/music-favorites.json (with Navidrome: its stars).
 MUSIC_SUFFIXES = {".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".m4b", ".wav"}
 PLAYLIST_SUFFIXES = {".m3u8", ".m3u"}
@@ -3210,8 +3211,17 @@ def music_played(sid):
         counts = data.get("counts") if isinstance(data.get("counts"), dict) else {}
         counts[sid] = int(counts.get(sid, 0)) + 1
         recent = [r for r in data.get("recent", []) if r != sid][:299]
-        write_private(MUSIC_PLAYS, json.dumps({"counts": counts, "recent": [sid, *recent],
+        write_private(MUSIC_PLAYS, json.dumps({**data, "counts": counts, "recent": [sid, *recent],
                                                "last": {**(data.get("last") or {}), sid: int(time.time())}}))
+
+
+def music_played_list(kind, key):
+    """An album or a playlist started: first in Recently Played, on every
+    device (Music's Home, the TV, the car)."""
+    with _plays_lock:
+        data = music_plays()
+        lists = [x for x in data.get("lists", []) if isinstance(x, dict) and (x.get("kind"), x.get("key")) != (kind, key)]
+        write_private(MUSIC_PLAYS, json.dumps({**data, "lists": [{"kind": kind, "key": key, "at": int(time.time())}, *lists][:50]}))
 
 
 # Navidrome (same music folder): what Music plays shows up there too, now
@@ -8715,6 +8725,12 @@ class Handler(BaseHTTPRequestHandler):
             if what == "played":
                 music_played(sid)
             navidrome_scrobble(sid, played=what == "played")
+            return self.send_json(200, {"ok": True})
+        if what == "played-list":
+            kind, key = body.get("kind"), body.get("key")
+            if kind not in ("album", "playlist") or not isinstance(key, str) or not 0 < len(key) <= 1000:
+                return self.send_json(400, {"error": "an album or a playlist, by its key"})
+            music_played_list(kind, key)
             return self.send_json(200, {"ok": True})
         if what == "favorite":
             real, sid = music_item(body.get("id"))

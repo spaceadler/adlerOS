@@ -645,7 +645,9 @@ reads every song's tags (a few thousand take half a minute or so); after
 that only what changed, so it opens straight away.
 
 - **Home**: what you've played lately, stations for you, what you added
-  lately, your playlists. **Songs** (sort by title, artist, album, recently
+  lately, your playlists. **Recently played** is the albums and playlists
+  you started, newest first, then the albums of other songs you played;
+  it's the same on every device, and on the TV and in the car. **Songs** (sort by title, artist, album, recently
   added, most played or length), **Albums**, **Artists** (their songs, their
   albums, and the albums they're on), **Favorites**, **Most played** (the
   hundred you play most, with how often), **Playlists**, and **Search**
