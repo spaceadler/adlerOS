@@ -354,6 +354,20 @@ function pcContinueList() {
     .slice(0, 12);
 }
 
+// Recently played: the shows and books you listened to, newest first, from
+// where you are in each (kept on the server: Audiobookshelf's, or adlerOS's
+// own without it), so it's the same on every device and in every mode
+// (Listen Now, the TV, the car). Finished ones too, unlike Continue.
+function pcRecent(limit) {
+  const last = new Map();
+  for (const [key, p] of Object.entries(pc.progress)) {
+    if (!p || !p.at || !(p.t > 5 || p.done)) continue;
+    const id = key.slice(0, key.lastIndexOf("|"));
+    if (pc.byId.has(id) && p.at > (last.get(id) || 0)) last.set(id, p.at);
+  }
+  return [...last].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => pc.byId.get(id));
+}
+
 function pcEpisodeTitle(id, ep) {
   return pc.episodes.find((e) => e.id === id && e.ep === ep)?.title || pc.details.get(id)?.episodes?.find((e) => e.ep === ep)?.title || "";
 }
@@ -386,8 +400,10 @@ function pcNowPage(page) {
   page.append(pcHead("Listen Now"));
   if (!pc.items.length) return pcNothingYet(page);
   const cont = pcContinueList();
+  const recent = pcRecent(8);
   const shelves = [
     pcShelf("Continue", cont.length ? [el("div", { class: "pc-cards" }, ...cont.map(pcContinueCard))] : []),
+    pcShelf("Recently Played", recent.length ? [el("div", { class: "pc-grid pc-grid-row" }, ...recent.map(pcTile))] : []),
     pcShelf("New Episodes", pc.episodes.length ? [el("div", { class: "pc-eps" }, ...pc.episodes.slice(0, 8).map((e) => pcEpisodeRow(e, { show: true })))] : []),
     pcShelf("Recently Added", [el("div", { class: "pc-grid pc-grid-row" }, ...[...pc.items].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 8).map(pcTile))]),
   ].filter(Boolean);

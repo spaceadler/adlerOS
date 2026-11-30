@@ -786,6 +786,7 @@ async function bigPodsRoot() {
   const by = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
   return { title: "Podcasts", tabs: [
     { label: "Continue", page: () => ({ sections: [{ layout: "list", items: bigPodContinue() }], empty: "Nothing half-heard: start an episode or a book." }) },
+    { label: "Recently Played", page: () => ({ sections: [{ layout: big.mode === "tv" ? "shelf" : "grid", items: pcRecent(30).map(bigPodItem) }], empty: "Play an episode or a book and its show is here." }) },
     { label: "New Episodes", page: () => ({ sections: [{ layout: "list", items: pc.episodes.slice(0, 40).map((e) => bigEpisode(e, true)) }], empty: "No new episodes." }) },
     { label: "Shows", page: () => ({ sections: [{ layout: "grid", items: shows.sort((a, b) => by.compare(a.title, b.title)).map(bigPodItem) }], empty: "No podcasts yet." }) },
     { label: "Audiobooks", page: () => ({ sections: [{ layout: "grid", items: books.sort((a, b) => by.compare(a.title, b.title)).map(bigPodItem) }], empty: "No audiobooks yet." }) },
