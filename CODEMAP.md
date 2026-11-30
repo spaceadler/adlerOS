@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `4a68daf` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `d2fbc2a` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -11,7 +11,7 @@ Each box is a source file and its function count; an arrow means calls into that
 ```mermaid
 flowchart LR
     n_app_server_py["app/server.py · 517"]
-    n_app_static_music_js["app/static/music.js · 135"]
+    n_app_static_music_js["app/static/music.js · 136"]
     n_app_static_app_js["app/static/app.js · 126"]
     n_app_static_luna_js["app/static/luna.js · 115"]
     n_app_static_bigui_js["app/static/bigui.js · 97"]
@@ -409,60 +409,60 @@ flowchart LR
 - `motionOK()` L101
 - `fadeBackground()` L106 → `motionOK()`, `coverLava()`
 - `coverLava()` L194 → `el()`, `coverPalette()`
-- `viewIn()` L264 → `motionOK()`
-- `ghostOut()` L274 → `motionOK()`
-- `favPress()` L291 → `favBusy()`, `motionOK()`, `favPop()`
-- `favPop()` L304 → `motionOK()`, `el()`
-- `monogram()` L394 → `hue()`, `initials()`
-- `plateFor()` L401 → `el()`, `monogram()`
-- `tile()` L415 → `ownTile()`, `plateFor()`, `el()`, `svg()`, `opensHere()`, `openApp()`, `setStatus()`
-- `layout()` L484 → `geometry()`, `phoneLayout()`, `homeGroups()`, `gridKey()`, `draw()`
-- `homeGroups()` L583 → `ownApps()`, `groupApps()`
-- `draw()` L619 → `el()`, `setPageCount()`, `tile()`, `goToPage()`
-- `setPageCount()` L648 → `el()`, `goToPage()`, `updatePager()`
-- `goToPage()` L665 → `pageGlideStop()`, `updatePager()`
-- `updatePager()` L673
-- `pageShow()` L716
-- `pageGlideStop()` L724
-- `pageGlide()` L731 → `pageGlideStop()`, `pageShow()`, `goToPage()`
-- `onPagesDown()` L779 → `arranging()`, `phoneLayout()`, `pageGlideStop()`, `pageUnrubber()`, `pageShow()`
-- `appById()` L862
-- `phoneLayout()` L914
-- `bounce()` L916
-- `fixedDockItem()` L926 → `el()`, `bounce()`, `toast()`
-- `builtinDockItem()` L941 → `el()`, `bounce()`
-- `pinnedDockItem()` L957 → `builtinDockItem()`, `el()`, `plateFor()`, `bounce()`, `opensHere()`, `openApp()`
-- `buildDock()` L976 → `phoneLayout()`, `dockKeyFor()`, `el()`
-- `setPinned()` L1018 → `toast()`, `api()`, `showLock()`, `buildDock()`
-- `dockDims()` L1040 → `phoneLayout()`
-- `toast()` L1102 → `ghostOut()`
-- `openMenu()` L1117 → `el()`, `closeMenu()`
-- `closeMenu()` L1142 → `ghostOut()`
-- `openApp()` L1161 → `toast()`
-- `menuFor()` L1193 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
-- `menuForItem()` L1206 → `appById()`, `isPinned()`, `setPinned()`, `newWindowItem()`, `openApp()`, `collectionDialog()`, `toast()`
-- `onPressStart()` L1266 → `arranging()`, `menuFor()`, `openMenu()`
-- `onPressMove()` L1279 → `sortable()`, `closeMenu()`, `startArranging()`, `beginDrag()`
-- `arranging()` L1318
-- `clearMerge()` L1363
-- `dropOnDock()` L1375 → `pinFor()`, `setPinned()`, `toast()`
-- `onSortMove()` L1389 → `beginDrag()`, `overDock()`, `edgeTurn()`, `holdOver()`, `mergeZone()`, `clearMerge()`, `moveBefore()`
-- `turnWhileDragging()` L1432 → `goToPage()`, `isOwnPage()`
-- `dropAcrossPages()` L1449 → `collectionOrder()`, `appById()`, `placeApp()`
-- `beginDrag()` L1455 → `closeMenu()`
-- `onSortUp()` L1491 → `clearMerge()`, `dropOnDock()`, `overDock()`, `dropAcrossPages()`, `saveArrangement()`
-- `placeApp()` L1524 → `api()`, `showLock()`, `toast()`, `layout()`, `refresh()`, `appById()`, `goToPage()`
-- `collectionDialog()` L1549 → `el()`, `placeApp()`
-- `saveArrangement()` L1582 → `collectionOrder()`, `api()`, `showLock()`, `toast()`, `buildDock()`, `layout()`, `gridKey()`, `homeGroups()`
-- `closeSearch()` L1657
-- `renderResults()` L1674 → `searchFilesSoon()`, `el()`, `plateFor()`, `svg()`, `computerName()`, `select()`, `runResult()`
-- `runResult()` L1727 → `closeSearch()`, `openApp()`, `webSearch()`, `confirmLogout()`
-- `startKeepAlive()` L1789 → `stopKeepAlive()`, `api()`, `showLock()`
-- `showLock()` L1800 → `markTab()`, `stopKeepAlive()`, `stopRefresh()`, `stopArranging()`, `closeSearch()`, `closeMenu()`
-- `unlock()` L1828 → `api()`, `markTab()`, `showDesktop()`
-- `showDesktop()` L1871 → `refresh()`, `buildDock()`, `startRefresh()`, `startKeepAlive()`
-- `refresh()` L1901 → `api()`, `showLock()`, `layout()`, `setStatus()`, `buildDock()`
-- `startRefresh()` L1931 → `stopRefresh()`, `refresh()`
+- `viewIn()` L265 → `motionOK()`
+- `ghostOut()` L275 → `motionOK()`
+- `favPress()` L292 → `favBusy()`, `motionOK()`, `favPop()`
+- `favPop()` L305 → `motionOK()`, `el()`
+- `monogram()` L395 → `hue()`, `initials()`
+- `plateFor()` L402 → `el()`, `monogram()`
+- `tile()` L416 → `ownTile()`, `plateFor()`, `el()`, `svg()`, `opensHere()`, `openApp()`, `setStatus()`
+- `layout()` L485 → `geometry()`, `phoneLayout()`, `homeGroups()`, `gridKey()`, `draw()`
+- `homeGroups()` L584 → `ownApps()`, `groupApps()`
+- `draw()` L620 → `el()`, `setPageCount()`, `tile()`, `goToPage()`
+- `setPageCount()` L649 → `el()`, `goToPage()`, `updatePager()`
+- `goToPage()` L666 → `pageGlideStop()`, `updatePager()`
+- `updatePager()` L674
+- `pageShow()` L717
+- `pageGlideStop()` L725
+- `pageGlide()` L732 → `pageGlideStop()`, `pageShow()`, `goToPage()`
+- `onPagesDown()` L780 → `arranging()`, `phoneLayout()`, `pageGlideStop()`, `pageUnrubber()`, `pageShow()`
+- `appById()` L863
+- `phoneLayout()` L915
+- `bounce()` L917
+- `fixedDockItem()` L927 → `el()`, `bounce()`, `toast()`
+- `builtinDockItem()` L942 → `el()`, `bounce()`
+- `pinnedDockItem()` L958 → `builtinDockItem()`, `el()`, `plateFor()`, `bounce()`, `opensHere()`, `openApp()`
+- `buildDock()` L977 → `phoneLayout()`, `dockKeyFor()`, `el()`
+- `setPinned()` L1019 → `toast()`, `api()`, `showLock()`, `buildDock()`
+- `dockDims()` L1041 → `phoneLayout()`
+- `toast()` L1103 → `ghostOut()`
+- `openMenu()` L1118 → `el()`, `closeMenu()`
+- `closeMenu()` L1143 → `ghostOut()`
+- `openApp()` L1162 → `toast()`
+- `menuFor()` L1194 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
+- `menuForItem()` L1207 → `appById()`, `isPinned()`, `setPinned()`, `newWindowItem()`, `openApp()`, `collectionDialog()`, `toast()`
+- `onPressStart()` L1267 → `arranging()`, `menuFor()`, `openMenu()`
+- `onPressMove()` L1280 → `sortable()`, `closeMenu()`, `startArranging()`, `beginDrag()`
+- `arranging()` L1319
+- `clearMerge()` L1364
+- `dropOnDock()` L1376 → `pinFor()`, `setPinned()`, `toast()`
+- `onSortMove()` L1390 → `beginDrag()`, `overDock()`, `edgeTurn()`, `holdOver()`, `mergeZone()`, `clearMerge()`, `moveBefore()`
+- `turnWhileDragging()` L1433 → `goToPage()`, `isOwnPage()`
+- `dropAcrossPages()` L1450 → `collectionOrder()`, `appById()`, `placeApp()`
+- `beginDrag()` L1456 → `closeMenu()`
+- `onSortUp()` L1492 → `clearMerge()`, `dropOnDock()`, `overDock()`, `dropAcrossPages()`, `saveArrangement()`
+- `placeApp()` L1525 → `api()`, `showLock()`, `toast()`, `layout()`, `refresh()`, `appById()`, `goToPage()`
+- `collectionDialog()` L1550 → `el()`, `placeApp()`
+- `saveArrangement()` L1583 → `collectionOrder()`, `api()`, `showLock()`, `toast()`, `buildDock()`, `layout()`, `gridKey()`, `homeGroups()`
+- `closeSearch()` L1658
+- `renderResults()` L1675 → `searchFilesSoon()`, `el()`, `plateFor()`, `svg()`, `computerName()`, `select()`, `runResult()`
+- `runResult()` L1728 → `closeSearch()`, `openApp()`, `webSearch()`, `confirmLogout()`
+- `startKeepAlive()` L1790 → `stopKeepAlive()`, `api()`, `showLock()`
+- `showLock()` L1801 → `markTab()`, `stopKeepAlive()`, `stopRefresh()`, `stopArranging()`, `closeSearch()`, `closeMenu()`
+- `unlock()` L1829 → `api()`, `markTab()`, `showDesktop()`
+- `showDesktop()` L1872 → `refresh()`, `buildDock()`, `startRefresh()`, `startKeepAlive()`
+- `refresh()` L1902 → `api()`, `showLock()`, `layout()`, `setStatus()`, `buildDock()`
+- `startRefresh()` L1932 → `stopRefresh()`, `refresh()`
 - … and 66 less-connected functions
 
 ### `app/static/bigui.js`
@@ -1353,20 +1353,20 @@ flowchart LR
 - `musicBar()` L1336 → `muTime()`, `musicSaveSoon()`, `muCurrent()`, `muSong()`, `muNorm()`, `musicGo()`, `musicAlbumKey()`, `musicSetPanel()`, `musicIconButton()`, `musicToggleFavorite()`, +4
 - `musicBarUpdate()` L1379 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicFavState()`, `musicBarTime()`, `musicMiniUpdate()`
 - `musicBarTime()` L1413 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`, `musicMiniTime()`
-- `musicMiniView()` L1432 → `muTime()`, `musicIconButton()`, `musicMini()`, `musicSaveSoon()`, `muCurrent()`, `musicToggleFavorite()`, `musicSetShuffle()`, `musicNext()`, `muVolumeSettable()`, `musicBarUpdate()`, +1
-- `musicMini()` L1495 → `miniSwitch()`, `muCurrent()`, `musicLyricsLoad()`, `musicMiniUpdate()`
-- `musicMiniUpdate()` L1537 → `muCurrent()`, `muSong()`, `musicArt()`, `muCover()`, `muArtists()`, `musicFavState()`, `musicMiniTime()`
-- `musicMiniTime()` L1573 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`
-- `musicSetPanel()` L1609 → `muCurrent()`, `musicLyricsLoad()`, `musicBarUpdate()`, `musicSaveSoon()`
-- `musicRenderPanel()` L1619 → `musicMediaNext()`, `musicIconButton()`, `musicSetPanel()`, `musicLyricsBody()`, `musicLyricsFollow()`
-- `musicQueueBody()` L1634 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicIconButton()`, `musicQueueRemove()`, `musicStart()`, `musicRenderPanel()`, `musicSaveSoon()`
-- `musicLyricsLoad()` L1706 → `musicRenderPanel()`, `muSong()`, `musicParseLyrics()`, `musicMiniTime()`
-- `musicLogosWatch()` L1858 → `musicSetStations()`, `musicRender()`, `muCurrent()`, `muIsStation()`, `musicNowPlaying()`
-- `musicNetCard()` L1921 → `muCurrent()`, `musicCard()`, `musicStationArt()`, `muSong()`, `musicNetMenu()`, `musicPlayStation()`
-- `musicStationsPost()` L1938 → `musicSetStations()`, `musicRender()`, `musicLogosWatch()`
-- `musicSaveSoon()` L2088
-- `musicRestore()` L2094 → `muIsStation()`, `muSong()`, `musicSetPanel()`, `musicBarUpdate()`, `musicStart()`
-- … and 75 less-connected functions
+- `musicMiniView()` L1432 → `muTime()`, `musicIconButton()`, `musicMini()`, `musicSaveSoon()`, `muCurrent()`, `musicToggleFavorite()`, `musicSetShuffle()`, `musicNext()`, `muVolumeSettable()`, `musicBarUpdate()`, +2
+- `musicMini()` L1496 → `miniSwitch()`, `muCurrent()`, `musicLyricsLoad()`, `musicMiniUpdate()`
+- `musicMiniUpdate()` L1575 → `muCurrent()`, `muSong()`, `musicArt()`, `muCover()`, `muArtists()`, `musicFavState()`, `musicMiniTime()`
+- `musicMiniTime()` L1611 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`
+- `musicSetPanel()` L1647 → `muCurrent()`, `musicLyricsLoad()`, `musicBarUpdate()`, `musicSaveSoon()`
+- `musicRenderPanel()` L1657 → `musicMediaNext()`, `musicIconButton()`, `musicSetPanel()`, `musicLyricsBody()`, `musicLyricsFollow()`
+- `musicQueueBody()` L1672 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicIconButton()`, `musicQueueRemove()`, `musicStart()`, `musicRenderPanel()`, `musicSaveSoon()`
+- `musicLyricsLoad()` L1744 → `musicRenderPanel()`, `muSong()`, `musicParseLyrics()`, `musicMiniTime()`
+- `musicLogosWatch()` L1896 → `musicSetStations()`, `musicRender()`, `muCurrent()`, `muIsStation()`, `musicNowPlaying()`
+- `musicNetCard()` L1959 → `muCurrent()`, `musicCard()`, `musicStationArt()`, `muSong()`, `musicNetMenu()`, `musicPlayStation()`
+- `musicStationsPost()` L1976 → `musicSetStations()`, `musicRender()`, `musicLogosWatch()`
+- `musicSaveSoon()` L2126
+- `musicRestore()` L2132 → `muIsStation()`, `muSong()`, `musicSetPanel()`, `musicBarUpdate()`, `musicStart()`
+- … and 76 less-connected functions
 
 ### `app/static/notepad.js`
 
@@ -1473,17 +1473,17 @@ flowchart LR
 - `pcRateMenu()` L969 → `pcRate()`
 - `pcBar()` L981 → `pcSkip()`, `pcPanel()`, `pcBarUpdate()`, `pcMini()`, `pcTime()`, `pcSeek()`, `pcSavePrefs()`, `pcIcon()`, `pcToggle()`, `pcRateMenu()`, +2
 - `pcMiniView()` L1018 → `pcTime()`, `pcSeek()`, `pcMini()`, `pcRateMenu()`, `pcSleepMenu()`, `pcSavePrefs()`, `pcSkip()`, `pcToggle()`, `pcBarUpdate()`
-- `pcMini()` L1062 → `pcMiniUpdate()`
-- `pcMiniUpdate()` L1069 → `pcArt()`, `pcMiniTime()`
-- `pcMiniTime()` L1104 → `pcPos()`, `pcNow()`, `pcTime()`
-- `pcBarUpdate()` L1119 → `pcMiniUpdate()`, `pcArt()`, `pcBarTime()`
-- `pcBarTime()` L1147 → `pcPos()`, `pcNow()`, `pcTime()`, `pcChapter()`, `pcMarkChapter()`, `pcMedia()`, `pcMiniTime()`
-- `pcMarkRows()` L1170 → `pcKey()`, `pcMarkChapter()`
-- `pcRenderPanel()` L1193 → `pcIcon()`, `pcTime()`, `pcSeek()`, `pcMarkChapter()`
-- `pcMarkChapter()` L1216 → `pcChapter()`
-- `pcMarkPlayed()` L1233 → `pcPost()`, `pcKey()`, `pcRender()`
-- `pcHide()` L1242 → `pcKey()`, `pcPost()`, `pcRender()`
-- `pcMedia()` L1256 → `pcNow()`, `pcAction()`, `pcSkip()`, `pcSeek()`, `pcPosition()`
+- `pcMini()` L1063 → `pcMiniUpdate()`
+- `pcMiniUpdate()` L1070 → `pcArt()`, `pcMiniTime()`
+- `pcMiniTime()` L1105 → `pcPos()`, `pcNow()`, `pcTime()`
+- `pcBarUpdate()` L1120 → `pcMiniUpdate()`, `pcArt()`, `pcBarTime()`
+- `pcBarTime()` L1148 → `pcPos()`, `pcNow()`, `pcTime()`, `pcChapter()`, `pcMarkChapter()`, `pcMedia()`, `pcMiniTime()`
+- `pcMarkRows()` L1171 → `pcKey()`, `pcMarkChapter()`
+- `pcRenderPanel()` L1194 → `pcIcon()`, `pcTime()`, `pcSeek()`, `pcMarkChapter()`
+- `pcMarkChapter()` L1217 → `pcChapter()`
+- `pcMarkPlayed()` L1234 → `pcPost()`, `pcKey()`, `pcRender()`
+- `pcHide()` L1243 → `pcKey()`, `pcPost()`, `pcRender()`
+- `pcMedia()` L1257 → `pcNow()`, `pcAction()`, `pcSkip()`, `pcSeek()`, `pcPosition()`
 - … and 17 less-connected functions
 
 ### `app/static/settings.js`
