@@ -125,7 +125,8 @@ function musicIndex(body) {
   music.found = body.found !== false;
   music.songs = new Map(body.songs.map((s) => [s.id, s]));
   music.all = body.songs;
-  music.plays = { counts: body.plays?.counts || {}, recent: body.plays?.recent || [] };
+  music.plays = { counts: body.plays?.counts || {}, recent: body.plays?.recent || [], lists: Array.isArray(body.plays?.lists) ? body.plays.lists : [] };
+  musicListsFromDevice();
   musicSetFavorites(body.favorites);
   music.albums = new Map();
   music.artists = new Map();
@@ -971,14 +972,50 @@ function musicPickList(ids) {
 
 // ---------------------------------------------------- home, radio, search
 
-function musicHomeView() {
-  const recentAlbums = [];
-  const seen = new Set();
-  for (const id of music.plays.recent) {
-    const key = musicAlbumKey(muSong(id));
-    if (key && music.albums.has(key) && !seen.has(key)) { seen.add(key); recentAlbums.push(music.albums.get(key)); }
-    if (recentAlbums.length >= 18) break;
+// Recently played, the same on every device and in every mode (Music's
+// Home, the TV, the car): the albums and playlists you started, newest
+// first (kept on the server), then the albums of the other songs you played.
+function musicRecent(limit) {
+  const out = [], seen = new Set();
+  const add = (kind, item, key) => { if (item && !seen.has(`${kind}|${key}`)) { seen.add(`${kind}|${key}`); out.push({ kind, item }); } };
+  for (const r of music.plays.lists) {
+    if (out.length >= limit) break;
+    if (r.kind === "album") add("album", music.albums.get(r.key), r.key);
+    else if (r.kind === "playlist") add("playlist", music.playlists.find((p) => p.id === r.key), r.key);
   }
+  for (const id of music.plays.recent) {
+    if (out.length >= limit) break;
+    const key = musicAlbumKey(muSong(id));
+    if (key) add("album", music.albums.get(key), key);
+  }
+  return out;
+}
+
+// What musicPlayList was given, if it's a whole album or playlist: first in
+// Recently Played, here and on the server.
+function musicNoteList(ids, from) {
+  if (!from) return;
+  const p = music.playlists.find((x) => x.name === from && x.items.filter((id) => muSong(id)).length === ids.length);
+  let entry = p ? { kind: "playlist", key: p.id } : null;
+  if (!entry) for (const a of music.albums.values()) if (a.title === from && a.ids.length === ids.length) { entry = { kind: "album", key: a.key }; break; }
+  if (!entry) return;
+  musicSendList(entry);
+}
+function musicSendList(entry) {
+  music.plays.lists = [{ ...entry, at: Math.floor(Date.now() / 1000) }, ...music.plays.lists.filter((r) => !(r.kind === entry.kind && r.key === entry.key))].slice(0, 50);
+  api("/api/music/played-list", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) }).catch(() => {});
+}
+// The TV and the car once kept their own list, on each device: it joins
+// the shared one, once.
+function musicListsFromDevice() {
+  const old = winLoad("adleros.bigRecent", null);
+  if (!Array.isArray(old)) return;
+  winSave("adleros.bigRecent", null);
+  try { localStorage.removeItem("adleros.bigRecent"); } catch { /* not kept anyway */ }
+  for (const r of [...old].reverse()) if ((r?.kind === "album" || r?.kind === "playlist") && typeof r.key === "string") musicSendList({ kind: r.kind, key: r.key });
+}
+
+function musicHomeView() {
   const added = [...music.albums.values()].sort((a, b) => b.added - a.added).slice(0, 18);
   const lists = [...music.playlists].sort((a, b) => b.mtime - a.mtime).slice(0, 18);
   const stations = musicStations().slice(0, 8);
@@ -987,7 +1024,7 @@ function musicHomeView() {
   return el("div", { class: "mu-page" }, musicHead(hello, `${muCount(music.all.length, "song")} in your library`,
     musicButton("Shuffle all", "shuffle", () => musicRadio({ kind: "all", label: "Your library" }), "primary")),
   musicNavidromeNote(),
-  musicShelf("Recently played", recentAlbums.map(musicAlbumCard)),
+  musicShelf("Recently played", musicRecent(18).map((r) => (r.kind === "album" ? musicAlbumCard(r.item) : musicListCard(r.item)))),
   musicShelf("Your stations", music.stations.map(musicNetCard), () => musicShow({ kind: "radio" })),
   musicShelf("Stations for you", stations.map(musicStationCard), () => musicShow({ kind: "radio" })),
   musicShelf("Recently added", added.map(musicAlbumCard), () => { music.sort.albums = "added"; musicShow({ kind: "albums" }); }),
@@ -1194,7 +1231,7 @@ function musicPlayList(ids, start = 0, { from = "", shuffle = null, radio = null
     if (shuffle === false || radio) music.shuffle = false;
   }
   music.addedUntil = music.at;
-  if (typeof bigNoteMusic === "function") bigNoteMusic(ids, from); // an album or a playlist: Recently Played (bigui.js)
+  if (!radio) musicNoteList(ids, from); // a whole album or playlist: Recently Played, everywhere
   musicStart(true);
 }
 
