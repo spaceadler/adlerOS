@@ -1056,6 +1056,7 @@ function pcMiniView() {
         muVolumeSettable() ? el("div", { class: "mu-mini-volrow" },
           button("Mute", PC_ICONS.volume, () => { pc.audio.muted = !pc.audio.muted; pcBarUpdate(); }, "mu-mini-mute"), volume) : ""))));
   view.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); pcMini(false); } });
+  miniLook(view, "adleros.podcastsMiniGlass"); // music.js: the cover's colours, or glass
   return view;
 }
 

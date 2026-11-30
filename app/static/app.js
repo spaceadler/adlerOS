@@ -227,6 +227,7 @@ function lavaDraw(st, now) {
   const { node, canvas } = st;
   const cs = getComputedStyle(node);
   if (cs.display === "none" || document.hidden) { canvas.style.display = "none"; return; }
+  if (cs.visibility === "hidden") return; // put away (a mini player on glass): not drawn, kept to fade back
   // Where the cover is, the lamp is: same place, same layer, just over it.
   Object.assign(canvas.style, { display: "", position: cs.position === "fixed" ? "fixed" : "absolute", inset: "0", width: "100%", height: "100%", zIndex: cs.zIndex, pointerEvents: "none" });
   const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
