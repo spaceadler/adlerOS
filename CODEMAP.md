@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `05836cb` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `8a8a2d1` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -18,7 +18,7 @@ flowchart LR
     n_app_static_windows_js["app/static/windows.js · 92"]
     n_app_static_files_js["app/static/files.js · 88"]
     n_app_static_books_js["app/static/books.js · 79"]
-    n_app_static_podcasts_js["app/static/podcasts.js · 77"]
+    n_app_static_podcasts_js["app/static/podcasts.js · 78"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
@@ -511,22 +511,22 @@ flowchart LR
 - `bigPlaylistPage()` L747 → `bigCount()`, `bigPlayButtons()`, `bigSongs()`
 - `bigArtistPage()` L751 → `bigCount()`, `bigListen()`, `bigSongs()`
 - `bigPodsRoot()` L783 → `bigPodsReady()`, `bigPodContinue()`, `bigEpisode()`
-- `bigEpisode()` L795 → `bigListen()`
-- `bigPodPage()` L803 → `bigListen()`, `bigCount()`, `bigEpisode()`
-- `bigVideoItem()` L822 → `bigPlayVideo()`, `bigVideoPage()`
-- `bigPhoneFace()` L1009
-- `bigPhoneType()` L1017
-- `bigPhoneCall()` L1019 → `bigDraw()`
-- `bigPhoneRoot()` L1035 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
-- `bigPhoneContacts()` L1057 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
-- `bigPhonePerson()` L1071 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
-- `bigPhoneNumber()` L1080 → `bigPhoneFace()`, `bigPhoneCall()`
-- `bigChannelItem()` L1150 → `bigChannelArt()`, `bigLivePlay()`
-- `bigLivePlay()` L1172 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
-- `bigLiveTune()` L1238 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
-- `bigLiveStep()` L1274 → `bigLiveTune()`
-- `bigLiveBanner()` L1282
-- `bigLiveClose()` L1290 → `bigLiveDrop()`
+- `bigEpisode()` L796 → `bigListen()`
+- `bigPodPage()` L804 → `bigListen()`, `bigCount()`, `bigEpisode()`
+- `bigVideoItem()` L823 → `bigPlayVideo()`, `bigVideoPage()`
+- `bigPhoneFace()` L1010
+- `bigPhoneType()` L1018
+- `bigPhoneCall()` L1020 → `bigDraw()`
+- `bigPhoneRoot()` L1036 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
+- `bigPhoneContacts()` L1058 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
+- `bigPhonePerson()` L1072 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
+- `bigPhoneNumber()` L1081 → `bigPhoneFace()`, `bigPhoneCall()`
+- `bigChannelItem()` L1151 → `bigChannelArt()`, `bigLivePlay()`
+- `bigLivePlay()` L1173 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
+- `bigLiveTune()` L1239 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
+- `bigLiveStep()` L1275 → `bigLiveTune()`
+- `bigLiveBanner()` L1283
+- `bigLiveClose()` L1291 → `bigLiveDrop()`
 - … and 36 less-connected functions
 
 ### `app/static/books.js`
@@ -1444,47 +1444,47 @@ flowchart LR
 - `pcTile()` L311 → `pcState()`, `pcLong()`, `pcArt()`, `pcBarLine()`, `pcShow()`, `pcItemMenu()`
 - `pcItemMenu()` L325 → `pcShow()`, `pcState()`, `pcPlay()`, `pcMarkPlayed()`
 - `pcShelf()` L335
-- `pcContinueCard()` L361 → `pcEpisodeTitle()`, `pcArt()`, `pcLong()`, `pcTime()`, `pcBarLine()`, `pcDetail()`, `pcPlay()`, `pcShow()`, `pcMarkPlayed()`, `pcHide()`
-- `pcNowPage()` L385 → `pcHead()`, `pcNothingYet()`, `pcContinueList()`, `pcShelf()`, `pcEpisodeRow()`
-- `pcLibraryPage()` L419 → `pcRender()`, `pcSavePrefs()`, `pcHead()`, `pcLong()`, `pcShow()`, `pcSorted()`
-- `pcFindPage()` L442 → `pcHead()`, `pcShelf()`, `pcEpisodeRow()`
-- `pcDetail()` L456 → `pcGet()`
-- `pcItemPage()` L463 → `pcNav()`, `pcShow()`, `pcItemDraw()`, `pcDetail()`
-- `pcItemDraw()` L477 → `pcState()`, `pcToggle()`, `pcPlay()`, `pcKey()`, `pcMarkPlayed()`, `pcPost()`, `pcRefreshItem()`, `pcFeedDialog()`, `pcLong()`, `pcArt()`, +5
-- `pcChapterRow()` L540 → `pcTime()`, `pcPlay()`, `pcSeek()`
-- `pcEpisodeRow()` L550 → `pcState()`, `pcPlay()`, `pcToggle()`, `pcMarkPlayed()`, `pcShow()`, `pcKey()`, `pcArt()`, `pcDate()`, `pcBarLine()`
-- `pcRefreshItem()` L577 → `pcLoad()`, `pcRender()`
-- `pcFeedDialog()` L583 → `pcGet()`, `pcDate()`, `pcLong()`, `pcPost()`, `pcRefreshItem()`
-- `pcDiscoverPage()` L619 → `pcHead()`, `pcShow()`, `pcGet()`
-- `pcResult()` L647 → `pcShow()`, `pcPost()`, `pcLoad()`
-- `pcConnectPage()` L671 → `pcHead()`, `pcLoad()`, `pcPost()`, `pcShow()`
-- `pcNow()` L730 → `pcChapter()`
-- `pcPlay()` L737 → `pcSync()`, `pcSeek()`, `pcPost()`, `pcBarUpdate()`, `pcRenderPanel()`, `pcMedia()`, `pcMarkRows()`
-- `pcPos()` L775
-- `pcSeek()` L784 → `pcTrackAt()`, `pcChapter()`, `pcBarTime()`
-- `pcToggle()` L832 → `pcPos()`, `pcSeek()`
-- `pcSkip()` L842 → `pcPos()`, `pcSeek()`
-- `pcRate()` L844 → `pcSavePrefs()`, `pcBarUpdate()`, `pcPosition()`
-- `pcChapter()` L853 → `pcPos()`
-- `pcSync()` L864 → `pcPos()`, `pcKey()`, `pcPost()`
-- `pcSleepOff()` L926 → `pcBarUpdate()`
-- `pcSleepSet()` L933 → `pcSleepOff()`, `pcChapter()`
-- `pcSleepMenu()` L962 → `pcSleepSet()`, `pcSleepOff()`
-- `pcRateMenu()` L969 → `pcRate()`
-- `pcBar()` L981 → `pcSkip()`, `pcPanel()`, `pcBarUpdate()`, `pcMini()`, `pcTime()`, `pcSeek()`, `pcSavePrefs()`, `pcIcon()`, `pcToggle()`, `pcRateMenu()`, +2
-- `pcMiniView()` L1018 → `pcTime()`, `pcSeek()`, `pcMini()`, `pcRateMenu()`, `pcSleepMenu()`, `pcSavePrefs()`, `pcSkip()`, `pcToggle()`, `pcBarUpdate()`
-- `pcMini()` L1063 → `pcMiniUpdate()`
-- `pcMiniUpdate()` L1070 → `pcArt()`, `pcMiniTime()`
-- `pcMiniTime()` L1105 → `pcPos()`, `pcNow()`, `pcTime()`
-- `pcBarUpdate()` L1120 → `pcMiniUpdate()`, `pcArt()`, `pcBarTime()`
-- `pcBarTime()` L1148 → `pcPos()`, `pcNow()`, `pcTime()`, `pcChapter()`, `pcMarkChapter()`, `pcMedia()`, `pcMiniTime()`
-- `pcMarkRows()` L1171 → `pcKey()`, `pcMarkChapter()`
-- `pcRenderPanel()` L1194 → `pcIcon()`, `pcTime()`, `pcSeek()`, `pcMarkChapter()`
-- `pcMarkChapter()` L1217 → `pcChapter()`
-- `pcMarkPlayed()` L1234 → `pcPost()`, `pcKey()`, `pcRender()`
-- `pcHide()` L1243 → `pcKey()`, `pcPost()`, `pcRender()`
-- `pcMedia()` L1257 → `pcNow()`, `pcAction()`, `pcSkip()`, `pcSeek()`, `pcPosition()`
-- … and 17 less-connected functions
+- `pcContinueCard()` L375 → `pcEpisodeTitle()`, `pcArt()`, `pcLong()`, `pcTime()`, `pcBarLine()`, `pcDetail()`, `pcPlay()`, `pcShow()`, `pcMarkPlayed()`, `pcHide()`
+- `pcNowPage()` L399 → `pcHead()`, `pcNothingYet()`, `pcContinueList()`, `pcRecent()`, `pcShelf()`, `pcEpisodeRow()`
+- `pcLibraryPage()` L435 → `pcRender()`, `pcSavePrefs()`, `pcHead()`, `pcLong()`, `pcShow()`, `pcSorted()`
+- `pcFindPage()` L458 → `pcHead()`, `pcShelf()`, `pcEpisodeRow()`
+- `pcDetail()` L472 → `pcGet()`
+- `pcItemPage()` L479 → `pcNav()`, `pcShow()`, `pcItemDraw()`, `pcDetail()`
+- `pcItemDraw()` L493 → `pcState()`, `pcToggle()`, `pcPlay()`, `pcKey()`, `pcMarkPlayed()`, `pcPost()`, `pcRefreshItem()`, `pcFeedDialog()`, `pcLong()`, `pcArt()`, +5
+- `pcChapterRow()` L556 → `pcTime()`, `pcPlay()`, `pcSeek()`
+- `pcEpisodeRow()` L566 → `pcState()`, `pcPlay()`, `pcToggle()`, `pcMarkPlayed()`, `pcShow()`, `pcKey()`, `pcArt()`, `pcDate()`, `pcBarLine()`
+- `pcRefreshItem()` L593 → `pcLoad()`, `pcRender()`
+- `pcFeedDialog()` L599 → `pcGet()`, `pcDate()`, `pcLong()`, `pcPost()`, `pcRefreshItem()`
+- `pcDiscoverPage()` L635 → `pcHead()`, `pcShow()`, `pcGet()`
+- `pcResult()` L663 → `pcShow()`, `pcPost()`, `pcLoad()`
+- `pcConnectPage()` L687 → `pcHead()`, `pcLoad()`, `pcPost()`, `pcShow()`
+- `pcNow()` L746 → `pcChapter()`
+- `pcPlay()` L753 → `pcSync()`, `pcSeek()`, `pcPost()`, `pcBarUpdate()`, `pcRenderPanel()`, `pcMedia()`, `pcMarkRows()`
+- `pcPos()` L791
+- `pcSeek()` L800 → `pcTrackAt()`, `pcChapter()`, `pcBarTime()`
+- `pcToggle()` L848 → `pcPos()`, `pcSeek()`
+- `pcSkip()` L858 → `pcPos()`, `pcSeek()`
+- `pcRate()` L860 → `pcSavePrefs()`, `pcBarUpdate()`, `pcPosition()`
+- `pcChapter()` L869 → `pcPos()`
+- `pcSync()` L880 → `pcPos()`, `pcKey()`, `pcPost()`
+- `pcSleepOff()` L942 → `pcBarUpdate()`
+- `pcSleepSet()` L949 → `pcSleepOff()`, `pcChapter()`
+- `pcSleepMenu()` L978 → `pcSleepSet()`, `pcSleepOff()`
+- `pcRateMenu()` L985 → `pcRate()`
+- `pcBar()` L997 → `pcTime()`, `pcSeek()`, `pcSavePrefs()`, `pcIcon()`, `pcToggle()`, `pcRateMenu()`, `pcSleepMenu()`, `pcShow()`, `pcSkip()`, `pcPanel()`, +2
+- `pcMiniView()` L1034 → `pcTime()`, `pcSeek()`, `pcMini()`, `pcRateMenu()`, `pcSleepMenu()`, `pcSavePrefs()`, `pcSkip()`, `pcToggle()`, `pcBarUpdate()`
+- `pcMini()` L1079 → `pcMiniUpdate()`
+- `pcMiniUpdate()` L1086 → `pcArt()`, `pcMiniTime()`
+- `pcMiniTime()` L1121 → `pcPos()`, `pcNow()`, `pcTime()`
+- `pcBarUpdate()` L1136 → `pcMiniUpdate()`, `pcArt()`, `pcBarTime()`
+- `pcBarTime()` L1164 → `pcPos()`, `pcNow()`, `pcTime()`, `pcChapter()`, `pcMarkChapter()`, `pcMedia()`, `pcMiniTime()`
+- `pcMarkRows()` L1187 → `pcKey()`, `pcMarkChapter()`
+- `pcRenderPanel()` L1210 → `pcIcon()`, `pcTime()`, `pcSeek()`, `pcMarkChapter()`
+- `pcMarkChapter()` L1233 → `pcChapter()`
+- `pcMarkPlayed()` L1250 → `pcPost()`, `pcKey()`, `pcRender()`
+- `pcHide()` L1259 → `pcKey()`, `pcPost()`, `pcRender()`
+- `pcMedia()` L1273 → `pcNow()`, `pcAction()`, `pcSkip()`, `pcSeek()`, `pcPosition()`
+- … and 18 less-connected functions
 
 ### `app/static/settings.js`
 
