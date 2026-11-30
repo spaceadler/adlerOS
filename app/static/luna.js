@@ -697,18 +697,34 @@ function mdNoteView(tab) {
   });
   requestAnimationFrame(() => {
     scroll.scrollTop = tab.scroll || 0;
+    const atEnd = mdOpensAtEnd(tab) && tab.mode !== "read";
     if (tab.gotoLine !== undefined && tab.gotoLine !== null) {
       mdCaretToLine(source, tab.gotoLine);
       tab.gotoLine = null;
+    } else if (atEnd) {
+      source.focus({ preventScroll: true });
+      source.setSelectionRange(source.value.length, source.value.length);
     } else if (tab.mode === "edit" && tab.writable) source.focus({ preventScroll: true });
     else if (document.activeElement === document.body) read.focus({ preventScroll: true }); // so its keys (Ctrl+E) still reach Luna
     mdFit(source);
+    if (atEnd) scroll.scrollTop = scroll.scrollHeight;
   });
   source.addEventListener("input", () => mdFit(source));
   const note = el("div", { class: "md-note" }, head, scroll);
   mdNoteDrops(note, tab);
   mdInsertHooks(note, tab);
   return note;
+}
+
+// A folder's own note (Writings in Writing/) opens with the caret after its
+// last character, to add to it straight away. Once, as it opens: not on
+// every redraw, not when it's opened at a line, nor back where you were.
+function mdOpensAtEnd(tab) {
+  if (tab.placed) return false;
+  tab.placed = true;
+  const folder = mdFolderOf(tab.path);
+  return tab.writable && !tab.scroll && (tab.gotoLine === undefined || tab.gotoLine === null)
+    && !!folder && mdFolderNote(folder) === tab.path;
 }
 
 // Live: the note as it reads, written in line by line (mdflow.js).
@@ -724,9 +740,13 @@ function mdLiveNote(tab, title, head, read) {
   });
   requestAnimationFrame(() => {
     scroll.scrollTop = tab.scroll || 0;
+    const atEnd = mdOpensAtEnd(tab);
     if (tab.gotoLine !== undefined && tab.gotoLine !== null) {
       live.gotoLine(tab.gotoLine);
       tab.gotoLine = null;
+    } else if (atEnd) {
+      live.atEnd();
+      scroll.scrollTop = scroll.scrollHeight;
     } else if (tab.writable && !mdFrontmatter(tab.text).body.trim()) live.atEnd({ focus: false }); // somewhere to start
     if (document.activeElement === document.body) live.focus(); // so its keys (Ctrl+E) still reach Luna
   });
