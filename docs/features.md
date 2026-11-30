@@ -95,6 +95,8 @@ one, each still shows the files themselves. More in
   Audiobookshelf, with where you got to (one key for both); without it,
   the files in your Media folder. A mini player as Music's: the cover, where
   you are, back 15 and on 30 seconds, speed, the sleep timer and the volume.
+  Recently Played (the shows and books you listened to) is the same on
+  every device, on the TV and in the car, as Music's is.
 - **Contacts**: the people in Monica (a personal CRM, in the store): how
   to reach them, birthdays, what you know and your notes, changed here and
   in Monica alike. Its token is pasted once in Contacts.
