@@ -3,7 +3,7 @@
 //
 // Each app (Music, Podcasts, Videos, Live TV, Photos, Books, Calendar, and
 // Phone in the car) says what it has as pages: a page has tabs (Music:
-// Recently Played, Playlists, Albums, Artists), or a hero (an album: its
+// Recently Played, Radio, Playlists, Albums, Artists), or a hero (an album: its
 // cover, Play and Shuffle) and sections of items in a list, a grid or a
 // shelf (a row across), or a screen of its own (`node`: Phone's keypad). An
 // item plays, opens its own page, or shows (a photo). One drawing for both, the
@@ -705,9 +705,21 @@ function bigListItem(p) {
   return { title: p.name, sub: bigCount(p.items.length, "song"), art: () => musicListArt(p), page: () => bigPlaylistPage(p) };
 }
 
+// A station from the internet (yours, in Music's Radio): plays at once.
+function bigStationItem(x) {
+  const id = `station:${x.id}`;
+  return { title: x.name, sub: muCurrent() === id && muSong(id)?.now ? muSong(id).now : "Live radio", now: muCurrent() === id,
+    art: () => musicStationArt(x.name, muSong(id)?.logo), run: () => { musicPlayStation(x); bigListen(); } };
+}
+// One made from your library (an artist's, a genre's…): it doesn't run out.
+function bigLibraryStationItem(st) {
+  return { title: st.label, sub: st.sub, shape: st.round ? "round" : undefined,
+    art: () => (st.list ? musicListArt(st.list) : musicArt(st.art, { round: st.round })), run: () => { musicRadio(st); bigListen(); } };
+}
+
 // Recently played: Music's own (music.js musicRecent), the same everywhere.
 function bigMusicRecent() {
-  return musicRecent(30).map((r) => (r.kind === "album" ? bigAlbumItem(r.item) : bigListItem(r.item)));
+  return musicRecent(30).map((r) => (r.kind === "album" ? bigAlbumItem(r.item) : r.kind === "station" ? bigStationItem(r.item) : bigListItem(r.item)));
 }
 
 async function bigMusicRoot() {
@@ -717,7 +729,12 @@ async function bigMusicRoot() {
       hero: { title: "Your library", sub: bigCount(music.all.length, "song"), shape: "none",
         actions: [...(big.mode === "tv" && bigHasSong() ? [{ label: "Now Playing", icon: BIG_ICONS.play, primary: true, run: () => bigListen() }] : []),
           { label: "Shuffle all", icon: BIG_ICONS.shuffle, primary: !(big.mode === "tv" && bigHasSong()), run: () => { musicRadio({ kind: "all", label: "Your library" }); bigListen(); } }] },
-      sections: [{ layout: big.mode === "tv" ? "shelf" : "grid", items: bigMusicRecent() }], empty: "Play an album or a playlist and it's here." }) },
+      sections: [{ layout: big.mode === "tv" ? "shelf" : "grid", items: bigMusicRecent() }], empty: "Play an album, a playlist or a station and it's here." }) },
+    // Radio: your stations from the internet, then the ones made from your
+    // library. Adding a station is left to Music itself (its Radio).
+    { label: "Radio", page: () => ({ sections: [
+      { title: "Your stations", layout: big.mode === "tv" ? "shelf" : "grid", items: music.stations.map(bigStationItem) },
+      { title: "Made from your library", layout: big.mode === "tv" ? "shelf" : "grid", items: musicStations().map(bigLibraryStationItem) }] }) },
     { label: "Playlists", page: () => ({ sections: [{ layout: "list", items: [...music.playlists].sort((a, b) => (b.mtime || 0) - (a.mtime || 0)).map(bigListItem) }], empty: "No playlists yet." }) },
     { label: "Albums", page: () => ({ sections: [{ layout: "grid", items: [...music.albums.values()].sort((a, b) => muCollator.compare(a.title, b.title)).map(bigAlbumItem) }] }) },
     { label: "Artists", page: () => ({ sections: [{ layout: "list", items: [...music.artists.values()].filter((a) => a.ids.length).sort((a, b) => muCollator.compare(a.name, b.name))
