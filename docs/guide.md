@@ -241,6 +241,21 @@ made phone-narrow leaves it until it's wide again.
 - **Workspaces:** ten, Alt+1 to Alt+0; Alt+Shift and a number takes the
   window in front there. The windows slide over as you go, and a dot row
   says where you are. The desktop and its icons are the same on all of them.
+- **Several screens:** stretch the browser's window over two or three
+  monitors and each is a screen of its own, with its menu bar, its dock
+  and the whole wallpaper. Maximize, the halves and dragging to an edge
+  use the window's screen (between two screens too); a new window opens on
+  the screen the pointer is on; windows tile on each screen; Alt+H and L
+  cross to the next one, and Alt+Shift+H or L from a half already on that
+  side moves the window there. Control Center and Notification Center open
+  on the screen you clicked. **Settings → Screens** says where they are:
+  *Find them* asks the browser (Chrome and Edge, over HTTPS, ask you
+  first), else adlerOS guesses from the window's size (monitors the same
+  size); or pick *Two, side by side* and the rest. **Settings →
+  Workspaces**: all screens switch together, or each has its own ten, and
+  Alt+1 to 0 switch the one you're working on (where you last clicked).
+  Pins are dragged about in the first screen's dock; the others' work for
+  the rest. Each computer its own.
 - **Moving** is on the curves of a Hyprland config: windows glide to where
   they go, pop in and fade. Every Alt key is in [keyboard](keyboard.md#alt-keys).
 - **More than one My Computer, Terminal or Notepad:** right-click it (in the dock,

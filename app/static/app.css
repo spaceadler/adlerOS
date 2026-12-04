@@ -2448,6 +2448,13 @@ body.wm .sheet:not([data-mode="max"]) .sheet-wallpaper {
   transform: translate(calc(-1 * var(--win-x, 0px)), calc(-1 * var(--win-y, 0px)));
   filter: blur(28px) saturate(150%);
 }
+/* Several screens (screens.js): the wallpaper whole on each screen, a part
+   per screen, not one picture stretched over them all; and the windows'
+   glass, which lines up with it, the same. A maximized window's glass is
+   its own (it fills one screen). */
+.wp-screen { position: absolute; background-image: inherit; background-position: center; background-size: cover; background-repeat: no-repeat; }
+body:not(.screens) .wp-screen, body.wm .sheet[data-mode="max"] .wp-screen { display: none; }
+body.screens .wallpaper, body.screens.wm .sheet:not([data-mode="max"]) .sheet-wallpaper { background-size: 0 0; }
 /* Your apps' own pages aren't see-through: only adlerOS's windows are. */
 .app-sheet .sheet-tint { background: rgb(0 0 0 / calc(1 - var(--glass))); }
 

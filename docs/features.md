@@ -60,6 +60,9 @@ one, each still shows the files themselves. More in
 - **Desktop mode**, for a computer with a mouse (each device chooses):
   windows side by side that you drag, resize and snap to half the screen,
   your apps in windows of their own, and your Desktop folder on the desktop.
+  Over two or three monitors, each is a screen of its own: its menu bar,
+  dock and wallpaper, maximize and tiling on it, and workspaces together
+  or each its own.
 - **My Computer**, named after you (*Sam's Computer*, from your name in
   Settings): your Desktop, your storage folder and (read-only) your
   homelab's own folder, in a window. Upload, download, cut, copy and paste
