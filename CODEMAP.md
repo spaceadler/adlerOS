@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `fac2ff6` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `559e808` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -14,8 +14,8 @@ flowchart LR
     n_app_static_music_js["app/static/music.js · 140"]
     n_app_static_app_js["app/static/app.js · 126"]
     n_app_static_luna_js["app/static/luna.js · 116"]
+    n_app_static_windows_js["app/static/windows.js · 98"]
     n_app_static_bigui_js["app/static/bigui.js · 98"]
-    n_app_static_windows_js["app/static/windows.js · 96"]
     n_app_static_files_js["app/static/files.js · 88"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
@@ -23,8 +23,8 @@ flowchart LR
     n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 61"]
+    n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_static_desk_js["app/static/desk.js · 55"]
-    n_app_static_settings_js["app/static/settings.js · 52"]
     n_app_static_tasks_js["app/static/tasks.js · 52"]
     n_app_static_store_js["app/static/store.js · 43"]
     n_app_static_clock_js["app/static/clock.js · 42"]
@@ -658,40 +658,40 @@ flowchart LR
 
 ### `app/static/car.js`
 
-- `carOn()` L42
-- `setCar()` L44 → `carOn()`, `carShow()`
-- `carLeave()` L62 → `setCar()`
-- `carBuild()` L73 → `carLeave()`, `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`
-- `carPaging()` L123
-- `carShow()` L177 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
-- `carDuration()` L190 → `carPods()`, `carMusicReady()`
-- `carClock()` L195
-- `carShowAt()` L200 → `carDuration()`, `carClock()`
-- `carSeekBar()` L209 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
-- `carPods()` L237
-- `carMusicReady()` L238
-- `carToggle()` L240 → `carPods()`, `carMusicReady()`
-- `carUpdate()` L251 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
-- `carLyricsWanted()` L301
-- `carLyricsLoad()` L303 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
-- `carLyricsDraw()` L322 → `carPods()`, `carLyricsFollow()`
-- `carLyricsFollow()` L335 → `carLyricsWanted()`
-- `carLyricsMode()` L356 → `carGlide()`, `carLyricsLoad()`
-- `carGlide()` L364
-- `carFull()` L379 → `carMorph()`, `carLyricsLoad()`
-- `carMorph()` L398 → `carLyricsFollow()`
-- `carNextEvent()` L412 → `carEventShow()`
-- `carEventShow()` L419
-- `carPlacesClean()` L434
-- `carPlaces()` L438 → `carPlacesClean()`
-- `carPlacesLoad()` L440 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
-- `carPlacesSave()` L451 → `carPlacesClean()`
-- `carGo()` L460 → `carPlaces()`, `carPlacesSave()`
-- `carPlacesChange()` L472 → `carPlaces()`, `carPlacesSave()`
-- `carNavigate()` L481 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
-- `carCorner()` L497
-- `carNavigateDraw()` L503 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
-- `carNameIt()` L539 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
+- `carOn()` L35
+- `setCar()` L37 → `carOn()`, `carShow()`
+- `carLeave()` L55 → `setCar()`
+- `carBuild()` L66 → `carLeave()`, `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`
+- `carPaging()` L119
+- `carShow()` L173 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
+- `carDuration()` L186 → `carPods()`, `carMusicReady()`
+- `carClock()` L191
+- `carShowAt()` L196 → `carDuration()`, `carClock()`
+- `carSeekBar()` L205 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
+- `carPods()` L233
+- `carMusicReady()` L234
+- `carToggle()` L236 → `carPods()`, `carMusicReady()`
+- `carUpdate()` L247 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
+- `carLyricsWanted()` L297
+- `carLyricsLoad()` L299 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
+- `carLyricsDraw()` L318 → `carPods()`, `carLyricsFollow()`
+- `carLyricsFollow()` L331 → `carLyricsWanted()`
+- `carLyricsMode()` L352 → `carGlide()`, `carLyricsLoad()`
+- `carGlide()` L360
+- `carFull()` L375 → `carMorph()`, `carLyricsLoad()`
+- `carMorph()` L394 → `carLyricsFollow()`
+- `carNextEvent()` L408 → `carEventShow()`
+- `carEventShow()` L415
+- `carPlacesClean()` L430
+- `carPlaces()` L434 → `carPlacesClean()`
+- `carPlacesLoad()` L436 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
+- `carPlacesSave()` L447 → `carPlacesClean()`
+- `carGo()` L456 → `carPlaces()`, `carPlacesSave()`
+- `carPlacesChange()` L468 → `carPlaces()`, `carPlacesSave()`
+- `carNavigate()` L477 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
+- `carCorner()` L493
+- `carNavigateDraw()` L499 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
+- `carNameIt()` L535 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
 
 ### `app/static/clock.js`
 
@@ -1533,45 +1533,48 @@ flowchart LR
 - `dockOpened()` L202
 - `loadSettings()` L210 → `closeSettings()`, `renderSide()`
 - `refreshLive()` L229 → `loadSettings()`
-- `renderSide()` L236 → `icon()`, `duration()`
-- `forMode()` L299
-- `categoryLabel()` L307
-- `renderFilters()` L311 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
-- `settingsFilter()` L326
-- `matches()` L341 → `forMode()`
-- `renderRows()` L349 → `matches()`, `categoryLabel()`, `updateApplyBar()`
-- `buildRow()` L364 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, `icon()`
-- `wallpaperPicker()` L499 → `renderSide()`
-- `configInput()` L522 → `updateApplyBar()`
-- `configRows()` L549
-- `updateApplyBar()` L553 → `configRows()`
-- `discardPending()` L559 → `renderRows()`
-- `applyPending()` L564 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
-- `maintLoad()` L606
-- `maintWhen()` L617
-- `maintSetupRow()` L621 → `maintLoad()`
-- `maintTaskRow()` L646 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
-- `ordinal()` L685
-- `maintScheduleText()` L689 → `ordinal()`
-- `maintWhenThere()` L696
-- `maintScheduleDialog()` L705 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
-- `maintRun()` L773 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
-- `maintLogs()` L785 → `maintLoad()`, `openModal()`
-- `runAction()` L809 → `confirmDialog()`, `startAction()`
-- `startAction()` L819 → `jobDialog()`
-- `adminSwitch()` L837 → `adminDialog()`, `setAdmin()`
-- `setAdmin()` L844 → `showAdmin()`, `armAdmin()`
-- `showAdmin()` L861 → `renderRows()`, `renderSide()`
-- `armAdmin()` L881 → `noteAdmin()`
-- `noteAdmin()` L885 → `showAdmin()`
-- `adminDialog()` L893 → `setAdmin()`, `openModal()`
-- `openModal()` L924 → `closeModal()`
-- `closeModal()` L934
-- `confirmDialog()` L945 → `closeModal()`, `openModal()`
-- `passwordDialog()` L960 → `openModal()`
-- `jobDialog()` L1001 → `waitForRestart()`, `loadSettings()`, `openModal()`
-- `waitForRestart()` L1056
-- `settingsSearchResults()` L1075 → `forMode()`
+- `previewDesktop()` L240
+- `previewTv()` L260 → `icon()`
+- `previewCar()` L267 → `icon()`
+- `renderSide()` L274 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
+- `forMode()` L345
+- `categoryLabel()` L353
+- `renderFilters()` L357 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
+- `settingsFilter()` L372
+- `matches()` L387 → `forMode()`
+- `renderRows()` L395 → `matches()`, `categoryLabel()`, `updateApplyBar()`
+- `buildRow()` L410 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, `icon()`
+- `wallpaperPicker()` L545 → `renderSide()`
+- `configInput()` L568 → `updateApplyBar()`
+- `configRows()` L595
+- `updateApplyBar()` L599 → `configRows()`
+- `discardPending()` L605 → `renderRows()`
+- `applyPending()` L610 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
+- `maintLoad()` L652
+- `maintWhen()` L663
+- `maintSetupRow()` L667 → `maintLoad()`
+- `maintTaskRow()` L692 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
+- `ordinal()` L731
+- `maintScheduleText()` L735 → `ordinal()`
+- `maintWhenThere()` L742
+- `maintScheduleDialog()` L751 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
+- `maintRun()` L819 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
+- `maintLogs()` L831 → `maintLoad()`, `openModal()`
+- `runAction()` L855 → `confirmDialog()`, `startAction()`
+- `startAction()` L865 → `jobDialog()`
+- `adminSwitch()` L883 → `adminDialog()`, `setAdmin()`
+- `setAdmin()` L890 → `showAdmin()`, `armAdmin()`
+- `showAdmin()` L907 → `renderRows()`, `renderSide()`
+- `armAdmin()` L927 → `noteAdmin()`
+- `noteAdmin()` L931 → `showAdmin()`
+- `adminDialog()` L939 → `setAdmin()`, `openModal()`
+- `openModal()` L970 → `closeModal()`
+- `closeModal()` L980
+- `confirmDialog()` L991 → `openModal()`, `closeModal()`
+- `passwordDialog()` L1006 → `openModal()`
+- `jobDialog()` L1047 → `waitForRestart()`, `loadSettings()`, `openModal()`
+- `waitForRestart()` L1102
+- `settingsSearchResults()` L1121 → `forMode()`
 
 ### `app/static/standby.js`
 
@@ -1958,64 +1961,64 @@ flowchart LR
 - `desktopMode()` L24
 - `computerScreen()` L30
 - `smallTouch()` L35
-- `dockAway()` L37 → `desktopMode()`, `smallTouch()`
-- `sidewaysPhone()` L51 → `computerScreen()`, `smallTouch()`, `winLoad()`
-- `landPhone()` L56 → `sidewaysPhone()`, `winLoad()`
-- `setLandStyle()` L57 → `winSave()`, `landSync()`, `desktopMode()`, `winApply()`
-- `landOn()` L65 → `desktopMode()`
-- `wantDesktop()` L67 → `computerScreen()`, `sidewaysPhone()`, `winLoad()`
-- `landSync()` L69 → `landPhone()`, `desktopMode()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
-- `winLoad()` L83
-- `winSave()` L91
-- `sideToggle()` L101 → `winSave()`, `winLoad()`
-- `appsInTabs()` L135 → `winLoad()`
-- `openInFor()` L144 → `winLoad()`, `firefoxApp()`
-- `setOpenIn()` L170 → `winLoad()`, `winSave()`
-- `openInItems()` L176 → `openInFor()`, `setOpenIn()`, `firefoxApp()`
-- `setDesktopMode()` L221 → `computerScreen()`, `sidewaysPhone()`, `winSave()`, `desktopMode()`, `landSync()`, `switchDesktopMode()`
-- `currentMode()` L240 → `desktopMode()`
-- `setMode()` L262 → `modeName()`, `currentMode()`, `setModeNow()`, `modeDip()`
-- `modeItems()` L277 → `computerScreen()`, `currentMode()`, `setMode()`
-- `registerWindow()` L311 → `winFrame()`, `winZoomApply()`
-- `winFrame()` L320 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
-- `zoomFromIcon()` L398 → `homeIcon()`, `sheetToRect()`
-- `zoomToIcon()` L409 → `homeIcon()`, `sheetToRect()`
-- `openWindow()` L422 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
-- `closeWindow()` L458 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
-- `toggleWindow()` L494 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
-- `raiseWindow()` L502 → `desktopMode()`, `winScreenOf()`, `winGenie()`, `winDock()`
-- `winActivateTop()` L526 → `winScreenOf()`, `raiseWindow()`
-- `minimizeWindow()` L549 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
-- `winGenieIcon()` L572 → `winScreenOf()`, `desktopMode()`
-- `winGenie()` L589 → `winGenieStop()`
-- `winTop()` L639 → `desktopMode()`, `landOn()`
-- `winLeft()` L641 → `landOn()`
-- `winArea()` L642 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
-- `winScreenOf()` L654 → `winPlaceScreen()`
-- `winPlaceScreen()` L661 → `winLeft()`, `winTop()`
-- `winModeBox()` L671 → `winArea()`, `winScreenOf()`
-- `winOnScreen()` L682 → `winLeft()`, `winTop()`
-- `winPlace()` L690 → `winArea()`, `winApply()`
-- `winApply()` L706 → `landOn()`, `winArea()`, `winModeBox()`, `winLeft()`, `winTop()`
-- `winRemember()` L739 → `winSave()`
-- `winSnap()` L745 → `winScreenOf()`, `winOnScreen()`, `winApply()`, `winRemember()`
-- `toggleMaximize()` L760 → `desktopMode()`, `landOn()`, `winSnap()`
-- `winPointerDown()` L766 → `desktopMode()`, `landOn()`, `winDragStart()`
-- `winDragStart()` L771 → `raiseWindow()`, `winTop()`, `winScreenOf()`
-- `winPointerMove()` L781 → `winTop()`, `winSnapHint()`, `winApply()`
-- `winPointerUp()` L832 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
-- `winSnapHint()` L852 → `winArea()`, `winTop()`
-- `winKeys()` L866 → `raiseWindow()`, `winTop()`, `winScreenOf()`
-- `winMenu()` L888 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
-- `winZoomable()` L924
-- `winZoomOf()` L925 → `winLoad()`, `winZoomKind()`
-- `winZoomApply()` L927 → `winZoomable()`, `winZoomOf()`
-- `winZoom()` L940 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
-- `winDock()` L1016 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
-- `winDockItem()` L1088 → `openWindow()`, `toggleWindow()`
-- `openAppWindow()` L1115 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
-- `openInFirefox()` L1171 → `appsInTabs()`, `desktopMode()`
-- … and 36 less-connected functions
+- `dockHides()` L40 → `winLoad()`
+- `dockAway()` L41 → `desktopMode()`, `dockHides()`, `smallTouch()`
+- `setDockHide()` L42 → `winSave()`, `desktopMode()`
+- `sidewaysPhone()` L63 → `computerScreen()`, `smallTouch()`, `winLoad()`
+- `landPhone()` L68 → `sidewaysPhone()`, `winLoad()`
+- `setLandStyle()` L69 → `winSave()`, `landSync()`, `desktopMode()`, `winApply()`
+- `landOn()` L77 → `desktopMode()`
+- `wantDesktop()` L79 → `computerScreen()`, `sidewaysPhone()`, `winLoad()`
+- `landSync()` L81 → `landPhone()`, `desktopMode()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
+- `winLoad()` L95
+- `winSave()` L103
+- `openInFor()` L156 → `winLoad()`, `firefoxApp()`
+- `setOpenIn()` L182 → `winLoad()`, `winSave()`
+- `openInItems()` L188 → `openInFor()`, `setOpenIn()`, `firefoxApp()`
+- `setDesktopMode()` L233 → `computerScreen()`, `sidewaysPhone()`, `winSave()`, `desktopMode()`, `landSync()`, `switchDesktopMode()`
+- `currentMode()` L252 → `desktopMode()`
+- `setMode()` L274 → `modeName()`, `currentMode()`, `setModeNow()`, `modeDip()`
+- `modeItems()` L289 → `computerScreen()`, `currentMode()`, `setMode()`
+- `registerWindow()` L323 → `winFrame()`, `winZoomApply()`
+- `winFrame()` L332 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
+- `zoomFromIcon()` L410 → `homeIcon()`, `sheetToRect()`
+- `zoomToIcon()` L421 → `homeIcon()`, `sheetToRect()`
+- `openWindow()` L434 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
+- `closeWindow()` L470 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
+- `toggleWindow()` L506 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
+- `raiseWindow()` L514 → `desktopMode()`, `winScreenOf()`, `winGenie()`, `winDock()`
+- `winActivateTop()` L538 → `winScreenOf()`, `raiseWindow()`
+- `minimizeWindow()` L561 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
+- `winGenieIcon()` L584 → `winScreenOf()`, `desktopMode()`
+- `winGenie()` L601 → `winGenieStop()`
+- `winTop()` L651 → `desktopMode()`, `landOn()`
+- `winLeft()` L653 → `landOn()`
+- `winArea()` L654 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
+- `winScreenOf()` L666 → `winPlaceScreen()`
+- `winPlaceScreen()` L673 → `winLeft()`, `winTop()`
+- `winModeBox()` L683 → `winArea()`, `winScreenOf()`
+- `winOnScreen()` L694 → `winLeft()`, `winTop()`
+- `winPlace()` L702 → `winArea()`, `winApply()`
+- `winApply()` L718 → `landOn()`, `winArea()`, `winModeBox()`, `winLeft()`, `winTop()`
+- `winRemember()` L751 → `winSave()`
+- `winSnap()` L757 → `winScreenOf()`, `winOnScreen()`, `winApply()`, `winRemember()`
+- `toggleMaximize()` L772 → `desktopMode()`, `landOn()`, `winSnap()`
+- `winPointerDown()` L778 → `desktopMode()`, `landOn()`, `winDragStart()`
+- `winDragStart()` L783 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winPointerMove()` L793 → `winTop()`, `winSnapHint()`, `winApply()`
+- `winPointerUp()` L844 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
+- `winSnapHint()` L864 → `winArea()`, `winTop()`
+- `winKeys()` L878 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winMenu()` L900 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
+- `winZoomable()` L936
+- `winZoomOf()` L937 → `winLoad()`, `winZoomKind()`
+- `winZoomApply()` L939 → `winZoomable()`, `winZoomOf()`
+- `winZoom()` L952 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
+- `winDock()` L1028 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
+- `winDockItem()` L1100 → `openWindow()`, `toggleWindow()`
+- `openAppWindow()` L1127 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
+- `openInFirefox()` L1183 → `appsInTabs()`, `desktopMode()`
+- … and 38 less-connected functions
 
 ### `install.sh`
 
