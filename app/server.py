@@ -85,7 +85,7 @@ import musictags
 
 STATIC = Path(__file__).resolve().parent / "static"
 # The release this is (git tag v<it>); shown in Settings.
-ADLEROS_VERSION = "1.0.31"
+ADLEROS_VERSION = "1.0.32"
 # standalone: adlerOS on any Docker host (apps from the registry and the store);
 # homelab: part of a homelab built from its catalog (containers/catalog.tsv).
 MODE = "standalone" if os.environ.get("ADLEROS_MODE") == "standalone" else "homelab"
