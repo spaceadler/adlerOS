@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `2033835` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `0276efc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,12 +15,12 @@ flowchart LR
     n_app_static_app_js["app/static/app.js · 126"]
     n_app_static_luna_js["app/static/luna.js · 116"]
     n_app_static_bigui_js["app/static/bigui.js · 98"]
-    n_app_static_windows_js["app/static/windows.js · 92"]
+    n_app_static_windows_js["app/static/windows.js · 96"]
     n_app_static_files_js["app/static/files.js · 88"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_agent_apps_py["agent/apps.py · 74"]
+    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 61"]
     n_app_static_desk_js["app/static/desk.js · 55"]
@@ -28,17 +28,17 @@ flowchart LR
     n_app_static_tasks_js["app/static/tasks.js · 52"]
     n_app_static_store_js["app/static/store.js · 43"]
     n_app_static_clock_js["app/static/clock.js · 42"]
+    n_app_static_tiling_js["app/static/tiling.js · 42"]
+    n_app_static_menubar_js["app/static/menubar.js · 39"]
     n_app_ical_py["app/ical.py · 38"]
     n_app_static_documents_js["app/static/documents.js · 37"]
-    n_app_static_menubar_js["app/static/menubar.js · 36"]
     n_app_static_tv_js["app/static/tv.js · 34"]
     n_app_static_car_js["app/static/car.js · 34"]
-    n_app_static_tiling_js["app/static/tiling.js · 33"]
     n_app_static_videos_js["app/static/videos.js · 33"]
     n_app_server_py -->|45| n_app_ical_py
 ```
 
-(26 smaller files not drawn.)
+(27 smaller files not drawn.)
 
 ## Hubs
 
@@ -407,61 +407,61 @@ flowchart LR
 - `api()` L90
 - `motionOK()` L101
 - `fadeBackground()` L106 → `motionOK()`, `coverLava()`
-- `coverLava()` L194 → `el()`, `coverPalette()`
-- `viewIn()` L265 → `motionOK()`
-- `ghostOut()` L275 → `motionOK()`
-- `favPress()` L292 → `favBusy()`, `motionOK()`, `favPop()`
-- `favPop()` L305 → `motionOK()`, `el()`
-- `monogram()` L395 → `hue()`, `initials()`
-- `plateFor()` L402 → `el()`, `monogram()`
-- `tile()` L416 → `ownTile()`, `plateFor()`, `el()`, `svg()`, `opensHere()`, `openApp()`, `setStatus()`
-- `layout()` L485 → `geometry()`, `phoneLayout()`, `homeGroups()`, `gridKey()`, `draw()`
-- `homeGroups()` L584 → `ownApps()`, `groupApps()`
-- `draw()` L620 → `el()`, `setPageCount()`, `tile()`, `goToPage()`
-- `setPageCount()` L649 → `el()`, `goToPage()`, `updatePager()`
-- `goToPage()` L666 → `pageGlideStop()`, `updatePager()`
-- `updatePager()` L674
-- `pageShow()` L717
-- `pageGlideStop()` L725
-- `pageGlide()` L732 → `pageGlideStop()`, `pageShow()`, `goToPage()`
-- `onPagesDown()` L780 → `arranging()`, `phoneLayout()`, `pageGlideStop()`, `pageUnrubber()`, `pageShow()`
-- `appById()` L863
-- `phoneLayout()` L915
-- `bounce()` L917
-- `fixedDockItem()` L927 → `el()`, `bounce()`, `toast()`
-- `builtinDockItem()` L942 → `el()`, `bounce()`
-- `pinnedDockItem()` L958 → `builtinDockItem()`, `el()`, `plateFor()`, `bounce()`, `opensHere()`, `openApp()`
-- `buildDock()` L977 → `phoneLayout()`, `dockKeyFor()`, `el()`
-- `setPinned()` L1019 → `toast()`, `api()`, `showLock()`, `buildDock()`
-- `dockDims()` L1041 → `phoneLayout()`
-- `toast()` L1103 → `ghostOut()`
-- `openMenu()` L1118 → `el()`, `closeMenu()`
-- `closeMenu()` L1143 → `ghostOut()`
-- `openApp()` L1162 → `toast()`
-- `menuFor()` L1194 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
-- `menuForItem()` L1207 → `appById()`, `isPinned()`, `setPinned()`, `newWindowItem()`, `openApp()`, `collectionDialog()`, `toast()`
-- `onPressStart()` L1267 → `arranging()`, `menuFor()`, `openMenu()`
-- `onPressMove()` L1280 → `sortable()`, `closeMenu()`, `startArranging()`, `beginDrag()`
-- `arranging()` L1319
-- `clearMerge()` L1364
-- `dropOnDock()` L1376 → `pinFor()`, `setPinned()`, `toast()`
-- `onSortMove()` L1390 → `beginDrag()`, `overDock()`, `edgeTurn()`, `holdOver()`, `mergeZone()`, `clearMerge()`, `moveBefore()`
-- `turnWhileDragging()` L1433 → `goToPage()`, `isOwnPage()`
-- `dropAcrossPages()` L1450 → `collectionOrder()`, `appById()`, `placeApp()`
-- `beginDrag()` L1456 → `closeMenu()`
-- `onSortUp()` L1492 → `clearMerge()`, `dropOnDock()`, `overDock()`, `dropAcrossPages()`, `saveArrangement()`
-- `placeApp()` L1525 → `api()`, `showLock()`, `toast()`, `layout()`, `refresh()`, `appById()`, `goToPage()`
-- `collectionDialog()` L1550 → `el()`, `placeApp()`
-- `saveArrangement()` L1583 → `collectionOrder()`, `api()`, `showLock()`, `toast()`, `buildDock()`, `layout()`, `gridKey()`, `homeGroups()`
-- `closeSearch()` L1658
-- `renderResults()` L1675 → `searchFilesSoon()`, `el()`, `plateFor()`, `svg()`, `computerName()`, `select()`, `runResult()`
-- `runResult()` L1728 → `closeSearch()`, `openApp()`, `webSearch()`, `confirmLogout()`
-- `startKeepAlive()` L1790 → `stopKeepAlive()`, `api()`, `showLock()`
-- `showLock()` L1801 → `markTab()`, `stopKeepAlive()`, `stopRefresh()`, `stopArranging()`, `closeSearch()`, `closeMenu()`
-- `unlock()` L1829 → `api()`, `markTab()`, `showDesktop()`
-- `showDesktop()` L1872 → `refresh()`, `buildDock()`, `startRefresh()`, `startKeepAlive()`
-- `refresh()` L1902 → `api()`, `showLock()`, `layout()`, `setStatus()`, `buildDock()`
-- `startRefresh()` L1932 → `stopRefresh()`, `refresh()`
+- `coverLava()` L195 → `el()`, `coverPalette()`
+- `viewIn()` L266 → `motionOK()`
+- `ghostOut()` L276 → `motionOK()`
+- `favPress()` L293 → `favBusy()`, `motionOK()`, `favPop()`
+- `favPop()` L306 → `motionOK()`, `el()`
+- `monogram()` L396 → `hue()`, `initials()`
+- `plateFor()` L403 → `el()`, `monogram()`
+- `tile()` L417 → `ownTile()`, `plateFor()`, `el()`, `svg()`, `opensHere()`, `openApp()`, `setStatus()`
+- `layout()` L486 → `geometry()`, `phoneLayout()`, `homeGroups()`, `gridKey()`, `draw()`
+- `homeGroups()` L585 → `ownApps()`, `groupApps()`
+- `draw()` L621 → `el()`, `setPageCount()`, `tile()`, `goToPage()`
+- `setPageCount()` L650 → `el()`, `goToPage()`, `updatePager()`
+- `goToPage()` L667 → `pageGlideStop()`, `updatePager()`
+- `updatePager()` L675
+- `pageShow()` L718
+- `pageGlideStop()` L726
+- `pageGlide()` L733 → `pageGlideStop()`, `pageShow()`, `goToPage()`
+- `onPagesDown()` L781 → `arranging()`, `phoneLayout()`, `pageGlideStop()`, `pageUnrubber()`, `pageShow()`
+- `appById()` L864
+- `phoneLayout()` L916
+- `bounce()` L918
+- `fixedDockItem()` L928 → `el()`, `bounce()`, `toast()`
+- `builtinDockItem()` L943 → `el()`, `bounce()`
+- `pinnedDockItem()` L959 → `builtinDockItem()`, `el()`, `plateFor()`, `bounce()`, `opensHere()`, `openApp()`
+- `buildDock()` L978 → `phoneLayout()`, `dockKeyFor()`, `el()`
+- `setPinned()` L1020 → `toast()`, `api()`, `showLock()`, `buildDock()`
+- `dockDims()` L1042 → `phoneLayout()`
+- `toast()` L1110 → `ghostOut()`
+- `openMenu()` L1125 → `el()`, `closeMenu()`
+- `closeMenu()` L1150 → `ghostOut()`
+- `openApp()` L1169 → `toast()`
+- `menuFor()` L1201 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
+- `menuForItem()` L1214 → `appById()`, `isPinned()`, `setPinned()`, `newWindowItem()`, `openApp()`, `collectionDialog()`, `toast()`
+- `onPressStart()` L1274 → `arranging()`, `menuFor()`, `openMenu()`
+- `onPressMove()` L1287 → `sortable()`, `closeMenu()`, `startArranging()`, `beginDrag()`
+- `arranging()` L1326
+- `clearMerge()` L1371
+- `dropOnDock()` L1383 → `pinFor()`, `setPinned()`, `toast()`
+- `onSortMove()` L1397 → `beginDrag()`, `overDock()`, `edgeTurn()`, `holdOver()`, `mergeZone()`, `clearMerge()`, `moveBefore()`
+- `turnWhileDragging()` L1440 → `goToPage()`, `isOwnPage()`
+- `dropAcrossPages()` L1457 → `collectionOrder()`, `appById()`, `placeApp()`
+- `beginDrag()` L1463 → `closeMenu()`
+- `onSortUp()` L1499 → `clearMerge()`, `dropOnDock()`, `overDock()`, `dropAcrossPages()`, `saveArrangement()`
+- `placeApp()` L1532 → `api()`, `showLock()`, `toast()`, `layout()`, `refresh()`, `appById()`, `goToPage()`
+- `collectionDialog()` L1557 → `el()`, `placeApp()`
+- `saveArrangement()` L1590 → `collectionOrder()`, `api()`, `showLock()`, `toast()`, `buildDock()`, `layout()`, `gridKey()`, `homeGroups()`
+- `closeSearch()` L1665
+- `renderResults()` L1682 → `searchFilesSoon()`, `el()`, `plateFor()`, `svg()`, `computerName()`, `select()`, `runResult()`
+- `runResult()` L1735 → `closeSearch()`, `openApp()`, `webSearch()`, `confirmLogout()`
+- `startKeepAlive()` L1797 → `stopKeepAlive()`, `api()`, `showLock()`
+- `showLock()` L1808 → `markTab()`, `stopKeepAlive()`, `stopRefresh()`, `stopArranging()`, `closeSearch()`, `closeMenu()`
+- `unlock()` L1836 → `api()`, `markTab()`, `showDesktop()`
+- `showDesktop()` L1879 → `refresh()`, `buildDock()`, `startRefresh()`, `startKeepAlive()`
+- `refresh()` L1909 → `api()`, `showLock()`, `layout()`, `setStatus()`, `buildDock()`
+- `startRefresh()` L1939 → `stopRefresh()`, `refresh()`
 - … and 66 less-connected functions
 
 ### `app/static/bigui.js`
@@ -1266,42 +1266,45 @@ flowchart LR
 
 ### `app/static/menubar.js`
 
-- `dndOn()` L27
-- `mbButton()` L50
-- `mbBuild()` L58 → `mbButton()`, `mbLogoItems()`, `mbMenu()`, `mbAppItems()`, `mbWindowItems()`, `mbGoItems()`, `mbLyricsBox()`, `mbCloseAll()`, `ccToggle()`, `ncToggle()`, +3
-- `mbTick()` L79
-- `mbUpdate()` L97 → `ncOpen()`
-- `landRail()` L114 → `mbTick()`, `mbUpdate()`, `landMenu()`, `mbLogoItems()`, `ccClose()`, `ncToggle()`, `mbCloseAll()`, `ccToggle()`, `ncClose()`
-- `landMenu()` L134 → `ccClose()`, `ncClose()`
-- `mbLyricsOn()` L148
-- `mbLyricsBox()` L150 → `mbCloseAll()`
-- `mbLyricsLoad()` L157 → `mbLyricsShow()`
-- `mbLyricsShow()` L172 → `mbLyricsOn()`
-- `setMenuLyrics()` L195 → `mbLyricsShow()`
-- `mbMenu()` L203 → `ccClose()`, `ncClose()`
-- `mbCloseAll()` L214 → `ccClose()`, `ncClose()`
-- `mbLogoItems()` L220
-- `mbAppItems()` L233
-- `mbWindowItems()` L247
-- `mbGoItems()` L256
-- `ccOpen()` L266
-- `ccClose()` L267 → `ccOpen()`
-- `ccToggle()` L272 → `ccClose()`, `ccOpen()`, `ncClose()`, `ccRender()`
-- `ccRow()` L289
-- `ccTile()` L295
-- `ccSlider()` L304
-- `ccRender()` L313 → `ccNowPlaying()`, `ccRow()`, `ccClose()`, `ccTile()`, `dndOn()`, `ccSlider()`, `ccSystem()`
-- `ccNowPlaying()` L347 → `ccPodcastPlaying()`, `ccClose()`
-- `ccPodcastPlaying()` L368 → `ccClose()`
-- `ccSystem()` L384 → `ccClose()`
-- `ncOpen()` L398
-- `ncClose()` L399 → `ncOpen()`, `mbUpdate()`
-- `ncToggle()` L408 → `ncClose()`, `ncOpen()`, `ccClose()`, `ncRender()`, `mbUpdate()`
-- `ncClear()` L438 → `ncRender()`
-- `ncCard()` L447 → `ncClear()`, `ncClose()`
-- `ncRender()` L461 → `ncCard()`, `ncWidgets()`
-- `ncWidgets()` L490 → `ncClose()`
-- `mbWidgetsUpdate()` L514 → `ncOpen()`, `ccOpen()`, `ccSystem()`
+- `dndOn()` L30
+- `mbButton()` L53
+- `mbBuild()` L61 → `mbBar()`, `mbTick()`, `mbUpdate()`, `mbLyricsShow()`, `mbScreens()`
+- `mbBar()` L72 → `mbButton()`, `mbLogoItems()`, `mbMenu()`, `mbAppItems()`, `mbWindowItems()`, `mbGoItems()`, `mbLyricsBox()`, `mbCloseAll()`, `ccToggle()`, `ncToggle()`
+- `mbScreens()` L91 → `mbTick()`, `mbUpdate()`, `mbLyricsShow()`, `mbBar()`
+- `mbTick()` L110
+- `mbUpdate()` L127 → `ncOpen()`
+- `landRail()` L143 → `mbTick()`, `mbUpdate()`, `landMenu()`, `mbLogoItems()`, `ccClose()`, `ncToggle()`, `mbCloseAll()`, `ccToggle()`, `ncClose()`
+- `landMenu()` L163 → `ccClose()`, `ncClose()`
+- `mbLyricsOn()` L177
+- `mbLyricsBox()` L179 → `mbCloseAll()`
+- `mbLyricsLoad()` L186 → `mbLyricsShow()`
+- `mbLyricsShow()` L201 → `mbLyricsOn()`
+- `setMenuLyrics()` L226 → `mbLyricsShow()`
+- `mbMenu()` L234 → `ccClose()`, `ncClose()`
+- `mbCloseAll()` L245 → `ccClose()`, `ncClose()`
+- `mbLogoItems()` L251
+- `mbAppItems()` L264
+- `mbWindowItems()` L278
+- `mbGoItems()` L287
+- `mbScreenOf()` L298
+- `ccOpen()` L303
+- `ccClose()` L304 → `ccOpen()`
+- `ccToggle()` L311 → `ccClose()`, `ccOpen()`, `ncClose()`, `mbScreenOf()`, `ccRender()`
+- `ccRow()` L329
+- `ccTile()` L335
+- `ccSlider()` L344
+- `ccRender()` L353 → `ccNowPlaying()`, `ccRow()`, `ccClose()`, `ccTile()`, `dndOn()`, `ccSlider()`, `ccSystem()`
+- `ccNowPlaying()` L387 → `ccPodcastPlaying()`, `ccClose()`
+- `ccPodcastPlaying()` L408 → `ccClose()`
+- `ccSystem()` L424 → `ccClose()`
+- `ncOpen()` L438
+- `ncClose()` L439 → `ncOpen()`, `mbUpdate()`
+- `ncToggle()` L448 → `ncClose()`, `ncOpen()`, `ccClose()`, `mbScreenOf()`, `ncRender()`, `mbUpdate()`
+- `ncClear()` L479 → `ncRender()`
+- `ncCard()` L488 → `ncClear()`, `ncClose()`
+- `ncRender()` L502 → `ncCard()`, `ncWidgets()`
+- `ncWidgets()` L531 → `ncClose()`
+- `mbWidgetsUpdate()` L555 → `ncOpen()`, `ccOpen()`, `ccSystem()`
 
 ### `app/static/music.js`
 
@@ -1484,6 +1487,36 @@ flowchart LR
 - `pcHide()` L1259 → `pcKey()`, `pcPost()`, `pcRender()`
 - `pcMedia()` L1273 → `pcNow()`, `pcAction()`, `pcSkip()`, `pcSeek()`, `pcPosition()`
 - … and 18 less-connected functions
+
+### `app/static/screens.js`
+
+- `screensWanted()` L22
+- `workspacesEach()` L24 → `screenRects()`
+- `screenRects()` L28 → `screensWanted()`, `scrSplit()`, `scrFromApi()`, `scrGuess()`
+- `scrSplit()` L45
+- `scrFromApi()` L61
+- `scrGuess()` L78 → `scrSplit()`
+- `screenAt()` L86 → `screenRects()`
+- `screenOf()` L97 → `screenAt()`, `screenRects()`
+- `screenBeside()` L110 → `screenRects()`
+- `scrFocusOn()` L127
+- `screenFocused()` L128 → `screenRects()`
+- `screenOfPointer()` L132 → `screenAt()`
+- `screensChanged()` L138 → `screenRects()`, `scrGather()`, `scrWallpaper()`, `scrDocks()`
+- `scrGather()` L157 → `screenRects()`
+- `setScreens()` L169 → `screensAsk()`, `screensChanged()`
+- `setWorkspaces()` L179 → `screensChanged()`
+- `screensAsk()` L185
+- `scrWallpaper()` L214 → `scrPaint()`
+- `scrPaint()` L218 → `screenRects()`
+- `scrDocks()` L240 → `screenRects()`, `scrDockCopy()`, `scrDockRefill()`
+- `scrDockCopy()` L263 → `scrNodeAt()`, `scrPath()`
+- `scrDockRefill()` L290
+- `scrDockSync()` L303 → `scrDockRefill()`, `scrPath()`, `scrNodeAt()`
+- `scrPath()` L329
+- `scrNodeAt()` L337
+- `scrDockFor()` L344
+- `scrPin()` L350 → `screenRects()`
 
 ### `app/static/settings.js`
 
@@ -1738,39 +1771,48 @@ flowchart LR
 
 ### `app/static/tiling.js`
 
-- `tilingOn()` L20
-- `windowLayout()` L23
-- `setWindowLayout()` L24 → `windowLayout()`, `winLayout()`
-- `tilesReset()` L32
-- `wsOf()` L39
-- `wsHere()` L40 → `wsOf()`
-- `wsClaim()` L41
-- `wsWindows()` L45 → `wsOf()`
-- `switchWorkspace()` L49 → `wsWindows()`, `wsOf()`, `winLayout()`, `wsOsd()`
-- `moveToWorkspace()` L75 → `switchWorkspace()`
-- `wsBox()` L88 → `tilingOn()`
-- `wsOsd()` L100 → `wsMapAway()`, `wsWindows()`, `wsBox()`
-- `wsMapAway()` L134
-- `tileLeaves()` L142
-- `tilePath()` L143
-- `tileInsert()` L149 → `tileLeaves()`, `tilePath()`, `tileArea()`
-- `tileRemove()` L164 → `tilePath()`
-- `tileArea()` L174
-- `tileLay()` L179
-- `tiledHere()` L197 → `tilingOn()`, `wsOf()`
-- `tileBox()` L204 → `tiledHere()`
-- `winLayout()` L208 → `tileLeaves()`, `tileRemove()`, `tileInsert()`, `tileArea()`, `tileLay()`
-- `tileDrop()` L224 → `tileLeaves()`, `tileSwap()`
-- `tileSwap()` L232 → `tilePath()`
-- `toggleFloating()` L242 → `tilingOn()`, `centerWindow()`, `winLayout()`
-- `centerWindow()` L253 → `tileBox()`
-- `resizeActive()` L266 → `tileBox()`, `tilePath()`, `winLayout()`
-- `windowToward()` L295 → `wsHere()`
-- `focusToward()` L313 → `windowToward()`, `wsHere()`
-- `moveToward()` L321 → `tileBox()`, `windowToward()`, `tileSwap()`, `winLayout()`
-- `powerMenu()` L343
-- `closeActive()` L358
-- `openOrNew()` L367
+- `tilingOn()` L27
+- `windowLayout()` L30
+- `setWindowLayout()` L31 → `windowLayout()`, `winLayout()`
+- `tilesReset()` L40
+- `wsShown()` L48
+- `wsCurrent()` L50 → `wsShown()`
+- `wsPrevious()` L51
+- `wsOf()` L52 → `wsShown()`
+- `wsHere()` L53 → `wsOf()`, `wsShown()`
+- `wsClaim()` L56 → `wsShown()`
+- `wsFollow()` L62 → `wsShown()`
+- `wsRefresh()` L68 → `wsHere()`
+- `wsRegroup()` L74
+- `wsWindows()` L84 → `wsOf()`
+- `switchWorkspace()` L90 → `wsWindows()`, `wsHere()`, `winLayout()`, `wsOsd()`, `wsShown()`
+- `moveToWorkspace()` L126 → `wsOf()`, `switchWorkspace()`
+- `wsBox()` L139 → `tilingOn()`
+- `wsOsd()` L149 → `wsMapAway()`, `wsShown()`, `wsWindows()`, `wsBox()`
+- `wsMapAway()` L186
+- `tileLeaves()` L194
+- `tilePath()` L195
+- `tileInsert()` L201 → `tileLeaves()`, `tilePath()`
+- `tileRemove()` L216 → `tilePath()`
+- `tileArea()` L226
+- `tileScreen()` L232
+- `tileKey()` L233 → `tileScreen()`, `wsOf()`
+- `tileMoveTo()` L235 → `wsShown()`
+- `tileLay()` L241
+- `tiledHere()` L259 → `tileScreen()`, `tilingOn()`, `wsOf()`, `wsShown()`
+- `tileBox()` L266 → `tiledHere()`
+- `winLayout()` L270 → `wsShown()`, `tileArea()`, `tiledHere()`, `tileScreen()`, `tileLeaves()`, `tileRemove()`, `tileInsert()`, `tileLay()`
+- `tileDrop()` L292 → `tileBox()`, `tileSwap()`, `tileMoveTo()`, `tileScreen()`
+- `tileSwap()` L303 → `tilePath()`, `tileKey()`
+- `toggleFloating()` L316 → `tilingOn()`, `centerWindow()`, `winLayout()`
+- `centerWindow()` L329 → `tileBox()`
+- `resizeActive()` L342 → `tileBox()`, `tileKey()`, `tilePath()`, `winLayout()`
+- `windowToward()` L371 → `wsHere()`
+- `focusToward()` L389 → `windowToward()`, `wsHere()`
+- `moveToward()` L400 → `tileBox()`, `windowToward()`, `tileSwap()`, `tileScreen()`, `tileMoveTo()`, `winLayout()`, `wsFollow()`
+- `powerMenu()` L434
+- `closeActive()` L449
+- `openOrNew()` L458
 
 ### `app/static/tv.js`
 
@@ -1913,67 +1955,67 @@ flowchart LR
 
 ### `app/static/windows.js`
 
-- `desktopMode()` L22
-- `computerScreen()` L28
-- `smallTouch()` L33
-- `dockAway()` L35 → `desktopMode()`, `smallTouch()`
-- `sidewaysPhone()` L49 → `computerScreen()`, `smallTouch()`, `winLoad()`
-- `landPhone()` L54 → `sidewaysPhone()`, `winLoad()`
-- `setLandStyle()` L55 → `winSave()`, `landSync()`, `desktopMode()`, `winApply()`
-- `landOn()` L63 → `desktopMode()`
-- `wantDesktop()` L65 → `computerScreen()`, `sidewaysPhone()`, `winLoad()`
-- `landSync()` L67 → `landPhone()`, `desktopMode()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
-- `winLoad()` L81
-- `winSave()` L89
-- `sideToggle()` L99 → `winSave()`, `winLoad()`
-- `appsInTabs()` L133 → `winLoad()`
-- `firefoxApp()` L141
-- `openInFor()` L142 → `winLoad()`, `firefoxApp()`
-- `setOpenIn()` L168 → `winLoad()`, `winSave()`
-- `openInItems()` L174 → `openInFor()`, `setOpenIn()`, `firefoxApp()`
-- `setLiquid()` L191 → `liquidFilter()`, `winSave()`
-- `setDesktopMode()` L219 → `computerScreen()`, `sidewaysPhone()`, `winSave()`, `desktopMode()`, `landSync()`, `switchDesktopMode()`
-- `currentMode()` L238 → `desktopMode()`
-- `setMode()` L260 → `modeName()`, `currentMode()`, `setModeNow()`, `modeDip()`
-- `setModeNow()` L265 → `setDesktopMode()`
-- `modeItems()` L275 → `computerScreen()`, `currentMode()`, `setMode()`
-- `switchDesktopMode()` L279
-- `registerWindow()` L308 → `winFrame()`, `winZoomApply()`
-- `winFrame()` L316 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
-- `isActive()` L371 → `desktopMode()`
-- `zoomFromIcon()` L394 → `homeIcon()`, `sheetToRect()`
-- `zoomToIcon()` L405 → `homeIcon()`, `sheetToRect()`
-- `openWindow()` L418 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
-- `closeWindow()` L454 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
-- `toggleWindow()` L490 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
-- `raiseWindow()` L498 → `desktopMode()`, `winGenie()`, `winDock()`
-- `winActivateTop()` L521 → `raiseWindow()`
-- `minimizeWindow()` L541 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
-- `winGenie()` L581 → `winGenieStop()`
-- `winTop()` L630 → `desktopMode()`, `landOn()`
-- `winLeft()` L632 → `landOn()`
-- `winArea()` L633 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
-- `winPlace()` L640 → `winArea()`, `winApply()`
-- `winApply()` L656 → `winArea()`, `landOn()`, `winLeft()`, `winTop()`
-- `winRemember()` L689 → `winSave()`
-- `winSnap()` L695 → `winApply()`, `winRemember()`
-- `toggleMaximize()` L703 → `desktopMode()`, `landOn()`, `winSnap()`
-- `winPointerDown()` L709 → `desktopMode()`, `landOn()`, `winDragStart()`
-- `winDragStart()` L714 → `raiseWindow()`, `winTop()`
-- `winPointerMove()` L724 → `winTop()`, `winSnapHint()`, `winApply()`
-- `winPointerUp()` L772 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
-- `winSnapHint()` L789 → `winArea()`, `winTop()`
-- `winKeys()` L803 → `raiseWindow()`, `winTop()`
-- `winMenu()` L824 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
-- `winZoomable()` L860
-- `winZoomOf()` L861 → `winLoad()`, `winZoomKind()`
-- `winZoomApply()` L863 → `winZoomable()`, `winZoomOf()`
-- `winZoom()` L876 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
-- `winDock()` L952 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
-- `winDockItem()` L1024 → `openWindow()`, `toggleWindow()`
-- `openAppWindow()` L1051 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
-- `openInFirefox()` L1107 → `appsInTabs()`, `desktopMode()`
-- … and 32 less-connected functions
+- `desktopMode()` L24
+- `computerScreen()` L30
+- `smallTouch()` L35
+- `dockAway()` L37 → `desktopMode()`, `smallTouch()`
+- `sidewaysPhone()` L51 → `computerScreen()`, `smallTouch()`, `winLoad()`
+- `landPhone()` L56 → `sidewaysPhone()`, `winLoad()`
+- `setLandStyle()` L57 → `winSave()`, `landSync()`, `desktopMode()`, `winApply()`
+- `landOn()` L65 → `desktopMode()`
+- `wantDesktop()` L67 → `computerScreen()`, `sidewaysPhone()`, `winLoad()`
+- `landSync()` L69 → `landPhone()`, `desktopMode()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
+- `winLoad()` L83
+- `winSave()` L91
+- `sideToggle()` L101 → `winSave()`, `winLoad()`
+- `appsInTabs()` L135 → `winLoad()`
+- `openInFor()` L144 → `winLoad()`, `firefoxApp()`
+- `setOpenIn()` L170 → `winLoad()`, `winSave()`
+- `openInItems()` L176 → `openInFor()`, `setOpenIn()`, `firefoxApp()`
+- `setDesktopMode()` L221 → `computerScreen()`, `sidewaysPhone()`, `winSave()`, `desktopMode()`, `landSync()`, `switchDesktopMode()`
+- `currentMode()` L240 → `desktopMode()`
+- `setMode()` L262 → `modeName()`, `currentMode()`, `setModeNow()`, `modeDip()`
+- `modeItems()` L277 → `computerScreen()`, `currentMode()`, `setMode()`
+- `registerWindow()` L311 → `winFrame()`, `winZoomApply()`
+- `winFrame()` L320 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
+- `zoomFromIcon()` L398 → `homeIcon()`, `sheetToRect()`
+- `zoomToIcon()` L409 → `homeIcon()`, `sheetToRect()`
+- `openWindow()` L422 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
+- `closeWindow()` L458 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
+- `toggleWindow()` L494 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
+- `raiseWindow()` L502 → `desktopMode()`, `winScreenOf()`, `winGenie()`, `winDock()`
+- `winActivateTop()` L526 → `winScreenOf()`, `raiseWindow()`
+- `minimizeWindow()` L549 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
+- `winGenieIcon()` L572 → `winScreenOf()`, `desktopMode()`
+- `winGenie()` L589 → `winGenieStop()`
+- `winTop()` L639 → `desktopMode()`, `landOn()`
+- `winLeft()` L641 → `landOn()`
+- `winArea()` L642 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
+- `winScreenOf()` L654 → `winPlaceScreen()`
+- `winPlaceScreen()` L661 → `winLeft()`, `winTop()`
+- `winModeBox()` L671 → `winArea()`, `winScreenOf()`
+- `winOnScreen()` L682 → `winLeft()`, `winTop()`
+- `winPlace()` L690 → `winArea()`, `winApply()`
+- `winApply()` L706 → `landOn()`, `winArea()`, `winModeBox()`, `winLeft()`, `winTop()`
+- `winRemember()` L739 → `winSave()`
+- `winSnap()` L745 → `winScreenOf()`, `winOnScreen()`, `winApply()`, `winRemember()`
+- `toggleMaximize()` L760 → `desktopMode()`, `landOn()`, `winSnap()`
+- `winPointerDown()` L766 → `desktopMode()`, `landOn()`, `winDragStart()`
+- `winDragStart()` L771 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winPointerMove()` L781 → `winTop()`, `winSnapHint()`, `winApply()`
+- `winPointerUp()` L832 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
+- `winSnapHint()` L852 → `winArea()`, `winTop()`
+- `winKeys()` L866 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winMenu()` L888 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
+- `winZoomable()` L924
+- `winZoomOf()` L925 → `winLoad()`, `winZoomKind()`
+- `winZoomApply()` L927 → `winZoomable()`, `winZoomOf()`
+- `winZoom()` L940 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
+- `winDock()` L1016 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
+- `winDockItem()` L1088 → `openWindow()`, `toggleWindow()`
+- `openAppWindow()` L1115 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
+- `openInFirefox()` L1171 → `appsInTabs()`, `desktopMode()`
+- … and 36 less-connected functions
 
 ### `install.sh`
 
