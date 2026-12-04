@@ -1,7 +1,7 @@
 // Car mode: adlerOS on a phone in the car (turned sideways, on a mount).
 // Only big things you can hit without looking twice: what's playing (Music
-// or Podcasts) with large controls, and big tiles, two to a row, scrolled
-// up and down: Navigate and Music, Podcasts and Phone, Calendar and Photos,
+// or Podcasts) with large controls, and the apps' own icons, big, two to a
+// row, scrolled up and down: Navigate and Music, Podcasts and Phone, Calendar and Photos,
 // Videos (a film for the passengers) and Live TV (the same), and the way
 // out, back to the mode you came from. Phone calls your favorites, recents
 // and contacts, or a number on its keypad (bigui.js, CarPlay's way). Navigate hands the drive to the phone's Google Maps (it has
@@ -21,14 +21,7 @@ const CAR_PLACES_KEY = "adleros.carPlaces"; // the server's, for offline
 const car = { built: false, timer: null, shown: "", places: null, seeking: null, lyrics: null, event: null, eventAt: 0, morph: null };
 
 const CAR_ICONS = {
-  nav: ["M3 11l18-8-8 18-2-8z"],
-  calendar: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
-  phone: ["M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"],
   music: ["M9 18V5l12-2v13", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
-  pods: ["M12 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M8.5 15a5 5 0 1 1 7 0", "M6 18a8.5 8.5 0 1 1 12 0", "M12 13v8"],
-  photos: ["M4 5h16v14H4z", "M4 16l5-5 4 4 2-2 5 5", "M15.5 9.5a1.5 1.5 0 1 0 0-.01"],
-  videos: ["M3 6h13v12H3z", "M16 10l5-3v10l-5-3"],
-  livetv: ["M3 8h18v12H3z", "M8 3l4 5 4-5"],
   exit: ["M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4", "M10 17l-5-5 5-5", "M5 12h12"],
   play: ["M7 4l13 8-13 8z"], pause: ["M7 4h3v16H7z", "M14 4h3v16h-3z"],
   next: ["M5 4l10 8-10 8z", "M19 5v14"], prev: ["M19 20 9 12l10-8z", "M5 19V5"],
@@ -73,8 +66,11 @@ function carLeave() {
 function carBuild() {
   if (car.built) return;
   car.built = true;
+  // An app, as CarPlay has it: its own icon (the dock's, /api/dock-icon), its
+  // name under it. The way out isn't an app: a bar with its sign.
   const tile = (cls, icon, label, run) => {
-    const b = el("button", { type: "button", class: `car-tile ${cls}` }, svg(icon), el("span", {}, label));
+    const b = el("button", { type: "button", class: `car-tile ${cls}` },
+      ...(cls === "exit" ? [svg(icon)] : [el("img", { class: "car-tile-icon", src: `/api/dock-icon/${icon}`, alt: "", draggable: "false" })]), el("span", {}, label));
     b.addEventListener("click", run);
     return b;
   };
@@ -93,14 +89,14 @@ function carBuild() {
       el("div", { class: "car-ctls" }, control("car-prev", CAR_ICONS.prev, "Back"), control("car-play", CAR_ICONS.play, "Play"), control("car-next", CAR_ICONS.next, "Next")),
       el("button", { type: "button", class: "car-expand", id: "car-expand", "aria-label": "Full screen" }, svg(CAR_ICONS.expand))),
     el("div", { class: "car-tiles", id: "car-tiles" }, el("div", { class: "car-track", id: "car-track" },
-      tile("nav", CAR_ICONS.nav, "Navigate", () => carNavigate()),
-      tile("music", CAR_ICONS.music, "Music", () => bigOpen("music", "car")),
-      tile("pods", CAR_ICONS.pods, "Podcasts", () => bigOpen("podcasts", "car")),
-      tile("phone", CAR_ICONS.phone, "Phone", () => bigOpen("phone", "car")),
-      tile("calendar", CAR_ICONS.calendar, "Calendar", () => bigOpen("calendar", "car")),
-      tile("photos", CAR_ICONS.photos, "Photos", () => bigOpen("photos", "car")),
-      tile("videos", CAR_ICONS.videos, "Videos", () => bigOpen("videos", "car")),
-      tile("livetv", CAR_ICONS.livetv, "Live TV", () => bigOpen("livetv", "car")),
+      tile("nav", "navigate", "Navigate", () => carNavigate()),
+      tile("music", "music", "Music", () => bigOpen("music", "car")),
+      tile("pods", "podcasts", "Podcasts", () => bigOpen("podcasts", "car")),
+      tile("phone", "phone", "Phone", () => bigOpen("phone", "car")),
+      tile("calendar", "calendar", "Calendar", () => bigOpen("calendar", "car")),
+      tile("photos", "gallery", "Photos", () => bigOpen("photos", "car")),
+      tile("videos", "videos", "Videos", () => bigOpen("videos", "car")),
+      tile("livetv", "iptv", "Live TV", () => bigOpen("livetv", "car")),
       tile("exit", CAR_ICONS.exit, "Leave car mode", () => carLeave()))),
     el("div", { class: "car-dots", id: "car-dots", "aria-hidden": "true" }));
   $("desktop").after(node);

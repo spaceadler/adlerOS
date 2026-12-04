@@ -4842,20 +4842,16 @@ body.car #desktop, body.car #dock, body.car .dock-edge { display: none !importan
 .car-dots > span { width: 5px; height: 5px; border-radius: 50%; background: rgb(255 255 255 / 0.35); transition: background 0.2s, height 0.2s; }
 .car-dots > span.on { height: 14px; border-radius: 3px; background: #fff; }
 .car-dots:has(> span:only-child) { display: none; }
-.car-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 0; padding: 16px; border: 0; border-radius: 24px; color: #fff; font: inherit;
-  font-size: clamp(17px, 3.2vh, 24px); font-weight: 700; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.car-tile svg { width: clamp(30px, 8vh, 48px); height: clamp(30px, 8vh, 48px); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.car-tile:active { transform: scale(0.97); }
-.car-tile.nav { background: linear-gradient(135deg, #34c759, #1f8f3e); }
-.car-tile.calendar { background: linear-gradient(135deg, #0a84ff, #0058c4); }
-.car-tile.music { background: linear-gradient(135deg, #ff4f6d, #c41e3a); }
-.car-tile.pods { background: linear-gradient(135deg, #b46cff, #7a3fd1); }
-.car-tile.photos { background: linear-gradient(135deg, #ff9f0a, #d0650a); }
-.car-tile.videos { background: linear-gradient(135deg, #5e5ce6, #3532b0); }
-.car-tile.livetv { background: linear-gradient(135deg, #30b0c7, #1b7a8c); }
-.car-tile.phone { background: linear-gradient(135deg, #5ee87a, #16a34a); }
-.car-tile.exit { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 14px;
+/* An app: its icon, big, and its name under it, as CarPlay has them. */
+.car-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 4px; border: 0; border-radius: 24px; background: none; color: #fff; font: inherit;
+  font-size: clamp(15px, 2.6vh, 20px); font-weight: 600; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.car-tile-icon { flex: none; width: clamp(32px, calc(var(--car-row, 140px) - 50px), 112px); aspect-ratio: 1; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); pointer-events: none; }
+.car-tile > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.car-tile:active { transform: scale(0.95); }
+.car-tile:active .car-tile-icon { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)) brightness(0.8); }
+.car-tile.exit { grid-column: 1 / -1; flex-direction: row; gap: 14px; padding: 16px; font-size: clamp(17px, 3.2vh, 24px); font-weight: 700;
   background: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(12 14 18 / 0.34)); box-shadow: var(--shine), 0 10px 24px rgb(0 0 0 / 0.25); }
+.car-tile.exit svg { width: clamp(30px, 8vh, 48px); height: clamp(30px, 8vh, 48px); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* A row of its own, or the other half of the last one when it's half empty. */
 .car-track > .car-tile.exit:nth-child(even) { grid-column: auto; }
 @media (orientation: portrait) {
