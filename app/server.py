@@ -3216,8 +3216,8 @@ def music_played(sid):
 
 
 def music_played_list(kind, key):
-    """An album or a playlist started: first in Recently Played, on every
-    device (Music's Home, the TV, the car)."""
+    """An album, a playlist or a station started: first in Recently Played,
+    on every device (Music's Home, the TV, the car)."""
     with _plays_lock:
         data = music_plays()
         lists = [x for x in data.get("lists", []) if isinstance(x, dict) and (x.get("kind"), x.get("key")) != (kind, key)]
@@ -8728,8 +8728,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
         if what == "played-list":
             kind, key = body.get("kind"), body.get("key")
-            if kind not in ("album", "playlist") or not isinstance(key, str) or not 0 < len(key) <= 1000:
-                return self.send_json(400, {"error": "an album or a playlist, by its key"})
+            if kind not in ("album", "playlist", "station") or not isinstance(key, str) or not 0 < len(key) <= 1000 \
+                    or (kind == "station" and not re.fullmatch(r"[0-9a-f]{1,32}", key)):
+                return self.send_json(400, {"error": "an album, a playlist or a station, by its key"})
             music_played_list(kind, key)
             return self.send_json(200, {"ok": True})
         if what == "favorite":

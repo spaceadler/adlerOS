@@ -645,8 +645,8 @@ reads every song's tags (a few thousand take half a minute or so); after
 that only what changed, so it opens straight away.
 
 - **Home**: what you've played lately, stations for you, what you added
-  lately, your playlists. **Recently played** is the albums and playlists
-  you started, newest first, then the albums of other songs you played;
+  lately, your playlists. **Recently played** is the albums, playlists and
+  stations you started, newest first, then the albums of other songs you played;
   it's the same on every device, and on the TV and in the car. **Songs** (sort by title, artist, album, recently
   added, most played or length), **Albums**, **Artists** (their songs, their
   albums, and the albums they're on), **Favorites**, **Most played** (the
@@ -677,7 +677,9 @@ that only what changed, so it opens straight away.
   dragging along it, not counted as a play. What's on now (most stations
   say) shows on the bar and the lock screen; next and previous go from one
   station to the next. Right-click one to rename or remove it. An HLS
-  stream (.m3u8 of segments) plays where the browser can (Safari).
+  stream (.m3u8 of segments) plays where the browser can (Safari). On the
+  TV and in the car, Music's **Radio** tab has your stations and the
+  library's; adding one is done here.
 - The library's own stations: one from a song, an artist, an album, a
   playlist or a genre plays songs like it: the ones your playlists put
   together with it (Spotify's mixes, from spotdl, say a lot), the same

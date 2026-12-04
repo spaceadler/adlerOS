@@ -973,8 +973,9 @@ function musicPickList(ids) {
 // ---------------------------------------------------- home, radio, search
 
 // Recently played, the same on every device and in every mode (Music's
-// Home, the TV, the car): the albums and playlists you started, newest
-// first (kept on the server), then the albums of the other songs you played.
+// Home, the TV, the car): the albums, playlists and stations you started,
+// newest first (kept on the server), then the albums of the other songs
+// you played.
 function musicRecent(limit) {
   const out = [], seen = new Set();
   const add = (kind, item, key) => { if (item && !seen.has(`${kind}|${key}`)) { seen.add(`${kind}|${key}`); out.push({ kind, item }); } };
@@ -982,6 +983,7 @@ function musicRecent(limit) {
     if (out.length >= limit) break;
     if (r.kind === "album") add("album", music.albums.get(r.key), r.key);
     else if (r.kind === "playlist") add("playlist", music.playlists.find((p) => p.id === r.key), r.key);
+    else if (r.kind === "station") add("station", music.stations.find((x) => x.id === r.key), r.key);
   }
   for (const id of music.plays.recent) {
     if (out.length >= limit) break;
@@ -1024,7 +1026,7 @@ function musicHomeView() {
   return el("div", { class: "mu-page" }, musicHead(hello, `${muCount(music.all.length, "song")} in your library`,
     musicButton("Shuffle all", "shuffle", () => musicRadio({ kind: "all", label: "Your library" }), "primary")),
   musicNavidromeNote(),
-  musicShelf("Recently played", musicRecent(18).map((r) => (r.kind === "album" ? musicAlbumCard(r.item) : musicListCard(r.item)))),
+  musicShelf("Recently played", musicRecent(18).map((r) => (r.kind === "album" ? musicAlbumCard(r.item) : r.kind === "station" ? musicNetCard(r.item) : musicListCard(r.item)))),
   musicShelf("Your stations", music.stations.map(musicNetCard), () => musicShow({ kind: "radio" })),
   musicShelf("Stations for you", stations.map(musicStationCard), () => musicShow({ kind: "radio" })),
   musicShelf("Recently added", added.map(musicAlbumCard), () => { music.sort.albums = "added"; musicShow({ kind: "albums" }); }),
@@ -1254,8 +1256,11 @@ function musicStart(play = true, at = 0) {
   music.retries = 0;
   if (play) {
     audio.play().catch(() => {}); // the browser may want a click first
-    // Now playing (to Navidrome, if it's set up).
-    if (!muIsStation(id)) api("/api/music/playing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {});
+    // A station: first in Recently Played, everywhere (however it was
+    // started: its card, next and previous, the car). Songs: now playing
+    // (to Navidrome, if it's set up).
+    if (muIsStation(id)) musicSendList({ kind: "station", key: muSong(id).station });
+    else api("/api/music/playing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {});
   }
   musicStationWatch();
   musicNowPlaying();
