@@ -148,6 +148,34 @@
       }
     },
     {
+      "id": "screens",
+      "category": "device",
+      "device": "computer",
+      "icon": "monitor",
+      "title": "Screens",
+      "description": "In desktop mode, with this browser's window stretched over two or three monitors: each is a screen of its own, with its menu bar, dock and wallpaper, and maximize, the halves and tiling on it. Find them: from the browser (Chrome and Edge ask you first, over HTTPS), else guessed from the window's size. Or say how many. Just this computer.",
+      "keywords": "screens monitors displays multiple two dual second extend span multi-monitor",
+      "control": {
+        "type": "device-choice",
+        "key": "adleros.screens",
+        "options": [["auto", "Find them"], ["1", "One"], ["2", "Two, side by side"], ["3", "Three, side by side"], ["2v", "Two, one above the other"]]
+      }
+    },
+    {
+      "id": "workspaces",
+      "category": "device",
+      "device": "computer",
+      "icon": "windows",
+      "title": "Workspaces",
+      "description": "With several screens: Alt+1 to Alt+0 switch them all together, or each screen has its own ten, and they switch the screen you're working on (where you last clicked, or the window in front). Just this computer.",
+      "keywords": "workspaces virtual desktops screens monitors together each own hyprland",
+      "control": {
+        "type": "device-choice",
+        "key": "adleros.workspaces",
+        "options": [["together", "All together"], ["each", "Each screen its own"]]
+      }
+    },
+    {
       "id": "land-style",
       "category": "device",
       "icon": "monitor",

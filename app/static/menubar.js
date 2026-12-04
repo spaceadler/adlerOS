@@ -9,7 +9,8 @@
 // the machine's load. Notification Center slides in from the right when you
 // click the clock (or Alt+N): adlerOS's notifications, one kind's stacked
 // (click the stack to open it, Show less to fold it), and your widgets under
-// them.
+// them. With several screens (screens.js) each has its bar, and Control
+// Center and Notification Center open on the screen you clicked.
 // Uses $, el, svg, api, wm, tiles, desktopMode, setDesktopMode, openMenu,
 // closeMenu, winMenu, minimizeWindow, toggleMaximize, winSnap, centerWindow,
 // toggleFloating, tilingOn, windowLayout, setWindowLayout, switchWorkspace,
@@ -18,7 +19,9 @@
 // setAdmin, loadSettings, notes, loadNotes, openTarget, NOTE_ICONS, ago,
 // widgets, widgetDef, widgetNode, editWidgets, music, muCurrent, muSong,
 // muArtists, muIsStation, musicArt, musicParseLyrics, musicToggle,
-// musicNext, musicPrev, musicSaveSoon, toggleMusic, isOpen, winLoad, winSave.
+// musicNext, musicPrev, musicSaveSoon, toggleMusic, isOpen, winLoad, winSave,
+// wsCurrent, wsPrevious, landOn, and screens.js's screenRects, screenAt,
+// screenFocused, scrPin.
 "use strict";
 
 const DND_KEY = "adleros.dnd";
@@ -57,21 +60,49 @@ function mbButton(cls, label, content, run) {
 
 function mbBuild() {
   if ($("menubar")) return;
-  const bar = el("nav", { id: "menubar", class: "menubar", "aria-label": "Menu bar" },
-    el("div", { class: "mb-left" },
-      mbButton("mb-logo", "adlerOS", [el("img", { src: "/static/mark.png", alt: "" })], (b) => mbMenu(b, mbLogoItems())),
-      mbButton("mb-app", "The window in front", [el("span", { id: "mb-app-name" }, "adlerOS")], (b) => mbMenu(b, mbAppItems())),
-      mbButton("mb-text", "Window", ["Window"], (b) => mbMenu(b, mbWindowItems())),
-      mbButton("mb-text", "Go", ["Go"], (b) => mbMenu(b, mbGoItems()))),
-    mbLyricsBox(),
-    el("div", { class: "mb-right" },
-      mbButton("mb-icon", "Search (Alt+Space)", [svg(MB_ICONS.search)], () => { mbCloseAll(); toggleSearch(); }),
-      mbButton("mb-icon mb-cc-button", "Control Center", [svg(MB_ICONS.control)], () => ccToggle()),
-      mbButton("mb-clock", "Notification Center (Alt+N)", [el("span", { id: "mb-clock" }), el("span", { class: "mb-dot", id: "mb-dot", hidden: "" })], () => ncToggle())));
-  for (const b of bar.querySelectorAll(".mb-left .mb-item")) b.dataset.menu = "1";
-  document.body.append(bar);
+  document.body.append(mbBar(true));
   mbTick();
   mb.clock = setInterval(mbTick, 15000);
+  mbUpdate();
+  mbLyricsShow();
+  if (typeof screensChanged === "function") mbScreens();
+}
+
+// A bar: the first (main) has the ids; one on another screen is the same.
+function mbBar(main) {
+  const id = (name) => (main ? { id: name } : {});
+  const bar = el("nav", { ...id("menubar"), class: "menubar", "aria-label": "Menu bar" },
+    el("div", { class: "mb-left" },
+      mbButton("mb-logo", "adlerOS", [el("img", { src: "/static/mark.png", alt: "" })], (b) => mbMenu(b, mbLogoItems())),
+      mbButton("mb-app", "The window in front", [el("span", { ...id("mb-app-name"), class: "mb-app-name" }, "adlerOS")], (b) => mbMenu(b, mbAppItems())),
+      mbButton("mb-text", "Window", ["Window"], (b) => mbMenu(b, mbWindowItems())),
+      mbButton("mb-text", "Go", ["Go"], (b) => mbMenu(b, mbGoItems()))),
+    mbLyricsBox(main),
+    el("div", { class: "mb-right" },
+      mbButton("mb-icon", "Search (Alt+Space)", [svg(MB_ICONS.search)], () => { mbCloseAll(); toggleSearch(); }),
+      mbButton("mb-icon mb-cc-button", "Control Center", [svg(MB_ICONS.control)], (b) => ccToggle(b)),
+      mbButton("mb-clock", "Notification Center (Alt+N)", [el("span", { ...id("mb-clock"), class: "mb-time" }), el("span", { class: "mb-dot", ...id("mb-dot"), hidden: "" })],
+        (b) => ncToggle(b))));
+  for (const b of bar.querySelectorAll(".mb-left .mb-item")) b.dataset.menu = "1";
+  return bar;
+}
+
+// A bar on each screen (screens.js), across the top of it.
+function mbScreens() {
+  if (!$("menubar")) return;
+  const list = screenRects();
+  const bars = [...document.querySelectorAll(".menubar")];
+  while (bars.length > list.length) bars.pop().remove();
+  while (bars.length < list.length) {
+    const bar = mbBar(false);
+    bars.at(-1).after(bar);
+    bars.push(bar);
+  }
+  bars.forEach((bar, i) => {
+    const s = list.length > 1 ? list[i] : null;
+    Object.assign(bar.style, s ? { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, right: "auto" } : { left: "", top: "", width: "", right: "" });
+  });
+  mbTick();
   mbUpdate();
   mbLyricsShow();
 }
@@ -80,8 +111,7 @@ function mbTick() {
   const now = new Date();
   const day = now.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const clock = $("mb-clock");
-  if (clock) clock.textContent = `${day}  ${time}`;
+  for (const clock of document.querySelectorAll(".mb-time")) clock.textContent = `${day}  ${time}`;
   // The rail's (a phone on its side): the time, and under it AM or PM if the clock has one.
   const land = $("land-clock");
   if (land) {
@@ -95,12 +125,11 @@ function mbTick() {
 // The name of the window in front (or adlerOS, on the desktop), and the
 // dot by the clock for notifications you haven't seen.
 function mbUpdate() {
-  const name = $("mb-app-name");
-  if (!name) return;
+  if (!$("mb-app-name")) return;
   const w = wm.active && wm.windows.get(wm.active);
-  name.textContent = w?.title || "adlerOS";
+  for (const name of document.querySelectorAll(".mb-app-name")) name.textContent = w?.title || "adlerOS";
   const unread = notes.items.some((n) => !n.read);
-  $("mb-dot").hidden = !unread || ncOpen();
+  for (const dot of document.querySelectorAll(".menubar .mb-dot")) dot.hidden = !unread || ncOpen();
   if ($("land-dot")) $("land-dot").hidden = !unread || ncOpen();
 }
 
@@ -147,8 +176,8 @@ function landMenu(button, items) {
 // Clicking it opens Music. Each device chooses (on unless turned off).
 function mbLyricsOn() { return winLoad(MB_LYRICS_KEY, true) !== false; }
 
-function mbLyricsBox() {
-  const box = el("button", { type: "button", class: "mb-lyrics", id: "mb-lyrics", "aria-label": "Lyrics: open Music", hidden: "" }, el("span"));
+function mbLyricsBox(main = true) {
+  const box = el("button", { type: "button", class: "mb-lyrics", ...(main ? { id: "mb-lyrics" } : {}), "aria-label": "Lyrics: open Music", hidden: "" }, el("span"));
   box.addEventListener("click", () => { mbCloseAll(); toggleMusic(); });
   return box;
 }
@@ -170,8 +199,8 @@ async function mbLyricsLoad(id) {
 
 // The line sung now, or nothing; called as the song plays (music.audio's events).
 function mbLyricsShow() {
-  const box = $("mb-lyrics");
-  if (!box) return;
+  const boxes = document.querySelectorAll(".mb-lyrics"); // a bar's on each screen
+  if (!boxes.length) return;
   const id = muCurrent();
   const playing = mbLyricsOn() && id && !muIsStation(id) && !music.audio.paused;
   if (playing && mb.lyrics?.id !== id) mbLyricsLoad(id);
@@ -183,12 +212,14 @@ function mbLyricsShow() {
       text = line.text;
     }
   }
-  const span = box.firstChild;
-  if (span.textContent === text) return;
-  span.textContent = text;
-  box.hidden = !text;
-  if (text && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    span.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+  for (const box of boxes) {
+    const span = box.firstChild;
+    if (span.textContent === text) continue;
+    span.textContent = text;
+    box.hidden = !text;
+    if (text && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      span.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+    }
   }
 }
 
@@ -205,7 +236,7 @@ function mbMenu(button, items) {
   ncClose();
   if (mb.open === button && !$("menu").hidden) return closeMenu();
   const r = button.getBoundingClientRect();
-  openMenu(r.left, MENUBAR_H + 2, items);
+  openMenu(r.left, (button.closest(".menubar")?.getBoundingClientRect().bottom ?? MENUBAR_H) + 2, items); // under its bar, on its screen
   for (const b of document.querySelectorAll(".mb-item.open")) b.classList.remove("open");
   button.classList.add("open");
   mb.open = button;
@@ -255,13 +286,19 @@ function mbWindowItems() {
 
 function mbGoItems() {
   const items = Array.from({ length: WS_COUNT }, (_, i) => ({
-    label: `${i + 1 === tiles.current ? "✓ " : ""}Workspace ${i + 1} (Alt+${(i + 1) % 10})`, run: () => switchWorkspace(i + 1),
+    label: `${i + 1 === wsCurrent() ? "✓ " : ""}Workspace ${i + 1} (Alt+${(i + 1) % 10})`, run: () => switchWorkspace(i + 1),
   }));
-  items.push({ label: "Back to the last one (Alt+D)", run: () => switchWorkspace(tiles.previous) });
+  items.push({ label: "Back to the last one (Alt+D)", run: () => switchWorkspace(wsPrevious()) });
   return items;
 }
 
 // ------------------------------------------------------ Control Center
+
+// The screen a bar's button is on (screens.js), or the one you're working on.
+function mbScreenOf(button) {
+  const r = button?.closest?.(".menubar") && button.getBoundingClientRect();
+  return r ? screenAt(r.left + r.width / 2, r.top) : screenFocused();
+}
 
 function ccOpen() { return Boolean($("cc")) && !$("cc").hidden; }
 function ccClose() {
@@ -269,7 +306,9 @@ function ccClose() {
   $("cc").hidden = true;
   document.querySelectorAll(".mb-cc-button").forEach((b) => b.classList.remove("open"));
 }
-function ccToggle() {
+// button: the bar's it was opened from (on its screen); else the screen
+// you're working on.
+function ccToggle(button) {
   if (ccOpen()) return ccClose();
   closeMenu();
   ncClose();
@@ -279,6 +318,7 @@ function ccToggle() {
     cc.addEventListener("pointerdown", (e) => e.stopPropagation());
     document.body.append(cc);
   }
+  scrPin(cc, mbScreenOf(button), { top: 34, right: 8 }); // (one screen, or a phone on its side: where app.css puts it)
   cc.hidden = false;
   document.querySelectorAll(".mb-cc-button").forEach((b) => b.classList.add("open"));
   ccRender();
@@ -405,7 +445,7 @@ function ncClose() {
   document.querySelector(".mb-clock")?.classList.remove("open");
   mbUpdate();
 }
-async function ncToggle() {
+async function ncToggle(button) {
   if (ncOpen()) return ncClose();
   closeMenu();
   ccClose();
@@ -416,6 +456,7 @@ async function ncToggle() {
     nc.addEventListener("pointerdown", (e) => e.stopPropagation());
     document.body.append(nc);
   }
+  scrPin(nc, mbScreenOf(button), { top: 36, right: 8, bottom: 8 });
   ncRender();
   nc.classList.add("shown");
   nc.removeAttribute("aria-hidden");

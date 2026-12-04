@@ -2,12 +2,17 @@
 // layout, each computer its own), ten workspaces, and Alt doing what Super
 // does there. Tiling is dwindle's: a new window takes half of the one in
 // front, split along its longer side. The animations are in app.css, on
-// the same curves.
+// the same curves. With several screens (screens.js) each screen tiles its
+// own windows, and the workspaces switch together or, Settings →
+// Workspaces, each screen its own.
 // Uses $, el, wm, desktopMode, plateFor, winLoad, winSave, winArea, winApply,
 // winRemember, winSnap, winCycle, isOpen, raiseWindow, minimizeWindow,
 // toggleMaximize, winActivateTop, toast, openMenu, toggleDrawer,
 // openTerminal, toggleFiles, openSettings, confirmLogout, loadCatalog,
-// loadSettings, runAction, settings, state, closeWindow.
+// loadSettings, runAction, settings, state, closeWindow, winScreenOf,
+// winPlaceScreen, winModeBox, and screens.js's screenRects, screenAt,
+// screenBeside, screenFocused, screenOfPointer, scrFocusOn, scrPin,
+// workspacesEach.
 "use strict";
 
 const TILING_KEY = "adleros.tiling";
@@ -15,7 +20,9 @@ const TILE_GAP_OUT = 10;
 const TILE_GAP_IN = 5;
 const WS_COUNT = 10;
 const WS_SLIDE = { duration: 500, easing: "cubic-bezier(0.05, 0.9, 0.1, 1.05)" }; // workspaces, 1, 5, wind
-const tiles = { trees: {}, boxes: {}, floating: new Set(), ws: {}, current: 1, previous: 1, osdTimer: null, mapOver: false };
+// trees: one per workspace and screen ("3:0"); scr: the screen each tiled
+// window is on; on, prevOn: each screen's workspace, when each has its own.
+const tiles = { trees: {}, boxes: {}, floating: new Set(), ws: {}, scr: {}, current: 1, previous: 1, on: [], prevOn: [], osdTimer: null, mapOver: false };
 
 function tilingOn() { return desktopMode() && !landOn() && winLoad(TILING_KEY, false) === true; } // not on a phone on its side
 // Floating or tiling (kept as false or true; "panorama", from a layout
@@ -25,56 +32,100 @@ function setWindowLayout(mode) {
   if (mode === windowLayout()) return;
   winSave(TILING_KEY, mode === "tiling");
   tiles.trees = {};
+  for (const id of wm.order) tiles.scr[id] = winPlaceScreen(id); // each tiles on the screen it's on
   winLayout();
   toast(mode === "tiling" ? "Tiling: windows share the screen; Alt+V floats one." : "Floating windows.");
 }
 
 function tilesReset() {
-  Object.assign(tiles, { trees: {}, boxes: {}, floating: new Set(), ws: {}, current: 1, previous: 1 });
+  Object.assign(tiles, { trees: {}, boxes: {}, floating: new Set(), ws: {}, scr: {}, current: 1, previous: 1, on: [], prevOn: [] });
   for (const id of wm.windows.keys()) $(id)?.classList.remove("off-ws");
 }
 
 // ---------------------------------------------------------- workspaces
 
-function wsOf(id) { return tiles.ws[id] || tiles.current; }
-function wsHere(id) { return !desktopMode() || wsOf(id) === tiles.current; }
+// The workspace screen i shows: the one they all show, or its own.
+function wsShown(i) { return workspacesEach() ? tiles.on[i] || 1 : tiles.current; }
+// The one you're on (the screen you're working on), and the one before.
+function wsCurrent() { return wsShown(screenFocused()); }
+function wsPrevious() { return workspacesEach() ? tiles.prevOn[screenFocused()] || 1 : tiles.previous; }
+function wsOf(id) { return tiles.ws[id] || wsShown(winScreenOf(id)); }
+function wsHere(id) { return !desktopMode() || wsOf(id) === wsShown(winScreenOf(id)); }
+// A new window: on the screen the pointer is on (where winPlace puts it,
+// unless it has a place of its own), on the workspace that screen shows.
 function wsClaim(id) {
-  tiles.ws[id] = tiles.current;
+  tiles.scr[id] = screenOfPointer();
+  tiles.ws[id] = wsShown(wm.geometry[id] ? winScreenOf(id) : tiles.scr[id]);
   $(id)?.classList.remove("off-ws");
 }
-const wsWindows = (n) => [...wm.windows.keys()].filter((id) => isOpen(id) && wsOf(id) === n);
+// Moved onto another screen whose workspace is its own: that one's now.
+function wsFollow(id, from) {
+  const at = winScreenOf(id);
+  if (workspacesEach() && at !== from) tiles.ws[id] = wsShown(at);
+}
+// Each window shown, or not, as its screen's workspace says (the screens
+// or Settings → Workspaces changed).
+function wsRefresh() {
+  if (workspacesEach()) screenRects().forEach((_, i) => { tiles.on[i] ||= tiles.current; }); // a screen come since
+  for (const id of wm.windows.keys()) if (isOpen(id)) $(id).classList.toggle("off-ws", !wsHere(id));
+}
+// Settings → Workspaces changed: each screen starts on the one they all
+// showed, or they all show the one you're on.
+function wsRegroup() {
+  const n = screenRects().length;
+  if (workspacesEach()) {
+    tiles.on = Array.from({ length: n }, () => tiles.current);
+    tiles.prevOn = Array.from({ length: n }, () => tiles.previous);
+  } else {
+    tiles.current = tiles.on[screenFocused()] || tiles.current;
+  }
+  tiles.trees = {};
+}
+const wsWindows = (n, at = null) => [...wm.windows.keys()].filter((id) => isOpen(id) && wsOf(id) === n && (at === null || winScreenOf(id) === at));
 
 // To workspace n: this one's windows slide away, n's slide in (focus, if it
-// was one of them, goes to `focus`).
+// was one of them, goes to `focus`). Each screen its own: only that
+// screen's (the one you're working on, or focus's), sliding a little and
+// fading, so none crosses the screen beside it.
 function switchWorkspace(n, focus) {
   if (!desktopMode() || n < 1 || n > WS_COUNT) return;
-  if (n === tiles.current) {
+  const each = workspacesEach();
+  const at = each ? (focus ? winScreenOf(focus) : screenFocused()) : null;
+  const was = each ? wsShown(at) : tiles.current;
+  if (n === was) {
     if (focus) raiseWindow(focus, true);
     return;
   }
-  const dir = n > tiles.current ? 1 : -1;
-  const leaving = wsWindows(tiles.current).filter((id) => id !== focus);
-  tiles.previous = tiles.current;
-  tiles.current = n;
+  const dir = n > was ? 1 : -1;
+  const leaving = wsWindows(was, at).filter((id) => id !== focus);
+  if (each) {
+    tiles.prevOn[at] = was;
+    tiles.on[at] = n;
+  } else {
+    tiles.previous = tiles.current;
+    tiles.current = n;
+  }
+  const far = each ? `${Math.round(screenRects()[at].w / 4)}px` : "100vw";
+  const out = (d) => (each ? { translate: `calc(${d} * ${far}) 0`, opacity: 0 } : { translate: `${d * 100}vw 0` });
   for (const id of leaving) {
-    $(id).animate([{ translate: "0 0" }, { translate: `${-dir * 100}vw 0` }], WS_SLIDE).onfinish = () => {
-      if (wsOf(id) !== tiles.current) $(id).classList.add("off-ws");
+    $(id).animate([{ translate: "0 0", ...(each ? { opacity: 1 } : {}) }, out(-dir)], WS_SLIDE).onfinish = () => {
+      if (!wsHere(id)) $(id).classList.add("off-ws");
     };
   }
-  for (const id of wsWindows(n)) {
+  for (const id of wsWindows(n, at)) {
     $(id).classList.remove("off-ws");
-    $(id).animate([{ translate: `${dir * 100}vw 0` }, { translate: "0 0" }], WS_SLIDE);
+    $(id).animate([out(dir), { translate: "0 0", ...(each ? { opacity: 1 } : {}) }], WS_SLIDE);
   }
   winLayout();
   if (focus && isOpen(focus)) raiseWindow(focus, true);
   else winActivateTop();
-  wsOsd();
+  wsOsd(at ?? screenFocused());
 }
 
 // Hyprland's movetoworkspace: the window goes, and you go with it.
 function moveToWorkspace(n) {
   const id = wm.active;
-  if (!id || n === tiles.current) return;
+  if (!id || n === wsOf(id)) return;
   tiles.ws[id] = n;
   switchWorkspace(n, id);
 }
@@ -85,19 +136,17 @@ function moveToWorkspace(n) {
 // it keeps it up.
 const WS_MAP_W = 420;
 const WS_MAP_GAP = 4;
-function wsBox(id, area) {
+function wsBox(id) {
   const g = wm.geometry[id];
   const tiled = tilingOn() && !tiles.floating.has(id) && !wm.windows.get(id)?.floats && tiles.boxes[id];
   if (tiled) return tiles.boxes[id];
   if (!g) return null;
-  const half = Math.round(area.w / 2);
-  if (g.mode === "max") return { x: 0, y: 0, w: area.w, h: area.h };
-  if (g.mode === "left") return { x: 0, y: 0, w: half, h: area.h };
-  if (g.mode === "right") return { x: half, y: 0, w: area.w - half, h: area.h };
-  return g;
+  return winModeBox(id, g) || g;
 }
 
-function wsOsd() {
+// On the screen at's corner: its workspaces when each has its own, else
+// all of the screens in each small one.
+function wsOsd(at = screenFocused()) {
   let map = $("ws-map");
   if (!map) {
     map = el("div", { id: "ws-map", class: "ws-map material", role: "group", "aria-label": "Workspaces" });
@@ -105,25 +154,28 @@ function wsOsd() {
     map.addEventListener("pointerleave", () => { tiles.mapOver = false; wsMapAway(); });
     document.body.append(map);
   }
-  const area = winArea();
+  const each = workspacesEach();
+  const areas = screenRects().map((_, i) => winArea(i));
+  const area = each ? areas[at] : { x: 0, y: 0, w: Math.max(...areas.map((a) => a.x + a.w)), h: Math.max(...areas.map((a) => a.y + a.h)) };
+  scrPin(map, at, { right: 16, bottom: 16 });
   const cellW = (WS_MAP_W - WS_MAP_GAP * (WS_COUNT - 1)) / WS_COUNT;
   const scale = cellW / area.w;
   const px = (v) => `${Math.round(v * scale)}px`;
   const order = [...wm.stack, ...wm.windows.keys()];
   map.replaceChildren(...Array.from({ length: WS_COUNT }, (_, i) => {
     const n = i + 1;
-    const cell = el("button", { type: "button", class: `ws-cell${n === tiles.current ? " current" : ""}`, "aria-label": `Workspace ${n}`,
+    const cell = el("button", { type: "button", class: `ws-cell${n === wsShown(at) ? " current" : ""}`, "aria-label": `Workspace ${n}`,
       style: `width: ${Math.round(cellW)}px; height: ${Math.round(area.h * scale)}px` }, el("span", { class: "ws-num" }, String(n % 10)));
-    cell.addEventListener("click", () => switchWorkspace(n));
-    const here = wsWindows(n).filter((id) => !$(id).classList.contains("minimized") && !$(id).classList.contains("closing"))
+    cell.addEventListener("click", () => { scrFocusOn(at); switchWorkspace(n); });
+    const here = wsWindows(n, each ? at : null).filter((id) => !$(id).classList.contains("minimized") && !$(id).classList.contains("closing"))
       .sort((a, b) => order.indexOf(a) - order.indexOf(b));
     for (const id of here) {
-      const b = wsBox(id, area);
+      const b = wsBox(id);
       if (!b) continue;
       const w = wm.windows.get(id);
       const icon = w?.app ? plateFor(w.app) : el("img", { src: `/static/dock/${w?.icon || w?.dock || id}.svg`, alt: "", draggable: "false" });
       cell.append(el("span", { class: `ws-win${wm.active === id ? " active" : ""}`,
-        style: `left: ${px(b.x)}; top: ${px(b.y)}; width: ${px(b.w)}; height: ${px(b.h)}` }, icon));
+        style: `left: ${px(b.x - area.x)}; top: ${px(b.y - area.y)}; width: ${px(b.w)}; height: ${px(b.h)}` }, icon));
     }
     return cell;
   }));
@@ -146,14 +198,14 @@ function tilePath(node, id, path = []) {
   return tilePath(node.a, id, [...path, [node, "a"]]) || tilePath(node.b, id, [...path, [node, "b"]]);
 }
 
-function tileInsert(tree, id) {
+function tileInsert(tree, id, area) {
   if (!tree) return { id };
   // The window in front (before this one opened), else the last.
   const all = tileLeaves(tree);
   const near = all.includes(wm.active) && wm.active !== id ? wm.active : all[all.length - 1];
   const path = tilePath(tree, near);
   const leaf = path.length ? path[path.length - 1][0][path[path.length - 1][1]] : tree;
-  const box = tiles.boxes[near] || tileArea();
+  const box = tiles.boxes[near] || area;
   const split = box.w >= box.h ? "h" : "v";
   const old = leaf.id;
   delete leaf.id;
@@ -171,9 +223,19 @@ function tileRemove(tree, id) {
   return tree;
 }
 
-function tileArea() {
-  const a = winArea();
-  return { x: TILE_GAP_OUT, y: TILE_GAP_OUT, w: a.w - TILE_GAP_OUT * 2, h: a.h - TILE_GAP_OUT * 2 };
+function tileArea(i = 0) {
+  const a = winArea(i);
+  return { x: a.x + TILE_GAP_OUT, y: a.y + TILE_GAP_OUT, w: a.w - TILE_GAP_OUT * 2, h: a.h - TILE_GAP_OUT * 2 };
+}
+
+// The screen a tiled window is on, and the tree it's in.
+function tileScreen(id) { return Math.min(Number.isInteger(tiles.scr[id]) ? tiles.scr[id] : 0, screenRects().length - 1); }
+function tileKey(id) { return `${wsOf(id)}:${tileScreen(id)}`; }
+// To screen i (and the workspace it shows, if each has its own).
+function tileMoveTo(id, i) {
+  tiles.scr[id] = i;
+  if (workspacesEach()) tiles.ws[id] = wsShown(i);
+  scrFocusOn(i);
 }
 
 function tileLay(node, r) {
@@ -196,7 +258,7 @@ function tileLay(node, r) {
 
 function tiledHere(id) {
   const w = wm.windows.get(id);
-  return tilingOn() && isOpen(id) && wsOf(id) === tiles.current && !$(id).classList.contains("minimized")
+  return tilingOn() && isOpen(id) && wsOf(id) === wsShown(tileScreen(id)) && !$(id).classList.contains("minimized")
     && !tiles.floating.has(id) && !w?.floats;
 }
 
@@ -207,42 +269,56 @@ function tileBox(id) { return tiledHere(id) ? tiles.boxes[id] || null : null; }
 // windows, in their places again.
 function winLayout() {
   if (!desktopMode()) return;
-  const want = wm.order.filter(tiledHere);
-  let tree = tiles.trees[tiles.current] || null;
-  for (const id of tileLeaves(tree)) if (!want.includes(id)) tree = tileRemove(tree, id);
-  for (const id of want) {
-    if (tileLeaves(tree).includes(id)) continue;
-    tree = tileInsert(tree, id);
-    tileLay(tree, tileArea());
+  const n = screenRects().length;
+  for (let i = 0; i < n; i++) {
+    const key = `${wsShown(i)}:${i}`;
+    const area = tileArea(i);
+    const want = wm.order.filter((id) => tiledHere(id) && tileScreen(id) === i);
+    let tree = tiles.trees[key] || null;
+    for (const id of tileLeaves(tree)) if (!want.includes(id)) tree = tileRemove(tree, id);
+    for (const id of want) {
+      if (tileLeaves(tree).includes(id)) continue;
+      tree = tileInsert(tree, id, area);
+      tileLay(tree, area);
+    }
+    tiles.trees[key] = tree;
+    if (tree) tileLay(tree, area);
   }
-  tiles.trees[tiles.current] = tree;
-  if (tree) tileLay(tree, tileArea());
   for (const id of wm.windows.keys()) if (isOpen(id)) winApply(id);
 }
 
-// A tiled window dropped at (x, y): on another, they swap places.
+// A tiled window dropped at (x, y): on another, they swap places; on
+// another screen's empty part, it goes there.
 function tileDrop(id, x, y) {
-  const target = tileLeaves(tiles.trees[tiles.current]).find((o) => {
-    const b = tiles.boxes[o];
-    return o !== id && b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+  const target = wm.order.find((o) => {
+    const b = o !== id && tileBox(o);
+    return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
   });
-  if (target) tileSwap(id, target);
+  if (target) return tileSwap(id, target);
+  const to = screenAt(x + winLeft(), y + winTop());
+  if (to !== tileScreen(id)) tileMoveTo(id, to);
 }
 
+// Two tiled windows swap places (on two screens: each takes the other's).
 function tileSwap(a, b) {
-  const tree = tiles.trees[tiles.current];
-  const pa = tilePath(tree, a);
-  const pb = tilePath(tree, b);
-  const leafA = pa.length ? pa[pa.length - 1][0][pa[pa.length - 1][1]] : tree;
-  const leafB = pb.length ? pb[pb.length - 1][0][pb[pb.length - 1][1]] : tree;
+  const leaf = (tree, id) => {
+    const p = tilePath(tree, id);
+    return !p ? null : p.length ? p[p.length - 1][0][p[p.length - 1][1]] : tree;
+  };
+  const leafA = leaf(tiles.trees[tileKey(a)], a), leafB = leaf(tiles.trees[tileKey(b)], b);
+  if (!leafA || !leafB) return;
   [leafA.id, leafB.id] = [b, a];
+  [tiles.scr[a], tiles.scr[b]] = [tiles.scr[b], tiles.scr[a]];
+  [tiles.ws[a], tiles.ws[b]] = [tiles.ws[b], tiles.ws[a]];
 }
 
 // Alt+V: out of the tiles (centred, its own size) or back in.
 function toggleFloating(id) {
   if (!tilingOn()) return toast("Windows float already: Settings → Window layout → Tiling.");
-  if (tiles.floating.has(id)) tiles.floating.delete(id);
-  else {
+  if (tiles.floating.has(id)) {
+    tiles.floating.delete(id);
+    tiles.scr[id] = winPlaceScreen(id); // back into the tiles of the screen it's on
+  } else {
     tiles.floating.add(id);
     centerWindow(id);
   }
@@ -253,10 +329,10 @@ function toggleFloating(id) {
 function centerWindow(id) {
   const g = wm.geometry[id];
   if (!g || tileBox(id)) return;
-  const area = winArea();
+  const area = winArea(winScreenOf(id)); // on its screen
   g.mode = "normal";
-  g.x = Math.round((area.w - g.w) / 2);
-  g.y = Math.round((area.h - g.h) / 2);
+  g.x = area.x + Math.round((area.w - g.w) / 2);
+  g.y = area.y + Math.round((area.h - g.h) / 2);
   winApply(id);
   winRemember();
 }
@@ -267,7 +343,7 @@ function resizeActive(dw, dh) {
   const id = wm.active;
   if (!id) return;
   if (tileBox(id)) {
-    const path = tilePath(tiles.trees[tiles.current], id);
+    const path = tilePath(tiles.trees[tileKey(id)], id);
     for (const [axis, d] of [["h", dw], ["v", dh]]) {
       if (!d) continue;
       const step = [...path].reverse().find(([node]) => node.split === axis);
@@ -316,18 +392,24 @@ function focusToward(dir) {
   if (next) raiseWindow(next, true);
 }
 
-// Alt+Shift+H/J/K/L: a tiled window swaps with its neighbour; a floating one
-// goes to that half of the screen (up: all of it; down: its own size).
+// Alt+Shift+H/J/K/L: a tiled window swaps with its neighbour (none that
+// way: to the screen beside, if there's one); a floating one goes to that
+// half of the screen (up: all of it; down: its own size), and from a half
+// already on that side, to the next screen's other half (from all of it,
+// up, to the screen above).
 function moveToward(dir) {
   const id = wm.active;
   if (!id) return;
   if (tileBox(id)) {
     const other = windowToward(id, dir);
-    if (other && tileBox(other)) {
-      tileSwap(id, other);
-      winLayout();
+    if (other && tileBox(other)) tileSwap(id, other);
+    else {
+      const next = screenBeside(tileScreen(id), dir);
+      if (next === null) return;
+      tileMoveTo(id, next);
     }
-    return;
+    winLayout();
+    return raiseWindow(id, true);
   }
   const g = wm.geometry[id];
   if (dir === "d") {
@@ -336,6 +418,15 @@ function moveToward(dir) {
     return winRemember();
   }
   const mode = { l: "left", r: "right", u: "max" }[dir];
+  const next = g.mode === mode ? screenBeside(winScreenOf(id), dir) : null;
+  if (next !== null) {
+    const from = winScreenOf(id);
+    Object.assign(g, { screen: next, mode: dir === "l" ? "right" : dir === "r" ? "left" : "max" });
+    winApply(id);
+    wsFollow(id, from);
+    scrFocusOn(next);
+    return winRemember();
+  }
   if (g.mode !== mode) winSnap(id, mode);
 }
 
@@ -395,9 +486,9 @@ const ALT_WINDOW_KEYS = {
   KeyP: () => resizeActive(30, 0),
   KeyI: () => resizeActive(0, -30),
   KeyO: () => resizeActive(0, 30),
-  KeyS: () => switchWorkspace(Math.min(WS_COUNT, tiles.current + 1)),
-  KeyA: () => switchWorkspace(Math.max(1, tiles.current - 1)),
-  KeyD: () => switchWorkspace(tiles.previous),
+  KeyS: () => switchWorkspace(Math.min(WS_COUNT, wsCurrent() + 1)),
+  KeyA: () => switchWorkspace(Math.max(1, wsCurrent() - 1)),
+  KeyD: () => switchWorkspace(wsPrevious()),
 };
 for (let n = 1; n <= WS_COUNT; n++) {
   ALT_WINDOW_KEYS[`Digit${n % 10}`] = () => switchWorkspace(n);

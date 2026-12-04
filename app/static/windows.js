@@ -9,7 +9,9 @@
 // desktop; on a title bar, m or the Menu key opens its menu, which can also
 // snap it, or move and resize it with the arrow keys.
 // Uses $, el, svg, api, toast, state, isOpen, closeSearch, closeMenu,
-// closeDrawer, markDockOpen, openMenu, plateFor, sizeDock, focusStart.
+// closeDrawer, markDockOpen, openMenu, plateFor, sizeDock, focusStart, and
+// screens.js's screenRects, screenAt, screenOf, screenFocused,
+// screenOfPointer, scrFocusOn, scrDockFor, scrPaint, screensChanged.
 "use strict";
 
 const wm = { windows: new Map(), stack: [], order: [], active: null, geometry: {}, drag: null, keys: null, frames: {} };
@@ -295,6 +297,7 @@ function switchDesktopMode(on) {
   buildDock();
   if (on) refreshDesk();
   else layout(true);
+  if (typeof screensChanged === "function") screensChanged(); // several screens are desktop mode's
 }
 
 // ------------------------------------------------------------ registry
@@ -310,6 +313,7 @@ function registerWindow(id, { title, close, hide = null, dock = null, icon = nul
   wm.windows.set(id, { id, title, close, hide, dock, icon, size, app, float, floats, copy });
   if (!$(id).querySelector(":scope > .win-bar")) winFrame(id, title, extras);
   winZoomApply(id);
+  if (typeof scrPaint === "function") for (const glass of $(id).querySelectorAll(".sheet-wallpaper")) scrPaint(glass); // its wallpaper, a part per screen
   if (typeof sheetSwipeable === "function") sheetSwipeable($(id)); // swiped down to close (phone.js)
 }
 
@@ -499,6 +503,7 @@ function raiseWindow(id, focus = false) {
   const sheet = $(id);
   if (!sheet || !desktopMode() || !isOpen(id)) return;
   if (!wsHere(id)) return switchWorkspace(wsOf(id), id); // over there: go there
+  if (focus) scrFocusOn(winScreenOf(id)); // the screen you're working on (screens.js)
   const wasMinimized = sheet.classList.contains("minimized");
   sheet.classList.remove("minimized");
   if (wasMinimized) {
@@ -520,7 +525,10 @@ function raiseWindow(id, focus = false) {
 // The window under it gets to be the active one; none left, the desktop.
 function winActivateTop() {
   wm.active = null;
-  const next = [...wm.stack].reverse().find((o) => isOpen(o) && wsHere(o) && !$(o).classList.contains("minimized"));
+  // On the screen you're working on, if there's one there.
+  const here = (o) => isOpen(o) && wsHere(o) && !$(o).classList.contains("minimized");
+  const order = [...wm.stack].reverse();
+  const next = (screenRects().length > 1 && order.find((o) => here(o) && winScreenOf(o) === screenFocused())) || order.find(here);
   if (next) raiseWindow(next);
   else for (const o of wm.windows.keys()) $(o)?.classList.remove("active");
 }
@@ -562,7 +570,7 @@ const WIN_GENIE_ROWS = 8; // points down each side, for the curve
 
 // Its icon in the dock: its own, its pin, or the one it shows while open.
 function winGenieIcon(id) {
-  const dock = $("dock"), w = wm.windows.get(id);
+  const dock = scrDockFor(winScreenOf(id)), w = wm.windows.get(id); // the dock on its screen
   // A phone on its side too: its windows go into the dock and come out of it, as a Mac's.
   if (!dock || dock.hidden || !w || !desktopMode() || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const icon = (w.dock && dock.querySelector(`[data-dock="${w.dock}"]:not(.dock-run)`))
@@ -624,22 +632,64 @@ function winFocusNext() {
 
 // -------------------------------------------------------------- geometry
 
-// Where windows may go: the whole screen under the menu bar (menubar.js)
-// and above the dock. Their places count from under the bar: winTop.
+// Where windows may go on screen i (screens.js; most have one): the screen
+// under its menu bar (menubar.js) and above its dock. Their places count
+// from under the bar of the top screen: winTop.
 const MENUBAR_H = 28;
 function winTop() { return landOn() ? LAND.gap : desktopMode() ? MENUBAR_H : 0; }
 // A phone on its side: windows start right of the bars down the left.
 function winLeft() { return landOn() ? LAND.gap * 2 + LAND.rail : 0; }
-function winArea() {
-  if (landOn()) return { w: innerWidth - winLeft() - landRight(), h: innerHeight - 2 * LAND.gap };
+function winArea(i = 0) {
+  if (landOn()) return { x: 0, y: 0, w: innerWidth - winLeft() - landRight(), h: innerHeight - 2 * LAND.gap };
+  const list = screenRects();
+  const s = list[Math.max(0, Math.min(i, list.length - 1))];
+  // The room the dock takes off the bottom of its screen (each screen has one, the same).
   const dock = $("dock");
-  const bottom = dock && !dock.hidden && !dockAway() ? dock.getBoundingClientRect().top - 8 : innerHeight;
-  return { w: innerWidth, h: Math.max(240, bottom - winTop()) };
+  const room = dock && !dock.hidden && !dockAway() ? list[0].y + list[0].h - (dock.getBoundingClientRect().top - 8) : 0;
+  return { x: s.x, y: s.y, w: s.w, h: Math.max(240, s.h - room - winTop()) };
+}
+
+// The screen a window is on: a tiled one's (tiling.js), the one a
+// maximized or half-screen one fills, else the one most of it is on.
+function winScreenOf(id) {
+  const n = screenRects().length;
+  if (n < 2) return 0;
+  if (tilingOn() && !tiles.floating.has(id) && !wm.windows.get(id)?.floats && Number.isInteger(tiles.scr[id])) return Math.min(tiles.scr[id], n - 1);
+  return winPlaceScreen(id);
+}
+// The screen its own place is on (floating, or before it tiled).
+function winPlaceScreen(id) {
+  const n = screenRects().length;
+  if (n < 2) return 0;
+  const g = wm.geometry[id];
+  if (!g) return screenFocused();
+  if (g.mode !== "normal" && Number.isInteger(g.screen)) return Math.min(g.screen, n - 1);
+  return screenOf({ x: g.x + winLeft(), y: g.y + winTop(), w: g.w, h: g.h });
+}
+
+// A maximized or half-screen window's box, on its screen; else null.
+function winModeBox(id, g) {
+  if (!["max", "left", "right"].includes(g.mode)) return null;
+  const a = winArea(winScreenOf(id));
+  const half = Math.round(a.w / 2);
+  if (g.mode === "left") return { x: a.x, y: a.y, w: half, h: a.h };
+  if (g.mode === "right") return { x: a.x + half, y: a.y, w: a.w - half, h: a.h };
+  return { x: a.x, y: a.y, w: a.w, h: a.h };
+}
+
+// Its own size and place again, on screen i: it filled that one, but its
+// own place was on another.
+function winOnScreen(id, i) {
+  const g = wm.geometry[id], list = screenRects();
+  const from = screenOf({ x: g.x + winLeft(), y: g.y + winTop(), w: g.w, h: g.h });
+  if (from === i || !list[i] || !list[from]) return;
+  g.x += list[i].x - list[from].x;
+  g.y += list[i].y - list[from].y;
 }
 
 function winPlace(id) {
   const saved = wm.geometry[id];
-  const area = winArea();
+  const area = winArea(screenOfPointer()); // a new one: on the screen the pointer is on
   if (!saved) {
     const [w, h] = wm.windows.get(id)?.size || [1000, 700];
     const width = Math.min(w, area.w - 40);
@@ -647,7 +697,7 @@ function winPlace(id) {
     const step = (wm.order.length - 1) % 6;
     wm.geometry[id] = {
       mode: "normal", w: width, h: height,
-      x: Math.max(0, Math.round((area.w - width) / 2) - 60 + step * 32), y: Math.max(0, Math.round((area.h - height) / 2) - 40 + step * 28),
+      x: area.x + Math.max(0, Math.round((area.w - width) / 2) - 60 + step * 32), y: area.y + Math.max(0, Math.round((area.h - height) / 2) - 40 + step * 28),
     };
   }
   winApply(id);
@@ -657,22 +707,22 @@ function winApply(id) {
   const sheet = $(id);
   const g = wm.geometry[id];
   if (!sheet || !g) return;
-  const area = winArea();
   const tile = !landOn() && g.mode !== "max" && tileBox(id);
   sheet.dataset.tiled = tile ? "1" : "";
   let box;
-  if (landOn()) box = { x: 0, y: 0, w: area.w, h: area.h }; // a phone on its side: all the room there is
+  if (landOn()) { const area = winArea(); box = { x: 0, y: 0, w: area.w, h: area.h }; } // a phone on its side: all the room there is
   else if (tile) box = tile;
   else if (g.mode === "col") { g.mode = g.side || "normal"; return winApply(id); } // kept from the old Panorama layout
-  else if (g.mode === "max") box = { x: 0, y: 0, w: area.w, h: area.h };
-  else if (g.mode === "left") box = { x: 0, y: 0, w: Math.round(area.w / 2), h: area.h };
-  else if (g.mode === "right") box = { x: Math.round(area.w / 2), y: 0, w: area.w - Math.round(area.w / 2), h: area.h };
-  else {
-    // Never lost: some of the bar stays on screen.
-    g.w = Math.max(WIN_MIN[0], Math.min(g.w, area.w));
-    g.h = Math.max(WIN_MIN[1], Math.min(g.h, area.h));
-    g.x = Math.min(Math.max(g.x, 80 - g.w), area.w - 80);
-    g.y = Math.min(Math.max(g.y, 0), area.h - 40);
+  else box = winModeBox(id, g);
+  if (!box) {
+    // Never lost: some of the bar stays on screen (on one of them; a
+    // window may sit across two).
+    const areas = screenRects().map((_, i) => winArea(i));
+    const right = Math.max(...areas.map((a) => a.x + a.w)), bottom = Math.max(...areas.map((a) => a.y + a.h));
+    g.w = Math.max(WIN_MIN[0], Math.min(g.w, right));
+    g.h = Math.max(WIN_MIN[1], Math.min(g.h, bottom));
+    g.x = Math.min(Math.max(g.x, 80 - g.w), right - 80);
+    g.y = Math.min(Math.max(g.y, 0), bottom - 40);
     box = g;
   }
   const top = box.y + winTop(), left = box.x + winLeft();
@@ -695,7 +745,14 @@ function winRemember() {
 function winSnap(id, mode) {
   const g = wm.geometry[id];
   if (!g) return;
-  g.mode = g.mode === mode ? "normal" : mode;
+  const at = winScreenOf(id); // on the screen it's on
+  if (g.mode === mode) {
+    g.mode = "normal";
+    winOnScreen(id, at);
+  } else {
+    g.mode = mode;
+    g.screen = at;
+  }
   winApply(id);
   winRemember();
 }
@@ -716,7 +773,7 @@ function winDragStart(e, id, kind, holder) {
   const r = $(id).getBoundingClientRect();
   // A tiled one is lifted out of its place, and dropped on another to swap.
   wm.drag = { id, kind, sx: e.clientX, sy: e.clientY, box: { x: r.left, y: r.top - winTop(), w: r.width, h: r.height }, moved: false, snap: null,
-    tiled: Boolean(tileBox(id)) };
+    tiled: Boolean(tileBox(id)), from: winScreenOf(id) };
   holder.setPointerCapture(e.pointerId);
   e.preventDefault();
 }
@@ -756,8 +813,11 @@ function winPointerMove(e) {
     }
     g.x = Math.round(d.box.x + (e.clientX - d.sx));
     g.y = Math.round(d.box.y + (e.clientY - d.sy));
-    d.snap = e.clientX <= 4 ? "left" : e.clientX >= innerWidth - 5 ? "right" : e.clientY <= winTop() + 4 ? "max" : null;
-    winSnapHint(d.snap);
+    // The edges of the screen the pointer is on (between two screens, too).
+    const at = screenAt(e.clientX, e.clientY), s = screenRects()[at];
+    d.snap = e.clientX <= s.x + 4 ? "left" : e.clientX >= s.x + s.w - 5 ? "right" : e.clientY <= s.y + winTop() + 4 ? "max" : null;
+    d.snapTo = at;
+    winSnapHint(d.snap, at);
   } else {
     let { x, y, w, h } = d.box;
     if (d.kind.includes("e")) w = Math.max(WIN_MIN[0], w + dx);
@@ -780,21 +840,24 @@ function winPointerUp() {
     return winLayout();
   }
   if (d.snap) {
-    wm.geometry[d.id].mode = d.snap;
+    Object.assign(wm.geometry[d.id], { mode: d.snap, screen: d.snapTo });
     winApply(d.id);
   }
-  if (d.moved) winRemember();
+  if (d.moved) {
+    wsFollow(d.id, d.from); // onto another screen: that screen's workspace
+    winRemember();
+  }
 }
 
-function winSnapHint(mode) {
+function winSnapHint(mode, at = 0) {
   const hint = $("win-snap");
   if (!mode) {
     hint.hidden = true;
     return;
   }
-  const area = winArea();
+  const area = winArea(at);
   const half = Math.round(area.w / 2);
-  const box = mode === "left" ? [0, 0, half, area.h] : mode === "right" ? [half, 0, area.w - half, area.h] : [0, 0, area.w, area.h];
+  const box = mode === "left" ? [area.x, area.y, half, area.h] : mode === "right" ? [area.x + half, area.y, area.w - half, area.h] : [area.x, area.y, area.w, area.h];
   Object.assign(hint.style, { left: `${box[0]}px`, top: `${box[1] + winTop()}px`, width: `${box[2]}px`, height: `${box[3]}px` });
   hint.hidden = false;
 }
@@ -807,13 +870,14 @@ function winKeys(id, kind) {
     const r = $(id).getBoundingClientRect();
     Object.assign(g, { mode: "normal", x: r.left, y: r.top - winTop(), w: r.width, h: r.height });
   }
-  wm.keys = { id, kind };
+  wm.keys = { id, kind, from: winScreenOf(id) };
   $(id).classList.add("win-keyed");
   toast(kind === "move" ? "Arrow keys move the window (Shift: a little). Enter when it's there." : "Arrow keys resize the window (Shift: a little). Enter when it's right.");
 }
 
 function winKeysDone() {
   if (!wm.keys) return;
+  wsFollow(wm.keys.id, wm.keys.from);
   $(wm.keys.id)?.classList.remove("win-keyed");
   wm.keys = null;
   winRemember();
@@ -1267,10 +1331,8 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("resize", () => {
   markSmallTouch();
   landSync(); // a phone turned
-  if (desktopMode()) {
-    winLayout();
-    if (landOn()) for (const id of wm.order) if (isOpen(id)) winApply(id); // the room changed
-  }
+  screensChanged(); // the screens, again (screens.js): their windows in their places
+  if (desktopMode() && landOn()) for (const id of wm.order) if (isOpen(id)) winApply(id); // the room changed
 });
 markSmallTouch();
 TOUCH_ONLY.addEventListener("change", () => { markSmallTouch(); if (desktopMode()) winLayout(); });

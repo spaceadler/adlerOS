@@ -73,7 +73,8 @@ Hyprland's, with Alt where it has Super. They work everywhere, the
 terminal included (so fish's own Alt+E, Alt+L, Alt+H, Alt+P, Alt+S and
 Alt+W go to adlerOS there), but not while an app's page has the keys:
 click its title bar first. The window keys and workspaces are for desktop
-mode.
+mode. With several screens and Settings → Workspaces on *Each screen its
+own*, the workspace keys switch the screen you're working on.
 
 | Key | Does |
 | --- | --- |
@@ -89,7 +90,7 @@ mode.
 | Alt+F | Fill the screen, or not |
 | Alt+C | Centre it (a floating one) |
 | Alt+H / L / K / J | The window to the left / right / above / below |
-| Alt+Shift+H / L / K / J | Move it that way: swap with that window (tiled), or that half of the screen (floating; up fills it, down is its own size) |
+| Alt+Shift+H / L / K / J | Move it that way: swap with that window (tiled), or that half of the screen (floating; up fills it, down is its own size). With several screens: none that way (tiled), or a half on that side already (floating), and it goes to the next screen |
 | Alt+U / P | 30 px narrower / wider (hold to keep going) |
 | Alt+I / O | 30 px shorter / taller |
 | Alt+1 … Alt+0 | Workspace 1 … 10 |
