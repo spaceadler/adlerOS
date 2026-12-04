@@ -519,12 +519,14 @@ function mdNewTab(kind, path) {
 
 // A file in a tab: the tab it's in already, else this one (unless its note
 // has unsaved changes), or a new one.
-async function mdOpen(path, { newTab = false, line = null, mode = null } = {}) {
+async function mdOpen(path, { newTab = false, line = null, mode = null, top = false } = {}) {
   if (!path) return;
   const kind = mdIsNote(path) ? "note" : /\.base$/i.test(path) ? "base" : "file";
   let i = adler.tabs.findIndex((t) => t.path === path && t.kind === kind);
   if (i < 0) {
     const tab = mdNewTab(kind, path);
+    // Followed from a link: the page from its top, to read (not at its end, mdOpensAtEnd).
+    if (top) tab.placed = true;
     // A new note, to write in: Live, unless you edit in Source (or Both).
     if (mode) tab.mode = mode === "edit" && tab.mode !== "edit" && tab.mode !== "split" ? "live" : mode;
     const here = mdTab();
@@ -718,7 +720,8 @@ function mdNoteView(tab) {
 
 // A folder's own note (Writings in Writing/) opens with the caret after its
 // last character, to add to it straight away. Once, as it opens: not on
-// every redraw, not when it's opened at a line, nor back where you were.
+// every redraw, not when it's opened at a line, nor back where you were,
+// nor from a link (mdFollow: that's to read it, from the top).
 function mdOpensAtEnd(tab) {
   if (tab.placed) return false;
   tab.placed = true;
@@ -890,7 +893,7 @@ async function mdFollow(link, e, tab) {
     if (made) mdOpen(made, { newTab, mode: "edit" });
     return;
   }
-  await mdOpen(t.path, { newTab });
+  await mdOpen(t.path, { newTab, top: true });
   if (t.heading) setTimeout(() => mdScrollToHeading(t.heading), 200);
 }
 
