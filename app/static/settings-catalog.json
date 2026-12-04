@@ -176,6 +176,20 @@
       }
     },
     {
+      "id": "dock-hide",
+      "category": "device",
+      "device": "computer",
+      "icon": "monitor",
+      "title": "Hide the dock",
+      "description": "In desktop mode, the dock out of sight, and its room for your windows: move the pointer down to the bottom of the screen and it comes back, and goes again a moment after you leave it. Just this computer.",
+      "keywords": "dock hide autohide auto-hide automatically hidden space room bottom edge reveal show",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.dockHide",
+        "off": true
+      }
+    },
+    {
       "id": "land-style",
       "category": "device",
       "icon": "monitor",

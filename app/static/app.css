@@ -2493,6 +2493,10 @@ body.phone .dock-edge { height: 16px; }
    screen. Windows then use the whole height (winArea). */
 body.wm.small-touch:has(.sheet:not([hidden]):not(.minimized)):not(.dock-peek) .dock:not(:focus-within) { translate: 0 calc(100% + 30px); }
 body.wm.small-touch:has(.sheet:not([hidden]):not(.minimized)):not(.dock-peek) .dock-edge { display: block; height: 18px; }
+/* Settings → Hide the dock, in desktop mode on a computer (windows.js
+   dockHides): away always, the window or not, and back from the bottom edge. */
+body.wm.dock-hide:not(.land):not(.dock-peek) .dock:not(:focus-within) { translate: 0 calc(100% + 30px); }
+body.wm.dock-hide:not(.land):not(.dock-peek) .dock-edge { display: block; }
 
 .glass-range { width: 160px; accent-color: #fff; }
 .glass-value { min-width: 34px; font-size: 13px; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.75); text-align: right; }

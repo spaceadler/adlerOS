@@ -232,6 +232,10 @@ made phone-narrow leaves it until it's wide again.
   that have no place in the dock otherwise (apps you haven't pinned, My Computer or
   the Terminal when they aren't). Click one to bring it forward, again to minimize it; right-click
   one whose window is open for **Close**.
+- **Hide the dock** (Settings, each computer its own): the dock stays out
+  of sight and windows get its room, maximized ones the whole height. Bring
+  the pointer to the bottom edge of the screen and it comes back, until a
+  moment after you leave it.
 - **Tiling:** **Settings → Window layout → Tiling** (each computer its own)
   and windows share the screen, like Hyprland's: a new one takes half of the
   one in front, along its longer side, and closing one gives its space back.
