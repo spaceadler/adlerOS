@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `0276efc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `fac2ff6` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -19,8 +19,8 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 88"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 61"]
     n_app_static_desk_js["app/static/desk.js · 55"]
@@ -1114,43 +1114,43 @@ flowchart LR
 - `mdSearchFor()` L508 → `mdPane()`
 - `mdNewTab()` L515
 - `mdOpen()` L522 → `mdIsNote()`, `mdNewTab()`, `mdTab()`, `mdSave()`, `mdWent()`, `mdActivate()`
-- `mdNav()` L555 → `mdTab()`, `mdLocThere()`, `mdSave()`, `mdNewTab()`, `mdLoc()`, `mdActivate()`
-- `mdActivate()` L573 → `mdKeepTabs()`, `mdTab()`, `mdRenderTabs()`, `mdRenderSide()`, `mdLoadTab()`, `mdRenderMain()`, `mdRenderRight()`
-- `mdCloseTab()` L591 → `mdSave()`, `mdKeepTabs()`, `mdDrawAll()`, `mdTab()`, `mdLoadTab()`
-- `mdRenderTabs()` L602 → `mdTabName()`, `mdCloseTab()`
-- `mdLoadTab()` L622 → `mdFull()`, `mdRenderMain()`, `mdRenderRight()`, `mdRenderTabs()`, `mdTab()`
-- `mdRenderMain()` L637 → `mdTab()`, `mdNewNote()`, `mdSwitcher()`, `mdGraphView()`, `mdFolderView()`, `mdFileView()`, `mdBaseView()`, `mdNoteView()`
-- `mdNoteView()` L657 → `mdNoteName()`, `mdFolderOf()`, `mdRename()`, `mdSetMode()`, `mdNoteMenu()`, `mdCrumbs()`, `mdLiveNote()`, `mdCtx()`, `mdDirty()`, `mdWireEditor()`, +5
-- `mdLiveNote()` L731 → `mdDirty()`, `mdCtx()`, `mdWireEditor()`, `mdSave()`, `mdOpensAtEnd()`, `mdNoteDrops()`
-- `mdWireEditor()` L761 → `mdComplete()`, `mdSourceKeys()`, `mdPasteFiles()`
-- `mdNoteMenu()` L835 → `mdFocus()`, `mdMoveDialog()`, `mdRenameDialog()`, `mdSetting()`, `mdInsertTemplate()`, `mdOpenGraph()`, `mdLinkTo()`, `mdNoteName()`, `mdFull()`, `mdFolderOf()`, +1
-- `mdCtx()` L851 → `mdSetting()`, `mdResolve()`, `mdFollow()`, `mdSearchFor()`, `mdDirty()`, `mdVaultEmbed()`, `mdFull()`, `mdBaseCtx()`
-- `mdFollow()` L876 → `mdScrollToHeading()`, `mdIsNote()`, `mdCreate()`, `mdOpen()`
-- `mdEmbedTools()` L898 → `mdOpen()`, `mdFull()`, `mdTab()`, `mdUnembed()`, `mdRefreshIndex()`
-- `mdUnembed()` L936 → `mdTab()`, `mdEmbedBlock()`, `mdDirty()`, `mdRenderMain()`
-- `mdVaultEmbed()` L1087 → `mdResolve()`, `mdFull()`, `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdBaseCtx()`, `mdText()`, `mdNoteName()`, `mdIsNote()`, `mdOpen()`
-- `mdCrumbs()` L1157 → `mdFolderOf()`, `mdFolderNote()`, `mdFileHome()`, `mdUpNote()`, `mdNoteName()`, `mdNav()`, `mdOpen()`, `mdOpenFolder()`
-- `mdOpenFolder()` L1222 → `mdNewTab()`, `mdTab()`, `mdSave()`, `mdWent()`, `mdActivate()`
-- `mdFolderView()` L1256 → `mdTabName()`, `mdFolderOf()`, `mdFolderMenu()`, `mdNewFolder()`, `mdNewNote()`, `mdFolderThere()`, `mdFolderItems()`, `mdFolderSig()`, `mdCrumbs()`, `mdOpen()`, +6
-- `mdCompleteDraw()` L1402 → `mdFolderOf()`, `mdNoteName()`, `mdCompletePick()`
-- `mdCompletePick()` L1422 → `mdLinkTo()`, `mdNoteName()`, `mdCompleteClose()`
-- `mdPasteFiles()` L1457 → `mdAttachmentDir()`, `mdFull()`, `mdLineEnd()`, `mdFileName()`, `mdUpload()`, `mdLinkTo()`, `mdDirty()`, `mdRenderMain()`, `mdRefreshIndex()`
-- `mdDirty()` L1552 → `mdRenderTabs()`, `mdSave()`
-- `mdSave()` L1561 → `mdFull()`, `mdNoteName()`, `mdLoadTab()`, `mdCreate()`, `mdRenderTabs()`, `mdTab()`
-- `mdCreate()` L1599 → `mdFull()`, `mdIndex()`, `mdRenderSide()`, `mdRefreshIndex()`
-- `mdNewNote()` L1612 → `mdNewNoteDir()`, `mdTab()`, `mdCreate()`, `mdOpen()`
-- `mdNewFolder()` L1631 → `mdFull()`, `mdRefreshIndex()`
-- `mdRename()` L1643 → `mdSetting()`, `mdSave()`, `mdPost()`, `mdRefreshIndex()`, `mdKeepTabs()`, `mdDrawAll()`, `mdTab()`, `mdLoadTab()`
-- `mdRenameDialog()` L1669 → `mdIsNote()`, `mdNoteName()`, `mdFolderOf()`, `mdRename()`
-- `mdDelete()` L1693 → `mdFull()`, `mdKeepTabs()`, `mdRefreshIndex()`, `mdDrawAll()`
-- `mdRenderRight()` L1705 → `mdTab()`, `mdIsNote()`, `mdNoteName()`, `mdOpen()`, `mdFollow()`, `mdCaretToLine()`, `mdScrollToHeading()`, `mdSearchFor()`
-- `mdSwitcher()` L1743 → `mdNoteName()`, `mdFolderOf()`, `mdNewNoteDir()`, `mdTab()`, `mdCreate()`, `mdOpen()`
-- `mdDailyNote()` L1797 → `mdSetting()`, `mdDate()`, `mdOpen()`, `mdFill()`, `mdNoteName()`, `mdText()`, `mdCreate()`
-- `mdInsertTemplate()` L1817 → `mdSetting()`, `mdFolderOf()`, `mdNoteName()`, `mdFill()`, `mdText()`, `mdDirty()`, `mdRenderMain()`
-- `mdOpenGraph()` L1839 → `mdNewTab()`, `mdActivate()`
-- `mdGraphView()` L1851 → `mdSetting()`, `mdGraphData()`, `mdOpen()`, `mdSearchFor()`
-- `mdBaseView()` L1903 → `mdBaseCtx()`, `mdSetMode()`, `mdDirty()`, `mdSave()`, `mdCrumbs()`
-- `mdBaseCtx()` L1917 → `mdFolderOf()`, `mdNoteName()`, `mdOpen()`, `mdResolve()`, `mdFull()`
+- `mdNav()` L557 → `mdTab()`, `mdLocThere()`, `mdSave()`, `mdNewTab()`, `mdLoc()`, `mdActivate()`
+- `mdActivate()` L575 → `mdKeepTabs()`, `mdTab()`, `mdRenderTabs()`, `mdRenderSide()`, `mdLoadTab()`, `mdRenderMain()`, `mdRenderRight()`
+- `mdCloseTab()` L593 → `mdSave()`, `mdKeepTabs()`, `mdDrawAll()`, `mdTab()`, `mdLoadTab()`
+- `mdRenderTabs()` L604 → `mdTabName()`, `mdCloseTab()`
+- `mdLoadTab()` L624 → `mdFull()`, `mdRenderMain()`, `mdRenderRight()`, `mdRenderTabs()`, `mdTab()`
+- `mdRenderMain()` L639 → `mdTab()`, `mdNewNote()`, `mdSwitcher()`, `mdGraphView()`, `mdFolderView()`, `mdFileView()`, `mdBaseView()`, `mdNoteView()`
+- `mdNoteView()` L659 → `mdNoteName()`, `mdFolderOf()`, `mdRename()`, `mdSetMode()`, `mdNoteMenu()`, `mdCrumbs()`, `mdLiveNote()`, `mdCtx()`, `mdDirty()`, `mdWireEditor()`, +5
+- `mdLiveNote()` L734 → `mdDirty()`, `mdCtx()`, `mdWireEditor()`, `mdSave()`, `mdOpensAtEnd()`, `mdNoteDrops()`
+- `mdWireEditor()` L764 → `mdComplete()`, `mdSourceKeys()`, `mdPasteFiles()`
+- `mdNoteMenu()` L838 → `mdFocus()`, `mdMoveDialog()`, `mdRenameDialog()`, `mdSetting()`, `mdInsertTemplate()`, `mdOpenGraph()`, `mdLinkTo()`, `mdNoteName()`, `mdFull()`, `mdFolderOf()`, +1
+- `mdCtx()` L854 → `mdSetting()`, `mdResolve()`, `mdFollow()`, `mdSearchFor()`, `mdDirty()`, `mdVaultEmbed()`, `mdFull()`, `mdBaseCtx()`
+- `mdFollow()` L879 → `mdScrollToHeading()`, `mdIsNote()`, `mdCreate()`, `mdOpen()`
+- `mdEmbedTools()` L901 → `mdOpen()`, `mdFull()`, `mdTab()`, `mdUnembed()`, `mdRefreshIndex()`
+- `mdUnembed()` L939 → `mdTab()`, `mdEmbedBlock()`, `mdDirty()`, `mdRenderMain()`
+- `mdVaultEmbed()` L1090 → `mdResolve()`, `mdFull()`, `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdBaseCtx()`, `mdText()`, `mdNoteName()`, `mdIsNote()`, `mdOpen()`
+- `mdCrumbs()` L1160 → `mdFolderOf()`, `mdFolderNote()`, `mdFileHome()`, `mdUpNote()`, `mdNoteName()`, `mdNav()`, `mdOpen()`, `mdOpenFolder()`
+- `mdOpenFolder()` L1225 → `mdNewTab()`, `mdTab()`, `mdSave()`, `mdWent()`, `mdActivate()`
+- `mdFolderView()` L1259 → `mdTabName()`, `mdFolderOf()`, `mdFolderMenu()`, `mdNewFolder()`, `mdNewNote()`, `mdFolderThere()`, `mdFolderItems()`, `mdFolderSig()`, `mdCrumbs()`, `mdOpen()`, +6
+- `mdCompleteDraw()` L1405 → `mdFolderOf()`, `mdNoteName()`, `mdCompletePick()`
+- `mdCompletePick()` L1425 → `mdLinkTo()`, `mdNoteName()`, `mdCompleteClose()`
+- `mdPasteFiles()` L1460 → `mdAttachmentDir()`, `mdFull()`, `mdLineEnd()`, `mdFileName()`, `mdUpload()`, `mdLinkTo()`, `mdDirty()`, `mdRenderMain()`, `mdRefreshIndex()`
+- `mdDirty()` L1555 → `mdRenderTabs()`, `mdSave()`
+- `mdSave()` L1564 → `mdFull()`, `mdNoteName()`, `mdLoadTab()`, `mdCreate()`, `mdRenderTabs()`, `mdTab()`
+- `mdCreate()` L1602 → `mdFull()`, `mdIndex()`, `mdRenderSide()`, `mdRefreshIndex()`
+- `mdNewNote()` L1615 → `mdNewNoteDir()`, `mdTab()`, `mdCreate()`, `mdOpen()`
+- `mdNewFolder()` L1634 → `mdFull()`, `mdRefreshIndex()`
+- `mdRename()` L1646 → `mdSetting()`, `mdSave()`, `mdPost()`, `mdRefreshIndex()`, `mdKeepTabs()`, `mdDrawAll()`, `mdTab()`, `mdLoadTab()`
+- `mdRenameDialog()` L1672 → `mdIsNote()`, `mdNoteName()`, `mdFolderOf()`, `mdRename()`
+- `mdDelete()` L1696 → `mdFull()`, `mdKeepTabs()`, `mdRefreshIndex()`, `mdDrawAll()`
+- `mdRenderRight()` L1708 → `mdTab()`, `mdIsNote()`, `mdNoteName()`, `mdOpen()`, `mdFollow()`, `mdCaretToLine()`, `mdScrollToHeading()`, `mdSearchFor()`
+- `mdSwitcher()` L1746 → `mdNoteName()`, `mdFolderOf()`, `mdNewNoteDir()`, `mdTab()`, `mdCreate()`, `mdOpen()`
+- `mdDailyNote()` L1800 → `mdSetting()`, `mdDate()`, `mdOpen()`, `mdFill()`, `mdNoteName()`, `mdText()`, `mdCreate()`
+- `mdInsertTemplate()` L1820 → `mdSetting()`, `mdFolderOf()`, `mdNoteName()`, `mdFill()`, `mdText()`, `mdDirty()`, `mdRenderMain()`
+- `mdOpenGraph()` L1842 → `mdNewTab()`, `mdActivate()`
+- `mdGraphView()` L1854 → `mdSetting()`, `mdGraphData()`, `mdOpen()`, `mdSearchFor()`
+- `mdBaseView()` L1906 → `mdBaseCtx()`, `mdSetMode()`, `mdDirty()`, `mdSave()`, `mdCrumbs()`
+- `mdBaseCtx()` L1920 → `mdFolderOf()`, `mdNoteName()`, `mdOpen()`, `mdResolve()`, `mdFull()`
 - … and 56 less-connected functions
 
 ### `app/static/markdown.js`
