@@ -418,7 +418,9 @@ Opening the panel marks them read; click one to go where it's about.
 <!-- screenshot: Settings -->
 ![Settings](screenshots/settings.png)
 
-On the left: the machine at a glance (its address, or in a homelab its domain
+On the left, a small picture of this device's screen in the mode it's in
+(the home screen's first page, the desktop with its windows, the TV's or
+the car's), then the machine at a glance (its address, or in a homelab its domain
 and Tailscale address, uptime, apps) and its storage, memory, CPU and
 temperature. On the right, the settings, filtered by the tabs
 or the search box:
