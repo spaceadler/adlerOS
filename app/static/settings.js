@@ -32,7 +32,7 @@ const ICONS = {
 
 // What an "open" row opens.
 // What turning a device-switch row on or off does, beyond keeping it.
-const SWITCHES = { "adleros.menuLyrics": (on) => setMenuLyrics(on) };
+const SWITCHES = { "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v), "adleros.screens": (v) => setScreens(v), "adleros.workspaces": (v) => setWorkspaces(v) };
 const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); } };
 

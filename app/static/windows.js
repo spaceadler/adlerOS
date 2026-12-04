@@ -34,7 +34,19 @@ function computerScreen() { return !NARROW_SCREEN.matches; }
 const TOUCH_ONLY = matchMedia("(hover: none) and (pointer: coarse)");
 function smallTouch() { return TOUCH_ONLY.matches && Math.min(screen.width, screen.height) < 600; }
 function markSmallTouch() { document.body.classList.toggle("small-touch", smallTouch()); }
-function dockAway() { return desktopMode() && smallTouch(); }
+// Settings → Hide the dock: on a computer too, the dock away (from the
+// bottom edge it comes back), and windows get its room. Each computer its own.
+const DOCK_HIDE_KEY = "adleros.dockHide";
+function dockHides() { return winLoad(DOCK_HIDE_KEY, false) === true; }
+function dockAway() { return desktopMode() && (smallTouch() || dockHides()); }
+function setDockHide(on) {
+  winSave(DOCK_HIDE_KEY, on);
+  document.body.classList.toggle("dock-hide", on);
+  document.body.classList.remove("dock-peek");
+  // Its room, to the windows or back: once it's back in its place (it
+  // slides, 0.3 s in app.css), measured there.
+  if (desktopMode()) setTimeout(winLayout, on ? 0 : 350);
+}
 
 // A phone held sideways: desktop mode, made for a short, wide screen
 // (app.css body.land). No menu bar: what it holds is on two floating bars
@@ -1249,9 +1261,10 @@ wm.geometry = winLoad(WIN_GEOMETRY_KEY, {}) || {};
 setGlass(glassLevel(), false);
 setLiquid(liquidLevel(), false);
 
-// Over a window on the home screen the dock is away (app.css): down at the
-// bottom edge it comes back, and goes again a moment after the pointer isn't
-// on it (never while it is, or while its menu is open).
+// Over a window on the home screen the dock is away (app.css), and in
+// desktop mode with Hide the dock on: down at the bottom edge it comes back,
+// and goes again a moment after the pointer isn't on it (never while it is,
+// or while its menu is open).
 const dockPeek = { timer: null, over: false };
 function dockAwaySoon(ms) {
   clearTimeout(dockPeek.timer);
@@ -1266,11 +1279,19 @@ dockEdge.addEventListener("pointerenter", () => {
   document.body.classList.add("dock-peek");
   dockAwaySoon(smallTouch() ? 3000 : 1500);
 });
-$("dock").addEventListener("pointerenter", () => { dockPeek.over = true; });
-$("dock").addEventListener("pointerleave", () => {
+// On any screen's dock (screens.js copies it to the others).
+document.addEventListener("pointerover", (e) => {
+  const over = !!e.target.closest?.(".dock");
+  if (over === dockPeek.over) return;
+  dockPeek.over = over;
+  if (!over) dockAwaySoon(500);
+});
+document.addEventListener("pointerout", (e) => { // out of the page from the dock
+  if (e.relatedTarget || !dockPeek.over) return;
   dockPeek.over = false;
   dockAwaySoon(500);
 });
+document.body.classList.toggle("dock-hide", dockHides());
 markSmallTouch();
 document.body.classList.toggle("land", landPhone());
 if (wantDesktop()) document.body.classList.add("wm");
