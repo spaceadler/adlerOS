@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `105e3d1` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `2033835` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -14,7 +14,7 @@ flowchart LR
     n_app_static_music_js["app/static/music.js · 140"]
     n_app_static_app_js["app/static/app.js · 126"]
     n_app_static_luna_js["app/static/luna.js · 116"]
-    n_app_static_bigui_js["app/static/bigui.js · 96"]
+    n_app_static_bigui_js["app/static/bigui.js · 98"]
     n_app_static_windows_js["app/static/windows.js · 92"]
     n_app_static_files_js["app/static/files.js · 88"]
     n_app_static_books_js["app/static/books.js · 79"]
@@ -385,19 +385,19 @@ flowchart LR
 - `.music_get()` L8513 → `radio_logos_soon()`, `.send_json()`, `radio_listed()`, `.radio_get()`, `places_on()`, `navidrome_sync()`, `music_counts()`, `music_favorites()`, `music_plays()`, `music_library()`, +8
 - `.radio_post()` L8643 → `.send_json()`, `radio_stations()`, `radio_save()`, `radio_logo_forget()`, `radio_listed()`, `radio_logos_soon()`, `radio_parse()`, `locate()`, `radio_url()`, `radio_add()`
 - `.music_post()` L8716 → `.radio_post()`, `places_on()`, `.send_json()`, `music_item()`, `music_played()`, `navidrome_scrobble()`, `music_played_list()`, `music_favorite()`, `music_dir()`, `music_library()`, +5
-- `.books_get()` L8787 → `books_dir()`, `books_list()`, `books_abs_items()`, `books_abs_match()`, `books_state()`, `.send_json()`, `pods_status()`, `abs_open()`, `write_private()`, `.send()`, +7
-- `.books_post()` L8888 → `.send_json()`, `pods_connect()`, `book_path()`, `books_save_state()`, `abs_conn()`, `book_key()`, `write_private()`, `.send()`
-- `.podcasts_get()` L8933 → `.send_json()`, `pods_status()`, `abs_library()`, `abs_error()`, `pods_local_library()`, `abs_item()`, `pods_local_item()`, `pods_cover()`, `.send()`, `pods_local_file()`, +5
-- `.iptv_get()` L9028 → `.send_json()`, `iptv_settings()`, `iptv_channels()`, `iptv_via()`, `iptv_sign()`, `.send()`, `.iptv_relay()`
-- `.contacts_get()` L9117 → `contacts_status()`, `.send_json()`, `carddav_status()`, `carddav_state()`, `card_public()`, `card_detail()`, `card_by_id()`, `vcard_props()`, `.send()`, `contacts_list()`, +2
-- `.videos_get()` L9196 → `.send_json()`, `videos_status()`, `videos_local()`, `.videos_stream()`, `.videos_image()`, `jf_home()`, `jf_library()`, `jf_detail()`, `jf_search()`, `jf_error()`
-- `.podcasts_post()` L9308 → `.send_json()`, `pods_connect()`, `abs_play()`, `pods_local_play()`, `abs_sync()`, `pods_local()`, `pods_local_file()`, `pods_progress_set()`, `abs_json()`, `abs_subscribe()`, +3
-- `.gallery_get()` L9426 → `gallery_status()`, `.send_json()`, `gallery_query()`, `immich_json()`, `.gallery_local_reply()`, `.gallery_local_thumb()`, `.gallery_album_zip()`, `.gallery_stream()`
-- `.documents_get()` L9508 → `documents_status()`, `.send_json()`, `documents_local()`, `documents_query()`, `paperless_json()`, `paperless_all()`, `.paperless_stream()`
-- `.documents_post()` L9661 → `locate()`, `.send_json()`, `paperless_post_file()`, `good_name()`, `unique_name()`, `paperless_open()`, `place_path()`
-- `.files_post()` L9811 → `places_on()`, `.send_json()`, `locate()`, `is_top()`, `.root_change()`, `place_path()`, `good_name()`, `is_kept()`, `.root_refused()`, `to_trash()`, +5
-- `.do_PUT()` L9939 → `.send()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.documents_upload()`, `places_on()`, `locate()`, `good_name()`, `unique_name()`, `place_path()`
-- `.set_admin()` L10068 → `.send_json()`, `.client()`, `lockout_remaining()`, `password_ok()`, `record_failure()`, `admin_switch()`, `close_terminals()`, `admin_left()`
+- `.books_get()` L8788 → `books_dir()`, `books_list()`, `books_abs_items()`, `books_abs_match()`, `books_state()`, `.send_json()`, `pods_status()`, `abs_open()`, `write_private()`, `.send()`, +7
+- `.books_post()` L8889 → `.send_json()`, `pods_connect()`, `book_path()`, `books_save_state()`, `abs_conn()`, `book_key()`, `write_private()`, `.send()`
+- `.podcasts_get()` L8934 → `.send_json()`, `pods_status()`, `abs_library()`, `abs_error()`, `pods_local_library()`, `abs_item()`, `pods_local_item()`, `pods_cover()`, `.send()`, `pods_local_file()`, +5
+- `.iptv_get()` L9029 → `.send_json()`, `iptv_settings()`, `iptv_channels()`, `iptv_via()`, `iptv_sign()`, `.send()`, `.iptv_relay()`
+- `.contacts_get()` L9118 → `contacts_status()`, `.send_json()`, `carddav_status()`, `carddav_state()`, `card_public()`, `card_detail()`, `card_by_id()`, `vcard_props()`, `.send()`, `contacts_list()`, +2
+- `.videos_get()` L9197 → `.send_json()`, `videos_status()`, `videos_local()`, `.videos_stream()`, `.videos_image()`, `jf_home()`, `jf_library()`, `jf_detail()`, `jf_search()`, `jf_error()`
+- `.podcasts_post()` L9309 → `.send_json()`, `pods_connect()`, `abs_play()`, `pods_local_play()`, `abs_sync()`, `pods_local()`, `pods_local_file()`, `pods_progress_set()`, `abs_json()`, `abs_subscribe()`, +3
+- `.gallery_get()` L9427 → `gallery_status()`, `.send_json()`, `gallery_query()`, `immich_json()`, `.gallery_local_reply()`, `.gallery_local_thumb()`, `.gallery_album_zip()`, `.gallery_stream()`
+- `.documents_get()` L9509 → `documents_status()`, `.send_json()`, `documents_local()`, `documents_query()`, `paperless_json()`, `paperless_all()`, `.paperless_stream()`
+- `.documents_post()` L9662 → `locate()`, `.send_json()`, `paperless_post_file()`, `good_name()`, `unique_name()`, `paperless_open()`, `place_path()`
+- `.files_post()` L9812 → `places_on()`, `.send_json()`, `locate()`, `is_top()`, `.root_change()`, `place_path()`, `good_name()`, `is_kept()`, `.root_refused()`, `to_trash()`, +5
+- `.do_PUT()` L9940 → `.send()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.documents_upload()`, `places_on()`, `locate()`, `good_name()`, `unique_name()`, `place_path()`
+- `.set_admin()` L10069 → `.send_json()`, `.client()`, `lockout_remaining()`, `password_ok()`, `record_failure()`, `admin_switch()`, `close_terminals()`, `admin_left()`
 - … and 458 less-connected functions
 
 ### `app/static/app.js`
@@ -502,31 +502,31 @@ flowchart LR
 - `bigKeys()` L675 → `bigLiveBanner()`, `bigLiveStep()`, `bigLiveResume()`, `bigNowSkip()`, `bigViewerStep()`
 - `bigCount()` L699
 - `bigListItem()` L704 → `bigCount()`, `bigPlaylistPage()`
-- `bigMusicRecent()` L709 → `bigAlbumItem()`, `bigListItem()`
-- `bigMusicRoot()` L713 → `bigMusicReady()`, `bigCount()`, `bigHasSong()`, `bigListen()`, `bigMusicRecent()`, `bigArtistPage()`
-- `bigSongs()` L728 → `bigListen()`
-- `bigPlayButtons()` L738 → `bigListen()`
-- `bigAlbumPage()` L743 → `bigPlayButtons()`, `bigSongs()`
-- `bigPlaylistPage()` L747 → `bigCount()`, `bigPlayButtons()`, `bigSongs()`
-- `bigArtistPage()` L751 → `bigCount()`, `bigListen()`, `bigSongs()`
-- `bigPodsRoot()` L783 → `bigPodsReady()`, `bigPodContinue()`, `bigEpisode()`
-- `bigEpisode()` L796 → `bigListen()`
-- `bigPodPage()` L804 → `bigListen()`, `bigCount()`, `bigEpisode()`
-- `bigVideoItem()` L823 → `bigPlayVideo()`, `bigVideoPage()`
-- `bigPhoneFace()` L1010
-- `bigPhoneType()` L1018
-- `bigPhoneCall()` L1020 → `bigDraw()`
-- `bigPhoneRoot()` L1036 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
-- `bigPhoneContacts()` L1058 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
-- `bigPhonePerson()` L1072 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
-- `bigPhoneNumber()` L1081 → `bigPhoneFace()`, `bigPhoneCall()`
-- `bigChannelItem()` L1151 → `bigChannelArt()`, `bigLivePlay()`
-- `bigLivePlay()` L1173 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
-- `bigLiveTune()` L1239 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
-- `bigLiveStep()` L1275 → `bigLiveTune()`
-- `bigLiveBanner()` L1283
-- `bigLiveClose()` L1291 → `bigLiveDrop()`
-- … and 36 less-connected functions
+- `bigMusicRecent()` L721 → `bigAlbumItem()`, `bigListItem()`, `bigStationItem()`
+- `bigMusicRoot()` L725 → `bigMusicReady()`, `bigCount()`, `bigHasSong()`, `bigListen()`, `bigMusicRecent()`, `bigArtistPage()`
+- `bigSongs()` L745 → `bigListen()`
+- `bigPlayButtons()` L755 → `bigListen()`
+- `bigAlbumPage()` L760 → `bigPlayButtons()`, `bigSongs()`
+- `bigPlaylistPage()` L764 → `bigCount()`, `bigPlayButtons()`, `bigSongs()`
+- `bigArtistPage()` L768 → `bigCount()`, `bigListen()`, `bigSongs()`
+- `bigPodsRoot()` L800 → `bigPodsReady()`, `bigPodContinue()`, `bigEpisode()`
+- `bigEpisode()` L813 → `bigListen()`
+- `bigPodPage()` L821 → `bigListen()`, `bigCount()`, `bigEpisode()`
+- `bigVideoItem()` L840 → `bigPlayVideo()`, `bigVideoPage()`
+- `bigPhoneFace()` L1027
+- `bigPhoneType()` L1035
+- `bigPhoneCall()` L1037 → `bigDraw()`
+- `bigPhoneRoot()` L1053 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
+- `bigPhoneContacts()` L1075 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
+- `bigPhonePerson()` L1089 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
+- `bigPhoneNumber()` L1098 → `bigPhoneFace()`, `bigPhoneCall()`
+- `bigChannelItem()` L1168 → `bigChannelArt()`, `bigLivePlay()`
+- `bigLivePlay()` L1190 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
+- `bigLiveTune()` L1256 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
+- `bigLiveStep()` L1292 → `bigLiveTune()`
+- `bigLiveBanner()` L1300
+- `bigLiveClose()` L1308 → `bigLiveDrop()`
+- … and 38 less-connected functions
 
 ### `app/static/books.js`
 
@@ -1339,32 +1339,32 @@ flowchart LR
 - `musicSaveList()` L822 → `musicRenderSide()`
 - `musicListMenu()` L875 → `musicPlayList()`, `musicAddToQueue()`, `musicPlayNext()`, `musicRadio()`, `musicDeleteList()`, `musicRenameList()`
 - `musicIdsMenu()` L935 → `muSong()`, `musicPlayNext()`, `musicAddToQueue()`, `musicRadio()`, `musicPickList()`, `musicToggleFavorite()`, `musicRender()`, `musicSaveList()`, `musicAlbumKey()`, `musicGo()`, +1
-- `musicHomeView()` L1018 → `musicStations()`, `muCount()`, `musicHead()`, `musicButton()`, `musicRadio()`, `musicNavidromeNote()`, `musicAlbumCard()`, `musicListCard()`, `musicRecent()`, `musicShelf()`, +1
-- `musicSearchView()` L1112 → `muNorm()`, `musicHomeView()`, `musicHead()`, `muCount()`, `musicShelf()`, `musicTable()`
-- `musicRadio()` L1198 → `musicRadioPick()`, `musicPlayList()`
-- `musicPlayList()` L1214 → `muSong()`, `muShuffled()`, `musicNoteList()`, `musicStart()`
-- `musicStart()` L1238 → `muCurrent()`, `musicNowPlaying()`, `muSong()`, `muUrl()`, `muIsStation()`, `musicStationWatch()`, `musicRadioMore()`, `musicSaveSoon()`
-- `musicNext()` L1277 → `musicStart()`, `musicRadioMore()`, `musicBarUpdate()`
-- `musicPlayNext()` L1295 → `muSong()`, `muCurrent()`, `musicPlayList()`, `musicRenderPanel()`, `musicSaveSoon()`
-- `musicAddToQueue()` L1307 → `muSong()`, `muCurrent()`, `musicPlayList()`, `musicRenderPanel()`, `musicSaveSoon()`
-- `musicSetShuffle()` L1320 → `muCurrent()`, `muShuffled()`, `musicBarUpdate()`, `musicRenderPanel()`, `musicSaveSoon()`
-- `musicNowPlaying()` L1347 → `muCurrent()`, `muSong()`, `musicBarUpdate()`, `musicMarkPlaying()`, `musicRenderPanel()`, `musicMediaNext()`, `musicLyricsLoad()`, `muArtists()`, `muCover()`
-- `musicBar()` L1373 → `muTime()`, `musicSaveSoon()`, `muCurrent()`, `muSong()`, `muNorm()`, `musicGo()`, `musicAlbumKey()`, `musicSetPanel()`, `musicIconButton()`, `musicToggleFavorite()`, +4
-- `musicBarUpdate()` L1416 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicFavState()`, `musicBarTime()`, `musicMiniUpdate()`
-- `musicBarTime()` L1450 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`, `musicMiniTime()`
-- `musicMiniView()` L1469 → `muTime()`, `musicIconButton()`, `musicMini()`, `musicSaveSoon()`, `muCurrent()`, `musicToggleFavorite()`, `musicSetShuffle()`, `musicNext()`, `muVolumeSettable()`, `musicBarUpdate()`, +2
-- `musicMini()` L1533 → `miniSwitch()`, `muCurrent()`, `musicLyricsLoad()`, `musicMiniUpdate()`
-- `musicMiniUpdate()` L1612 → `muCurrent()`, `muSong()`, `musicArt()`, `muCover()`, `muArtists()`, `musicFavState()`, `musicMiniTime()`
-- `musicMiniTime()` L1648 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`
-- `musicSetPanel()` L1684 → `muCurrent()`, `musicLyricsLoad()`, `musicBarUpdate()`, `musicSaveSoon()`
-- `musicRenderPanel()` L1694 → `musicMediaNext()`, `musicIconButton()`, `musicSetPanel()`, `musicLyricsBody()`, `musicLyricsFollow()`
-- `musicQueueBody()` L1709 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicIconButton()`, `musicQueueRemove()`, `musicStart()`, `musicRenderPanel()`, `musicSaveSoon()`
-- `musicLyricsLoad()` L1781 → `musicRenderPanel()`, `muSong()`, `musicParseLyrics()`, `musicMiniTime()`
-- `musicLogosWatch()` L1933 → `musicSetStations()`, `musicRender()`, `muCurrent()`, `muIsStation()`, `musicNowPlaying()`
-- `musicNetCard()` L1996 → `muCurrent()`, `musicCard()`, `musicStationArt()`, `muSong()`, `musicNetMenu()`, `musicPlayStation()`
-- `musicStationsPost()` L2013 → `musicSetStations()`, `musicRender()`, `musicLogosWatch()`
-- `musicSaveSoon()` L2163
-- `musicRestore()` L2169 → `muIsStation()`, `muSong()`, `musicSetPanel()`, `musicBarUpdate()`, `musicStart()`
+- `musicHomeView()` L1020 → `musicStations()`, `muCount()`, `musicHead()`, `musicButton()`, `musicRadio()`, `musicNavidromeNote()`, `musicAlbumCard()`, `musicListCard()`, `musicNetCard()`, `musicRecent()`, +2
+- `musicSearchView()` L1114 → `muNorm()`, `musicHomeView()`, `musicHead()`, `muCount()`, `musicShelf()`, `musicTable()`
+- `musicRadio()` L1200 → `musicRadioPick()`, `musicPlayList()`
+- `musicPlayList()` L1216 → `muSong()`, `muShuffled()`, `musicNoteList()`, `musicStart()`
+- `musicStart()` L1240 → `muCurrent()`, `musicNowPlaying()`, `muSong()`, `muUrl()`, `muIsStation()`, `musicSendList()`, `musicStationWatch()`, `musicRadioMore()`, `musicSaveSoon()`
+- `musicNext()` L1282 → `musicStart()`, `musicRadioMore()`, `musicBarUpdate()`
+- `musicPlayNext()` L1300 → `muSong()`, `muCurrent()`, `musicPlayList()`, `musicRenderPanel()`, `musicSaveSoon()`
+- `musicAddToQueue()` L1312 → `muSong()`, `muCurrent()`, `musicPlayList()`, `musicRenderPanel()`, `musicSaveSoon()`
+- `musicSetShuffle()` L1325 → `muCurrent()`, `muShuffled()`, `musicBarUpdate()`, `musicRenderPanel()`, `musicSaveSoon()`
+- `musicNowPlaying()` L1352 → `muCurrent()`, `muSong()`, `musicBarUpdate()`, `musicMarkPlaying()`, `musicRenderPanel()`, `musicMediaNext()`, `musicLyricsLoad()`, `muArtists()`, `muCover()`
+- `musicBar()` L1378 → `muTime()`, `musicSaveSoon()`, `muCurrent()`, `muSong()`, `muNorm()`, `musicGo()`, `musicAlbumKey()`, `musicSetPanel()`, `musicIconButton()`, `musicToggleFavorite()`, +4
+- `musicBarUpdate()` L1421 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicFavState()`, `musicBarTime()`, `musicMiniUpdate()`
+- `musicBarTime()` L1455 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`, `musicMiniTime()`
+- `musicMiniView()` L1474 → `muTime()`, `musicIconButton()`, `musicMini()`, `musicSaveSoon()`, `muCurrent()`, `musicToggleFavorite()`, `musicSetShuffle()`, `musicNext()`, `muVolumeSettable()`, `musicBarUpdate()`, +2
+- `musicMini()` L1538 → `miniSwitch()`, `muCurrent()`, `musicLyricsLoad()`, `musicMiniUpdate()`
+- `musicMiniUpdate()` L1617 → `muCurrent()`, `muSong()`, `musicArt()`, `muCover()`, `muArtists()`, `musicFavState()`, `musicMiniTime()`
+- `musicMiniTime()` L1653 → `muCurrent()`, `muSong()`, `muTime()`, `muIsStation()`
+- `musicSetPanel()` L1689 → `muCurrent()`, `musicLyricsLoad()`, `musicBarUpdate()`, `musicSaveSoon()`
+- `musicRenderPanel()` L1699 → `musicMediaNext()`, `musicIconButton()`, `musicSetPanel()`, `musicLyricsBody()`, `musicLyricsFollow()`
+- `musicQueueBody()` L1714 → `muCurrent()`, `muSong()`, `muArtists()`, `musicArt()`, `musicIconButton()`, `musicQueueRemove()`, `musicStart()`, `musicRenderPanel()`, `musicSaveSoon()`
+- `musicLyricsLoad()` L1786 → `musicRenderPanel()`, `muSong()`, `musicParseLyrics()`, `musicMiniTime()`
+- `musicLogosWatch()` L1938 → `musicSetStations()`, `musicRender()`, `muCurrent()`, `muIsStation()`, `musicNowPlaying()`
+- `musicNetCard()` L2001 → `muCurrent()`, `musicCard()`, `musicStationArt()`, `muSong()`, `musicNetMenu()`, `musicPlayStation()`
+- `musicStationsPost()` L2018 → `musicSetStations()`, `musicRender()`, `musicLogosWatch()`
+- `musicSaveSoon()` L2168
+- `musicRestore()` L2174 → `muIsStation()`, `muSong()`, `musicSetPanel()`, `musicBarUpdate()`, `musicStart()`
 - … and 80 less-connected functions
 
 ### `app/static/notepad.js`
