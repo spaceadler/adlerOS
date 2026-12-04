@@ -233,14 +233,50 @@ async function refreshLive() {
 
 // --------------------------------------------------------- owner column
 
+// The preview in desktop mode: the menu bar, then the desktop as it is on
+// the first screen, scaled down: its icons and widgets and the windows
+// open on it (but this one), where they are, the front one last; the dock
+// unless it hides.
+function previewDesktop(dock) {
+  const frame = screenRects()[0];
+  const sx = 263 / frame.w, sy = 154 / frame.h; // app.css .preview
+  const box = (r, cls) => {
+    const n = el("div", { class: cls });
+    Object.assign(n.style, { left: `${(r.left - frame.x) * sx}px`, top: `${(r.top - frame.y) * sy}px`, width: `${r.width * sx}px`, height: `${r.height * sy}px` });
+    return n;
+  };
+  const shows = (r) => r.width > 0 && r.height > 0 && r.right > frame.x && r.left < frame.x + frame.w && r.bottom > frame.y && r.top < frame.y + frame.h;
+  const desk = [...document.querySelectorAll("#desk :is(.desk-glyph, .desk-app-glyph), #desk .desk-widget")]
+    .map((n) => [n.getBoundingClientRect(), n.classList.contains("desk-widget")]).filter(([r]) => shows(r)).slice(0, 80)
+    .map(([r, widget]) => box(r, widget ? "preview-desk-widget" : "preview-desk-icon"));
+  const open = [...document.querySelectorAll(".sheet")]
+    .filter((s) => s.id !== "settings" && !s.hidden && !s.classList.contains("minimized") && !s.classList.contains("closing") && getComputedStyle(s).display !== "none")
+    .map((s) => [s.getBoundingClientRect(), Number(s.style.zIndex) || 0]).filter(([r]) => shows(r))
+    .sort((a, b) => a[1] - b[1]).map(([r]) => box(r, "preview-window"));
+  return [el("div", { class: "preview-menubar" }), ...desk, ...open, dockHides() ? "" : dock()];
+}
+
+// TV: the top shelf, the row of apps on its glass, the grid under it.
+function previewTv(icon) {
+  return [el("div", { class: "preview-tv-clock" }), el("div", { class: "preview-tv-shelf" }, el("i"), el("i")),
+    el("div", { class: "preview-tv-row" }, ...["videos", "iptv", "music", "podcasts", "gallery"].map((n) => icon(`/api/dock-icon/${n}`))),
+    el("div", { class: "preview-tv-grid" }, ...Array.from({ length: 5 }, () => el("span")))];
+}
+
+// Car: what's playing, big, then the time and the apps (car.js).
+function previewCar(icon) {
+  return [el("div", { class: "preview-car-now" }, el("span", { class: "preview-car-art" }), el("i"), el("i"), el("b", {}, el("span"), el("span"), el("span"))),
+    el("div", { class: "preview-car-clock" }, new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })),
+    el("div", { class: "preview-car-apps" }, ...["navigate", "music", "podcasts", "phone"].map((n) => icon(`/api/dock-icon/${n}`)))];
+}
+
+
 function renderSide() {
   const d = settings.data;
   const wallpaperUrl = `url("/api/wallpaper?id=${encodeURIComponent(d.wallpaper.selected)}")`;
   document.documentElement.style.setProperty("--wallpaper", wallpaperUrl);
 
-  // A small picture of the home screen's first page as it is: the search
-  // bar, your widgets (if you have any), the adlerOS page's apps and
-  // the dock (your pins, adlerOS's among them, then All apps).
+  // A small picture of this device's screen as it is, in the mode it's in.
   const preview = $("settings-preview");
   preview.style.backgroundImage = wallpaperUrl;
   const icon = (src, cls) => {
@@ -251,15 +287,25 @@ function renderSide() {
   // adlerOS's own: their own icon; another app: its icon on a plate.
   const iconOf = (app) => (app.builtin ? icon(`/api/dock-icon/${app.builtin.icon}`)
     : icon(app.hasIcon ? `/api/icon/${encodeURIComponent(app.id)}?v=${encodeURIComponent(app.icon || "")}` : "", "pin"));
-  const widgetCount = typeof widgets !== "undefined" && widgets.selected
+  // The dock: your pins, adlerOS's among them, then All apps.
+  const dock = () => el("div", { class: "preview-dock" }, ...state.dock.map(pinFor).filter(Boolean).map(iconOf), el("i"),
+    ...DOCK_FIXED.map((item) => icon(`/api/dock-icon/${item.id}`)));
+  // StandBy goes over a mode, and Settings opens from the mode under it.
+  const mode = tvOn() ? "tv" : carOn() ? "car" : desktopMode() ? "desktop" : "home";
+  preview.dataset.mode = mode;
+  const widgetCount = mode === "home" && typeof widgets !== "undefined" && widgets.selected
     ? Math.min(3, widgets.selected.map(widgetDef).filter((w) => w && !w.desk).length) : 0;
   preview.classList.toggle("has-widgets", widgetCount > 0);
-  preview.replaceChildren(
+  if (mode === "desktop") preview.replaceChildren(...previewDesktop(dock));
+  else if (mode === "tv") preview.replaceChildren(...previewTv(icon));
+  else if (mode === "car") preview.replaceChildren(...previewCar(icon));
+  // The home screen's first page: the search bar, your widgets (if you have
+  // any), the adlerOS page's apps and the dock.
+  else preview.replaceChildren(
     el("div", { class: "preview-search" }),
     widgetCount ? el("div", { class: "preview-widgets" }, ...Array.from({ length: widgetCount }, () => el("span"))) : "",
     el("div", { class: "preview-apps" }, ...ownApps(OWN_PAGES[0]).slice(0, 18).map(iconOf)),
-    el("div", { class: "preview-dock" }, ...state.dock.map(pinFor).filter(Boolean).map(iconOf), el("i"),
-      ...DOCK_FIXED.map((item) => icon(`/api/dock-icon/${item.id}`))));
+    dock());
 
   const first = (d.name || "").split(/\s+/)[0];
   $("owner-name").textContent = first ? `${first}’s` : "";

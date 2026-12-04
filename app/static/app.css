@@ -1351,6 +1351,38 @@ body.sheet-open .desktop { opacity: 0; transition: opacity 0.15s; }
 .preview-dock i { flex: none; width: 0.5px; margin: 0 1px; background: rgb(255 255 255 / 0.4); }
 /* Another app's icon sits on a plate, as in the dock. */
 .preview-apps .pin, .preview-dock .pin { transform: scale(0.82); background: #fff center / 70% no-repeat; }
+/* The other modes (settings.js renderSide). Desktop: the menu bar, the
+   desktop's icons and widgets, its windows where they are. */
+.preview-menubar { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgb(40 42 50 / 0.75); box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.25); }
+.preview-desk-icon, .preview-desk-widget, .preview-window { position: absolute; }
+.preview-desk-icon { border-radius: 2px; background: rgb(255 255 255 / 0.55); box-shadow: 0 0.5px 2px rgb(0 0 0 / 0.3); }
+.preview-desk-widget { border-radius: 3px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(12 14 18 / 0.3)); box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.3) inset; }
+.preview-window { border-top: 3px solid rgb(58 60 68 / 0.95); border-radius: 3px; background: rgb(28 30 36 / 0.92); box-shadow: 0 2px 6px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(255 255 255 / 0.15); }
+/* TV: the shelf's words, the row of apps on glass, the grid of wide ones. */
+.preview[data-mode="tv"]::before { position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0) 70%); content: ""; }
+.preview-tv-clock { position: absolute; top: 7px; right: 10px; width: 22px; height: 7px; border-radius: 4px; background: rgb(255 255 255 / 0.25); }
+.preview-tv-shelf { position: absolute; top: 40px; left: 12px; display: flex; flex-direction: column; gap: 4px; }
+.preview-tv-shelf i { width: 70px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.8); }
+.preview-tv-shelf i + i { width: 46px; height: 4px; background: rgb(255 255 255 / 0.45); }
+.preview-tv-row, .preview-tv-grid { position: absolute; left: 12px; right: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.preview-tv-row { top: 82px; padding: 4px; border-radius: 6px; background: rgb(255 255 255 / 0.14); }
+.preview-tv-row span { aspect-ratio: 16 / 10; border-radius: 3px; background: center / 60% no-repeat, rgb(255 255 255 / 0.12); }
+.preview-tv-row span:first-child { outline: 1px solid rgb(255 255 255 / 0.85); }
+.preview-tv-grid { top: 120px; padding: 0 4px; }
+.preview-tv-grid span { aspect-ratio: 16 / 10; border-radius: 3px; background: rgb(255 255 255 / 0.16); }
+/* Car: what's playing on the left, the time and the apps on the right. */
+.preview[data-mode="car"]::before { position: absolute; inset: 0; background: rgb(0 0 0 / 0.38); content: ""; }
+.preview-car-now { position: absolute; top: 8px; bottom: 8px; left: 8px; width: 128px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; padding: 9px;
+  border-radius: 9px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(12 14 18 / 0.34)); box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.3) inset; }
+.preview-car-art { position: absolute; top: 9px; left: 9px; width: 40px; height: 40px; border-radius: 5px; background: linear-gradient(135deg, #ff4f6d, #7a3fd1); }
+.preview-car-now i { width: 80px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 0.85); }
+.preview-car-now i + i { width: 54px; height: 4px; background: rgb(255 255 255 / 0.45); }
+.preview-car-now b { display: flex; justify-content: center; gap: 14px; margin-top: 6px; }
+.preview-car-now b span { width: 8px; height: 8px; border-radius: 2px; background: rgb(255 255 255 / 0.85); }
+.preview-car-now b span:nth-child(2) { width: 10px; height: 10px; border-radius: 50%; }
+.preview-car-clock { position: absolute; top: 9px; right: 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.preview-car-apps { position: absolute; top: 34px; right: 8px; bottom: 8px; left: 146px; display: grid; grid-template-columns: 1fr 1fr; place-items: center; }
+.preview-car-apps span { width: 38px; height: 38px; background: center / cover no-repeat; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }
 
 .owner {
   display: flex;
