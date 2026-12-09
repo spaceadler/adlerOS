@@ -698,7 +698,9 @@ that only what changed, so it opens straight away.
   dragging along it, not counted as a play. What's on now (most stations
   say) shows on the bar and the lock screen; next and previous go from one
   station to the next. Right-click one to rename or remove it. An HLS
-  stream (.m3u8 of segments) plays where the browser can (Safari). On the
+  stream (.m3u8 of segments, like SRF's) plays too, through adlerOS: in
+  the browser's own player where it has one, else with Live TV's; what's
+  on now doesn't show for those. On the
   TV and in the car, Music's **Radio** tab has your stations and the
   library's; adding one is done here.
 - The library's own stations: one from a song, an artist, an album, a

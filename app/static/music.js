@@ -52,6 +52,7 @@ const music = {
   shuffle: false, repeat: "off", counted: false, errors: 0,
   panel: null, lyrics: null, lyricsScrolled: 0, seeking: false,
   audio: new Audio(),
+  hls: null, hlsFor: null, // an HLS station's hls.js player, and the station it was tried for
 };
 music.audio.preload = "auto";
 
@@ -1240,6 +1241,7 @@ function musicPlayList(ids, start = 0, { from = "", shuffle = null, radio = null
 function musicStart(play = true, at = 0) {
   const id = muCurrent();
   const audio = music.audio;
+  musicHlsStop();
   if (!id || !muSong(id)) { audio.pause(); musicNowPlaying(); return; }
   // Where the last song was to start is not where this one does (a song
   // opened from My Computer used to jump to that place, often its end).
@@ -2049,7 +2051,7 @@ async function musicStationRemove(x) {
   const ok = await confirmDialog({ title: `Remove ${x.name}?`, body: "It's only taken off your stations; add it again any time.", button: "Remove", destructive: true });
   if (!ok) return;
   const id = `station:${x.id}`;
-  if (muCurrent() === id) { music.audio.pause(); music.audio.removeAttribute("src"); }
+  if (muCurrent() === id) { musicHlsStop(); music.audio.pause(); music.audio.removeAttribute("src"); }
   const i = music.queue.indexOf(id);
   if (i >= 0) { music.queue.splice(i, 1); if (i <= music.at) music.at--; if (i <= music.addedUntil) music.addedUntil--; }
   music.extra.delete(id);
@@ -2135,21 +2137,52 @@ function musicStationWatch() {
   music.nowTimer = setInterval(ask, 15000);
 }
 
-// One that won't play: why (an HLS stream, which this browser may play
-// itself; the station not answering), not on to the next.
+// One that won't play: why (an HLS stream, played as one; the station
+// not answering), not on to the next.
 async function musicStationError(s) {
   const id = `station:${s.station}`;
   const { body } = await api(`/api/music/station/${encodeURIComponent(s.station)}/check`).catch(() => ({ body: null }));
   if (muCurrent() !== id) return;
-  if (body?.hls) {
-    if (music.audio.canPlayType("application/vnd.apple.mpegurl") && music.audio.src !== body.hls) {
-      music.audio.src = body.hls;
-      return music.audio.play().catch(() => {});
-    }
-    return toast(`${s.title} is an HLS stream: this browser can't play those (Safari can).`);
-  }
+  if (body?.hls && music.hlsFor !== id) return musicStationHls(s, id, body.hls);
   toast(body?.ok ? `${s.title} didn't play. Try it again in a moment.` : `Can't play ${s.title}: ${body?.error || "it isn't answering"}.`);
   musicBarUpdate();
+}
+
+// An HLS station (SRF's, say), from `at`, adlerOS's relay of it: natively
+// where the browser plays HLS, else with hls.js (Live TV's, iptv.js). Once
+// per start: if that fails too, musicStationError says why.
+async function musicStationHls(s, id, at) {
+  const audio = music.audio;
+  musicHlsStop();
+  music.hlsFor = id;
+  if (audio.canPlayType("application/vnd.apple.mpegurl")) { audio.src = at; return audio.play().catch(() => {}); }
+  let Hls;
+  try {
+    Hls = await ltHls();
+  } catch (e) {
+    return toast(`Can't play ${s.title}: ${e.message}.`);
+  }
+  if (muCurrent() !== id || music.hlsFor !== id) return;
+  if (!Hls?.isSupported()) return toast(`${s.title} is an HLS stream: this browser can't play those.`);
+  const hls = new Hls({ enableWorker: false, lowLatencyMode: false, backBufferLength: 30 });
+  hls.on(Hls.Events.ERROR, (_, d) => {
+    if (!d.fatal || music.hls !== hls) return;
+    if (d.type === Hls.ErrorTypes.MEDIA_ERROR) return hls.recoverMediaError();
+    musicHlsStop();
+    toast(`Can't play ${s.title}: its stream isn't answering.`);
+    musicBarUpdate();
+  });
+  music.hls = hls;
+  hls.loadSource(at);
+  hls.attachMedia(audio);
+  audio.play().catch(() => {});
+}
+
+function musicHlsStop() {
+  const hls = music.hls;
+  music.hls = null;
+  music.hlsFor = null;
+  hls?.destroy();
 }
 
 // --------------------------------------------------- kept on this device
@@ -2206,6 +2239,7 @@ async function playSong(entry, path) {
   const audio = music.audio;
   if (music.seekTo) audio.removeEventListener("loadedmetadata", music.seekTo);
   music.seekTo = null;
+  musicHlsStop();
   audio.src = fileUrl(path, true);
   audio.play().catch(() => {});
   const { status, body } = await api(`/api/music/track?id=${encodeURIComponent(path)}`).catch(() => ({ status: 0 }));

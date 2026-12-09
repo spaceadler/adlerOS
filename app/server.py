@@ -8583,7 +8583,8 @@ class Handler(BaseHTTPRequestHandler):
                 r.close()
                 return self.send_json(200, {"ok": True, "at": at})
             except LookupError as e:
-                return self.send_json(200, {"ok": False, "hls": str(e)})
+                # Through Live TV's relay, signed: the page plays sound only from here.
+                return self.send_json(200, {"ok": False, "hls": iptv_via(str(e))})
             except urllib.error.HTTPError as e:
                 return self.send_json(200, {"ok": False, "error": f"the station said {e.code}"})
             except (OSError, ValueError) as e:
@@ -8594,7 +8595,7 @@ class Handler(BaseHTTPRequestHandler):
             r, _ = radio_open(st["url"])
         except LookupError as e:
             # An HLS stream: the browser plays it itself, if it can.
-            return self.send_json(415, {"error": "an HLS stream", "hls": str(e)})
+            return self.send_json(415, {"error": "an HLS stream", "hls": iptv_via(str(e))})
         except urllib.error.HTTPError as e:
             return self.send_json(502, {"error": f"the station said {e.code}"})
         except (OSError, ValueError) as e:
