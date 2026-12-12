@@ -50,8 +50,6 @@ The order isn't settled.
 
 ## Not planned
 
-- **qBittorrent and Syncthing as adlerOS apps.** Each would be a large
-  project, and their own pages already open in adlerOS windows.
 - **A web browser inside adlerOS.** Most sites and apps refuse to be shown
   in a frame or to log in there, and adlerOS already runs in a browser:
   anything else is a new tab away.
