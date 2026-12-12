@@ -586,6 +586,8 @@ function entryMenu(entry, path, f) {
   }
   if (!entry.dir) items.push({ label: "Download", run: () => downloadFile(path) });
   if (entry.dir) items.push({ label: "Download as zip", run: () => downloadFolder(path) });
+  if (!entry.dir) items.push({ label: "Copy share link…", run: () => shareFile(entry, path) });
+  if (entry.shared) items.push({ label: "Stop sharing", run: () => unshareFile(entry, path) });
   if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
   if (tsSendable([entry])) items.push(...tsSendItem([path]));
   items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path));
@@ -629,6 +631,34 @@ function downloadFolder(path) {
   a.click();
   a.remove();
   toast(`Zipping ${path.split("/").pop()}. It downloads as it's packed, so the browser can't show how long it'll take.`);
+}
+
+// Copy share link: anyone on your Tailscale (whoever adlerOS answers) can
+// download the file with it, without the password, for as long as you pick.
+// Its code is made here so the copy happens on the click itself (Safari won't
+// copy after waiting for the server); then the server keeps it.
+async function shareFile(entry, path) {
+  const days = await choiceDialog({
+    title: `Share ${entry.name}`,
+    body: "Anyone on your Tailscale with the link can download it, without adlerOS's password. How long should the link work?",
+    choices: [{ label: "Cancel", value: null }, { label: "A day", value: 1 }, { label: "A week", value: 7, kind: "primary" }, { label: "A month", value: 30 }],
+  });
+  if (!days) return;
+  const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
+  const until = new Date(Date.now() + days * 86400000).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  copyText(`${location.origin}/s/${token}`, `Link copied. Anyone on your Tailscale can download ${entry.name} until ${until}.`);
+  const { status, body: reply } = await api("/api/files/share", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, token, days }),
+  }).catch(() => ({ status: 0 }));
+  if (status === 200) return refreshFiles();
+  if (status === 401) return showLock();
+  toast(`${reply?.error || "adlerOS didn't answer"}, so the link copied won't work.`);
+}
+
+async function unshareFile(entry, path) {
+  if (!(await filesPost("unshare", { path }))) return;
+  toast(`Stopped sharing ${entry.name}: its links don't work anymore.`);
+  refreshFiles();
 }
 
 // Several picked (in My Computer or on the desktop): each file downloaded

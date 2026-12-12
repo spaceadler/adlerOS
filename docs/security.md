@@ -47,6 +47,26 @@ do with it.
   domain is the same "site" to a browser, so a page in any of your apps
   could otherwise post to adlerOS while you're logged in.
 
+## Share links
+
+**Copy share link…** in My Computer makes a link (`/s/<code>`) that
+downloads one file **without logging in**, for a day, a week or a month.
+
+- Only those adlerOS answers at all can use one: `ADLEROS_NETWORKS` (below)
+  comes first, for share links as for everything. With `tailscale`, that's
+  anyone on your tailnet who has the link; with `anyone`, anyone who can
+  reach the machine.
+- The code is 18 random bytes from the browser (`crypto.getRandomValues`),
+  made there so the link can be copied on the click itself; the server only
+  keeps codes it's sent by a logged-in page of its own, in
+  `data/share-links.json` (readable by you alone).
+- A link names its file by its place and path, looked up at each download:
+  moved, renamed or deleted, the file is no longer what it gives. Expired
+  and stopped links answer 404.
+- Anything you can download can be shared, Root's files included (an
+  `.env` too): a share link hands it to everyone on your tailnet who gets
+  the link, without a password. Think before sharing from Root.
+
 ## Who it answers
 
 `ADLEROS_NETWORKS` decides who even gets the lock screen: `tailscale` (your

@@ -21,6 +21,8 @@ folder mounted read-only.
     GET  /api/files/text|raw|trash|tasks  a file to edit or download, the Trash,
                            copies and moves under way
     GET  /api/files/zip?path=  a folder and all in it, as a .zip packed as it's sent
+    POST /api/files/share|unshare  {"path", "token", "days"} / {"path"}: a share link
+    GET  /s/<token>        a shared file, downloaded without logging in (share links)
     POST /api/files/text|mkdir|rename|delete|move|copy|restore|empty-trash
     PUT  /api/files/upload?dir=&name=  a file, streamed in
     GET  /api/frame/<app>?secure=  whether the app can open in a window (desktop mode)
@@ -6373,6 +6375,49 @@ def zip_members(place, folder):
             yield f"{arc}/{name}", real
 
 
+# Copy share link (My Computer): a link that anyone adlerOS answers at all
+# (ADLEROS_NETWORKS: your tailnet) can download a file with, no password,
+# for a day, a week or a month, or until it's stopped. It names the file by
+# its place path, found again at each download, so moving or deleting the
+# file ends it. The page makes the link's code (the copy has to happen on
+# the click itself: Safari allows no wait for the server first); this keeps it.
+SHARES = DATA / "share-links.json"
+SHARE_DAYS = (1, 7, 30)
+SHARE_MAX = 500
+SHARE_TOKEN = re.compile(r"[A-Za-z0-9_-]{22,64}")
+_shares_lock = threading.Lock()
+
+
+def shares():
+    """The links still running: {token: {"path", "until"}}."""
+    try:
+        got = json.loads(SHARES.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(got, dict):
+        return {}
+    now = time.time()
+    return {t: s for t, s in got.items() if isinstance(s, dict) and isinstance(s.get("path"), str)
+            and isinstance(s.get("until"), (int, float)) and s["until"] > now}
+
+
+def share_paths():
+    """{place path: when its last link runs out}, for the Files listing."""
+    found = {}
+    for link in shares().values():
+        found[link["path"]] = max(found.get(link["path"], 0), link["until"])
+    return found
+
+
+def share_file(token):
+    """The file a running link is for, else None."""
+    link = shares().get(token)
+    if not link:
+        return None
+    _, real = locate(link["path"])
+    return real if real and real.is_file() else None
+
+
 def unique_name(folder, name):
     """name, or 'name (2).ext' if that's taken."""
     candidate, n = folder / name, 2
@@ -8004,6 +8049,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.serve_static("index.html")
         if path.startswith("/static/"):
             return self.serve_static(path[len("/static/"):])
+        if path.startswith("/s/"):
+            # A share link: no login, but only for those adlerOS answers at all.
+            real = share_file(path[len("/s/"):])
+            if not real:
+                return self.send(404, b"This share link has run out or was stopped, or its file was moved.", csp="default-src 'none'")
+            return self.send_file_stream(real, inline=False)
         if path == "/api/wallpaper":
             # The chosen one is public: the lock screen shows it too, blurred.
             # Any other is a picture in your storage, so only once you're in.
@@ -8400,6 +8451,13 @@ class Handler(BaseHTTPRequestHandler):
                 entries = list_folder(place, real)
             except OSError as e:
                 return self.send_json(403, {"error": f"can't read it: {e.strerror}"})
+            shared = share_paths()
+            if shared:
+                here = place_path(place, real)
+                for entry in entries:
+                    until = shared.get(f"{here}/{entry['name']}")
+                    if until and not entry["dir"]:
+                        entry["shared"] = until  # Stop sharing, in its menu
             return self.send_json(200, {"path": place_path(place, real), "place": place, "places": places,
                                         "entries": entries, "writable": place in WRITABLE or root_writes(self.login_id),
                                         "admin": self.admin(), "rootAllowed": terminal_enabled()})
@@ -9894,6 +9952,35 @@ class Handler(BaseHTTPRequestHandler):
         def in_trash(place, real):
             return place in WRITABLE and real.is_relative_to(PLACES[place].resolve() / TRASH)
 
+        if what == "share":
+            # A share link (the page made its token). Anything you can download
+            # can be shared: nothing in the file changes.
+            place, real = locate(body.get("path"))
+            token, days = body.get("token"), body.get("days")
+            if (not real or not real.is_file() or not isinstance(token, str) or not SHARE_TOKEN.fullmatch(token)
+                    or type(days) is not int or days not in SHARE_DAYS):
+                return self.send_json(400, {"error": "expected a file, a token and days (1, 7 or 30)"})
+            with _shares_lock:
+                links = shares()
+                if token in links:
+                    return self.send_json(409, {"error": "that link exists already"})
+                if len(links) >= SHARE_MAX:
+                    return self.send_json(409, {"error": f"{SHARE_MAX} links are running already; stop some first"})
+                until = time.time() + days * 86400
+                links[token] = {"path": place_path(place, real), "until": until}
+                write_private(SHARES, json.dumps(links, separators=(",", ":")))
+            return self.send_json(200, {"ok": True, "until": until})
+        if what == "unshare":
+            # Every link to that file stops working.
+            place, real = locate(body.get("path"), must_exist=False)
+            if not real:
+                return self.send_json(400, {"error": "expected a file's path"})
+            where = place_path(place, real)
+            with _shares_lock:
+                links = shares()
+                kept = {t: link for t, link in links.items() if link["path"] != where}
+                write_private(SHARES, json.dumps(kept, separators=(",", ":")))
+            return self.send_json(200, {"ok": True, "stopped": len(links) - len(kept)})
         if what == "text":
             # Save from the editor; with "mtime", only if nobody changed it since.
             place, real = locate(body.get("path"), must_exist=False)

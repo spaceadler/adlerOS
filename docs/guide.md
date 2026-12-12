@@ -502,6 +502,13 @@ Desktop and User themselves: opening one takes you there.
   even a big one starts at once, without the browser knowing how long it'll
   take). Links that lead out of their place and the Trash stay out; anything
   that can't be read is named in a note inside the zip.
+- **Copy share link…** (right-click a file): a link anyone on your Tailscale
+  can download it with, without adlerOS's password, for a day, a week or a
+  month. It works on any of their devices, in any browser, which Taildrop
+  ("Send to a device") can't do: Tailscale only sends to your own devices.
+  **Stop sharing** (on a shared file) ends its links sooner; moving,
+  renaming or deleting the file ends them too. See
+  [security](security.md#share-links).
 - **Drag** a file (with a mouse) onto a folder in the list, onto a place down
   the side, or onto the Trash; in desktop mode, onto the desktop or a folder
   on it. It moves there (from Root, where you can't change things, it's a
