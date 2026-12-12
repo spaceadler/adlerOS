@@ -585,6 +585,7 @@ function entryMenu(entry, path, f) {
     items.push({ label: "Open in Notepad", run: () => editFile(path) });
   }
   if (!entry.dir) items.push({ label: "Download", run: () => downloadFile(path) });
+  if (entry.dir) items.push({ label: "Download as zip", run: () => downloadFolder(path) });
   if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
   if (tsSendable([entry])) items.push(...tsSendItem([path]));
   items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path));
@@ -618,6 +619,16 @@ function downloadFile(path) {
   document.body.append(a);
   a.click();
   a.remove();
+}
+
+// A folder, as one .zip that adlerOS packs while it downloads: there's no
+// copy waiting on the Pi, so the browser can't say how long it'll take.
+function downloadFolder(path) {
+  const a = el("a", { href: `/api/files/zip?path=${encodeURIComponent(path)}`, download: "" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  toast(`Zipping ${path.split("/").pop()}. It downloads as it's packed, so the browser can't show how long it'll take.`);
 }
 
 // Several picked (in My Computer or on the desktop): each file downloaded

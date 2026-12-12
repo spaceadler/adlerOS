@@ -20,6 +20,7 @@ folder mounted read-only.
     GET  /api/files?path=   a folder (the Files window): /desktop, /user or /root/...
     GET  /api/files/text|raw|trash|tasks  a file to edit or download, the Trash,
                            copies and moves under way
+    GET  /api/files/zip?path=  a folder and all in it, as a .zip packed as it's sent
     POST /api/files/text|mkdir|rename|delete|move|copy|restore|empty-trash
     PUT  /api/files/upload?dir=&name=  a file, streamed in
     GET  /api/frame/<app>?secure=  whether the app can open in a window (desktop mode)
@@ -6341,6 +6342,37 @@ def list_folder(place, real):
     return entries
 
 
+# Already squeezed (pictures, sound, video, archives): packed fast, not hard.
+ZIP_SQUEEZED = {".zip", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar", ".zst", ".jpg", ".jpeg", ".png", ".gif",
+                ".webp", ".heic", ".avif", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".mp4", ".m4v",
+                ".mkv", ".mov", ".webm", ".avi", ".pdf", ".epub", ".docx", ".xlsx", ".pptx", ".odt", ".woff2"}
+
+
+def zip_members(place, folder):
+    """(name in the zip, real path) for a folder and everything in it, the
+    folder's own name first. Left out: links to folders, links that lead out
+    of the place, anything that isn't a plain file (a pipe would never end),
+    and the place's Trash."""
+    top = PLACES[place].resolve()
+    for dirpath, dirnames, filenames in os.walk(folder):
+        here = Path(dirpath)
+        dirnames[:] = sorted(d for d in dirnames
+                             if not (here / d).is_symlink() and not (here == top and d == TRASH))
+        rel = here.relative_to(folder)
+        arc = folder.name if str(rel) == "." else f"{folder.name}/{rel.as_posix()}"
+        yield arc + "/", here
+        for name in sorted(filenames):
+            real = here / name
+            try:
+                if real.is_symlink() and not real.resolve(strict=True).is_relative_to(top):
+                    continue
+                if not real.is_file():
+                    continue
+            except (OSError, RuntimeError):
+                continue
+            yield f"{arc}/{name}", real
+
+
 def unique_name(folder, name):
     """name, or 'name (2).ext' if that's taken."""
     candidate, n = folder / name, 2
@@ -8371,6 +8403,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, {"path": place_path(place, real), "place": place, "places": places,
                                         "entries": entries, "writable": place in WRITABLE or root_writes(self.login_id),
                                         "admin": self.admin(), "rootAllowed": terminal_enabled()})
+        if path == "/api/files/zip":
+            place, real = locate(rel)
+            if not real or not real.is_dir():
+                return self.send_json(404, {"error": "no such folder"})
+            return self.send_zip(place, real)
         place, real = locate(rel)
         if not real or not real.is_file():
             return self.send_json(404, {"error": "no such file"})
@@ -8428,6 +8465,46 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(chunk)
                 left -= len(chunk)
+
+    def send_zip(self, place, folder):
+        """A folder and everything in it as one .zip (Download as zip), packed
+        as it's sent: nothing is written here first, so a big folder starts
+        downloading at once. Its length isn't known, so the connection closes
+        at the end. Whatever can't be read is named in a note inside."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        quoted = urllib.parse.quote(f"{folder.name}.zip")
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quoted}")
+        self.send_header("Content-Security-Policy", "default-src 'none'; sandbox")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        if self.command == "HEAD":
+            return
+        unread = []
+        try:
+            with zipfile.ZipFile(self.wfile, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as zf:
+                for arc, real in zip_members(place, folder):
+                    try:
+                        info = zipfile.ZipInfo.from_file(real, arc, strict_timestamps=False)
+                        if info.is_dir():
+                            zf.writestr(info, b"")
+                            continue
+                        info.compress_type = zipfile.ZIP_DEFLATED
+                        info._compresslevel = 1 if real.suffix.lower() in ZIP_SQUEEZED else 6
+                        with open(real, "rb") as src, zf.open(info, "w") as dest:
+                            shutil.copyfileobj(src, dest, 1024 * 1024)
+                    except ConnectionError:
+                        raise  # the browser stopped the download
+                    except OSError as e:
+                        unread.append(f"{arc}: {e.strerror or e}")
+                if unread:
+                    zf.writestr(f"{folder.name}/(adlerOS) couldn't read these.txt",
+                                "These couldn't be read, so they aren't in this zip:\n\n" + "\n".join(unread) + "\n")
+        except OSError:
+            return  # the browser went away mid-download
 
     def root_refused(self):
         """Sends why Root can't change right now (and says so), else False."""
