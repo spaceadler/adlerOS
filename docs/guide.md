@@ -497,7 +497,11 @@ Desktop and User themselves: opening one takes you there.
 - **New folder**, **New text file**, and per file (right-click, `m`, or its
   [keys](keyboard.md#in-my-computer)): Edit as text, Download, Copy, Cut, Rename,
   Delete, and **Copy location**: where it is on the machine
-  (`/home/…/storage/Media/…`), for a terminal or ssh.
+  (`/home/…/storage/Media/…`), for a terminal or ssh. A folder has
+  **Download as zip**: it and everything in it, packed as it downloads (so
+  even a big one starts at once, without the browser knowing how long it'll
+  take). Links that lead out of their place and the Trash stay out; anything
+  that can't be read is named in a note inside the zip.
 - **Drag** a file (with a mouse) onto a folder in the list, onto a place down
   the side, or onto the Trash; in desktop mode, onto the desktop or a folder
   on it. It moves there (from Root, where you can't change things, it's a
