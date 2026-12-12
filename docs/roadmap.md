@@ -1,6 +1,6 @@
 # Roadmap
 
-What adlerOS will get next, what it won't, and why. Nothing here is built
+What adlerOS will get next, and why. Nothing here is built
 yet; [features.md](features.md) has what is.
 
 ## The idea behind its apps
@@ -47,9 +47,3 @@ The order isn't settled.
 - **Offline mode**: an app that can also run without its service (News
   fetching feeds itself, say). It would mean building and testing every
   such app twice, so it waits until there's a clear need.
-
-## Not planned
-
-- **A web browser inside adlerOS.** Most sites and apps refuse to be shown
-  in a frame or to log in there, and adlerOS already runs in a browser:
-  anything else is a new tab away.
