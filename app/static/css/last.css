@@ -21,7 +21,7 @@
 }
 
 /* Behind what's playing (Music's and Podcasts' full screen, the TV's Now
-   Playing, the car): a lava lamp of the cover's colours (app.js coverLava),
+   Playing, the car): a lava lamp of the cover's colours (home/lava.js coverLava),
    drawn small and stretched; under it, the cover itself, still and blurred,
    for a cover whose colours can't be read. */
 :is(.mu-mini-bg, .pc-mini-bg, .big-now-bg, .car-bgart) { filter: blur(40px) saturate(1.4) brightness(0.5); }
@@ -29,7 +29,7 @@
 .cover-lava[hidden] { display: none !important; }
 
 /* A favorite being saved breathes; saved, it fills with a burst (favPop,
-   app.js): a ring and sparks, drawn over everything where the button is. */
+   home/lava.js): a ring and sparks, drawn over everything where the button is. */
 .fav-busy svg { animation: fav-busy 0.8s ease-in-out infinite; }
 @keyframes fav-busy { 50% { transform: scale(0.8); opacity: 0.5; } }
 .fav-burst { position: fixed; z-index: 2147482000; width: 0; height: 0; pointer-events: none; }

@@ -1,6 +1,6 @@
 /* adlerOS on a phone held upright: an iPhone's home screen, not a Mac's
    desktop. phone.js puts "phone" on <body> (screens under 640px wide, and
-   not in desktop mode); app.js sizes the grid (four across, as many rows as
+   not in desktop mode); home/grid.js sizes the grid (four across, as many rows as
    fit, square widgets) and the dock (four icons) to match. Everything here
    is under body.phone, so larger screens are untouched. */
 

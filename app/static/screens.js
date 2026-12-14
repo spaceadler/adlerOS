@@ -230,7 +230,7 @@ function scrPaint(host) {
 
 // ------------------------------------------------------------ the docks
 
-// A dock on each screen: the one dock (app.js) on the first, and on each of
+// A dock on each screen: the one dock (home/dock.js) on the first, and on each of
 // the others a copy, kept the same as it changes. A click or a right-click
 // on a copy is the real dock's, at the copy's place; pins are dragged about
 // on the first.

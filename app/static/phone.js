@@ -1,5 +1,5 @@
 // The iPhone-style layout, for a phone held upright (screens under 640px
-// wide; ios.css has the looks, app.js the grid and dock that follow it).
+// wide; ios.css has the looks, home/ the grid and dock that follow it).
 // Here, the touch parts: windows you swipe down to close, swiping past the
 // last page into the App Library and down for search, page dots in place of
 // the Search pill while you swipe, a long press's blurred backdrop, and the
@@ -123,7 +123,7 @@ function homeTouchMove(e) {
   const t = e.touches[0];
   const dx = t.clientX - h.x;
   const dy = t.clientY - h.y;
-  // (Past the last page, the App Library: app.js's onPagesUp, when you let go.)
+  // (Past the last page, the App Library: home/collections.js's onPagesUp, when you let go.)
   if (dy > 80 && Math.abs(dy) > Math.abs(dx) * 1.5 && !document.body.classList.contains("arranging")) {
     h.done = true;
     openSearch(); // pulled down: search

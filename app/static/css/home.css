@@ -20,7 +20,7 @@
   padding: 24px 16px 0;
 }
 /* Widgets, the app grid and its page pills, centred together between the
-   top and the search pill. app.js sizes the grid to whole rows. */
+   top and the search pill. home/grid.js sizes the grid to whole rows. */
 .stage {
   display: flex;
   flex-direction: column;

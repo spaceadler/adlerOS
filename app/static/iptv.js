@@ -178,7 +178,7 @@ function ltTile(c, list) {
     if (star.classList.contains("fav-busy")) return;
     const on = !iptv.favorites.has(c.id);
     let got = null;
-    // As Apple Music's (favPress, app.js): it breathes, then fills with a burst.
+    // As Apple Music's (favPress, home/lava.js): it breathes, then fills with a burst.
     const ok = await favPress(() => [star], async () => {
       got = await ltPost("favorite", { id: c.id, on });
       if (!got?.ok) return false;

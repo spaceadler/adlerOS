@@ -5,7 +5,7 @@
 // `docker stats` sample) every 10. Charts are single-series lines, white on
 // the window's glass like everything else here.
 // Uses $, el, api, toast, state, plateFor, appById, isOpen, markDockOpen,
-// closeSettings, closeStore, showLock (app.js / settings.js / store.js) and
+// closeSettings, closeStore, showLock (home/lock.js, settings.js, store.js) and
 // bytes, postAction, waitForJob.
 "use strict";
 

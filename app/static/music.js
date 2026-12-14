@@ -613,7 +613,7 @@ function musicFavButtonsFor(id) {
 }
 
 // A heart put on (or taken off), as Apple Music's: it breathes while it's
-// saved, then fills with a burst (favPress, app.js). Taken off in
+// saved, then fills with a burst (favPress, home/lava.js). Taken off in
 // Favorites, the song stays until you go.
 async function musicToggleFavorite(id) {
   if (!id) return;

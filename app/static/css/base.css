@@ -22,10 +22,10 @@
 :root {
   color-scheme: dark;
   /* Window transparency, 0 (solid) to 1 (Settings; windows.js sets it), and
-     the wallpaper that windows show, blurred, behind them (app.js). */
+     the wallpaper that windows show, blurred, behind them (home/grid.js). */
   --glass: 0.45;
   --wallpaper: none;
-  /* Grid geometry; app.js sets the real values per breakpoint. */
+  /* Grid geometry; home/grid.js sets the real values per breakpoint. */
   --app-w: 120px;
   --app-h: 110px;
   --app-x-gap: 30px;

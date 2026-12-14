@@ -2,7 +2,7 @@
 // The rows come from settings-catalog.json; anything that changes the
 // machine is an action from scripts/agent/actions.json, carried out by the
 // homelab helper on the host while this page shows its progress.
-// Uses $, el, svg, api, toast and state from app.js.
+// Uses $, el, svg, api, toast and state from home/.
 "use strict";
 
 // Line icons for rows, by the names settings-catalog.json uses.

@@ -1,7 +1,7 @@
 // All apps: every app on one screen, A to Z, with a search box: the dock's
 // first fixed item (or press A). Type to narrow it down, Enter opens the
 // first match, arrows move between apps, Escape closes it.
-// Uses $, el, state, plateFor, openApp, closeSearch, closeMenu from app.js.
+// Uses $, el, state, plateFor, openApp, closeSearch, closeMenu from home/.
 "use strict";
 
 const drawer = { opener: null, folder: null }; // folder: a collection opened in the App Library

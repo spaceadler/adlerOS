@@ -4,7 +4,7 @@
 // (app-start, ...), which the homelab helper runs with scripts/agent/apps.py
 // on the host.
 // Uses $, el, svg, api, toast, state, plateFor, groupApps, openApp from
-// app.js and confirmDialog, jobDialog from settings.js.
+// home/ and confirmDialog, jobDialog from settings.js.
 "use strict";
 
 const STORE_REFRESH_MS = 15000;
