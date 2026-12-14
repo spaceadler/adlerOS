@@ -23,6 +23,8 @@ def address_book(answer):
     def asking(req):
         try:
             return answer(req)
+        except KeyError:
+            return req.send_json(404, {"error": "no such contact"})
         except LookupError:
             return req.send_json(409, {"error": "No address book: set it up in Contacts."})
         except urllib.error.HTTPError as e:
