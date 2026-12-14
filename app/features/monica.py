@@ -1,0 +1,204 @@
+"""Contacts with Monica: its token, people, what you know about them and
+your notes, and every change to them."""
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from core.config import DATA, HOMELAB_MODE
+from core.settings import install_setting
+from core.util import write_private
+from features.apps import installed_apps
+
+
+
+# Contacts: the people in Monica (a personal CRM), read and written through
+# its API with a token made in Monica (Settings, API) and pasted once in
+# Contacts; it stays here, the page never sees it. Monica is at MONICA_URL,
+# else this machine's address and its port.
+CONTACTS_KEY_FILE = DATA / "contacts-monica.json"
+CONTACT_ID = re.compile(r"[0-9]{1,12}")
+
+
+def monica_conn():
+    """(url or None, token or None)."""
+    try:
+        saved = json.loads(CONTACTS_KEY_FILE.read_text())
+    except (OSError, ValueError):
+        saved = None
+    url = install_setting("MONICA_URL").rstrip("/")
+    if not url:
+        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
+        app = next((a for a in installed_apps() if a["id"] == "monica" or a.get("known") == "monica"), None)
+        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    token = saved.get("token") if isinstance(saved, dict) else None
+    return url, token if isinstance(token, str) and token else None
+
+
+def monica_json(path, query=None, body=None, method="GET", token=None, timeout=20):
+    url, saved = monica_conn()
+    token = token or saved
+    if not url or not token:
+        raise LookupError("Monica isn't connected")
+    full = f"{url}/api/{path}" + (f"?{urllib.parse.urlencode(query)}" if query else "")
+    req = urllib.request.Request(full, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/json",
+                                          **({"Content-Type": "application/json"} if body is not None else {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+    return json.loads(raw) if raw else {}
+
+
+def monica_error(e):
+    if isinstance(e, LookupError):
+        return "Monica isn't connected"
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code in (401, 403):
+            return "Monica refused the token (made again, or deleted?)"
+        try:
+            said = json.loads(e.read() or b"{}")
+            msg = said.get("error", {}).get("message") if isinstance(said.get("error"), dict) else said.get("message")
+            if isinstance(msg, list):
+                msg = " ".join(map(str, msg))
+            if msg:
+                return f"Monica: {msg}"
+        except (OSError, ValueError, AttributeError):
+            pass
+        return f"Monica said {e.code}"
+    return "Monica didn't answer. Is it running?"
+
+
+def contacts_status():
+    url, token = monica_conn()
+    out = {"configured": bool(url and token), "url": url}
+    if not url:
+        return {**out, "error": "nomonica"}
+    if not token:
+        return {**out, "error": "nokey"}
+    try:
+        me = monica_json("me", timeout=8).get("data") or {}
+        out.update(ok=True, user=" ".join(x for x in (me.get("first_name"), me.get("last_name")) if x))
+    except urllib.error.HTTPError as e:
+        out["error"] = "refused" if e.code in (401, 403) else f"monica {e.code}"
+    except (OSError, ValueError) as e:
+        out.update(error="unreachable", why=str(e)[:160])
+    return out
+
+
+def contacts_connect(token):
+    """Tries the token; kept if Monica takes it. An empty one: forget it."""
+    if not token:
+        try:
+            CONTACTS_KEY_FILE.unlink()
+        except FileNotFoundError:
+            pass
+        return {"ok": True, "forgot": True}
+    url, _ = monica_conn()
+    if not url:
+        return {"ok": False, "error": "Monica isn't among your apps here: install it from the App Store, or set MONICA_URL in the settings file."}
+    try:
+        me = monica_json("me", token=token, timeout=10).get("data") or {}
+    except (urllib.error.HTTPError, OSError, ValueError) as e:
+        return {"ok": False, "error": monica_error(e)}
+    write_private(CONTACTS_KEY_FILE, json.dumps({"token": token}))
+    return {"ok": True, "user": " ".join(x for x in (me.get("first_name"), me.get("last_name")) if x)}
+
+
+def contact_card(c):
+    """What the list needs of a contact."""
+    info = c.get("information") or {}
+    avatar = info.get("avatar") or {}
+    return {"id": c.get("id"), "name": c.get("complete_name") or " ".join(x for x in (c.get("first_name"), c.get("last_name")) if x) or "?",
+            "first": c.get("first_name") or "", "last": c.get("last_name") or "", "nickname": c.get("nickname") or "",
+            "initials": c.get("initials") or "", "color": avatar.get("default_avatar_color") or "",
+            "starred": bool(c.get("is_starred")), "partial": bool(c.get("is_partial")),
+            "job": (info.get("career") or {}).get("job") or "", "company": (info.get("career") or {}).get("company") or ""}
+
+
+def contacts_list(query="", page=1):
+    q = {"limit": 100, "page": page}  # Monica sorts only by date: by name below
+    if query:
+        q["query"] = query[:100]
+    got = monica_json("contacts", q)
+    meta = got.get("meta") or {}
+    people = sorted((contact_card(c) for c in got.get("data") or [] if not c.get("is_partial")), key=lambda c: c["name"].casefold())
+    return {"contacts": people,
+            "page": meta.get("current_page", page), "pages": meta.get("last_page", 1), "total": meta.get("total")}
+
+
+def contact_detail(cid):
+    c = monica_json(f"contacts/{cid}", {"with": "contactfields"}).get("data") or {}
+    info = c.get("information") or {}
+    birth = ((info.get("dates") or {}).get("birthdate") or {})
+    notes = monica_json(f"contacts/{cid}/notes", {"limit": 100}).get("data") or []
+    return {**contact_card(c), "description": c.get("description") or "",
+            "birthday": {"date": (birth.get("date") or "")[:10], "yearUnknown": bool(birth.get("is_year_unknown")),
+                         "ageBased": bool(birth.get("is_age_based"))} if birth.get("date") else None,
+            "fields": [{"id": f.get("id"), "value": f.get("content") or f.get("data") or "",
+                        "type": (f.get("contact_field_type") or {}).get("name") or "",
+                        "kind": (f.get("contact_field_type") or {}).get("type") or ""} for f in c.get("contactFields") or c.get("contact_fields") or []],
+            "addresses": [", ".join(x for x in (a.get("street"), a.get("city"), a.get("province"), a.get("postal_code"),
+                                                (a.get("country") or {}).get("name") if isinstance(a.get("country"), dict) else a.get("country")) if x)
+                          for a in c.get("addresses") or []],
+            "tags": [t.get("name") for t in c.get("tags") or [] if t.get("name")],
+            "notes": [{"id": n.get("id"), "body": n.get("body") or "", "at": (n.get("created_at") or "")[:10]} for n in notes],
+            "url": monica_conn()[0] and f"{monica_conn()[0]}/people/{c.get('hash_id') or cid}"}
+
+
+def contact_fields_body(body):
+    """Monica's contact fields from the page's: names, nickname, description, birthday."""
+    first = str(body.get("first") or "").strip()[:50]
+    if not first:
+        raise ValueError("A first name, at least.")
+    out = {"first_name": first, "last_name": str(body.get("last") or "").strip()[:100] or None,
+           "nickname": str(body.get("nickname") or "").strip()[:100] or None,
+           "description": str(body.get("description") or "").strip()[:2000] or None,
+           "is_birthdate_known": False, "is_deceased": False, "is_deceased_date_known": False}
+    bday = str(body.get("birthday") or "").strip()
+    if bday:
+        m = re.fullmatch(r"(?:(\d{4})-)?(\d{2})-(\d{2})", bday)
+        if not m:
+            raise ValueError("A birthday as YYYY-MM-DD (or MM-DD).")
+        out.update(is_birthdate_known=True, birthdate_day=int(m[3]), birthdate_month=int(m[2]),
+                   birthdate_year=int(m[1]) if m[1] else None, birthdate_is_age_based=False)
+    return out
+
+
+def contacts_write(what, body):
+    cid = str(body.get("id") or "")
+    if what in ("update", "delete", "field-add", "note-add") and not CONTACT_ID.fullmatch(cid):
+        raise ValueError("no such contact")
+    if what == "create":
+        made = monica_json("contacts", body=contact_fields_body(body), method="POST").get("data") or {}
+        return {"ok": True, "id": made.get("id")}
+    if what == "update":
+        monica_json(f"contacts/{cid}", body=contact_fields_body(body), method="PUT")
+        return {"ok": True, "id": int(cid)}
+    if what == "delete":
+        monica_json(f"contacts/{cid}", method="DELETE")
+        return {"ok": True}
+    if what == "field-add":
+        kind = str(body.get("kind") or "")
+        value = str(body.get("value") or "").strip()[:255]
+        if not value:
+            raise ValueError("Nothing to add.")
+        types = monica_json("contactfieldtypes", {"limit": 100}).get("data") or []
+        t = next((t for t in types if (t.get("type") or "").lower() == kind or (t.get("name") or "").lower() == kind), None)
+        if not t:
+            raise ValueError(f"Monica has no field for {kind}.")
+        monica_json("contactfields", body={"contact_field_type_id": t["id"], "contact_id": int(cid), "data": value}, method="POST")
+        return {"ok": True}
+    if what in ("field-delete", "note-delete"):
+        fid = str(body.get("fieldId") or body.get("noteId") or "")
+        if not CONTACT_ID.fullmatch(fid):
+            raise ValueError("no such field")
+        monica_json(f"{'contactfields' if what == 'field-delete' else 'notes'}/{fid}", method="DELETE")
+        return {"ok": True}
+    if what == "note-add":
+        text = str(body.get("body") or "").strip()[:20000]
+        if not text:
+            raise ValueError("An empty note.")
+        monica_json("notes", body={"body": text, "contact_id": int(cid), "is_favorited": False}, method="POST")
+        return {"ok": True}
+    raise ValueError("unknown")

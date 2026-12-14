@@ -80,5 +80,5 @@ Edit `containers/core/os/adleros/` directly to try something (it's a git
 checkout: `git -C containers/core/os/adleros diff`), then send it upstream to
 adlerOS. The homelab's `install.sh` won't overwrite local changes; it says it
 kept your copy. A change to `homelab/` here reaches `containers/core/os/` on
-the next `./install.sh` (adlerOS's installer writes it again). Static files (`app/static/`) show up on a reload; `app/server.py` needs
+the next `./install.sh` (adlerOS's installer writes it again). Static files (`app/static/`) show up on a reload; the Python files (`app/server.py` and the folders beside it) need
 **Settings → Restart adlerOS** (or `docker compose restart` in `containers/core/os`).

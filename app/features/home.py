@@ -1,0 +1,125 @@
+"""The home screen's arrangement: collections and where you moved apps,
+the order on each page, folders, the dock's pins, dock icons, the web
+search address."""
+import re
+
+from core.config import COLLECTION_ORDER, DOCK_ICONS, HOMELAB_MODE, ICON_OVERRIDES, STATIC
+from core.settings import load_settings, save_settings
+from features.apps import BACKGROUND, EXTRAS, installed_apps, read_catalog
+
+
+
+def collection_name(collection_id):
+    """A collection's title, from its folder name: life -> Life, home-lab -> Home lab."""
+    if collection_id == BACKGROUND:
+        return "In the background"
+    return "Extras" if collection_id == EXTRAS else collection_id.replace("-", " ").capitalize()
+
+
+def collections(apps):
+    """The collections that have apps, in catalog order, Extras last."""
+    order = list(COLLECTION_ORDER)
+    for app in read_catalog() if HOMELAB_MODE else []:
+        if app["genre"] not in order:
+            order.append(app["genre"])
+    present = {a["genre"] for a in apps} - {BACKGROUND}
+    ids = [c for c in order if c in present and c != EXTRAS]
+    ids += sorted(c for c in present if c not in ids and c != EXTRAS)
+    if EXTRAS in present:
+        ids.append(EXTRAS)
+    return [{"id": c, "name": collection_name(c)} for c in ids]
+
+
+def placements():
+    """Collections you've put apps in yourself, like moving a file between
+    folders: {app id: collection}. Only where an app shows, not what it is:
+    a core app stays core (admin mode to stop it) wherever you put it."""
+    placed = load_settings().get("placed")
+    return placed if isinstance(placed, dict) else {}
+
+
+def placed(apps):
+    """The apps with your placements applied; "home" is where one came from."""
+    mine = placements()
+    return [{**a, "genre": mine[a["id"]], "home": a["genre"]} if mine.get(a["id"]) not in (None, a["genre"]) else a
+            for a in apps]
+
+
+def collection_choices():
+    """Every collection an app can be put in, empty ones too, Extras last."""
+    ids = list(COLLECTION_ORDER)
+    for app in read_catalog() if HOMELAB_MODE else []:
+        if app["genre"] not in ids and app["genre"] != EXTRAS:
+            ids.append(app["genre"])
+    return [{"id": c, "name": collection_name(c)} for c in ids + [EXTRAS]]
+
+
+def app_order():
+    """Your arrangement of each collection: {collection: [app ids]}."""
+    order = load_settings().get("order")
+    return order if isinstance(order, dict) else {}
+
+
+# adlerOS's own windows you can pin like an app (and unpin): pre-pinned,
+# once, after whatever you'd pinned already.
+# adlerOS's own, pinned (and unpinned, moved about) like any app; in the dock
+# from the start, in this order, until you take them out.
+BUILTIN_PINS = ("adleros:app-store", "adleros:settings", "adleros:live-usage", "adleros:files", "adleros:terminal",
+                "adleros:notepad", "adleros:luna", "adleros:music", "adleros:gallery", "adleros:documents", "adleros:calendar", "adleros:tasks",
+                "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:contacts", "adleros:iptv", "adleros:clock", "adleros:phone")
+DOCK_FIRST = BUILTIN_PINS[:5]  # a new dock's (Notepad, Luna and Music: in All apps, for you to pin)
+DOCK_SEED = 2  # 1: My Computer and the Terminal pinned; 2: the App Store, Settings and Live Usage too
+
+
+def dock_pins():
+    """Pinned to the dock, in order: installed apps and adlerOS's own."""
+    settings = load_settings()
+    pins = settings.get("dock", [])
+    if not isinstance(pins, list):
+        pins = []
+    seeded = settings.get("dockSeeded")
+    seeded = 1 if seeded is True else seeded if isinstance(seeded, int) else 0
+    if seeded < DOCK_SEED:
+        # The three that used to stay in the dock whatever you did join the
+        # pins, after your apps; the rest as you had them.
+        new = DOCK_FIRST if seeded < 1 else ("adleros:app-store", "adleros:settings", "adleros:live-usage")
+        own = [p for p in BUILTIN_PINS if p in pins or p in new]
+        pins = [p for p in pins if p not in BUILTIN_PINS] + own
+        save_settings({"dock": pins, "dockSeeded": DOCK_SEED})
+    installed = {a["id"] for a in installed_apps()}
+    return [p for p in pins if p in installed or p in BUILTIN_PINS]
+
+
+FOLDER_ID = re.compile(r"[a-z0-9]{1,16}")
+
+
+def app_folders(installed=None):
+    """Your folders on the home screen, {id: {name, collection, apps}}: apps
+    that are gone left out, and a folder with none left gone too."""
+    raw = load_settings().get("folders")
+    if not isinstance(raw, dict):
+        return {}
+    ids = installed if installed is not None else {a["id"] for a in installed_apps()}
+    found = {}
+    for fid, f in raw.items():
+        if not (isinstance(fid, str) and FOLDER_ID.fullmatch(fid) and isinstance(f, dict)):
+            continue
+        apps = [a for a in f.get("apps", []) if a in ids]
+        if apps:
+            found[fid] = {"name": str(f.get("name", "Folder"))[:30], "collection": f.get("collection"), "apps": apps}
+    return found
+
+
+def dock_icon_path(name):
+    if name not in DOCK_ICONS:
+        return None
+    for suffix in (".svg", ".png", ".webp"):
+        mine = ICON_OVERRIDES / f"{name}{suffix}"
+        if mine.is_file():
+            return mine
+    return STATIC / "dock" / f"{name}.svg"
+
+
+def valid_search_url(url):
+    return (isinstance(url, str) and len(url) <= 500 and url.isprintable() and " " not in url
+            and re.match(r"https?://[^/?#]+", url) is not None and "{QUERY}" in url)

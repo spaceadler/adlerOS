@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# What Gallery's key may do: the same as server.py's GALLERY_PERMISSIONS.
+# What Gallery's key may do: the same as app/features/gallery.py's GALLERY_PERMISSIONS.
 GALLERY_PERMISSIONS = ["asset.read", "asset.view", "asset.download", "album.read",
                        "person.read", "memory.read", "face.read", "map.read"]
 WAIT = 240  # seconds an app that's just started gets to answer (with --yes, half)
@@ -41,7 +41,7 @@ def say(text):
 
 
 def read_env(path):
-    """KEY=VALUE lines, with surrounding quotes removed (as server.py reads them)."""
+    """KEY=VALUE lines, with surrounding quotes removed (as app/core/util.py reads them)."""
     values = {}
     try:
         lines = path.read_text().splitlines()

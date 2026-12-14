@@ -44,7 +44,7 @@ It asks your name, this machine's address, where your compose files are and your
 flowchart TB
     browser(["browser / phone / TV"]) -->|"password"| web
     subgraph container["adlerOS container: read-only, no capabilities, runs as you"]
-        web["app/server.py<br/>(Python stdlib) + app/static/"]
+        web["app/: server.py, routes/, features/<br/>(Python stdlib) + static/"]
     end
     web -->|"writes a request"| q[("data/agent/queue")]
     q --> agent["agent/agent.py<br/>systemd helper, runs as you"]
@@ -104,7 +104,9 @@ adleros/
 ├── install.sh            # the installer: your own homelab, or --homelab for spaceadler/homelab
 ├── docker-compose.yml    # the adlerOS container (standalone) · .env.example: its settings
 ├── homelab/              # its container, nginx route and helper units inside spaceadler/homelab
-├── app/                  # the web app: server.py (Python standard library) + static/
+├── app/                  # the web app, Python's standard library only: server.py starts it ·
+│                         #   routes/ (each address, a file per window) · features/ (what it does) ·
+│                         #   core/ (settings, logins, the helper's jobs) · web/ (requests) · static/
 ├── agent/                # agent.py (the helper) · actions.json (all it will do) · apps.py ·
 │                         #   terminal.py · files.py · power (root-owned, for sudo)
 ├── catalog/              # known-apps.tsv (image → app → collection) · store/<app>/
