@@ -106,7 +106,8 @@ adleros/
 ├── homelab/              # its container, nginx route and helper units inside spaceadler/homelab
 ├── app/                  # the web app, Python's standard library only: server.py starts it ·
 │                         #   routes/ (each address, a file per window) · features/ (what it does) ·
-│                         #   core/ (settings, logins, the helper's jobs) · web/ (requests) · static/
+│                         #   core/ (settings, logins, the helper's jobs) · web/ (requests) ·
+│                         #   static/ (the page, a script per app, home/ music/ luna/ in parts, css/)
 ├── agent/                # agent.py (the helper) · actions.json (all it will do) · apps.py ·
 │                         #   terminal.py · files.py · power (root-owned, for sudo)
 ├── catalog/              # known-apps.tsv (image → app → collection) · store/<app>/
