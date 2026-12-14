@@ -1,0 +1,140 @@
+/* ============================================================ app store */
+
+.sheet-body.store-body { display: block; overflow-y: auto; padding-bottom: 140px; }
+.store-header { margin: 0 4px 22px; }
+.store-title { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.store-intro { margin: 6px 0 0; font-size: 14px; color: rgb(255 255 255 / 0.6); }
+.store-error {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgb(244 90 90 / 0.12);
+  color: #fca5a5;
+  font-size: 13px;
+}
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.store-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.03);
+  border: 0.1px solid rgb(255 255 255 / 0.04);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 -1px 0 rgb(0 0 0 / 0.12) inset;
+}
+.store-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.store-icon { position: relative; flex-shrink: 0; width: 48px; height: 48px; overflow: hidden; border-radius: 12px; }
+.store-icon .plate.mono { font-size: 18px; }
+.store-name { flex: 1; min-width: 0; }
+.store-name .row-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.store-card > .row-description { display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em; }
+.store-state { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; font-weight: 500; color: rgb(255 255 255 / 0.6); }
+.store-state::before, .store-containers .dot { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+.store-state.running::before, .dot.running { background: #34d399; }
+.store-state.partial::before, .store-state.unhealthy::before, .store-state.restarting::before, .dot.restarting { background: #fbbf24; }
+.store-state.stopped::before, .store-state.removed::before, .dot.exited, .dot.created { background: rgb(255 255 255 / 0.3); }
+.store-state.busy::before, .store-state.checking::before { background: #60a5fa; animation: pulse 1.2s ease-in-out infinite; }
+.store-actions { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.store-note { margin: -4px 0 0; padding: 8px 10px; border-radius: 12px; background: rgb(255 255 255 / 0.05); font-size: 12px; color: rgb(255 255 255 / 0.7); }
+.chip-button.primary { background: #fff; color: #000; }
+.chip-button.primary:hover { background: rgb(255 255 255 / 0.85); }
+a.chip-button { text-decoration: none; }
+.store-more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.45);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.store-more::after { content: " ▾"; }
+.store-more[aria-expanded="true"]::after { content: " ▴"; }
+.store-more:hover { color: rgb(255 255 255 / 0.75); }
+.dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+.dot.failed { background: var(--destructive-text); }
+.dot.busy { background: #60a5fa; animation: pulse 1.2s ease-in-out infinite; }
+.store-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.importing .store-header .chip-button, .importing .settings-rail { display: none; }
+.store-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.store-state.site::before { display: none; }
+
+/* Import: a folder, the files found, then one file at a time. */
+.import { display: flex; flex-direction: column; gap: 14px; max-width: 1100px; }
+.import-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.import-text { margin: -6px 0 0; max-width: 640px; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / 0.65); }
+.import-path { display: flex; flex-wrap: wrap; gap: 10px; }
+.import-path .field-input { flex: 1 1 320px; max-width: 560px; }
+.import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.import-actions .chip-button { height: 36px; padding: 0 16px; font-size: 13px; }
+.import-files {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+}
+.import-file { display: flex; align-items: center; gap: 14px; padding: 12px 18px; cursor: pointer; }
+.import-file + .import-file { border-top: 1px solid rgb(255 255 255 / 0.05); }
+.import-file.disabled { cursor: default; opacity: 0.5; }
+.import-file input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #fff; }
+.import-file-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.import-file-path { overflow: hidden; font: 11.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: rgb(255 255 255 / 0.45); white-space: nowrap; text-overflow: ellipsis; }
+.import-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; min-width: 0; }
+.import-count { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.import-progress { max-width: 420px; }
+.import-step { display: grid; gap: 16px; }
+.compose-text {
+  max-height: 46vh;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: 18px;
+  background: rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3) inset;
+  font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: rgb(255 255 255 / 0.85);
+  white-space: pre;
+  tab-size: 2;
+}
+.import-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.import-form > .row-description { margin-top: -6px; }
+.import-form.skipped > :not(.import-skip) { opacity: 0.35; pointer-events: none; }
+.import-label { font-size: 13px; font-weight: 600; }
+.service-options { display: flex; flex-direction: column; gap: 6px; }
+.service-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.04);
+  cursor: pointer;
+}
+.service-option.is-app { background: rgb(255 255 255 / 0.1); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25) inset; }
+.service-option.taken { cursor: default; opacity: 0.5; }
+.service-option { align-items: flex-start; }
+.service-option input[type="checkbox"] { flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; accent-color: #fff; }
+.service-option > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.service-option .row-description { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.service-body > select.field-input { width: auto; max-width: 100%; margin-top: 6px; align-self: flex-start; }
+.service-fields { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.service-fields .import-field { gap: 4px; }
+@container sheet (min-width: 640px) { .service-fields { grid-template-columns: 1fr 1.4fr 1fr; } }
+.import-badge { padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.12); font-size: 12px; font-weight: 600; }
+.import-field { display: flex; flex-direction: column; gap: 6px; }
+.import-field .field-input { width: 100%; }
+.import-skip { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 13px; cursor: pointer; }
+.import-skip input { accent-color: #fff; }
+@container sheet (min-width: 850px) {
+  .import-step { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .compose-text { max-height: 62vh; }
+}
+.store-containers { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 14px; background: rgb(0 0 0 / 0.25); list-style: none; }
+.store-containers li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
+.store-containers .c-name { overflow: hidden; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: nowrap; text-overflow: ellipsis; }
+.store-containers .c-status { margin-left: auto; flex-shrink: 0; color: rgb(255 255 255 / 0.45); }

@@ -1,0 +1,156 @@
+/* The wallpaper and the lock screen. */
+
+/* ------------------------------------------------------------ wallpaper */
+
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #000 center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.7s, filter 0.7s, transform 0.7s;
+}
+.wallpaper.loaded { opacity: 1; }
+/* The lock screen keeps it out of focus, a little enlarged so the blur
+   doesn't leave soft edges. */
+.wallpaper.blurred { filter: blur(12px); transform: scale(1.25); }
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.2);
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+.veil.on { opacity: 1; }
+
+/* ----------------------------------------------------------------- lock */
+
+.lock {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 16px;
+  animation: fade-in 0.3s both;
+}
+.lock-mark { width: 120px; margin-bottom: 16px; }
+.lock-heading { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  opacity: 0.85;
+  text-shadow: 0 0 8px rgb(255 255 255 / 0.2), 0 0 16px rgb(255 255 255 / 0.15);
+}
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  color: rgb(255 255 255 / 0.7);
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 320px;
+}
+.field { display: block; width: 100%; }
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0 5px;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  color: rgb(255 255 255 / 0.5);
+}
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(100 116 139 / 0.15);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: rgb(255 255 255 / 0.4);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.input:hover { background-color: rgb(100 116 139 / 0.2); }
+.input:focus-visible {
+  color: #fff;
+  background-color: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.5);
+}
+.input.invalid { border-color: var(--destructive-text); color: var(--destructive-text); }
+.error {
+  min-height: 18px;
+  margin: -10px 0 -8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--destructive-text);
+  text-align: center;
+}
+
+.button-primary,
+.button-secondary,
+.button-destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.15s, opacity 0.3s;
+}
+.button-primary {
+  background: rgb(255 255 255 / 0.75);
+  color: #000;
+  box-shadow: 0 2px 4px #fff inset;
+}
+.button-primary:hover { background: rgb(255 255 255 / 0.85); }
+.button-primary:active { background: rgb(255 255 255 / 0.9); }
+.button-secondary {
+  background: rgb(82 82 82 / 0.4);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: #fff;
+}
+.button-secondary:hover { background: rgb(82 82 82 / 0.6); }
+.button-destructive {
+  background: var(--destructive);
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset;
+}
+.button-destructive:hover { background: #f53737; }
+.button-primary:disabled { opacity: 0.5; pointer-events: none; }
+.button-primary:focus-visible,
+.button-secondary:focus-visible,
+.button-destructive:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.4); }
+
+.shake { animation: shake 0.4s; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+@keyframes fade-in { from { opacity: 0; } }

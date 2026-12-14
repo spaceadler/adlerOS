@@ -1,0 +1,181 @@
+/* ========================================================== desktop mode
+   Floating windows over your Desktop folder's files (Settings → Desktop
+   mode, per device). windows.js places them; these are their looks. */
+
+.desk, .win-bar, .win-grip, .app-shield { display: none; }
+body.wm .header, body.wm .stage { display: none; }
+/* With the apps gone, the Search pill is at the top: as far
+   from it as the bell, and as tall. */
+body.wm .search-pill { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 50%; z-index: 20; height: 40px; padding-block: 0; transform: translateX(-50%); }
+body.wm .search-pill:active { transform: translateX(-50%) scale(0.97); }
+body.wm.sheet-open .desktop { opacity: 1; }
+body.wm .desk {
+  position: fixed;
+  inset: 18px 18px calc(var(--dock-h, 74px) + 30px);
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  /* Half an icon a row: an icon takes two, a widget three (desk.js). */
+  grid-template-rows: repeat(auto-fill, 51px);
+  grid-auto-columns: 96px;
+  align-content: start;
+  gap: 6px 10px;
+}
+.desk.dropping { border-radius: 20px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.6) inset; }
+.desk-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  height: 108px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  cursor: default;
+}
+.desk-icon:hover { background: rgb(255 255 255 / 0.08); }
+.desk-icon:focus { outline: none; background: rgb(255 255 255 / 0.16); }
+.desk-icon:focus-visible { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
+/* Picked (a click, Ctrl or Shift and a click, the box): lit like a desktop's. */
+.desk-icon.selected { background: rgb(10 132 255 / 0.32); box-shadow: 0 0 0 1px rgb(10 132 255 / 0.7) inset; }
+.desk-icon.selected .desk-name { background: rgb(10 132 255 / 0.85); border-radius: 4px; }
+.desk-ghost-count { position: absolute; top: 2px; right: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #ff3b30; font-size: 12px; font-weight: 700; line-height: 20px; }
+/* Luna: files dragged over a note (they'll be linked in it). */
+.md-note.md-dropping { box-shadow: 0 0 0 3px rgb(10 132 255 / 0.85) inset; border-radius: 12px; }
+/* The box dragged across a list or the desktop, picking what it touches. */
+.drag-box { position: fixed; z-index: 300; border: 1px solid rgb(10 132 255 / 0.95); border-radius: 3px; background: rgb(10 132 255 / 0.18); pointer-events: none; }
+/* The desktop's: inside it (z-index 1), so every window is over it. */
+.drag-box.under { z-index: 5; grid-area: auto; }
+body.drag-boxing, body.drag-boxing * { user-select: none; cursor: default !important; }
+.desk-icon.outside { opacity: 0.45; }
+.desk-glyph.file-icon { width: 52px; height: 52px; border-radius: 14px; background: rgb(0 0 0 / 0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.desk-glyph svg { width: 28px; height: 28px; }
+.desk-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  overflow-wrap: anywhere;
+}
+.desk-empty { grid-column: 1 / span 4; max-width: 360px; margin: 0; padding: 14px 16px; border-radius: 14px; background: rgb(0 0 0 / 0.4); font-size: 13px; }
+
+/* Moving, opening and closing on the curves of your Hyprland animations:
+   windowsMove 5 ds on wind (a window's place and size, and its wallpaper
+   with it), fade 10 ds, a window in on winIn and out on winOut; workspaces
+   slide 5 ds on wind (tiling.js). */
+:root {
+  --hl-wind: cubic-bezier(0.05, 0.9, 0.1, 1.05);
+  --hl-win-in: cubic-bezier(0.1, 1.1, 0.1, 1.1);
+  --hl-win-out: cubic-bezier(0.3, -0.3, 0, 1);
+  --hl-default: cubic-bezier(0, 0.75, 0.15, 1);
+}
+@property --win-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --win-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+body.wm .sheet {
+  bottom: auto;
+  max-width: none;
+  padding-top: 38px;
+  border-radius: 14px;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.6);
+  transform: none;
+  transition: left 0.5s var(--hl-wind), top 0.5s var(--hl-wind), width 0.5s var(--hl-wind), height 0.5s var(--hl-wind),
+    --win-x 0.5s var(--hl-wind), --win-y 0.5s var(--hl-wind);
+  animation: hl-pop-in 0.41s var(--hl-win-in) both, hl-fade-in 1s var(--hl-default) both;
+}
+body.wm.win-moving .sheet, body.wm .sheet.win-keyed, body.wm .sheet.win-placing { transition: none; }
+@keyframes hl-pop-in { from { transform: scale(0.8); } }
+@keyframes hl-fade-in { from { opacity: 0; } }
+@keyframes hl-pop-out { to { transform: scale(0.8); } }
+@keyframes hl-fade-out { to { opacity: 0; } }
+/* Tiling and workspaces (tiling.js). */
+body.wm .sheet.off-ws { display: none; }
+body.wm .sheet[data-tiled="1"] .win-grip { display: none; }
+body.wm.alt-held .sheet { cursor: move; }
+body.wm.alt-held .app-sheet .app-shield { position: absolute; inset: 38px 0 0; z-index: 7; display: block; }
+body.wm .sheet:not(.active) { box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+body.wm .sheet.closing { animation: hl-pop-out 0.41s var(--hl-win-out) both, hl-fade-out 1s var(--hl-default) both; pointer-events: none; }
+body.wm .sheet.minimized:not(.win-genie) { display: none; }
+/* Into the dock and out of it (windows.js: winGenie): only that moves it. */
+body.wm .sheet.win-genie, body.wm .sheet.closing.win-genie { animation: none; }
+body.wm .sheet.minimized.win-genie { pointer-events: none; }
+body.wm .sheet[data-mode="max"] { border-radius: 0; }
+body.wm .sheet.win-keyed { box-shadow: 0 0 0 3px #fff, 0 22px 60px rgb(0 0 0 / 0.6); }
+
+body.wm .sheet-close { display: none; }
+body.wm .win-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 0 6px 0 10px;
+  border-bottom: 0.5px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.07);
+  user-select: none;
+  touch-action: none;
+}
+body.wm .sheet:not(.active) .win-bar { color: rgb(255 255 255 / 0.55); background: rgb(255 255 255 / 0.03); }
+.win-title { flex: 1; overflow: hidden; padding: 3px 6px; border-radius: 6px; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.win-title:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
+.win-button { display: grid; place-items: center; width: 30px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.win-button:hover { background: rgb(255 255 255 / 0.12); }
+.win-button.close:hover { background: #e5484d; color: #fff; }
+/* Close, minimize, maximize: a Mac's three lights, their marks under the
+   pointer; grey on a window that isn't in front. */
+.win-lights { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-width: 64px; padding-left: 4px; }
+.win-lights .win-button { width: 13px; height: 13px; border-radius: 50%; color: rgb(0 0 0 / 0.6); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2); }
+.win-lights .win-button.close, .win-lights .win-button.close:hover { background: #ff5f57; color: rgb(0 0 0 / 0.6); }
+.win-lights .win-button.min, .win-lights .win-button.min:hover { background: #febc2e; }
+.win-lights .win-button.max, .win-lights .win-button.max:hover { background: #28c840; }
+.win-lights .win-button svg { width: 9px; height: 9px; stroke-width: 2.6; opacity: 0; }
+.win-lights:hover .win-button svg, .win-lights .win-button:focus-visible svg { opacity: 1; }
+body.wm .sheet:not(.active) .win-lights:not(:hover) .win-button { background: rgb(255 255 255 / 0.2); box-shadow: none; }
+.win-extras { display: flex; flex-shrink: 0; justify-content: flex-end; gap: 2px; min-width: 64px; }
+/* Its zoom, when it isn't 100% (windows.js): a click puts it back. */
+.win-zoom { align-self: center; margin-right: 4px; padding: 0 8px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.12); color: rgb(255 255 255 / 0.8); font: 500 11px/20px var(--font, inherit); font-variant-numeric: tabular-nums; cursor: pointer; }
+.win-zoom:hover { background: rgb(255 255 255 / 0.2); color: #fff; }
+.win-zoom[hidden] { display: none; }
+.win-button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
+.win-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Resize from any edge (inside it: the window clips what's outside). */
+body.wm .win-grip { position: absolute; z-index: 9; display: block; }
+body.wm .sheet[data-mode="max"] .win-grip { display: none; }
+.win-grip.n, .win-grip.s { left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.win-grip.e, .win-grip.w { top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.win-grip.n { top: 0; }
+.win-grip.s { bottom: 0; }
+.win-grip.e { right: 0; }
+.win-grip.w { left: 0; }
+.win-grip.ne, .win-grip.nw, .win-grip.se, .win-grip.sw { width: 12px; height: 12px; }
+.win-grip.ne { top: 0; right: 0; cursor: nesw-resize; }
+.win-grip.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.win-grip.nw { top: 0; left: 0; cursor: nwse-resize; }
+.win-grip.se { bottom: 0; right: 0; cursor: nwse-resize; }
+.win-snap {
+  position: fixed;
+  z-index: 48;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.1);
+  pointer-events: none;
+  transition: left 0.1s, top 0.1s, width 0.1s, height 0.1s;
+}
+body.win-moving { user-select: none; }
+body.win-moving iframe { pointer-events: none; }
+
+/* An app's own page, in a window. */
+.app-sheet { display: flex; flex-direction: column; }
+.app-frame { position: relative; z-index: 2; flex: 1; width: 100%; border: 0; background: #fff; }
+body.wm .app-sheet:not(.active) .app-shield { position: absolute; inset: 38px 0 0; z-index: 7; display: block; }

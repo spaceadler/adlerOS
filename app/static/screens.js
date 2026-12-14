@@ -210,7 +210,7 @@ async function screensAsk() {
 
 // The whole picture on each screen, not one stretched over them all: the
 // wallpaper and each window's blurred glass (which lines up with it) hold a
-// part per screen (app.css .wp-screen), the picture fitted to each.
+// part per screen (css/folders.css .wp-screen), the picture fitted to each.
 function scrWallpaper() {
   const hosts = [$("wallpaper"), ...document.querySelectorAll(".sheet-wallpaper")];
   for (const host of hosts) if (host) scrPaint(host);

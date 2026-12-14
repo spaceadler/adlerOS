@@ -239,7 +239,7 @@ async function refreshLive() {
 // unless it hides.
 function previewDesktop(dock) {
   const frame = screenRects()[0];
-  const sx = 263 / frame.w, sy = 154 / frame.h; // app.css .preview
+  const sx = 263 / frame.w, sy = 154 / frame.h; // css/settings.css .preview
   const box = (r, cls) => {
     const n = el("div", { class: cls });
     Object.assign(n.style, { left: `${(r.left - frame.x) * sx}px`, top: `${(r.top - frame.y) * sy}px`, width: `${r.width * sx}px`, height: `${r.height * sy}px` });

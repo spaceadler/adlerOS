@@ -13,10 +13,45 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="adlerOS">
   <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/app.css">
+  <!-- Loaded in this order, so a later file's rules win over an earlier one's -->
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/lock.css">
+  <link rel="stylesheet" href="/static/css/home.css">
+  <link rel="stylesheet" href="/static/css/dock.css">
+  <link rel="stylesheet" href="/static/css/notifications.css">
+  <link rel="stylesheet" href="/static/css/common.css">
+  <link rel="stylesheet" href="/static/css/settings.css">
+  <link rel="stylesheet" href="/static/css/store.css">
+  <link rel="stylesheet" href="/static/css/files.css">
+  <link rel="stylesheet" href="/static/css/terminal.css">
+  <link rel="stylesheet" href="/static/css/usage.css">
+  <link rel="stylesheet" href="/static/css/windows.css">
+  <link rel="stylesheet" href="/static/css/welcome.css">
+  <link rel="stylesheet" href="/static/css/folders.css">
+  <link rel="stylesheet" href="/static/css/notepad.css">
+  <link rel="stylesheet" href="/static/css/luna.css">
+  <link rel="stylesheet" href="/static/css/music.css">
+  <link rel="stylesheet" href="/static/css/gallery.css">
+  <link rel="stylesheet" href="/static/css/documents.css">
+  <link rel="stylesheet" href="/static/css/calendar.css">
+  <link rel="stylesheet" href="/static/css/tasks.css">
+  <link rel="stylesheet" href="/static/css/podcasts.css">
+  <link rel="stylesheet" href="/static/css/books.css">
+  <link rel="stylesheet" href="/static/css/panels.css">
+  <link rel="stylesheet" href="/static/css/menubar.css">
+  <link rel="stylesheet" href="/static/css/videos.css">
+  <link rel="stylesheet" href="/static/css/tv.css">
+  <link rel="stylesheet" href="/static/css/car.css">
+  <link rel="stylesheet" href="/static/css/bigui.css">
+  <link rel="stylesheet" href="/static/css/contacts.css">
+  <link rel="stylesheet" href="/static/css/iptv.css">
+  <link rel="stylesheet" href="/static/css/standby.css">
+  <link rel="stylesheet" href="/static/css/clock.css">
+  <link rel="stylesheet" href="/static/css/phone.css">
+  <link rel="stylesheet" href="/static/css/last.css">
   <!-- A phone held upright: the iPhone-style layout (phone.js switches it on) -->
-  <link rel="stylesheet" href="/static/ios.css">
-  <link rel="stylesheet" href="/static/glass.css">
+  <link rel="stylesheet" href="/static/css/ios.css">
+  <link rel="stylesheet" href="/static/css/glass.css">
   <script src="/static/app.js" defer></script>
   <script src="/static/windows.js" defer></script>
   <script src="/static/tiling.js" defer></script>

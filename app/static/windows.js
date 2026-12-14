@@ -17,7 +17,7 @@
 const wm = { windows: new Map(), stack: [], order: [], active: null, geometry: {}, drag: null, keys: null, frames: {} };
 const WIN_MIN = [340, 220];
 const WIN_Z = 20; // above the desktop, under the dock (50)
-const WIN_CLOSE_MS = 1000; // its fade (app.css: Hyprland's fade, 10 ds)
+const WIN_CLOSE_MS = 1000; // its fade (css/windows.css, Hyprland's fade, 10 ds)
 const DESKTOP_MODE_KEY = "adleros.desktopMode";
 const WIN_GEOMETRY_KEY = "adleros.windows";
 
@@ -30,7 +30,7 @@ const NARROW_SCREEN = matchMedia("(max-width: 639px)");
 function computerScreen() { return !NARROW_SCREEN.matches; }
 // A phone (or another small touch screen) in desktop mode, e.g. turned
 // sideways: the dock is too big to keep, so it steps aside over a window
-// and comes back from the bottom edge (app.css .small-touch).
+// and comes back from the bottom edge (css/folders.css .small-touch).
 const TOUCH_ONLY = matchMedia("(hover: none) and (pointer: coarse)");
 function smallTouch() { return TOUCH_ONLY.matches && Math.min(screen.width, screen.height) < 600; }
 function markSmallTouch() { document.body.classList.toggle("small-touch", smallTouch()); }
@@ -44,19 +44,19 @@ function setDockHide(on) {
   document.body.classList.toggle("dock-hide", on);
   document.body.classList.remove("dock-peek");
   // Its room, to the windows or back: once it's back in its place (it
-  // slides, 0.3 s in app.css), measured there.
+  // slides, 0.3 s in css/folders.css), measured there.
   if (desktopMode()) setTimeout(winLayout, on ? 0 : 350);
 }
 
 // A phone held sideways: desktop mode, made for a short, wide screen
-// (app.css body.land). No menu bar: what it holds is on two floating bars
+// (css/menubar.css). No menu bar: what it holds is on two floating bars
 // down the left, one in each corner, clear of the notch between them
 // (menubar.js landRail). A window fills the room beside them, with close and
 // minimize only: no dragging, resizing or tiling. It comes by itself when
 // the phone turns sideways (from the home screen too) and goes when it's
 // upright again, back to what you'd chosen, which it never changes. Not in
 // TV or car mode.
-const LAND = { gap: 8, rail: 56 }; // the bars' margin and width (app.css --land-rail)
+const LAND = { gap: 8, rail: 56 }; // the bars' margin and width (css/menubar.css --land-rail)
 // Settings → On its side: "assisted" (this) or "desktop" (desktop mode as a
 // computer has it: the menu bar, windows to drag). Each phone its own.
 const LAND_STYLE_KEY = "adleros.landStyle";
@@ -107,7 +107,7 @@ function winSave(key, value) {
 // A window's sidebar (Tasks, Calendar, Music, Documents, Luna, Gallery): the
 // button at its bottom left puts it away, and brings it back. Kept per app,
 // on this device. Where the window's too narrow for a sidebar (a strip along
-// the top, or none), the button isn't shown (app.css).
+// the top, or none), the button isn't shown (css/panels.css).
 // Also for another panel: flag (the class it puts on the section), what
 // it's called and its icon (Documents' info column, on the right).
 function sideToggle(section, app, cls = "side-toggle", { flag = "side-collapsed", what = "the sidebar", icon = ["M3 5h18v14H3z", "M9 5v14"] } = {}) {
@@ -1261,7 +1261,7 @@ wm.geometry = winLoad(WIN_GEOMETRY_KEY, {}) || {};
 setGlass(glassLevel(), false);
 setLiquid(liquidLevel(), false);
 
-// Over a window on the home screen the dock is away (app.css), and in
+// Over a window on the home screen the dock is away (css/folders.css), and in
 // desktop mode with Hide the dock on: down at the bottom edge it comes back,
 // and goes again a moment after the pointer isn't on it (never while it is,
 // or while its menu is open).

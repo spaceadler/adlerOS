@@ -1,0 +1,49 @@
+/* Contacts (contacts.js): Music's window, the people down the side. */
+.contacts-app { --mu-accent: #6d8cc0; }
+.ct-list { overflow-y: auto; }
+/* A phone (a narrow window): no side; the first page is everyone, a person
+   a page of their own with Contacts (back) at the top. */
+.ct-phone-home, .ct-back { display: none; }
+@container sheet (max-width: 640px) {
+  #ct-side { display: none; }
+  .ct-pick { display: none; }
+  .ct-phone-home { display: block; }
+  .ct-phone-title { margin: 4px 0 12px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .ct-phone-search { display: flex; margin: 0 0 8px; }
+  .ct-home-list { overflow: visible; }
+  .ct-home-list .ct-row { width: 100%; gap: 12px; min-height: 48px; padding: 8px 6px; border-radius: 10px; font-size: 16px; }
+  .ct-home-list .ct-avatar { width: 34px; height: 34px; font-size: 13px; }
+  .ct-back { display: inline-flex; align-items: center; gap: 4px; margin: 12px 0 0 12px; }
+  .ct-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+}
+.ct-letter { margin: 12px 10px 4px; color: rgb(255 255 255 / 0.45); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.ct-row { gap: 9px; }
+.ct-new { margin: 2px 0 6px; }
+.ct-none { padding: 8px 10px; font-size: 13px; }
+.ct-avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--mu-accent); color: #fff; font-size: 11px; font-weight: 600; }
+.ct-avatar.big { width: 72px; height: 72px; font-size: 26px; }
+.ct-head { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.ct-head h1 { margin: 0; }
+.ct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.ct-star.on svg path { fill: #ffd60a; stroke: #ffd60a; }
+.ct-section { max-width: 640px; margin: 22px 0; }
+.ct-section h2 { margin: 0 0 8px; color: rgb(255 255 255 / 0.55); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.ct-field { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgb(255 255 255 / 0.07); font-size: 14px; }
+.ct-field a { color: #fff; }
+.ct-label { flex: 0 0 90px; color: rgb(255 255 255 / 0.5); font-size: 12.5px; text-transform: capitalize; }
+.ct-x { display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(255 255 255 / 0.4); cursor: pointer; }
+.ct-x:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.ct-x svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ct-add { display: flex; gap: 8px; margin-top: 10px; }
+.ct-add .ct-kind { flex: 0 0 110px; }
+.ct-add-row { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0; }
+.ct-description { margin: 10px 0 0; color: rgb(255 255 255 / 0.8); line-height: 1.55; white-space: pre-wrap; }
+.ct-note-input { width: 100%; resize: vertical; }
+.ct-note { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.06); }
+.ct-note p { margin: 4px 0 0; line-height: 1.5; white-space: pre-wrap; }
+.ct-note-top { display: flex; align-items: center; font-size: 12px; }
+.ct-more { margin-top: 26px; font-size: 13px; }
+.ct-more a { color: #fff; }
+.ct-edit { display: grid; gap: 12px; max-width: 520px; }
+.ct-edit-field { display: grid; gap: 4px; }
+.ct-edit textarea { resize: vertical; }

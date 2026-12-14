@@ -20,7 +20,7 @@ const DESK_REFRESH_MS = 15000;
 // an icon takes two of them and a widget (three columns wide) three: a row
 // and a half. Places are [column, half row], the top left one an item takes.
 const DESK_PLACES_KEY = "adleros.deskPlaces"; // {file name: [column, half row]}, this computer's
-const DESK_CELL = { w: 96, h: 51, gapX: 10, gapY: 6 }; // as in app.css
+const DESK_CELL = { w: 96, h: 51, gapX: 10, gapY: 6 }; // as in css/windows.css
 const ICON_ROWS = 2;
 const DESK_WIDGETS_KEY = "adleros.deskWidgets"; // [{key, id, cell: [column, half row]}], this computer's
 const DESK_WIDGET = { cols: 3, rows: 3 }; // unless its catalog entry says ("size": [columns, half rows])

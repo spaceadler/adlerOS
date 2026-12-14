@@ -1505,7 +1505,7 @@ function musicMiniView() {
       el("div", { class: "mu-mini-seekrow" }, seek, el("div", { class: "mu-mini-times" }, el("span", { id: "mu-mini-at" }, "0:00"), el("span", { id: "mu-mini-left" }, "–:––"))),
       // The buttons and the volume: one row in a wide enough desktop window
       // (shuffle and repeat, the modes, left; volume right), else the modes
-      // either side of the buttons and the volume under them (app.css, by
+      // either side of the buttons and the volume under them (css/music.css, by
       // the deck's width). Podcasts' is the same, with speed and sleep.
       el("div", { class: "mu-mini-deck" }, el("div", { class: "mu-mini-ctls" },
         el("span", { class: "mu-mini-modes" },
@@ -1563,7 +1563,7 @@ function miniSwitch(id, view, on, holder, key) {
     section.classList.remove("mini-back");
     if (!holder.mini) view.hidden = true;
   }, on ? 600 : 380);
-  // (A phone on its side: the whole screen, a cinema: app.css.)
+  // (A phone on its side: the whole screen, a cinema, css/last.css.)
   if (!on) miniRestore(id, key);
 }
 
@@ -1582,7 +1582,7 @@ function miniRestore(id, key, apply = true) {
 // Shared with Podcasts': the mini player's look, in desktop mode. Behind it
 // the cover's colours (the lava lamp), or, with this button, the window's
 // own glass like every other window, the cover alone keeping its colours
-// (app.css: .mu-mini.glass). Kept per app, on this device. The button goes
+// (css/music.css .mu-mini.glass). Kept per app, on this device. The button goes
 // after the modes (shuffle and repeat; speed and sleep) when the buttons
 // are one row, else in the top corner, across from the way back.
 const MINI_GLASS_ICON = ["M9 16a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M15 22a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"];
@@ -1600,7 +1600,7 @@ function miniLook(view, key) {
     winSave(key, on);
     set(on);
   });
-  // One row is app.css's call (the deck's width): asked, not worked out again.
+  // One row is css/music.css's call (the deck's width): asked, not worked out again.
   const modes = view.querySelector(".mu-mini-modes");
   const ctls = view.querySelector(".mu-mini-ctls");
   const place = () => {

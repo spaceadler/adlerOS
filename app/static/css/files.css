@@ -1,0 +1,121 @@
+/* ================================================================ files */
+
+.files-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 24px 12px 30px;
+}
+.files-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-right: 48px; }
+.files-bar [data-part="up"] svg { width: 16px; height: 16px; }
+.crumbs { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.crumb { padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.crumb:hover { background: rgb(255 255 255 / 0.08); }
+.crumb.current { cursor: default; }
+.crumb-sep { color: rgb(255 255 255 / 0.35); }
+/* Beside the crumbs: a click there types a path (files.js crumbsEdit). */
+.crumbs { cursor: text; min-height: 32px; }
+.crumbs-input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; font-size: 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.files-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.files-sort { width: auto; height: 32px; padding-left: 12px; }
+.files-main { display: flex; flex: 1; gap: 14px; min-height: 0; }
+.files-side { display: flex; flex-direction: column; gap: 2px; width: 170px; flex-shrink: 0; }
+.files-place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.files-place:hover { background: rgb(255 255 255 / 0.06); }
+.files-place.current { background: rgb(255 255 255 / 0.12); color: #fff; font-weight: 600; }
+.files-place:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
+.files-place-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.files-col { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.files-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.06); font-size: 13px; color: rgb(255 255 255 / 0.75); }
+.files-note.warn { background: rgb(251 191 36 / 0.14); color: #fde68a; }
+@container sheet (max-width: 640px) {
+  .files-main { flex-direction: column; }
+  .files-side { flex-direction: row; flex-wrap: wrap; width: auto; }
+}
+.files-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
+  padding: 6px;
+}
+.file-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 90px 120px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.file-row:hover { background: rgb(255 255 255 / 0.06); }
+.file-row:focus-visible { outline: none; background: rgb(255 255 255 / 0.12); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
+.file-row.outside { opacity: 0.45; }
+.trash-row { grid-template-columns: 30px minmax(0, 1fr) 120px auto; cursor: default; }
+.file-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgb(255 255 255 / 0.08); }
+.file-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.file-icon.folder { color: #6cb8ff; }
+.file-icon.image { color: #a5e075; }
+.file-icon.video, .file-icon.audio { color: #d68fff; }
+.file-icon.pdf { color: #ff6b78; }
+.file-icon.text { color: #f0d080; }
+.file-name { display: flex; flex-direction: column; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.file-from { overflow: hidden; font-size: 12px; color: rgb(255 255 255 / 0.45); text-overflow: ellipsis; }
+.file-size, .file-date { font-size: 12px; color: rgb(255 255 255 / 0.5); text-align: right; font-variant-numeric: tabular-nums; }
+.trash-actions { display: flex; justify-content: flex-end; padding: 10px 6px 4px; }
+.uploads { display: flex; flex-direction: column; gap: 4px; }
+.uploads:empty { display: none; }
+.upload { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.06); font-size: 12px; }
+.files-sheet.dropping .files-list { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.85) inset; }
+.wide-input { width: 100%; }
+/* The viewer (files.js): a picture, a video or a PDF in a window of its own.
+   Over the home screen it floats over Files and the rest, as big as fits
+   above the dock. */
+.viewer-sheet { display: flex; flex-direction: column; }
+.viewer-head { position: relative; z-index: 2; display: flex; flex-shrink: 0; align-items: center; gap: 10px; min-height: 52px; padding: 8px 64px 8px 18px; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+body.wm .viewer-head { min-height: 44px; padding-right: 10px; }
+.viewer-title { flex: 1; overflow: hidden; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.viewer-close { top: 8px; }
+.viewer-body { position: relative; z-index: 2; flex: 1; min-height: 0; padding: 12px; }
+.viewer-body img, .viewer-body video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.viewer-body iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 10px; background: #fff; }
+body:not(.wm) .sheet.viewer-sheet {
+  top: max(20px, env(safe-area-inset-top));
+  bottom: calc(var(--dock-h, 74px) + 10px + 12px);
+  z-index: 45;
+  width: min(1100px, calc(100vw - 32px));
+  height: auto;
+  border-radius: 24px;
+}
+
+/* The editor takes the window's place while it's open. */
+@container sheet (min-width: 718px) { .files-body { padding: 40px 40px 34px; } }
+@container sheet (max-width: 640px) {
+  .file-row { grid-template-columns: 28px minmax(0, 1fr) 70px; }
+  .file-date { display: none; }
+  .trash-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+}

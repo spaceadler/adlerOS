@@ -9,7 +9,7 @@
    the glass also bends what's behind it (html.lg-refract, the SVG filter
    windows.js adds); Firefox and Safari have the rest.
 
-   Each surface keeps its own edge and shadow (--shine in app.css): no
+   Each surface keeps its own edge and shadow (--shine in css/base.css): no
    extra rim here, it showed as a white outline on dark wallpapers.
 
    A new see-through surface: add its selector to the list below (a veil,

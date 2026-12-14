@@ -1,0 +1,279 @@
+/* Markdown (markdown.js, mdflow.js) and Luna (luna.js). */
+
+/* ============================================================== Markdown
+   markdown.js's elements: Notepad's preview, Luna's reading view. */
+.md-view { color: #e6e6e6; font-size: 15px; line-height: 1.65; overflow-wrap: break-word; }
+.md-view > :first-child { margin-top: 0; }
+.md-view p { margin: 0 0 0.9em; }
+.md-view .md-h { margin: 1.4em 0 0.5em; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.md-view h1.md-h { font-size: 1.9em; }
+.md-view h2.md-h { font-size: 1.5em; }
+.md-view h3.md-h { font-size: 1.25em; }
+.md-view h4.md-h, .md-view h5.md-h, .md-view h6.md-h { font-size: 1.05em; }
+.md-view hr { height: 1px; margin: 1.6em 0; border: 0; background: rgb(255 255 255 / 0.15); }
+.md-view .md-list { margin: 0 0 0.9em; padding-left: 1.6em; }
+.md-view .md-list .md-list { margin-bottom: 0; }
+.md-view li { margin: 0.15em 0; }
+.md-view li.md-task { list-style: none; margin-left: -1.4em; }
+.md-view li.md-task.done { color: rgb(255 255 255 / 0.5); text-decoration: line-through; }
+.md-task-box { width: 15px; height: 15px; margin: 0 0.5em 0 0; vertical-align: -2px; accent-color: #8b7cf6; cursor: pointer; }
+.md-view a { color: #a99cff; text-decoration: none; }
+.md-view a:hover { text-decoration: underline; }
+.md-view a.unresolved { opacity: 0.6; }
+.md-view a.external::after { content: "↗"; margin-left: 2px; font-size: 0.75em; opacity: 0.7; }
+.md-view .md-tag { display: inline-block; padding: 0 0.5em; border-radius: 999px; background: rgb(139 124 246 / 0.18); color: #c7bfff; font-size: 0.9em; }
+.md-view mark { padding: 0 2px; border-radius: 3px; background: rgb(255 208 0 / 0.35); color: inherit; }
+.md-view .md-inline-code, .md-view .md-math-inline { padding: 0.1em 0.35em; border-radius: 5px; background: rgb(255 255 255 / 0.1); font: 0.88em ui-monospace, "SF Mono", Menlo, monospace; }
+.md-view .md-code, .md-view .md-math { margin: 0 0 1em; padding: 12px 14px; overflow-x: auto; border-radius: 10px; background: rgb(0 0 0 / 0.4); font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; }
+.md-view .md-quote { margin: 0 0 1em; padding: 2px 0 2px 14px; border-left: 3px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.75); }
+.md-view .md-callout { margin: 0 0 1em; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--callout) 14%, transparent); border-left: 3px solid var(--callout); }
+.md-view .md-callout-title { display: flex; align-items: center; gap: 8px; color: var(--callout); font-weight: 600; cursor: default; }
+.md-view details.md-callout > summary { cursor: pointer; list-style: none; }
+.md-view details.md-callout > summary::-webkit-details-marker { display: none; }
+.md-view details.md-callout > summary::after { content: "›"; margin-left: auto; transition: transform 0.15s; }
+.md-view details.md-callout[open] > summary::after { transform: rotate(90deg); }
+.md-callout-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.md-view .md-callout-body { margin-top: 6px; }
+.md-view .md-callout-body > :last-child { margin-bottom: 0; }
+.md-view .md-table-wrap { margin: 0 0 1em; overflow-x: auto; }
+.md-view .md-table { border-collapse: collapse; font-size: 0.93em; }
+.md-view .md-table th, .md-view .md-table td { padding: 6px 12px; border: 1px solid rgb(255 255 255 / 0.12); }
+.md-view .md-table th { background: rgb(255 255 255 / 0.06); font-weight: 600; }
+.md-view .md-embed-image { display: block; max-width: 100%; margin: 0.4em 0 0.9em; border-radius: 8px; }
+/* A note's own HTML (markdown.js's mdHtml). */
+.md-view img, .md-view video { max-width: 100%; height: auto; }
+.md-view audio { max-width: 100%; }
+.md-view .md-embed-frame { display: block; max-width: 100%; border: 0; border-radius: 8px; margin: 0.4em 0 0.9em; background: rgba(0, 0, 0, 0.2); }
+.md-view details:not(.md-callout) { margin: 0.4em 0 0.9em; }
+.md-view details:not(.md-callout) > summary { cursor: pointer; }
+.md-view kbd { padding: 0.05em 0.4em; border: 1px solid rgba(255, 255, 255, 0.2); border-bottom-width: 2px; border-radius: 5px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
+.md-view .md-properties { display: grid; gap: 4px; margin: 0 0 1.4em; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.04); font-size: 0.9em; }
+.md-view .md-prop { display: grid; grid-template-columns: minmax(90px, 160px) 1fr; gap: 10px; }
+.md-view .md-prop-key { color: rgb(255 255 255 / 0.5); }
+.md-view .md-prop-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.md-view .md-prop-pill { padding: 0 8px; border-radius: 999px; background: rgb(255 255 255 / 0.1); }
+.md-view .md-footnotes { margin-top: 2em; font-size: 0.9em; color: rgb(255 255 255 / 0.7); }
+.md-view .md-fnref a { padding: 0 2px; font-size: 0.8em; }
+.md-view .md-fn-inline { border-bottom: 1px dotted rgb(255 255 255 / 0.4); cursor: help; }
+
+/* ================================================================ Luna
+   luna.js: the ribbon, the files (or search, or tags) down the side,
+   notes in tabs, links and the outline on the right. */
+.md-sheet { --md-accent: #8b7cf6; --md-font-size: 16px; display: flex; flex-direction: column; }
+.md-close { top: 6px; }
+.md-shell { position: relative; z-index: 2; display: grid; flex: 1; grid-template-columns: 44px 250px minmax(0, 1fr) 240px; min-height: 0; }
+/* Each in its own column: one hidden (narrow, or no right side), the note
+   doesn't slip into its 0px. */
+.md-shell > .md-ribbon { grid-column: 1; }
+.md-shell > .md-side { grid-column: 2; }
+.md-shell > .md-center { grid-column: 3; }
+.md-shell > .md-right { grid-column: 4; }
+.md-no-right .md-shell { grid-template-columns: 44px 250px minmax(0, 1fr) 0; }
+.md-no-right .md-right { display: none; }
+.md-ribbon { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-right: 1px solid rgb(255 255 255 / 0.07); background: rgb(0 0 0 / 0.2); }
+.md-ribbon-gap { flex: 1; }
+.md-ribbon-button, .md-icon-button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: rgb(255 255 255 / 0.65); cursor: pointer; }
+.md-ribbon-button:hover, .md-icon-button:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.md-ribbon-button svg, .md-icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.md-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid rgb(255 255 255 / 0.07); background: rgb(0 0 0 / 0.14); }
+.md-side-head { display: flex; align-items: center; gap: 2px; padding: 8px 8px 6px 10px; }
+body:not(.wm) .md-side-head { padding-top: 14px; }
+.md-vault-button { flex: 1; overflow: hidden; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; text-align: left; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.md-vault-button:hover { background: rgb(255 255 255 / 0.08); }
+.md-side-body { flex: 1; overflow-y: auto; padding: 0 6px 20px; }
+.md-tree-row { display: flex; align-items: center; gap: 4px; padding: 3px 8px 3px calc(8px + var(--depth) * 14px); border-radius: 6px; font-size: 13.5px; cursor: pointer; user-select: none; }
+.md-tree-row:hover { background: rgb(255 255 255 / 0.07); }
+.md-tree-row.current { background: color-mix(in srgb, var(--md-accent) 30%, transparent); }
+.md-tree-row.drop-target { box-shadow: inset 0 0 0 2px var(--md-accent); }
+.md-tree-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.8); }
+.md-tree-caret { width: 12px; flex-shrink: 0; color: rgb(255 255 255 / 0.5); transition: transform 0.12s; }
+.md-tree-folder.open .md-tree-caret { transform: rotate(90deg); }
+.md-tree-folder .md-tree-name { font-weight: 500; }
+.md-tree-file { padding-left: calc(24px + var(--depth) * 14px); }
+.md-tree-file.attachment { color: rgb(255 255 255 / 0.5); }
+.md-tree-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.md-search-input { width: 100%; margin: 2px 0 8px; }
+.md-hit { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-bottom: 4px; padding: 7px 9px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 0.04); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.md-hit:hover { background: rgb(255 255 255 / 0.09); }
+.md-hit-name { font-size: 13.5px; font-weight: 600; }
+.md-hit-path { overflow: hidden; font-size: 11.5px; color: rgb(255 255 255 / 0.45); white-space: nowrap; text-overflow: ellipsis; }
+.md-hit-line { overflow: hidden; font-size: 12px; color: rgb(255 255 255 / 0.7); white-space: nowrap; text-overflow: ellipsis; }
+.md-hit-line mark, .md-hit mark { padding: 0 1px; border-radius: 3px; background: rgb(255 208 0 / 0.35); color: inherit; }
+.md-tags { display: flex; flex-direction: column; gap: 1px; }
+.md-tag-row { display: flex; justify-content: space-between; padding: 5px 9px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; }
+.md-tag-row:hover { background: rgb(255 255 255 / 0.07); }
+.md-count { margin-left: 6px; font-size: 11.5px; font-weight: 500; color: rgb(255 255 255 / 0.45); }
+.md-center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.md-tabs { display: flex; flex-shrink: 0; gap: 2px; overflow-x: auto; padding: 6px 8px 0; border-bottom: 1px solid rgb(255 255 255 / 0.07); scrollbar-width: none; }
+body:not(.wm) .md-tabs { padding-right: 56px; -webkit-mask: linear-gradient(to left, transparent 52px, #000 62px), linear-gradient(#000, #000) bottom / 100% 1px no-repeat; mask: linear-gradient(to left, transparent 52px, #000 62px), linear-gradient(#000, #000) bottom / 100% 1px no-repeat; }
+.md-tab { display: flex; flex-shrink: 0; align-items: center; gap: 6px; max-width: 220px; padding: 6px 6px 6px 12px; border-radius: 8px 8px 0 0; font-size: 13px; color: rgb(255 255 255 / 0.6); cursor: pointer; }
+.md-tab:hover { background: rgb(255 255 255 / 0.05); }
+.md-tab.active { background: rgb(255 255 255 / 0.09); color: #fff; }
+.md-tab-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.md-tab-close { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; opacity: 0.6; }
+.md-tab-close:hover { background: rgb(255 255 255 / 0.12); opacity: 1; }
+.md-main { position: relative; flex: 1; min-height: 0; }
+.md-note { display: flex; flex-direction: column; height: 100%; }
+.md-note-head { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 6px 12px; }
+/* The path over a note: the vault and each folder, to click (luna.js's mdCrumbs). */
+.md-crumbs { display: flex; flex: 1; align-items: center; gap: 1px; min-width: 0; overflow: hidden; font-size: 12px; color: rgb(255 255 255 / 0.45); white-space: nowrap; }
+.md-crumb { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 3px 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+button.md-crumb:hover, button.md-crumb:focus-visible { background: rgb(255 255 255 / 0.08); color: #fff; outline: none; }
+.md-crumb.current { color: rgb(255 255 255 / 0.8); cursor: default; }
+.md-crumb-sep { flex-shrink: 0; opacity: 0.6; }
+.md-icon-button.md-up { flex-shrink: 0; width: 28px; height: 28px; }
+.md-icon-button.md-up svg { width: 16px; height: 16px; }
+.md-icon-button.md-up:hover:not(:disabled) { background: rgb(255 255 255 / 0.08); color: #fff; }
+.md-icon-button.md-up:disabled { opacity: 0.3; cursor: default; }
+/* A folder in a tab: what's in it. */
+.md-folder-title { margin: 6px 0 14px; font-size: 2em; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.md-folder-list { display: flex; flex-direction: column; gap: 1px; min-height: 40vh; }
+.md-folder-row { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 9px; cursor: pointer; user-select: none; }
+.md-folder-row:hover, .md-folder-row:focus-visible { background: rgb(255 255 255 / 0.07); outline: none; }
+.md-folder-row.drop-target { background: color-mix(in srgb, var(--md-accent) 30%, transparent); }
+.md-folder-row .file-icon { flex-shrink: 0; }
+.md-folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-folder-detail { flex-shrink: 0; font-size: 12px; color: rgb(255 255 255 / 0.45); font-variant-numeric: tabular-nums; }
+.md-folder:focus { outline: none; }
+.md-note-state { font-size: 12px; color: rgb(255 255 255 / 0.45); }
+.md-modes { display: flex; padding: 2px; border-radius: 8px; background: rgb(255 255 255 / 0.06); }
+.md-mode { padding: 3px 10px; border: 0; border-radius: 6px; background: none; color: rgb(255 255 255 / 0.65); font: inherit; font-size: 12px; cursor: pointer; }
+.md-mode.on { background: rgb(255 255 255 / 0.14); color: #fff; }
+.md-scroll { flex: 1; overflow-y: auto; }
+.md-page { margin: 0 auto; padding: 18px 36px 120px; }
+.md-readable .md-page:not(.wide) { max-width: 760px; }
+.md-note-body.mode-split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.md-readable .md-page:has(.mode-split) { max-width: 1400px; }
+.md-note-body.mode-edit .md-read, .md-note-body.mode-read .md-source { display: none; }
+.md-title { width: 100%; margin: 6px 0 14px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 2em; font-weight: 700; letter-spacing: -0.02em; outline: none; }
+.md-sheet .md-source { display: block; width: 100%; min-height: 60vh; padding: 0; overflow: hidden; background: none; font: var(--md-font-size)/1.7 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+.md-sheet .md-read { font-size: var(--md-font-size); outline: none; }
+/* Live (mdflow.js): the note written in as it reads, line by line. A
+   line's marks (# - > **…) out of sight but on the caret's line, and in
+   the span it's in; a block drawn as one until the caret's in it. */
+.md-flow { min-height: 50vh; outline: none; cursor: text; caret-color: var(--md-accent, #8b7cf6); white-space: pre-wrap; tab-size: 4; }
+.md-flow :is(a, input, summary, button, video, audio, .mf-check) { cursor: pointer; }
+.md-flow .mf-line { min-height: 1.65em; margin: 0; }
+.md-flow .mf-mk { display: none; }
+.md-flow .mf-line.on > .mf-lm > .mf-mk, .md-flow .mf-tok.on > .mf-mk { display: inline; color: rgb(255 255 255 / 0.38); font-weight: 400; font-style: normal; text-decoration: none; }
+/* Headings: their size, and space above as Read gives them. */
+.md-flow .mf-h1, .md-flow .mf-h2, .md-flow .mf-h3, .md-flow .mf-h4, .md-flow .mf-h5, .md-flow .mf-h6 { margin: 0.9em 0 0.25em; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.md-flow .mf-h1 { font-size: 1.9em; } .md-flow .mf-h2 { font-size: 1.5em; } .md-flow .mf-h3 { font-size: 1.25em; }
+.md-flow .mf-h4, .md-flow .mf-h5, .md-flow .mf-h6 { font-size: 1.05em; }
+.md-flow > .mf-line:first-child { margin-top: 0; }
+/* Lists: a dot (or its number), a box to tick; their indent as written. */
+.md-flow .mf-ul, .md-flow .mf-ol, .md-flow .mf-task { padding-left: 1.6em; text-indent: -1.1em; }
+.md-flow .mf-ul:not(.on) > .mf-lm::before { content: "•"; display: inline-block; width: 1.1em; color: color-mix(in srgb, var(--md-accent, #8b7cf6) 75%, #fff); text-indent: 0; }
+.md-flow .mf-num { display: inline-block; min-width: 1.1em; color: rgb(255 255 255 / 0.6); text-indent: 0; }
+.md-flow .mf-indent { display: inline-block; white-space: pre; text-indent: 0; }
+.md-flow .mf-check { display: inline-block; width: 15px; height: 15px; margin-right: 0.45em; vertical-align: -2px; border: 2px solid rgb(255 255 255 / 0.45); border-radius: 4px; text-indent: 0; }
+.md-flow .mf-check.done { border-color: #8b7cf6; background: #8b7cf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.md-flow .mf-task.done:not(.on) { color: rgb(255 255 255 / 0.5); text-decoration: line-through; }
+.md-flow .mf-quote { padding-left: 14px; border-left: 3px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.75); }
+.md-flow .mf-hr:not(.on) { height: 1.65em; background: linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) center / 100% 1px no-repeat; }
+/* In a line: as Read shows them. */
+.md-flow .mf-bold { font-weight: 700; } .md-flow .mf-italic { font-style: italic; } .md-flow .mf-strike { text-decoration: line-through; }
+.md-flow .mf-mark { padding: 0 2px; border-radius: 3px; background: rgb(255 208 0 / 0.35); }
+.md-flow .mf-code, .md-flow .mf-math { padding: 0.1em 0.35em; border-radius: 5px; background: rgb(255 255 255 / 0.1); font: 0.88em ui-monospace, "SF Mono", Menlo, monospace; }
+.md-flow .mf-link, .md-flow .mf-wikilink, .md-flow .mf-url { color: color-mix(in srgb, var(--md-accent, #8b7cf6) 70%, #fff); }
+.md-flow .mf-link:not(.on) .mf-linktext, .md-flow .mf-wikilink:not(.on), .md-flow .mf-url:not(.on) { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.25); text-underline-offset: 3px; }
+.md-flow .mf-tag { padding: 0 0.45em; border-radius: 999px; background: rgb(139 124 246 / 0.18); color: #c7bfff; font-size: 0.9em; }
+.md-flow .mf-comment { color: rgb(255 255 255 / 0.4); font-style: italic; }
+.md-flow .mf-fnref { font-size: 0.8em; vertical-align: super; color: color-mix(in srgb, var(--md-accent, #8b7cf6) 70%, #fff); }
+.md-flow .mf-embed { color: rgb(255 255 255 / 0.5); font-size: 0.92em; }
+.md-flow .mf-escape > .mf-mk { display: none; }
+/* A block drawn as one (a table, code, a callout, the properties, a PDF
+   shown): drawn until the caret's in it, then its lines, as written. */
+.md-flow .mf-raw:not(.mf-open) { display: none; }
+.md-flow .mf-widget.mf-open { display: none; }
+.md-flow .mf-widget { margin: 0.2em 0; cursor: text; user-select: none; }
+.md-flow .mf-widget > :last-child { margin-bottom: 0.5em; }
+.md-flow .mf-raw { font: 0.92em/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: #dfe1e5; }
+.md-flow .mf-raw.mf-in-code, .md-flow .mf-raw.mf-in-math { padding: 0 12px; background: rgb(0 0 0 / 0.35); }
+.md-flow .mf-raw.mf-in-front { padding: 0 12px; background: rgb(255 255 255 / 0.04); }
+.md-flow .mf-raw .mf-mk { display: inline; color: rgb(255 255 255 / 0.4); }
+.md-flow .mf-dim { color: rgb(255 255 255 / 0.4); }
+.md-sheet .md-view a { color: color-mix(in srgb, var(--md-accent) 70%, #fff); }
+.md-loading, .md-right-empty { padding: 20px; font-size: 13px; color: rgb(255 255 255 / 0.45); }
+.md-embed-note { margin: 0.4em 0 1em; padding: 4px 14px 2px; border-left: 3px solid var(--md-accent); border-radius: 4px; background: rgb(255 255 255 / 0.03); }
+.md-embed-title { margin: 6px 0; font-size: 0.85em; font-weight: 600; color: rgb(255 255 255 / 0.55); }
+.md-embed-missing { color: rgb(255 255 255 / 0.4); font-style: italic; }
+.md-embed-pdf { display: block; width: 100%; height: 70vh; margin: 0.5em 0 1em; border: 0; border-radius: 8px; background: #fff; }
+/* A PDF shown in a note: its bar, then it, as tall as you drag its foot. */
+.md-embed-pdf-box { display: flex; flex-direction: column; height: 80vh; min-height: 220px; margin: 0.6em 0 1.2em; overflow: hidden; resize: vertical; border-radius: 10px; background: rgb(255 255 255 / 0.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset; }
+.md-embed-pdf-box .md-embed-pdf { flex: 1; height: auto; margin: 0; border-radius: 0 0 10px 10px; }
+.md-embed-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; }
+.md-embed-bar-name { flex: 1; min-width: 0; overflow: hidden; color: rgb(255 255 255 / 0.7); white-space: nowrap; text-overflow: ellipsis; }
+.md-embed-bar-button { padding: 3px 10px; border: 0; border-radius: 7px; background: rgb(255 255 255 / 0.1); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.md-embed-bar-button:hover { background: rgb(255 255 255 / 0.18); }
+.md-embed-media { display: block; max-width: 100%; margin: 0.5em 0 1em; }
+/* A picture, a video, a song shown: Open and Download over its corner (a
+   song's beside it); on a phone, always there. */
+.md-embed-shown { position: relative; width: fit-content; max-width: 100%; margin: 0.4em 0 0.9em; }
+.md-embed-shown > .md-embed-image, .md-embed-shown > .md-embed-media { margin: 0; }
+.md-embed-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
+.md-embed-shown:hover .md-embed-tools, .md-embed-shown:focus-within .md-embed-tools { opacity: 1; }
+@media (hover: none) { .md-embed-tools { opacity: 1; } }
+.md-embed-tools .md-embed-bar-button { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(8px); }
+.md-embed-tools .md-embed-bar-button:hover { background: rgb(0 0 0 / 0.75); }
+/* Remove: red, before Open and Download. */
+.md-embed-bar-button.md-embed-remove, .md-embed-tools .md-embed-bar-button.md-embed-remove { background: rgb(255 69 58 / 0.85); }
+.md-embed-bar-button.md-embed-remove:hover, .md-embed-tools .md-embed-bar-button.md-embed-remove:hover { background: #ff453a; }
+.md-embed-shown-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+a.md-embed-bar-button { text-decoration: none; }
+.md-embed-title { display: flex; align-items: center; gap: 8px; }
+.md-embed-base > .md-embed-bar { padding: 0 0 6px; }
+/* A PDF drawn page by page (luna.js: mdPdfPages). */
+.md-pdf-pages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: rgb(0 0 0 / 0.3); border-radius: 0 0 10px 10px; -webkit-overflow-scrolling: touch; }
+.md-pdf-page { flex-shrink: 0; width: 100%; background: #fff; border-radius: 2px; }
+.md-pdf-page canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
+.md-pdf-note { margin: auto; padding: 20px; font-size: 13px; color: rgb(255 255 255 / 0.6); text-align: center; }
+/* One cell, the whole pane: a PDF fills it; a picture sits in the middle. */
+.md-file { display: grid; flex: 1; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; padding: 0 16px 16px; }
+.md-file img, .md-file video { max-width: 100%; max-height: 100%; object-fit: contain; }
+.md-file iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; background: #fff; }
+.md-empty, .md-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; padding: 24px; text-align: center; color: rgb(255 255 255 / 0.65); }
+.md-welcome h2 { margin: 0; font-size: 26px; color: #fff; }
+.md-welcome p { max-width: 440px; margin: 0; }
+.md-welcome-icon { width: 72px; height: 72px; }
+.md-welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.md-right { overflow-y: auto; padding: 10px 10px 30px; border-left: 1px solid rgb(255 255 255 / 0.07); background: rgb(0 0 0 / 0.14); }
+body:not(.wm) .md-right { padding-top: 54px; }
+.md-right-section { margin-bottom: 16px; }
+.md-right-section h3 { display: flex; align-items: center; margin: 0 0 4px; padding: 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgb(255 255 255 / 0.5); }
+.md-right-row { display: block; width: 100%; overflow: hidden; padding: 4px 8px 4px calc(8px + var(--depth, 0) * 12px); border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.md-right-row:hover { background: rgb(255 255 255 / 0.07); }
+.md-right-row.unresolved { opacity: 0.55; }
+.md-complete { position: fixed; z-index: 120; display: flex; flex-direction: column; width: 320px; max-height: 260px; overflow-y: auto; padding: 4px; border-radius: 12px; }
+.md-complete-row, .md-switch-row { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.md-complete-row.on, .md-switch-row.on, .md-switch-row:hover, .md-complete-row:hover { background: rgb(255 255 255 / 0.12); }
+.md-switch { width: min(560px, 100%); padding: 10px; text-align: left; }
+.md-switch-input { width: 100%; margin-bottom: 8px; }
+.md-switch-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.md-graph { position: relative; height: 100%; }
+.md-graph-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.md-graph-bar { position: absolute; top: 10px; left: 12px; display: flex; align-items: center; gap: 10px; }
+.md-graph-filter { width: 200px; height: 30px; }
+.md-graph-count { font-size: 12px; color: rgb(255 255 255 / 0.5); }
+.md-base { margin: 0 0 1em; }
+.md-base-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.md-base-views { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgb(255 255 255 / 0.06); }
+.md-base-table td { vertical-align: top; }
+.md-base-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.md-base-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 0; border-radius: 12px; background: rgb(255 255 255 / 0.06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.md-base-card:hover { background: rgb(255 255 255 / 0.1); }
+.md-base-card img, .md-base-card-blank { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: rgb(255 255 255 / 0.05); }
+.md-base-card-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; font-size: 12.5px; }
+.md-base-card-title { font-size: 14px; font-weight: 600; }
+.md-base-card-prop { display: flex; gap: 6px; }
+.md-sheet .md-base-source { min-height: 30vh; margin-bottom: 16px; }
+@container sheet (max-width: 900px) {
+  .md-shell { grid-template-columns: 44px 200px minmax(0, 1fr) 0; }
+  .md-right { display: none; }
+  .md-note-body.mode-split { grid-template-columns: 1fr; }
+}
+@container sheet (max-width: 620px) {
+  .md-shell { grid-template-columns: 44px 0 minmax(0, 1fr) 0; }
+  .md-side { display: none; }
+  .md-page { padding: 14px 18px 100px; }
+}

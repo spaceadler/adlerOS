@@ -1,0 +1,114 @@
+/* =========================================================== live usage */
+
+.u-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 26px; }
+.u-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.03);
+  border: 0.1px solid rgb(255 255 255 / 0.04);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 -1px 0 rgb(0 0 0 / 0.12) inset;
+}
+.u-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.u-title { margin: 0; font-size: 13px; font-weight: 600; color: rgb(255 255 255 / 0.6); }
+.u-note { font-size: 12px; font-weight: 500; color: rgb(255 255 255 / 0.5); white-space: nowrap; }
+.u-figure { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.u-value { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.u-sub { overflow: hidden; font-size: 13px; font-weight: 500; color: rgb(255 255 255 / 0.45); white-space: nowrap; text-overflow: ellipsis; }
+.u-detail { margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
+.u-meter { height: 6px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 0.1); }
+.u-meter span { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 0.6s ease; }
+.u-meter.warn span { background: #fbbf24; }
+.u-meter.high span { background: var(--destructive-text); }
+
+/* A single-series line: 2px, a 10% wash, hairline grid, hover crosshair. */
+.u-chart-box { position: relative; height: 72px; margin-top: 4px; touch-action: pan-y; }
+.u-chart { display: block; width: 100%; height: 100%; overflow: visible; }
+.u-chart path, .u-chart line { vector-effect: non-scaling-stroke; }
+.u-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.u-area { fill: rgb(255 255 255 / 0.1); stroke: none; }
+.u-grid { stroke: rgb(255 255 255 / 0.08); stroke-width: 1; }
+.u-cross { stroke: rgb(255 255 255 / 0.45); stroke-width: 1; }
+.u-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgb(22 22 26);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.u-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgb(18 18 22 / 0.92);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.12) inset;
+  transform: translate(10px, -120%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.u-tip.left { transform: translate(calc(-100% - 10px), -120%); }
+.u-tip strong { font-size: 14px; font-weight: 600; }
+.u-tip span { font-size: 11px; color: rgb(255 255 255 / 0.55); }
+.u-tick { position: absolute; left: 0; font-size: 10px; color: rgb(255 255 255 / 0.35); pointer-events: none; }
+.u-tick.top { top: -2px; }
+.u-tick.bottom { bottom: 2px; }
+
+.u-apps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.u-apps-head .group-title { margin: 0 0 0 8px; }
+.u-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+  list-style: none;
+}
+.u-row {
+  display: grid;
+  grid-template-columns: 26px minmax(90px, 160px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+}
+.u-row-icon { position: relative; width: 26px; height: 26px; overflow: hidden; border-radius: 7px; }
+.u-row-icon .plate.mono { font-size: 11px; }
+.u-row-icon.other { display: grid; place-items: center; background: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.6); font-weight: 700; }
+.u-row-name { overflow: hidden; font-size: 13px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.u-bar { height: 8px; border-radius: 0 4px 4px 0; background: rgb(255 255 255 / 0.06); }
+.u-bar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #fff; transition: width 0.6s ease; }
+.u-row.idle .u-row-name, .u-row.idle .u-row-value { color: rgb(255 255 255 / 0.4); font-weight: 500; }
+.u-row.idle .u-row-icon { opacity: 0.5; }
+.u-other { margin: 10px 8px 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
+.u-row-value { min-width: 56px; font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+@container sheet (max-width: 520px) {
+  .u-row { grid-template-columns: 24px 1fr auto; }
+  .u-row-value { grid-row: 1; grid-column: 3; }
+  .u-bar { grid-row: 2; grid-column: 2 / -1; }
+}
+
+@media (min-width: 768px) {
+  .sheet { width: calc(100vw - 50px); }
+  .sheet-close { top: 20px; right: 20px; }
+}
+@media (min-width: 1024px) {
+  .sheet { width: calc(100vw - 120px); height: calc(100dvh - 60px); border-radius: 40px 40px 0 0; }
+}
+/* The same steps as the screen widths above, as the window widths they make. */
+@container sheet (min-width: 718px) { .sheet-body { padding: 48px 40px 140px; } }
+@container sheet (min-width: 904px) {
+  .sheet-body { grid-template-columns: 286px minmax(0, 1fr); align-items: start; overflow: hidden; padding: 48px 40px 0; }
+  .settings-side, .settings-main { height: 100%; overflow-y: auto; padding-bottom: 140px; scrollbar-width: none; }
+  .settings-side::-webkit-scrollbar, .settings-main::-webkit-scrollbar { display: none; }
+}
+@container sheet (min-width: 1160px) { .sheet-body { padding-inline: 60px; } }

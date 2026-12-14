@@ -7,7 +7,7 @@
 // cover, Play and Shuffle) and sections of items in a list, a grid or a
 // shelf (a row across), or a screen of its own (`node`: Phone's keypad). An
 // item plays, opens its own page, or shows (a photo). One drawing for both, the
-// sizes and the moving about of each mode their own (app.css .big-car,
+// sizes and the moving about of each mode their own (css/bigui.css .big-car,
 // .big-tv): in the car a rail down the side (home, the apps) and what's
 // playing along the bottom, and what you pick to hear sends you to the
 // car's Now Playing; on the TV tabs along the top, everything reached with
@@ -221,7 +221,7 @@ async function bigDraw(restore = false) {
     content = top.cache.get(top.tab);
   } else { tabsBox.replaceChildren(); tabsBox.bigPage = null; }
   body.replaceChildren(...bigContent(content));
-  body.classList.toggle("big-body-now", Boolean(page.nowPlaying)); // sized to fit (app.css)
+  body.classList.toggle("big-body-now", Boolean(page.nowPlaying)); // sized to fit (css/last.css)
   body.classList.toggle("big-body-fill", Boolean(content.node)); // a screen of its own: the room there is
   body.scrollTop = restore || top.scroll ? top.scroll || 0 : 0;
   if (!page.nowPlaying) (restore ? viewBack : viewFwd)(body);

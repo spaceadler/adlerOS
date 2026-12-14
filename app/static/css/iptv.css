@@ -1,0 +1,28 @@
+/* Live TV (iptv.js): Music's window, channels in a grid, one playing on top. */
+.iptv-app { --mu-accent: #e5384f; }
+.lt-count { margin-left: auto; color: rgb(255 255 255 / 0.4); font-size: 11.5px; }
+.lt-stage { position: relative; max-width: 960px; margin: 0 0 18px; border-radius: 12px; overflow: hidden; background: #000; }
+.lt-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.lt-now { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; background: rgb(255 255 255 / 0.06); font-size: 14px; }
+.lt-say { position: absolute; top: 40%; left: 0; right: 0; margin: 0; padding: 0 30px; color: rgb(255 255 255 / 0.8); text-align: center; pointer-events: none; }
+.lt-say:empty { display: none; }
+.lt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.lt-tile { position: relative; display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: rgb(255 255 255 / 0.06); cursor: pointer; outline: none; }
+.lt-tile:hover, .lt-tile:focus-visible { background: rgb(255 255 255 / 0.12); }
+.lt-tile.on { box-shadow: inset 0 0 0 2px var(--mu-accent); }
+.lt-logo { display: grid; place-items: center; height: 64px; }
+.lt-logo img { max-width: 100%; max-height: 64px; object-fit: contain; }
+.lt-initial { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(255 255 255 / 0.1); color: #fff; font-weight: 600; text-transform: uppercase; }
+.lt-name { overflow: hidden; font-size: 13px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.lt-fav { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(255 255 255 / 0.35); cursor: pointer; }
+.lt-fav svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.lt-fav.on { color: #ffd60a; }
+.lt-fav.on svg path { fill: currentColor; }
+.lt-more { margin: 16px auto; }
+.lt-url { overflow: hidden; color: rgb(255 255 255 / 0.75); text-overflow: ellipsis; white-space: nowrap; }
+.lt-cc { flex: 0 0 70px; text-transform: lowercase; }
+.lt-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.55); color: #fff; cursor: pointer; }
+.lt-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+/* Settings → Connections: a service's state beside its Open. */
+.conn-state { padding: 3px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.75); font-size: 12px; white-space: nowrap; }
+.conn-state.ok { background: rgb(52 199 89 / 0.22); color: #7ee2a0; }

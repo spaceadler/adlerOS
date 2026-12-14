@@ -1,7 +1,7 @@
 // Desktop mode, after Hyprland: windows tile or float (Settings → Window
 // layout, each computer its own), ten workspaces, and Alt doing what Super
 // does there. Tiling is dwindle's: a new window takes half of the one in
-// front, split along its longer side. The animations are in app.css, on
+// front, split along its longer side. The animations are in css/windows.css, on
 // the same curves. With several screens (screens.js) each screen tiles its
 // own windows, and the workspaces switch together or, Settings →
 // Workspaces, each screen its own.
@@ -509,7 +509,7 @@ document.addEventListener("keyup", (e) => { if (e.key === "Alt") document.body.c
 window.addEventListener("blur", () => document.body.classList.remove("alt-held"));
 
 // Alt and a drag anywhere on a window moves it (an app's page too: while
-// Alt is down a shield covers it, app.css).
+// Alt is down a shield covers it, css/windows.css).
 document.addEventListener("pointerdown", (e) => {
   if (!e.altKey || e.button !== 0 || !desktopMode()) return;
   const sheet = e.target.closest?.(".sheet");

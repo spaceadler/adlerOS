@@ -318,7 +318,7 @@ function ccToggle(button) {
     cc.addEventListener("pointerdown", (e) => e.stopPropagation());
     document.body.append(cc);
   }
-  scrPin(cc, mbScreenOf(button), { top: 34, right: 8 }); // (one screen, or a phone on its side: where app.css puts it)
+  scrPin(cc, mbScreenOf(button), { top: 34, right: 8 }); // (one screen, or a phone on its side: where css/menubar.css puts it)
   cc.hidden = false;
   document.querySelectorAll(".mb-cc-button").forEach((b) => b.classList.add("open"));
   ccRender();
@@ -580,4 +580,4 @@ new MutationObserver(() => {
 for (const type of ["play", "pause", "volumechange", "loadedmetadata"]) music.audio.addEventListener(type, () => ccOpen() && ccRender());
 document.addEventListener("fullscreenchange", () => ccOpen() && ccRender());
 mbBuild();
-landRail(); // shown only on a phone on its side (app.css body.land)
+landRail(); // shown only on a phone on its side (css/menubar.css)

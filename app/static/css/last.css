@@ -1,0 +1,87 @@
+/* These come last so they win over the windows' own rules. They cover
+   switching modes, sidebars, the blurred cover, favorites, the TV's and a
+   phone's Now Playing, and a website's card in the App Store. */
+
+/* Switching modes (windows.js modeDip): a moment of black over it all. */
+.mode-veil { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; }
+
+/* Sidebars and side panels (sideToggle in windows.js, Up next, the lyrics,
+   chapters, a task's details, Documents' details, Luna's columns) open and
+   close by gliding: their columns change size, what's in them fades. */
+:is(.mu-shell, .pc-shell, .tk-shell, .doc-shell, .ga-shell, .cal-shell, .bk-shell, .md-shell, .doc-split) {
+  transition: grid-template-columns 0.38s cubic-bezier(0.32, 0.72, 0, 1), column-gap 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+}
+:is(.tk-side, .cal-side, .mu-side, .doc-side, .ga-side, .md-side, .pc-side, .bk-side, .doc-info) { transition: opacity 0.26s ease 0.1s, padding 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
+.mu-shell.with-panel .mu-panel, .pc-shell.with-panel .pc-panel, .tk-shell.with-detail .tk-detail:not([hidden]), .md-right { animation: panel-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mu-shell, .pc-shell, .tk-shell, .doc-shell, .ga-shell, .cal-shell, .bk-shell, .md-shell, .doc-split),
+  :is(.tk-side, .cal-side, .mu-side, .doc-side, .ga-side, .md-side, .pc-side, .bk-side, .doc-info) { transition: none !important; }
+  .mu-shell.with-panel .mu-panel, .pc-shell.with-panel .pc-panel, .tk-shell.with-detail .tk-detail, .md-right { animation: none; }
+}
+
+/* Behind what's playing (Music's and Podcasts' full screen, the TV's Now
+   Playing, the car): a lava lamp of the cover's colours (app.js coverLava),
+   drawn small and stretched; under it, the cover itself, still and blurred,
+   for a cover whose colours can't be read. */
+:is(.mu-mini-bg, .pc-mini-bg, .big-now-bg, .car-bgart) { filter: blur(40px) saturate(1.4) brightness(0.5); }
+.cover-lava { display: block; pointer-events: none; filter: saturate(1.1); }
+.cover-lava[hidden] { display: none !important; }
+
+/* A favorite being saved breathes; saved, it fills with a burst (favPop,
+   app.js): a ring and sparks, drawn over everything where the button is. */
+.fav-busy svg { animation: fav-busy 0.8s ease-in-out infinite; }
+@keyframes fav-busy { 50% { transform: scale(0.8); opacity: 0.5; } }
+.fav-burst { position: fixed; z-index: 2147482000; width: 0; height: 0; pointer-events: none; }
+.fav-ring, .fav-spark { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.fav-ring { box-sizing: border-box; border: 2px solid; }
+/* The TV's: a heart beside the song's controls, a star on a channel. */
+.big-now-fav[hidden] { display: none; }
+.big-now-ctl.big-now-fav svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.big-now-ctl.big-now-fav.on { color: #ff375f; }
+.big-now-ctl.big-now-fav.on svg, .big-live-btn.fav.on svg { fill: currentColor; }
+.big-now-ctl.big-now-fav.on:focus { background: #fff; color: #ff375f; }
+.big-live-btn.fav.on { color: #ffd60a; }
+@media (prefers-reduced-motion: reduce) { .fav-busy svg { animation: none; opacity: 0.6; } }
+
+/* The TV's Now Playing fits the room under its title, whatever the screen:
+   the cover shrinks before anything goes under the title or off the foot.
+   (Under it, with words: the song, its bar and controls, about
+   14.5vw + 4vh + 60px.) */
+.big-body.big-body-now { container-type: size; overflow: hidden; }
+.big-body-now .big-now { height: 100%; min-height: 0; }
+.big-body-now .big-now-art { width: max(64px, min(36cqw, calc(100cqh - 24px))); }
+.big-body-now .big-now.with-lyrics { height: 100%; }
+.big-body-now .big-now.with-lyrics .big-now-art { width: max(56px, min(26cqw, calc(100cqh - 14.5vw - 4vh - 60px))); }
+
+/* A phone on its side: the mini player is the whole screen, a cinema (no
+   need for the car or the TV): the cover on the left, the song, its line,
+   the bar and the buttons beside it, clear of the notch. */
+body.wm.land :is(#music, #podcasts).is-mini { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100dvh !important; z-index: 300 !important; border-radius: 0 !important; }
+body.wm.land :is(#music, #podcasts).is-mini > :is(.win-bar, .win-grip, .sheet-close) { display: none; }
+body.wm.land .is-mini .mu-mini { border-radius: 0; }
+body.wm.land .is-mini .mu-mini-back { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); }
+body.wm.land .is-mini .mu-mini > .mu-mini-look.corner { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
+body.wm.land .is-mini .mu-mini-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; justify-content: stretch; column-gap: max(28px, 5cqw); row-gap: 12px;
+  align-items: center; padding: max(18px, env(safe-area-inset-top)) max(36px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(70px, calc(env(safe-area-inset-left) + 56px)); }
+body.wm.land .is-mini .mu-mini-art { grid-column: 1; grid-row: 1 / -1; width: min(82cqh, 44cqw); border-radius: 14px; }
+body.wm.land .is-mini .mu-mini-body > :not(.mu-mini-art) { grid-column: 2; max-width: none; text-align: left; }
+body.wm.land .is-mini .mu-mini-info { grid-row: 2; grid-template-columns: minmax(0, 1fr) 40px; }
+body.wm.land .is-mini .mu-mini-info > span { display: none; }
+body.wm.land .is-mini .mu-mini-text { text-align: left; }
+body.wm.land .is-mini .mu-mini-lyric { grid-row: 3; height: auto; min-height: 30px; }
+body.wm.land .is-mini .mu-mini-seekrow { grid-row: 4; }
+body.wm.land .is-mini .mu-mini-deck { grid-row: 5; }
+body.wm.land .is-mini .mu-mini-body:not(:has(.mu-mini-lyric)) { grid-template-rows: 1fr repeat(3, auto) 1fr; }
+body.wm.land .is-mini .mu-mini-body:not(:has(.mu-mini-lyric)) .mu-mini-seekrow { grid-row: 3; }
+body.wm.land .is-mini .mu-mini-body:not(:has(.mu-mini-lyric)) .mu-mini-deck { grid-row: 4; }
+body.wm.land .is-mini :is(.mu-mini-ctls, .mu-mini-volrow) { justify-content: flex-start; }
+body.wm.land .is-mini .mu-mini-title { font-size: clamp(18px, 6cqh, 30px); }
+body.wm.land .is-mini .mu-mini-artist { font-size: clamp(14px, 4cqh, 19px); }
+body.wm.land .is-mini .mu-mini-line.now { font-size: clamp(16px, 5.4cqh, 26px); }
+
+/* A website's card in the App Store: where it opens (store.js siteOpenIn). */
+.site-open { margin: 4px 0 2px; }
+.site-open-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgb(255 255 255 / 0.75); }
+.site-open-in { width: auto; min-width: 180px; height: 32px; padding: 0 10px; font-size: 13px; }
+.site-open .row-description { margin-top: 6px; font-size: 12px; }
