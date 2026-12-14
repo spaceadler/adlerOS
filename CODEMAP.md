@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `8ee9861` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `f2b2a16` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -10,13 +10,12 @@ Each box is a source file and its function count; an arrow means calls into that
 
 ```mermaid
 flowchart LR
-    n_app_server_py["app/server.py · 518"]
     n_app_static_music_js["app/static/music.js · 142"]
     n_app_static_app_js["app/static/app.js · 126"]
     n_app_static_luna_js["app/static/luna.js · 116"]
     n_app_static_windows_js["app/static/windows.js · 98"]
     n_app_static_bigui_js["app/static/bigui.js · 98"]
-    n_app_static_files_js["app/static/files.js · 88"]
+    n_app_static_files_js["app/static/files.js · 91"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
@@ -35,10 +34,10 @@ flowchart LR
     n_app_static_tv_js["app/static/tv.js · 34"]
     n_app_static_car_js["app/static/car.js · 34"]
     n_app_static_videos_js["app/static/videos.js · 33"]
-    n_app_server_py -->|45| n_app_ical_py
+    n_agent_terminal_py["agent/terminal.py · 31"]
 ```
 
-(27 smaller files not drawn.)
+(92 smaller files not drawn.)
 
 ## Hubs
 
@@ -46,45 +45,40 @@ The most connected functions: where a change reaches furthest.
 
 | Function | Where | Called by | Calls |
 |---|---|---|---|
-| `.do_GET()` | `app/server.py:7966` | 1 | 53 |
-| `.send_json()` | `app/server.py:7902` | 42 | 1 |
-| `.do_POST()` | `app/server.py:8108` | 0 | 36 |
+| `locate()` | `app/features/files.py:81` | 37 | 2 |
 | `muSong()` | `app/static/music.js:59` | 35 | 0 |
-| `calendar_write()` | `app/server.py:5141` | 1 | 29 |
+| `write_private()` | `app/core/util.py:13` | 31 | 0 |
+| `calendar_write()` | `app/features/calendar.py:175` | 1 | 29 |
 | `muCurrent()` | `app/static/music.js:63` | 28 | 0 |
-| `write_private()` | `app/server.py:181` | 28 | 0 |
-| `locate()` | `app/server.py:6253` | 25 | 2 |
-| `.send()` | `app/server.py:7888` | 25 | 0 |
 | `tkShow()` | `app/static/tasks.js:190` | 18 | 7 |
-| `installed_apps()` | `app/server.py:281` | 20 | 3 |
+| `installed_apps()` | `app/features/apps.py:83` | 21 | 3 |
 | `calEditor()` | `app/static/calendar.js:1122` | 2 | 20 |
-| `install_setting()` | `app/server.py:600` | 21 | 1 |
+| `install_setting()` | `app/core/settings.py:50` | 21 | 1 |
 | `mdFolderOf()` | `app/static/luna.js:27` | 22 | 0 |
 | `calShowEvent()` | `app/static/calendar.js:692` | 4 | 17 |
+| `calTimeGrid()` | `app/static/calendar.js:556` | 1 | 20 |
+| `load_settings()` | `app/core/settings.py:18` | 21 | 0 |
+| `mdOpen()` | `app/static/luna.js:522` | 15 | 6 |
+| `wireFiles()` | `app/static/files.js:1053` | 1 | 20 |
 
 ```mermaid
 flowchart LR
-    n_app_server_handler_do_get[".do_GET()"]
-    n_app_server_handler_send_json[".send_json()"]
-    n_app_server_handler_do_post[".do_POST()"]
+    n_app_features_files_locate["locate()"]
     n_app_static_music_musong["muSong()"]
-    n_app_server_calendar_write["calendar_write()"]
+    n_app_core_util_write_private["write_private()"]
+    n_app_features_calendar_calendar_write["calendar_write()"]
     n_app_static_music_mucurrent["muCurrent()"]
-    n_app_server_write_private["write_private()"]
-    n_app_server_locate["locate()"]
-    n_app_server_handler_send[".send()"]
     n_app_static_tasks_tkshow["tkShow()"]
-    n_app_server_installed_apps["installed_apps()"]
+    n_app_features_apps_installed_apps["installed_apps()"]
     n_app_static_calendar_caleditor["calEditor()"]
-    n_app_server_install_setting["install_setting()"]
+    n_app_core_settings_install_setting["install_setting()"]
     n_app_static_luna_mdfolderof["mdFolderOf()"]
     n_app_static_calendar_calshowevent["calShowEvent()"]
-    n_app_server_handler_do_get --> n_app_server_handler_send
-    n_app_server_handler_do_get --> n_app_server_handler_send_json
-    n_app_server_handler_do_get --> n_app_server_installed_apps
-    n_app_server_handler_send_json --> n_app_server_handler_send
-    n_app_server_handler_do_post --> n_app_server_handler_send_json
-    n_app_server_handler_do_post --> n_app_server_handler_send
+    n_app_static_calendar_caltimegrid["calTimeGrid()"]
+    n_app_core_settings_load_settings["load_settings()"]
+    n_app_static_luna_mdopen["mdOpen()"]
+    n_app_static_files_wirefiles["wireFiles()"]
+    n_app_static_calendar_caltimegrid --> n_app_static_calendar_calshowevent
 ```
 
 ## Functions
@@ -265,6 +259,578 @@ flowchart LR
 - `tidy()` L408 → `ours()`
 - `main()` L426 → `enabled()`, `new_requests()`, `refuse()`, `Session`, `tidy()`
 
+### `app/core/auth.py`
+
+- `admin_until()` L21
+- `admin_left()` L28 → `admin_until()`
+- `admin_on()` L34 → `admin_until()`
+- `admin_switch()` L44
+- `hash_password()` L58
+- `password_ok()` L64 → `load_settings()`
+- `_sign()` L85 → `load_settings()`
+- `new_session()` L93 → `_sign()`
+- `session_id()` L103 → `_sign()`
+- `revoke()` L126 → `session_id()`
+- `lockout_remaining()` L139
+- `record_failure()` L150
+
+### `app/core/jobs.py`
+
+- `load_actions()` L16
+- `needs_admin()` L31 → `installed_apps()`
+- `action_summary()` L40
+- `validate_action()` L49
+- `read_job()` L74
+- `recent_jobs()` L84 → `read_job()`
+- `unfinished_jobs()` L97 → `read_job()`
+- `busy_job()` L110 → `unfinished_jobs()`
+- `queue_action()` L122 → `unfinished_jobs()`, `busy_job()`, `stamp()`, `write_private()`
+
+### `app/core/settings.py`
+
+- `load_settings()` L18
+- `save_settings()` L26 → `load_settings()`, `write_private()`
+- `display_name()` L33 → `load_settings()`
+- `search_url()` L37 → `load_settings()`, `installed_apps()`
+- `install_setting()` L50 → `read_env_file()`
+- `local_address()` L56 → `install_setting()`
+- `migrate_settings()` L67 → `load_settings()`, `write_private()`
+
+### `app/core/util.py`
+
+- `stamp()` L9
+- `write_private()` L13
+- `read_env_file()` L21
+
+### `app/features/apps.py`
+
+- `read_catalog()` L12
+- `registry_apps()` L30
+- `store_apps()` L64
+- `installed_apps()` L83 → `registry_apps()`, `read_env_file()`, `read_catalog()`
+- `available_apps()` L118 → `read_env_file()`, `read_catalog()`, `registry_apps()`, `store_apps()`
+
+### `app/features/audiobookshelf.py`
+
+- `abs_conn()` L45 → `install_setting()`, `installed_apps()`
+- `abs_open()` L59 → `abs_conn()`
+- `abs_json()` L71 → `abs_open()`
+- `abs_error()` L80
+- `pods_text()` L95
+- `abs_progress_map()` L107
+- `abs_episode()` L116
+- `abs_library()` L125 → `abs_json()`, `abs_episode()`, `abs_progress_map()`
+- `abs_item()` L148 → `abs_json()`, `pods_text()`, `abs_episode()`
+- `abs_play()` L177 → `abs_json()`
+- `abs_sync()` L193 → `abs_json()`
+- `abs_podcast_library()` L206 → `abs_json()`
+- `abs_subscribe()` L214 → `abs_podcast_library()`, `abs_json()`
+- `abs_feed_episodes()` L241 → `abs_json()`
+- `abs_download()` L260 → `abs_feed_episodes()`, `abs_json()`
+
+### `app/features/books.py`
+
+- `books_dir()` L40 → `install_setting()`, `places_on()`, `locate()`
+- `book_path()` L48 → `book_abs_file()`, `books_dir()`
+- `book_key()` L64
+- `book_names()` L70
+- `person()` L89
+- `books_state()` L102
+- `books_list()` L110 → `books_dir()`, `books_state()`, `book_names()`, `epub_book()`, `book_key()`
+- `books_save_state()` L137 → `books_state()`, `write_private()`
+- `books_abs_items()` L159 → `abs_conn()`, `abs_json()`
+- `books_abs_pending()` L218
+- `books_abs_send()` L226 → `abs_json()`, `books_abs_pending()`, `write_private()`
+- `books_abs_flush()` L247 → `books_abs_pending()`, `books_abs_send()`
+- `books_abs_match()` L253
+- `book_abs_file()` L270 → `books_abs_items()`, `abs_open()`
+
+### `app/features/caldav.py`
+
+- `caldav()` L37 → `install_setting()`, `installed_apps()`
+- `dav()` L48
+- `dav_responses()` L72
+- `dav_href()` L87
+- `caldav_home()` L91 → `dav_responses()`, `dav_href()`, `dav()`
+- `caldav_calendars()` L116 → `dav()`, `dav_responses()`
+- `caldav_events()` L143 → `dav()`, `dav_responses()`, `parse()`, `events()`
+- `calendar_state()` L163 → `caldav()`, `caldav_home()`, `caldav_calendars()`, `caldav_events()`
+- `dav_raw()` L187
+
+### `app/features/calendar.py`
+
+- `calendar_fields()` L18
+- `cal_master()` L56 → `prop()`
+- `cal_start()` L62 → `prop()`, `value_of()`
+- `cal_wall()` L69
+- `cal_aware()` L78
+- `cal_encode()` L82 → `when_text()`, `put()`
+- `cal_until_text()` L93
+- `cal_rule()` L103 → `cal_until_text()`, `rrule_text()`
+- `cal_stamp()` L115 → `put()`, `prop()`
+- `cal_text()` L124 → `escape()`, `put()`, `remove()`
+- `cal_zones_used()` L138 → `prop()`, `named_zone()`, `vtimezone()`
+- `cal_shift()` L148
+- `cal_times()` L154 → `remove()`, `cal_encode()`, `cal_wall()`
+- `calendar_find()` L166
+- `calendar_write()` L175 → `caldav()`, `calendar_state()`, `calendar_fields()`, `cal_times()`, `cal_text()`, `cal_rule()`, `add()`, `put()`, `cal_stamp()`, `cal_zones_used()`, +19
+- `rid_of()` L244 → `prop()`, `value_of()`, `cal_wall()`
+- `match()` L251 → `rid_of()`
+- `send()` L254 → `dav_raw()`
+- `first_start()` L258 → `cal_wall()`
+- `cal_span()` L388 → `prop()`, `value_of()`, `duration()`
+- `cal_split()` L396 → `prop()`, `events()`, `rrule()`, `starts()`, `put()`, `props()`, `values_of()`, `cal_wall()`, `remove()`, `add()`, +2
+- `calendar_status()` L439 → `caldav()`, `calendar_state()`
+- `calendar_events()` L458 → `named_zone()`, `calendar_state()`, `expand()`
+
+### `app/features/car.py`
+
+- `car_text()` L19
+- `car_places_clean()` L23 → `car_text()`
+- `car_places()` L42 → `car_places_clean()`
+- `car_places_set()` L49 → `car_places_clean()`, `write_private()`
+
+### `app/features/carddav.py`
+
+- `carddav()` L45 → `install_setting()`, `caldav()`
+- `carddav_books()` L53 → `dav()`, `dav_responses()`, `dav_href()`
+- `vcard_lines()` L93
+- `vcard_prop()` L103
+- `vtext()` L125
+- `vesc()` L129
+- `vfold()` L133
+- `vcard_props()` L146 → `vcard_lines()`, `vcard_prop()`
+- `vcard_label()` L152 → `vtext()`
+- `vcard_bday()` L167
+- `card_id()` L176
+- `card_info()` L180 → `vcard_props()`, `vtext()`, `card_id()`, `vcard_label()`, `vcard_bday()`
+- `card_text()` L203 → `vcard_prop()`, `vcard_props()`, `vesc()`, `vtext()`, `vfold()`
+- `carddav_state()` L256 → `carddav()`, `install_setting()`, `carddav_books()`, `dav()`, `dav_responses()`, `card_info()`
+- `carddav_status()` L290 → `carddav()`, `carddav_state()`
+- `card_by_id()` L307 → `carddav_state()`
+- `card_public()` L312
+- `contacts_links()` L317
+- `contacts_link()` L325 → `contacts_links()`, `write_private()`
+- `monica_for()` L334 → `monica_conn()`, `contacts_links()`, `monica_json()`, `contacts_link()`, `contact_fields_body()`
+- `card_detail()` L360 → `card_by_id()`, `card_public()`, `monica_conn()`, `monica_for()`, `monica_json()`, `contacts_link()`, `monica_error()`
+- `card_fields()` L382
+- `card_write()` L407 → `carddav()`, `card_fields()`, `card_by_id()`, `dav_raw()`, `card_text()`, `contacts_links()`, `monica_conn()`, `monica_json()`, `contact_fields_body()`, `carddav_state()`, +2
+
+### `app/features/clock.py`
+
+- `standby_where()` L14
+- `clock_get()` L47
+- `clock_set()` L55 → `clock_get()`, `write_private()`
+
+### `app/features/device.py`
+
+- `cpu_usage()` L28
+- `beszel_conn()` L58 → `install_setting()`, `installed_apps()`
+- `beszel_json()` L67
+- `beszel_records()` L74 → `beszel_json()`
+- `beszel_system()` L91 → `beszel_read()`, `beszel_conn()`
+- `beszel_read()` L113 → `beszel_records()`, `install_setting()`
+- `temp()` L127
+- `mem()` L131
+- `device_info()` L150 → `read_env_file()`, `cpu_usage()`, `beszel_system()`
+- `backups_info()` L193
+
+### `app/features/documents.py`
+
+- `paperless()` L29 → `install_setting()`, `installed_apps()`
+- `paperless_open()` L39 → `paperless()`
+- `paperless_post_file()` L53 → `paperless_open()`
+- `paperless_json()` L72 → `paperless_open()`
+- `paperless_all()` L78 → `paperless_json()`
+- `documents_status()` L90 → `paperless()`, `paperless_json()`
+- `documents_query()` L107
+
+### `app/features/epub.py`
+
+- `epub_book()` L27 → `epub_parse()`
+- `epub_xml()` L44
+- `epub_local()` L51
+- `epub_parse()` L55 → `epub_xml()`, `epub_local()`
+- `add()` L100
+- `EpubClean` L126
+- `.__init__()` L130
+- `.handle_starttag()` L135 → `html_escape()`
+- `.handle_startendtag()` L172 → `.handle_starttag()`
+- `.handle_endtag()` L180
+- `.handle_data()` L192 → `html_escape()`
+- `.result()` L196
+- `html_escape()` L200
+- `epub_section()` L204 → `epub_book()`, `EpubClean`, `.result()`
+- `epub_resource()` L219
+
+### `app/features/files.py`
+
+- `place_host()` L55
+- `place_on()` L61 → `place_host()`
+- `places_on()` L66 → `place_on()`
+- `nested()` L70 → `place_host()`, `place_on()`
+- `locate()` L81 → `place_on()`, `nested()`
+- `place_path()` L103
+- `is_top()` L108
+- `is_kept()` L112 → `is_top()`
+- `root_writes()` L124 → `admin_on()`, `terminal_enabled()`
+- `good_name()` L130
+- `file_kind()` L135
+- `list_folder()` L144 → `nested()`, `file_kind()`
+- `zip_members()` L178
+- `unique_name()` L203
+- `to_trash()` L213 → `place_path()`
+- `trash_items()` L221 → `place_on()`
+- `trash_slot()` L241 → `place_on()`
+- `root_request()` L250 → `write_private()`, `load_actions()`, `queue_action()`
+
+### `app/features/frames.py`
+
+- `frame_headers()` L21 → `local_address()`
+- `cert_trusted()` L47
+- `frame_allowed()` L62
+- `frame_patched()` L95 → `local_address()`
+- `frame_answer()` L111 → `frame_headers()`, `frame_patched()`, `cert_trusted()`, `frame_allowed()`
+
+### `app/features/gallery.py`
+
+- `immich()` L30 → `install_setting()`, `installed_apps()`
+- `immich_open()` L40 → `immich()`
+- `immich_json()` L51 → `immich_open()`
+- `gallery_query()` L56
+- `gallery_status()` L79 → `immich()`, `install_setting()`, `immich_json()`
+- `gallery_asset_lite()` L106
+
+### `app/features/home.py`
+
+- `collection_name()` L12
+- `collections()` L19 → `read_catalog()`, `collection_name()`
+- `placements()` L33 → `load_settings()`
+- `placed()` L41 → `placements()`
+- `collection_choices()` L48 → `read_catalog()`, `collection_name()`
+- `app_order()` L57 → `load_settings()`
+- `dock_pins()` L74 → `load_settings()`, `save_settings()`, `installed_apps()`
+- `app_folders()` L96 → `installed_apps()`, `load_settings()`
+- `dock_icon_path()` L113
+- `valid_search_url()` L123
+
+### `app/features/icons.py`
+
+- `_fetch()` L17
+- `white_only()` L29
+- `legible()` L37 → `white_only()`, `_fetch()`
+- `_IconLinks` L73
+- `.__init__()` L76
+- `.handle_starttag()` L80
+- `site_icon()` L91 → `_fetch()`, `_IconLinks`
+- `app_icon()` L129 → `read_catalog()`, `registry_apps()`, `store_apps()`, `dashboard_icon()`, `site_icon()`
+- `dashboard_icon()` L139 → `legible()`, `_fetch()`
+
+### `app/features/iptv.py`
+
+- `iptv_settings()` L31
+- `iptv_save()` L41 → `write_private()`
+- `iptv_sign()` L46
+- `iptv_via()` L50 → `iptv_sign()`
+- `iptv_fetch()` L54
+- `iptv_read_list()` L59 → `locate()`, `iptv_fetch()`
+- `iptv_parse()` L70
+- `iptv_channels()` L88 → `iptv_settings()`, `iptv_parse()`, `iptv_read_list()`
+- `iptv_rewrite()` L107
+- `via()` L109 → `iptv_via()`
+
+### `app/features/local_media.py`
+
+- `media_root()` L31 → `install_setting()`, `locate()`, `place_path()`
+- `local_cached()` L38
+- `remake()` L41 → `make()`
+- `gallery_local()` L61 → `media_root()`, `local_cached()`
+- `make()` L66
+- `documents_local()` L93 → `local_cached()`, `media_root()`
+- `make()` L98
+- `exif_thumbnail()` L134
+
+### `app/features/maintenance.py`
+
+- `maint_logs_dir()` L29
+- `maint_scripts_dir()` L33
+- `maint_logs()` L40 → `maint_logs_dir()`
+- `maint_result()` L50
+- `maint_status()` L72 → `maint_logs()`, `maint_result()`, `maint_scripts_dir()`, `load_settings()`, `maint_time()`, `maint_logs_dir()`
+- `maint_rule()` L117
+- `maint_on()` L148
+- `maint_time()` L160 → `maint_on()`
+- `maint_schedule_tick()` L173 → `load_settings()`, `maint_time()`, `notify()`, `load_actions()`, `queue_action()`, `save_settings()`
+- `set_maint_schedule()` L211 → `maint_rule()`, `load_settings()`, `maint_time()`, `save_settings()`, `maint_status()`
+- `maint_scheduler()` L234 → `maint_schedule_tick()`
+
+### `app/features/monica.py`
+
+- `monica_conn()` L24 → `install_setting()`, `installed_apps()`
+- `monica_json()` L39 → `monica_conn()`
+- `monica_error()` L53
+- `contacts_status()` L72 → `monica_conn()`, `monica_json()`
+- `contacts_connect()` L89 → `monica_json()`, `monica_error()`, `write_private()`, `monica_conn()`
+- `contact_card()` L108
+- `contacts_list()` L119 → `monica_json()`, `contact_card()`
+- `contact_detail()` L130 → `monica_json()`, `contact_card()`, `monica_conn()`
+- `contact_fields_body()` L149
+- `contacts_write()` L168 → `contact_fields_body()`, `monica_json()`
+
+### `app/features/music.py`
+
+- `music_dir()` L40 → `install_setting()`, `locate()`, `place_path()`
+- `music_song()` L49
+- `music_scan()` L72 → `read_tags()`, `music_song()`, `write_private()`, `music_playlist()`, `music_dir()`
+- `music_library()` L135 → `music_dir()`
+- `music_item()` L146 → `locate()`, `music_dir()`, `place_path()`
+- `music_track()` L166 → `music_item()`, `music_song()`, `read_tags()`, `music_dir()`
+- `music_playlist()` L179 → `locate()`, `place_on()`, `place_path()`
+- `write_playlist()` L234 → `music_dir()`, `music_item()`
+- `music_plays()` L253
+- `music_played()` L261 → `music_plays()`, `write_private()`
+- `music_played_list()` L272 → `music_plays()`, `write_private()`
+- `music_cover()` L281 → `read_cover()`
+- `music_lyrics()` L295 → `read_lyrics()`
+
+### `app/features/navidrome.py`
+
+- `navidrome()` L32 → `install_setting()`, `installed_apps()`
+- `navidrome_call()` L46
+- `navidrome_id()` L58 → `navidrome_call()`
+- `navidrome_scrobble()` L75 → `navidrome()`
+- `send()` L84 → `navidrome_id()`, `navidrome_call()`
+- `navidrome_matcher()` L94
+- `close()` L109
+- `artists()` L112
+- `best()` L116 → `artists()`, `close()`
+- `score()` L119
+- `match()` L126 → `close()`, `best()`, `artists()`
+- `navidrome_songs()` L143 → `navidrome_call()`
+- `music_favorites()` L168
+- `save_favorites()` L180 → `write_private()`
+- `navidrome_seen()` L184 → `music_favorites()`, `save_favorites()`
+- `music_favorite()` L194 → `music_favorites()`, `save_favorites()`, `navidrome()`
+- `send()` L209 → `navidrome_id()`, `navidrome_call()`, `navidrome_seen()`
+- `navidrome_sync()` L227 → `navidrome()`, `navidrome_call()`, `navidrome_bring()`
+- `navidrome_bring()` L251 → `navidrome_matcher()`, `navidrome_songs()`, `match()`, `navidrome_call()`, `music_favorites()`, `save_favorites()`, `navidrome_id()`
+- `music_counts()` L303
+
+### `app/features/notes.py`
+
+- `default_vault()` L35 → `install_setting()`, `locate()`
+- `vault_list()` L44 → `default_vault()`, `load_settings()`, `locate()`
+- `note_facts()` L54
+- `vault_walk()` L83
+- `vault_index()` L102 → `locate()`, `vault_walk()`, `note_facts()`
+- `vault_search()` L132 → `locate()`, `vault_walk()`, `note_facts()`
+- `link_target()` L159
+- `link_href()` L178
+- `vault_rename()` L189 → `locate()`, `vault_walk()`
+- `fix_md()` L218 → `link_target()`, `link_href()`
+- `fix_wiki()` L226 → `link_target()`
+
+### `app/features/notifications.py`
+
+- `load_notifications()` L32
+- `notify()` L40 → `load_notifications()`, `write_private()`
+- `update_notifications()` L50 → `load_notifications()`, `write_private()`
+- `Watcher` L62
+- `.__init__()` L66
+- `.apps()` L74 → `installed_apps()`, `app_status()`, `notify()`
+- `.jobs()` L90 → `available_apps()`, `installed_apps()`, `notify()`, `load_actions()`, `read_job()`
+- `.machine()` L120 → `device_info()`, `notify()`
+- `.updates()` L133 → `image_updates()`, `notify()`
+- `.run()` L145
+
+### `app/features/podcasts_local.py`
+
+- `pods_status()` L22 → `abs_conn()`, `pods_roots()`, `abs_json()`
+- `pods_connect()` L45 → `abs_conn()`, `abs_json()`, `write_private()`
+- `pods_roots()` L66 → `install_setting()`, `places_on()`, `locate()`
+- `pods_natural()` L79
+- `pods_tags()` L83 → `read_tags()`
+- `pods_clean_title()` L93
+- `pods_scan()` L98 → `pods_roots()`, `pods_natural()`, `pods_tags()`, `pods_episode_date()`
+- `pods_episode_date()` L153
+- `pods_local()` L163 → `pods_scan()`
+- `pods_rel()` L171
+- `pods_local_episode()` L175 → `pods_clean_title()`, `pods_rel()`, `pods_episode_date()`
+- `pods_local_library()` L180 → `pods_local()`, `pods_local_episode()`, `pods_progress()`
+- `pods_local_item()` L193 → `pods_local()`, `pods_clean_title()`, `pods_text()`, `read_comment()`, `pods_local_episode()`
+- `pods_local_file()` L220 → `pods_local()`, `pods_rel()`
+- `pods_local_play()` L229 → `pods_local()`, `pods_rel()`, `pods_clean_title()`, `pods_progress()`
+- `pods_progress()` L255
+- `pods_progress_set()` L263 → `pods_progress()`, `write_private()`
+- `pods_cover()` L272 → `abs_open()`, `pods_local()`, `read_cover()`
+
+### `app/features/radio.py`
+
+- `radio_stations()` L34
+- `radio_save()` L43 → `write_private()`
+- `radio_url()` L47
+- `radio_parse()` L57 → `radio_url()`
+- `radio_add()` L92 → `radio_save()`, `radio_stations()`
+- `radio_open()` L111
+- `radio_follow()` L133 → `radio_parse()`, `radio_open()`
+- `radio_title()` L144
+
+### `app/features/radio_logos.py`
+
+- `_public()` L47
+- `_PublicRedirects` L60
+- `.redirect_request()` L63 → `_public()`
+- `_web_get()` L70 → `_public()`
+- `image_size()` L92
+- `_logo_words()` L135
+- `_logo_core()` L142
+- `_logo_named()` L148 → `_logo_words()`
+- `_logo_stream()` L164
+- `_logo_stem()` L173
+- `_logo_site()` L181
+- `_radio_browser()` L187 → `_web_get()`
+- `_StationPage` L202
+- `.__init__()` L205 → `.__init__()`
+- `.handle_starttag()` L209 → `.handle_starttag()`
+- `radio_logo_find()` L217 → `_logo_core()`, `_logo_words()`, `_logo_stream()`, `radio_open()`, `_radio_browser()`, `_logo_stem()`, `_logo_site()`, `_logo_named()`, `_web_get()`, `_StationPage`, +1
+- `_logo_key()` L347
+- `radio_logo_file()` L351 → `_logo_key()`
+- `radio_logo_due()` L360 → `radio_logo_file()`, `_logo_key()`
+- `radio_logo_look()` L370 → `radio_logo_find()`, `radio_stations()`, `_logo_key()`, `write_private()`
+- `_radio_logos_look()` L391 → `radio_logo_due()`, `radio_stations()`, `radio_logo_look()`
+- `radio_logos_soon()` L405 → `radio_logo_due()`, `radio_stations()`
+- `radio_logo_forget()` L415 → `_logo_key()`
+- `radio_listed()` L423 → `radio_stations()`, `_logo_key()`
+
+### `app/features/search.py`
+
+- `search_key()` L28
+- `index_places()` L33 → `places_on()`, `nested()`, `search_key()`
+- `search_indexer()` L66 → `index_places()`
+- `partly()` L71
+- `search_files()` L88 → `file_kind()`, `search_key()`
+
+### `app/features/shares.py`
+
+- `shares()` L27
+- `share_paths()` L40 → `shares()`
+- `share_file()` L48 → `shares()`, `locate()`
+
+### `app/features/status.py`
+
+- `_up()` L19 → `local_address()`
+- `app_status()` L40 → `port_status()`
+- `port_status()` L48
+
+### `app/features/tasks.py`
+
+- `tasks_local()` L23
+- `tasks_local_save()` L36 → `write_private()`
+- `local_id()` L40
+- `local_projects()` L46
+- `tasks_status()` L52 → `vikunja()`, `vk()`, `tasks_move_in()`
+- `tasks_connected()` L72 → `vikunja()`
+- `tasks_move_in()` L77 → `vk_body()`, `tasks_local_save()`, `tasks_local()`, `vk_projects()`, `vk_all()`, `vk()`
+- `vk_body()` L124 → `task_html()`
+- `task_fields()` L151
+- `tasks_read()` L201 → `tasks_connected()`, `tasks_read_local()`, `vk_projects()`, `vk_all()`, `vk_id()`, `vk()`, `vk_task()`, `vk_date()`
+- `tasks_read_local()` L239 → `tasks_local()`, `local_projects()`
+- `tasks_write()` L273 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk_body()`, `vk()`, `vk_projects()`, `vk_task()`
+- `task_next_due()` L384
+- `tasks_write_local()` L404 → `task_fields()`, `local_id()`, `task_next_due()`, `local_projects()`
+
+### `app/features/terminal.py`
+
+- `terminal_enabled()` L28 → `read_env_file()`
+- `terminal_sessions()` L36
+- `open_()` L39
+- `started()` L48
+- `terminal_folder()` L60
+- `terminal_append()` L65
+- `close_terminals()` L73 → `terminal_sessions()`, `terminal_append()`
+- `terminal_socket()` L78
+- `terminal_ended()` L89
+- `WebSocket` L96
+- `.__init__()` L103
+- `.frame()` L109
+- `.send()` L114 → `.frame()`
+- `.close()` L123 → `.frame()`
+- `.read()` L133
+- `.receive()` L139 → `.read()`, `.close()`, `.frame()`
+- `TerminalRelay` L176
+- `.__init__()` L190
+- `.run()` L199 → `.wait_for_host()`, `.through_socket()`, `.through_files()`
+- `.from_page()` L225 → `.typed()`, `.control()`
+- `.to_host()` L240
+- `.typed()` L243 → `.to_host()`, `terminal_append()`
+- `.control()` L250 → `.send_size()`, `.to_host()`, `terminal_append()`
+- `.send_size()` L265 → `.to_host()`, `write_private()`
+- `.tick()` L274 → `admin_on()`
+- `.wait_for_host()` L288 → `.tick()`, `terminal_ended()`, `terminal_socket()`, `terminal_append()`
+- `.through_socket()` L313 → `.send_size()`, `.tick()`, `terminal_ended()`
+- `.through_files()` L355 → `.send_size()`, `.tick()`, `terminal_ended()`
+
+### `app/features/transfers.py`
+
+- `start_task()` L21
+- `run()` L29 → `work()`
+- `tree_size()` L41
+- `copy_item()` L54
+- `remove_item()` L72
+- `transfer()` L79 → `start_task()`, `unique_name()`
+- `work()` L93 → `copy_item()`, `remove_item()`, `tree_size()`, `unique_name()`
+
+### `app/features/updates.py`
+
+- `normalize_image()` L17
+- `image_updates()` L31 → `installed_apps()`, `local_address()`, `normalize_image()`
+
+### `app/features/videos.py`
+
+- `jf_conn()` L38 → `install_setting()`, `installed_apps()`
+- `jf_open()` L52 → `jf_conn()`
+- `jf_json()` L65 → `jf_open()`
+- `jf_error()` L74
+- `jf_user()` L82 → `jf_conn()`
+- `jf_item()` L89
+- `jf_home()` L105 → `jf_user()`, `jf_json()`, `jf_item()`
+- `jf_library()` L127 → `jf_user()`, `jf_json()`, `jf_item()`
+- `jf_detail()` L135 → `jf_user()`, `jf_item()`, `jf_json()`, `jf_library()`
+- `jf_search()` L150 → `jf_user()`, `jf_json()`, `jf_item()`
+- `videos_status()` L156 → `jf_conn()`, `videos_roots()`, `jf_json()`
+- `videos_connect()` L174 → `jf_conn()`, `jf_json()`, `write_private()`
+- `videos_roots()` L200 → `places_on()`, `install_setting()`, `locate()`
+- `videos_progress()` L213
+- `videos_local_item()` L221
+- `videos_local()` L228 → `videos_progress()`, `videos_roots()`, `pods_natural()`, `videos_local_item()`
+- `videos_progress_set()` L259 → `locate()`, `videos_progress()`, `write_private()`, `jf_user()`, `jf_json()`
+
+### `app/features/vikunja.py`
+
+- `vikunja()` L30 → `install_setting()`, `installed_apps()`
+- `vk()` L42 → `vikunja()`
+- `vk_all()` L71 → `vk()`
+- `task_text()` L85
+- `task_html()` L98
+- `vk_date()` L105
+- `vk_task()` L112 → `task_text()`, `vk_date()`
+- `vk_projects()` L131 → `vk()`
+- `vk_id()` L146
+
+### `app/features/wallpaper.py`
+
+- `wallpaper_dirs()` L10 → `install_setting()`, `locate()`
+- `custom_wallpapers()` L19 → `wallpaper_dirs()`
+- `wallpaper_options()` L34 → `custom_wallpapers()`
+- `wallpaper_path()` L41 → `custom_wallpapers()`
+- `selected_wallpaper_id()` L49 → `load_settings()`, `wallpaper_path()`, `custom_wallpapers()`
+
+### `app/features/widgets.py`
+
+- `widget_catalog()` L13
+- `selected_widgets()` L22 → `widget_catalog()`, `load_settings()`
+- `widget_data()` L31 → `installed_apps()`, `app_status()`, `device_info()`, `backups_info()`
+
 ### `app/ical.py`
 
 - `parse()` L22 → `parse_line()`
@@ -336,69 +902,268 @@ flowchart LR
 - `_mp4_items()` L621 → `_atoms()`, `_image_mime()`
 - `_wav()` L665
 
+### `app/routes/books.py`
+
+- `books()` L23 → `books_dir()`, `books_list()`, `books_abs_items()`, `books_abs_match()`, `books_state()`
+- `status()` L47 → `pods_status()`
+- `book()` L51 → `book_path()`
+- `picture()` L59
+- `cover()` L64 → `abs_open()`, `write_private()`, `picture()`, `book()`, `book_key()`, `epub_book()`, `epub_resource()`
+- `file()` L95 → `book()`
+- `info()` L102 → `book()`, `books_state()`, `abs_json()`, `epub_book()`
+- `section()` L130 → `book()`, `epub_section()`
+- `resource()` L145 → `book()`, `epub_resource()`, `picture()`
+- `text()` L157 → `book()`, `book_key()`
+- `connect()` L169 → `pods_connect()`
+- `book_posted()` L178 → `book_path()`
+- `progress()` L187 → `book_posted()`, `books_save_state()`, `abs_conn()`
+- `save_cover()` L206 → `book_posted()`, `write_private()`, `book_key()`
+- `save_text()` L224 → `book_posted()`, `write_private()`, `book_key()`
+
+### `app/routes/calendar.py`
+
+- `status()` L20 → `calendar_status()`
+- `events()` L26 → `calendar_events()`
+- `event()` L31 → `named_zone()`, `calendar_write()`
+
+### `app/routes/car.py`
+
+- `places()` L11 → `car_places()`
+- `set_places()` L16 → `car_places_set()`
+- `synced()` L20 → `clock_get()`, `clock_set()`, `get()`, `post()`
+- `read()` L22 → `clock_get()`
+- `write()` L25 → `clock_set()`
+- `standby()` L37 → `standby_where()`
+
+### `app/routes/contacts.py`
+
+- `address_book()` L20
+- `asking()` L23
+- `monica()` L35 → `contacts_status()`, `monica_error()`
+- `asking()` L38 → `contacts_status()`, `monica_error()`
+- `status()` L49 → `contacts_status()`
+- `cards_status()` L55 → `carddav_status()`
+- `cards()` L61 → `carddav_state()`, `card_public()`
+- `card()` L68 → `card_detail()`
+- `card_photo()` L76 → `card_by_id()`, `vcard_props()`
+- `people()` L97 → `contacts_list()`
+- `person()` L104 → `contact_detail()`
+- `connect()` L111 → `contacts_connect()`
+- `card_change()` L118 → `card_write()`
+- `monica_change()` L134 → `contacts_write()`, `contacts_status()`, `monica_error()`
+
+### `app/routes/documents.py`
+
+- `stream()` L22 → `paperless_open()`, `content_type()`, `attachment()`
+- `document()` L39
+- `status()` L50 → `documents_status()`
+- `local()` L56 → `documents_local()`
+- `documents()` L62 → `documents_query()`, `paperless_json()`
+- `meta()` L68 → `paperless_all()`
+- `doc()` L78 → `document()`, `paperless_json()`
+- `metadata()` L86 → `document()`, `paperless_json()`
+- `thumb()` L94 → `document()`, `stream()`
+- `preview()` L102 → `document()`, `stream()`
+- `download()` L110 → `document()`, `stream()`
+- `upload()` L117 → `good_name()`, `paperless_post_file()`
+- `upload_path()` L132 → `locate()`, `paperless_post_file()`
+- `save()` L143 → `locate()`, `good_name()`, `unique_name()`, `paperless_open()`, `place_path()`
+
+### `app/routes/files.py`
+
+- `changes_files()` L29
+- `changing()` L32
+- `in_trash()` L38
+- `root_refused()` L42 → `terminal_enabled()`
+- `root_change()` L53 → `root_refused()`, `root_request()`
+- `folder()` L66 → `places_on()`, `place_host()`, `locate()`, `list_folder()`, `share_paths()`, `place_path()`, `root_writes()`, `terminal_enabled()`
+- `trash()` L97 → `trash_items()`
+- `search()` L102 → `search_files()`
+- `transfers()` L107
+- `folder_zip()` L114 → `locate()`
+- `text()` L122 → `locate()`, `place_path()`, `root_writes()`
+- `raw()` L138 → `locate()`
+- `shared_file()` L146 → `share_file()`
+- `share()` L158 → `locate()`, `shares()`, `place_path()`, `write_private()`
+- `unshare()` L180 → `locate()`, `place_path()`, `shares()`, `write_private()`
+- `save_text()` L197 → `locate()`, `is_top()`, `in_trash()`, `place_path()`, `root_change()`
+- `mkdir()` L228 → `locate()`, `good_name()`, `in_trash()`, `place_path()`, `root_change()`
+- `rename()` L243 → `locate()`, `good_name()`, `is_kept()`, `in_trash()`, `place_path()`, `root_change()`
+- `delete()` L258 → `locate()`, `is_kept()`, `in_trash()`, `place_path()`, `root_refused()`, `to_trash()`, `root_change()`
+- `move_or_copy()` L279 → `locate()`, `in_trash()`, `is_kept()`, `place_path()`, `root_change()`, `transfer()`
+- `move()` L302 → `move_or_copy()`
+- `copy()` L308 → `move_or_copy()`
+- `out_of_trash()` L312 → `trash_slot()`, `locate()`, `unique_name()`, `root_change()`
+- `restore()` L350 → `out_of_trash()`
+- `empty_trash()` L356 → `trash_items()`, `out_of_trash()`
+- `upload()` L362 → `locate()`, `good_name()`, `unique_name()`, `place_path()`
+
+### `app/routes/gallery.py`
+
+- `stream()` L24 → `immich_open()`, `content_type()`, `attachment()`
+- `asset()` L44
+- `status()` L54 → `gallery_status()`
+- `buckets()` L60 → `gallery_query()`, `immich_json()`
+- `bucket()` L66 → `gallery_query()`, `immich_json()`
+- `albums()` L75 → `immich_json()`
+- `people()` L81 → `immich_json()`
+- `memories()` L93 → `immich_json()`
+- `markers()` L106 → `immich_json()`
+- `cities()` L113 → `immich_json()`
+- `local()` L120 → `gallery_local()`
+- `local_thumb()` L127 → `media_root()`, `locate()`, `exif_thumbnail()`
+- `faces()` L141 → `asset()`, `immich_json()`
+- `album_zip_info()` L152 → `asset()`, `immich_json()`
+- `album_zip()` L161 → `asset()`, `immich_json()`, `immich_open()`
+- `asset_info()` L182 → `asset()`, `immich_json()`
+- `albums_of()` L190 → `asset()`, `immich_json()`
+- `album()` L198 → `asset()`, `immich_json()`
+- `person()` L206 → `asset()`, `immich_json()`
+- `thumb()` L214 → `asset()`, `gallery_query()`, `stream()`
+- `face()` L223 → `asset()`, `stream()`
+- `video()` L231 → `asset()`, `stream()`
+- `original()` L239 → `asset()`, `stream()`
+- `search()` L247 → `immich_json()`, `gallery_asset_lite()`
+- `change()` L265 → `immich_open()`, `immich_json()`
+
+### `app/routes/home.py`
+
+- `healthz()` L23
+- `page()` L28
+- `page_by_name()` L33
+- `static()` L38
+- `wallpaper()` L43 → `selected_wallpaper_id()`, `wallpaper_path()`
+- `dock_icon()` L54 → `dock_icon_path()`
+- `apps()` L62 → `installed_apps()`, `placed()`, `app_status()`, `read_env_file()`, `display_name()`, `search_url()`, `dock_pins()`, `app_folders()`, `admin_left()`, `load_settings()`, +4
+- `app_icon_image()` L85 → `app_icon()`
+- `widgets()` L94 → `selected_widgets()`, `widget_data()`
+- `frame()` L99 → `installed_apps()`, `frame_answer()`
+- `updates()` L108 → `image_updates()`
+- `notifications()` L114 → `load_notifications()`
+- `notifications_change()` L120 → `update_notifications()`
+
+### `app/routes/iptv.py`
+
+- `settings()` L17 → `iptv_settings()`
+- `channels()` L22 → `iptv_channels()`, `iptv_via()`
+- `via()` L30 → `iptv_sign()`, `iptv_fetch()`, `iptv_rewrite()`
+- `playlists()` L84 → `iptv_save()`, `iptv_settings()`, `iptv_channels()`
+- `favorite()` L100 → `iptv_settings()`, `iptv_save()`
+
+### `app/routes/jobs.py`
+
+- `action()` L12 → `load_actions()`, `validate_action()`, `needs_admin()`, `queue_action()`
+- `jobs()` L27 → `recent_jobs()`
+- `job()` L32 → `read_job()`
+- `maintenance()` L38 → `maint_status()`
+- `maintenance_log()` L43 → `maint_logs()`, `maint_result()`
+- `maintenance_schedule()` L59 → `set_maint_schedule()`
+
+### `app/routes/music.py`
+
+- `navidrome()` L20 → `navidrome_sync()`, `music_plays()`, `music_counts()`, `music_favorites()`
+- `library()` L28 → `music_library()`, `music_plays()`, `music_counts()`, `music_favorites()`
+- `track()` L39 → `music_track()`
+- `playlist()` L45 → `locate()`, `music_library()`, `music_dir()`, `music_playlist()`, `music_track()`
+- `song_file()` L57 → `music_item()`
+- `cover()` L63 → `song_file()`, `music_cover()`
+- `lyrics()` L74 → `song_file()`, `music_lyrics()`
+- `now_playing()` L81 → `music_item()`, `music_played()`, `navidrome_scrobble()`
+- `played()` L92 → `now_playing()`
+- `playing()` L97 → `now_playing()`
+- `played_list()` L102 → `music_played_list()`
+- `favorite()` L112 → `music_item()`, `music_favorite()`
+- `playlist_file()` L120 → `locate()`
+- `playlists()` L131 → `music_dir()`, `music_library()`, `playlist_file()`, `to_trash()`, `good_name()`, `write_playlist()`, `music_playlist()`
+
+### `app/routes/notes.py`
+
+- `changes_notes()` L13
+- `changing()` L16
+- `vaults()` L23 → `load_settings()`, `vault_list()`, `default_vault()`
+- `index()` L32 → `vault_index()`
+- `search()` L38 → `vault_search()`
+- `rename()` L44 → `vault_rename()`
+- `choose_vault()` L55 → `load_settings()`, `locate()`, `good_name()`, `place_path()`, `save_settings()`, `vault_list()`
+
+### `app/routes/podcasts.py`
+
+- `status()` L24 → `pods_status()`
+- `library()` L29 → `pods_status()`, `abs_library()`, `abs_error()`, `pods_local_library()`
+- `item()` L39 → `abs_item()`, `abs_error()`, `pods_local_item()`
+- `cover()` L51 → `pods_cover()`
+- `file()` L63 → `pods_local_file()`
+- `sound()` L71 → `abs_open()`, `content_type()`
+- `search()` L92 → `pods_text()`, `abs_json()`, `abs_error()`
+- `feed()` L108 → `abs_feed_episodes()`, `abs_error()`
+- `Show` L121
+- `.__init__()` L124
+- `.num()` L130
+- `change()` L135 → `abs_error()`
+- `changing()` L139 → `Show`, `abs_error()`
+- `connect()` L158 → `pods_connect()`
+- `play()` L167 → `abs_play()`, `pods_local_play()`
+- `where_you_are()` L171 → `abs_sync()`, `pods_local()`, `pods_local_file()`, `pods_progress_set()`
+- `sync()` L184 → `where_you_are()`
+- `close()` L190 → `where_you_are()`
+- `played()` L196 → `abs_json()`, `pods_local()`, `pods_progress_set()`
+- `hide()` L210 → `abs_json()`, `pods_local()`, `pods_progress_set()`
+- `subscribe()` L224 → `abs_subscribe()`
+- `check_new()` L236 → `abs_json()`
+- `download()` L245 → `abs_download()`
+
+### `app/routes/radio.py`
+
+- `stations()` L19 → `radio_logos_soon()`, `radio_listed()`
+- `station()` L26 → `radio_stations()`, `radio_logo_file()`, `check()`, `stream()`
+- `check()` L48 → `radio_open()`, `iptv_via()`
+- `stream()` L63 → `radio_title()`, `radio_open()`, `iptv_via()`
+- `change_stations()` L116 → `radio_stations()`, `radio_save()`, `radio_logo_forget()`, `radio_listed()`, `radio_logos_soon()`, `radio_parse()`, `locate()`, `radio_url()`, `radio_add()`
+
+### `app/routes/session.py`
+
+- `session()` L12
+- `login()` L17 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `session_id()`, `new_session()`
+- `logout()` L40 → `revoke()`
+- `change_password()` L48 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `hash_password()`, `save_settings()`, `new_session()`
+- `set_admin()` L69 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `admin_switch()`, `close_terminals()`, `admin_left()`
+
+### `app/routes/settings.py`
+
+- `settings()` L23 → `read_env_file()`, `display_name()`, `search_url()`, `selected_wallpaper_id()`, `wallpaper_options()`, `installed_apps()`, `device_info()`, `backups_info()`, `action_summary()`, `load_actions()`, +3
+- `update_settings()` L51 → `widget_catalog()`, `valid_search_url()`, `wallpaper_path()`, `placements()`, `save_settings()`, `installed_apps()`, `collection_choices()`, `app_folders()`, `app_order()`
+
+### `app/routes/tasks.py`
+
+- `status()` L17 → `tasks_status()`
+- `tasks()` L23 → `tasks_read()`
+- `change()` L29 → `tasks_write()`
+
+### `app/routes/terminal.py`
+
+- `terminal()` L18 → `terminal_enabled()`, `terminal_sessions()`
+- `open_terminal()` L23 → `terminal_enabled()`, `locate()`, `place_host()`, `write_private()`
+- `connect()` L55 → `terminal_folder()`, `TerminalRelay`
+- `close()` L75 → `terminal_folder()`, `terminal_append()`
+
+### `app/routes/videos.py`
+
+- `jellyfin()` L16 → `videos_status()`, `jf_error()`
+- `asking()` L19 → `videos_status()`, `jf_error()`
+- `status()` L32 → `videos_status()`
+- `local()` L37 → `videos_local()`
+- `home()` L43 → `jf_home()`
+- `library()` L49 → `jf_library()`
+- `item()` L57 → `jf_detail()`
+- `search()` L65 → `jf_search()`
+- `stream()` L70 → `jf_open()`, `content_type()`
+- `image()` L92 → `jf_open()`
+- `connect()` L125 → `videos_connect()`
+- `progress()` L133 → `videos_progress_set()`, `jf_error()`
+
 ### `app/server.py`
 
-- `write_private()` L181
-- `read_env_file()` L191
-- `installed_apps()` L281 → `registry_apps()`, `read_env_file()`, `read_catalog()`
-- `load_settings()` L402
-- `save_settings()` L410 → `load_settings()`, `write_private()`
-- `install_setting()` L600 → `read_env_file()`
-- `maint_status()` L895 → `maint_logs()`, `maint_result()`, `maint_scripts_dir()`, `load_settings()`, `maint_time()`, `maint_logs_dir()`
-- `maint_schedule_tick()` L996 → `load_settings()`, `maint_time()`, `notify()`, `load_actions()`, `queue_action()`, `save_settings()`
-- `queue_action()` L1151 → `unfinished_jobs()`, `busy_job()`, `stamp()`, `write_private()`
-- `local_address()` L1232 → `install_setting()`
-- `place_on()` L2064 → `place_host()`
-- `places_on()` L2069 → `place_on()`
-- `radio_stations()` L2429
-- `radio_logo_find()` L2744 → `_logo_core()`, `_logo_words()`, `_logo_stream()`, `radio_open()`, `_radio_browser()`, `_logo_stem()`, `_logo_site()`, `_logo_named()`, `_web_get()`, `_StationPage`, +1
-- `music_dir()` L2986 → `install_setting()`, `locate()`, `place_path()`
-- `music_item()` L3092 → `locate()`, `music_dir()`, `place_path()`
-- `navidrome_bring()` L3454 → `navidrome_matcher()`, `navidrome_songs()`, `match()`, `navidrome_call()`, `music_favorites()`, `save_favorites()`, `navidrome_id()`
-- `abs_conn()` L4181 → `install_setting()`, `installed_apps()`
-- `abs_json()` L4207 → `abs_open()`
-- `calendar_write()` L5141 → `caldav()`, `calendar_state()`, `calendar_fields()`, `cal_times()`, `cal_text()`, `add()`, `cal_rule()`, `put()`, `cal_stamp()`, `cal_zones_used()`, +19
-- `cal_split()` L5362 → `prop()`, `events()`, `rrule()`, `starts()`, `put()`, `props()`, `values_of()`, `cal_wall()`, `remove()`, `add()`, +2
-- `tasks_read()` L5766 → `tasks_connected()`, `tasks_read_local()`, `vk_projects()`, `vk_all()`, `vk_id()`, `vk()`, `vk_task()`, `vk_date()`
-- `tasks_write()` L5838 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk()`, `vk_body()`, `vk_projects()`, `vk_task()`
-- `locate()` L6253 → `place_on()`, `nested()`
-- `place_path()` L6275
-- `monica_conn()` L6824 → `install_setting()`, `installed_apps()`
-- `monica_json()` L6839 → `monica_conn()`
-- `carddav_state()` L7239 → `carddav()`, `install_setting()`, `carddav_books()`, `dav()`, `dav_responses()`, `card_info()`
-- `card_detail()` L7343 → `card_by_id()`, `card_public()`, `monica_conn()`, `monica_for()`, `monica_json()`, `contacts_link()`, `monica_error()`
-- `card_write()` L7390 → `carddav()`, `card_fields()`, `card_by_id()`, `dav_raw()`, `card_text()`, `contacts_links()`, `monica_conn()`, `monica_json()`, `contact_fields_body()`, `carddav_state()`, +2
-- `jf_json()` L7488 → `jf_open()`
-- `.admin()` L7884 → `admin_on()`
-- `.send()` L7888
-- `.send_json()` L7902 → `.send()`
-- `.settings_payload()` L7935 → `read_env_file()`, `display_name()`, `search_url()`, `selected_wallpaper_id()`, `wallpaper_options()`, `installed_apps()`, `device_info()`, `backups_info()`, `action_summary()`, `load_actions()`, +4
-- `.do_GET()` L7966 → `.send()`, `.serve_static()`, `.logged_in()`, `selected_wallpaper_id()`, `.send_json()`, `wallpaper_path()`, `.serve_file()`, `dock_icon_path()`, `installed_apps()`, `placed()`, +43
-- `.do_POST()` L8108 → `.cross_site()`, `.send_json()`, `.login()`, `.session_token()`, `revoke()`, `.cookie_header()`, `.send()`, `.logged_in()`, `.read_json()`, `.update_settings()`, +26
-- `.login()` L8208 → `.client()`, `lockout_remaining()`, `.send_json()`, `.read_json()`, `password_ok()`, `record_failure()`, `.session_token()`, `session_id()`, `.cookie_header()`, `new_session()`
-- `.update_settings()` L8229 → `.send_json()`, `installed_apps()`, `collection_choices()`, `app_folders()`, `app_order()`, `widget_catalog()`, `valid_search_url()`, `wallpaper_path()`, `placements()`, `save_settings()`
-- `.change_password()` L8322 → `.client()`, `lockout_remaining()`, `.send_json()`, `password_ok()`, `record_failure()`, `hash_password()`, `save_settings()`, `.cookie_header()`, `new_session()`
-- `.files_get()` L8343 → `places_on()`, `.send_json()`, `trash_items()`, `search_files()`, `place_host()`, `.admin()`, `locate()`, `list_folder()`, `place_path()`, `root_writes()`, +3
-- `.notes_get()` L8453 → `places_on()`, `.send_json()`, `load_settings()`, `vault_list()`, `default_vault()`, `vault_index()`, `vault_search()`
-- `.notes_post()` L8470 → `places_on()`, `.send_json()`, `vault_rename()`, `load_settings()`, `locate()`, `good_name()`, `place_path()`, `save_settings()`, `vault_list()`
-- `.music_get()` L8513 → `radio_logos_soon()`, `.send_json()`, `radio_listed()`, `.radio_get()`, `places_on()`, `navidrome_sync()`, `music_counts()`, `music_favorites()`, `music_plays()`, `music_library()`, +8
-- `.radio_get()` L8565 → `radio_stations()`, `.send_json()`, `radio_logo_file()`, `.send()`, `radio_open()`, `iptv_via()`, `radio_title()`
-- `.radio_post()` L8644 → `.send_json()`, `radio_stations()`, `radio_save()`, `radio_logo_forget()`, `radio_listed()`, `radio_logos_soon()`, `radio_parse()`, `locate()`, `radio_url()`, `radio_add()`
-- `.music_post()` L8717 → `.radio_post()`, `places_on()`, `.send_json()`, `music_item()`, `music_played()`, `navidrome_scrobble()`, `music_played_list()`, `music_favorite()`, `music_dir()`, `music_library()`, +5
-- `.books_get()` L8789 → `books_dir()`, `books_list()`, `books_abs_items()`, `books_abs_match()`, `books_state()`, `.send_json()`, `pods_status()`, `abs_open()`, `write_private()`, `.send()`, +7
-- `.books_post()` L8890 → `.send_json()`, `pods_connect()`, `book_path()`, `books_save_state()`, `abs_conn()`, `book_key()`, `write_private()`, `.send()`
-- `.podcasts_get()` L8935 → `.send_json()`, `pods_status()`, `abs_library()`, `abs_error()`, `pods_local_library()`, `abs_item()`, `pods_local_item()`, `pods_cover()`, `.send()`, `pods_local_file()`, +5
-- `.iptv_get()` L9030 → `.send_json()`, `iptv_settings()`, `iptv_channels()`, `iptv_via()`, `iptv_sign()`, `.send()`, `.iptv_relay()`
-- `.contacts_get()` L9119 → `contacts_status()`, `.send_json()`, `carddav_status()`, `carddav_state()`, `card_public()`, `card_detail()`, `card_by_id()`, `vcard_props()`, `.send()`, `contacts_list()`, +2
-- `.videos_get()` L9198 → `.send_json()`, `videos_status()`, `videos_local()`, `.videos_stream()`, `.videos_image()`, `jf_home()`, `jf_library()`, `jf_detail()`, `jf_search()`, `jf_error()`
-- `.podcasts_post()` L9310 → `.send_json()`, `pods_connect()`, `abs_play()`, `pods_local_play()`, `abs_sync()`, `pods_local()`, `pods_local_file()`, `pods_progress_set()`, `abs_json()`, `abs_subscribe()`, +3
-- `.gallery_get()` L9428 → `gallery_status()`, `.send_json()`, `gallery_query()`, `immich_json()`, `.gallery_local_reply()`, `.gallery_local_thumb()`, `.gallery_album_zip()`, `.gallery_stream()`
-- `.documents_get()` L9510 → `documents_status()`, `.send_json()`, `documents_local()`, `documents_query()`, `paperless_json()`, `paperless_all()`, `.paperless_stream()`
-- `.documents_post()` L9663 → `locate()`, `.send_json()`, `paperless_post_file()`, `good_name()`, `unique_name()`, `paperless_open()`, `place_path()`
-- `.files_post()` L9813 → `places_on()`, `.send_json()`, `locate()`, `is_top()`, `.root_change()`, `place_path()`, `good_name()`, `is_kept()`, `.root_refused()`, `to_trash()`, +5
-- `.do_PUT()` L9941 → `.send()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.documents_upload()`, `places_on()`, `locate()`, `good_name()`, `unique_name()`, `place_path()`
-- `.set_admin()` L10070 → `.send_json()`, `.client()`, `lockout_remaining()`, `password_ok()`, `record_failure()`, `admin_switch()`, `close_terminals()`, `admin_left()`
-- … and 458 less-connected functions
+- `main()` L41 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `migrate_settings()`
 
 ### `app/static/app.js`
 
@@ -921,7 +1686,6 @@ flowchart LR
 - `toggleFiles()` L109 → `filesHome()`, `openFiles()`
 - `openFiles()` L111 → `showFolder()`
 - `newFilesWindow()` L119 → `filesHome()`, `openFiles()`, `makeFileWin()`, `closeFiles()`
-- `closeFiles()` L137
 - `showFolder()` L147 → `filesHere()`, `filesHosts()`, `filesWent()`, `renderFiles()`
 - `crumbs()` L175 → `showFolder()`
 - `crumbsEdit()` L190 → `hostPath()`, `crumbs()`, `renderTrash()`, `filesTyped()`, `showFolder()`
@@ -942,29 +1706,30 @@ flowchart LR
 - `setPicked()` L483
 - `pickRow()` L488 → `setPicked()`, `pickable()`
 - `manyMenu()` L507 → `downloadManyItem()`, `tsSendable()`, `tsSendItem()`, `clipPaths()`, `deletePaths()`
-- `entryMenu()` L579 → `openEntry()`, `newFilesWindow()`, `editFile()`, `downloadFile()`, `tsSendable()`, `tsSendItem()`, `clip()`, `copyLocationItem()`, `renamePath()`, `deletePaths()`
-- `openEntry()` L602 → `filesOpen()`, `frontFiles()`, `openFiles()`, `showFolder()`, `viewFile()`, `downloadFile()`
-- `downloadFile()` L616 → `fileUrl()`
-- `nameDialog()` L659
-- `rootOk()` L680 → `placeOf()`
-- `filesPost()` L692
-- `newFolder()` L718 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
-- `newTextFile()` L724 → `rootOk()`, `nameDialog()`, `filesPost()`, `join()`, `refreshFiles()`
-- `renamePath()` L734 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
-- `deletePaths()` L740 → `rootOk()`, `filesPost()`, `refreshFiles()`
-- `refreshFiles()` L751 → `showFolder()`
-- `clip()` L758 → `renderTools()`
-- `clipPaths()` L764 → `clip()`, `renderTools()`
-- `paste()` L771 → `rootOk()`, `filesPost()`, `watchTask()`, `refreshFiles()`
-- `watchTask()` L784 → `pollTasks()`
-- `copyInto()` L829 → `filesPost()`, `watchTask()`, `refreshFiles()`
-- `uploadFiles()` L837 → `placeOf()`, `showFolder()`
-- `showTrash()` L866 → `filesHere()`, `filesWent()`, `renderFiles()`
-- `renderTrash()` L880 → `rootOk()`, `filesPost()`, `fromLabel()`, `showTrash()`, `when()`
-- `fileDropTarget()` L940 → `fileWinOf()`, `appDropTarget()`
-- `fileUp()` L981 → `filesPost()`, `watchTask()`, `fromLabel()`, `refreshFiles()`, `fileDropTarget()`, `deletePaths()`, `parentOf()`, `rootOk()`
-- `wireFiles()` L1012 → `closeFiles()`, `setFilesSort()`, `filesSort()`, `newFolder()`, `newTextFile()`, `paste()`, `copyInto()`, `uploadFrom()`, `tsItem()`, `dragBox()`, +10
-- … and 28 less-connected functions
+- `entryMenu()` L579 → `openEntry()`, `newFilesWindow()`, `editFile()`, `downloadFile()`, `downloadFolder()`, `shareFile()`, `unshareFile()`, `tsSendable()`, `tsSendItem()`, `clip()`, +3
+- `openEntry()` L605 → `filesOpen()`, `frontFiles()`, `openFiles()`, `showFolder()`, `viewFile()`, `downloadFile()`
+- `downloadFile()` L619 → `fileUrl()`
+- `unshareFile()` L658 → `filesPost()`, `refreshFiles()`
+- `nameDialog()` L700
+- `rootOk()` L721 → `placeOf()`
+- `filesPost()` L733
+- `newFolder()` L759 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
+- `newTextFile()` L765 → `rootOk()`, `nameDialog()`, `filesPost()`, `join()`, `refreshFiles()`
+- `renamePath()` L775 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
+- `deletePaths()` L781 → `rootOk()`, `filesPost()`, `refreshFiles()`
+- `refreshFiles()` L792 → `showFolder()`
+- `clip()` L799 → `renderTools()`
+- `clipPaths()` L805 → `clip()`, `renderTools()`
+- `paste()` L812 → `rootOk()`, `filesPost()`, `watchTask()`, `refreshFiles()`
+- `watchTask()` L825 → `pollTasks()`
+- `copyInto()` L870 → `filesPost()`, `watchTask()`, `refreshFiles()`
+- `uploadFiles()` L878 → `placeOf()`, `showFolder()`
+- `showTrash()` L907 → `filesHere()`, `filesWent()`, `renderFiles()`
+- `renderTrash()` L921 → `rootOk()`, `filesPost()`, `fromLabel()`, `showTrash()`, `when()`
+- `fileDropTarget()` L981 → `fileWinOf()`, `appDropTarget()`
+- `fileUp()` L1022 → `fileDropTarget()`, `deletePaths()`, `parentOf()`, `rootOk()`, `filesPost()`, `watchTask()`, `fromLabel()`, `refreshFiles()`
+- `wireFiles()` L1053 → `closeFiles()`, `setFilesSort()`, `filesSort()`, `newFolder()`, `newTextFile()`, `paste()`, `copyInto()`, `uploadFrom()`, `tsItem()`, `dragBox()`, +10
+- … and 31 less-connected functions
 
 ### `app/static/folders.js`
 
@@ -2019,6 +2784,63 @@ flowchart LR
 - `openAppWindow()` L1127 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
 - `openInFirefox()` L1183 → `appsInTabs()`, `desktopMode()`
 - … and 38 less-connected functions
+
+### `app/web/handler.py`
+
+- `Request` L33
+- `.do_GET()` L40 → `.dispatch()`
+- `.do_HEAD()` L43 → `.dispatch()`
+- `.do_POST()` L46 → `.dispatch()`
+- `.do_PUT()` L49 → `.dispatch()`
+- `.dispatch()` L52 → `find()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.send()`, `.read_json()`, `.admin()`, `places_on()`
+- `.arg()` L75
+- `._from_proxy()` L84
+- `.client()` L91 → `._from_proxy()`
+- `.https()` L96 → `._from_proxy()`
+- `.allowed()` L99 → `.client()`
+- `.parse_request()` L110 → `.allowed()`, `.client()`, `._from_proxy()`, `note_refused()`
+- `.cross_site()` L122
+- `.session_token()` L131
+- `.logged_in()` L139 → `session_id()`, `.session_token()`
+- `.admin()` L146 → `admin_on()`
+- `.cookie_header()` L150 → `.https()`
+- `.read_json()` L161
+- `.length()` L176
+- `.send()` L185
+- `.send_json()` L199 → `.send()`
+- `.send_gzipped()` L203 → `.send()`
+- `.serve_static()` L211 → `.send()`, `.serve_file()`
+- `.serve_file()` L219 → `.send()`
+- `.pass_on()` L231
+- `.send_file_stream()` L254
+- `.send_zip()` L295 → `zip_members()`
+- `.websocket()` L335 → `.send_json()`, `WebSocket`
+- `.log_message()` L357 → `.client()`
+
+### `app/web/network.py`
+
+- `trusted_proxies()` L13 → `local_address()`
+- `allowed_networks()` L32 → `local_address()`
+- `note_refused()` L57
+
+### `app/web/router.py`
+
+- `Route` L27
+- `route()` L35
+- `claim()` L36 → `Route`
+- `get()` L44 → `route()`
+- `post()` L48 → `route()`
+- `put()` L52 → `route()`
+- `find()` L56
+
+### `app/web/upstream.py`
+
+- `Upstream` L19
+- `asks()` L30
+- `wrap()` L36
+- `answering()` L38
+- `attachment()` L59
+- `content_type()` L66
 
 ### `install.sh`
 
