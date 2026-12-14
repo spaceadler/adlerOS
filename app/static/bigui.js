@@ -717,7 +717,7 @@ function bigLibraryStationItem(st) {
     art: () => (st.list ? musicListArt(st.list) : musicArt(st.art, { round: st.round })), run: () => { musicRadio(st); bigListen(); } };
 }
 
-// Recently played: Music's own (music.js musicRecent), the same everywhere.
+// Recently played: Music's own (music/home.js musicRecent), the same everywhere.
 function bigMusicRecent() {
   return musicRecent(30).map((r) => (r.kind === "album" ? bigAlbumItem(r.item) : r.kind === "station" ? bigStationItem(r.item) : bigListItem(r.item)));
 }

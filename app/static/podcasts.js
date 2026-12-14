@@ -115,7 +115,7 @@ function togglePodcasts() { toggleWindow("podcasts", () => openPodcasts()); }
 
 // Closing it stops it (and Audiobookshelf hears where you got to); putting
 // it away doesn't (on a phone, in the car or on the TV, closing is putting
-// it away: music.js mediaKeepsPlaying).
+// it away: music/window.js mediaKeepsPlaying).
 function closePodcasts() {
   if (!mediaKeepsPlaying() && pc.np) {
     pc.audio.pause();
@@ -1024,7 +1024,7 @@ function pcBar() {
 
 // ------------------------------------------------------- the mini player
 
-// As in Music (music.js: miniSwitch, and its look): the cover, the episode
+// As in Music (music/mini.js miniSwitch, and its look): the cover, the episode
 // or the book, the show or the chapter under it, where in it, the buttons,
 // the volume, in the window as it is. Speed and the sleep timer are its
 // modes, where Music has shuffle and repeat. (No heart: Mark as Played, the
@@ -1068,11 +1068,11 @@ function pcMiniView() {
         button("Back 15 seconds", PC_ICONS.back, () => pcSkip(-15), "pc-mini-skip mu-mini-prev"),
         button("Play", PC_ICONS.play, () => pcToggle(), "mu-fill mu-mini-play"),
         button("Forward 30 seconds", PC_ICONS.ahead, () => pcSkip(30), "pc-mini-skip mu-mini-next"),
-        // An iPhone's volume is its buttons' alone (music.js muVolumeSettable).
+        // An iPhone's volume is its buttons' alone (music/mini.js muVolumeSettable).
         muVolumeSettable() ? el("div", { class: "mu-mini-volrow" },
           button("Mute", PC_ICONS.volume, () => { pc.audio.muted = !pc.audio.muted; pcBarUpdate(); }, "mu-mini-mute"), volume) : ""))));
   view.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); pcMini(false); } });
-  miniLook(view, "adleros.podcastsMiniGlass"); // music.js: the cover's colours, or glass
+  miniLook(view, "adleros.podcastsMiniGlass"); // music/mini.js, the cover's colours or glass
   return view;
 }
 

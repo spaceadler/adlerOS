@@ -1,4 +1,4 @@
-/* Music (music.js): the side (search, Home, Radio, the library, your
+/* Music (music/): the side (search, Home, Radio, the library, your
    playlists), what you're looking at, Up next or the lyrics on the right,
    and the player along the bottom. */
 .music-app { --mu-accent: #ff4f6d; display: flex; flex-direction: column; }
@@ -209,7 +209,7 @@ body:not(.wm) .mu-panel-head { padding-top: 58px; }
 .mu-lyrics.synced .mu-line:hover { color: rgb(255 255 255 / 0.75); }
 .mu-lyrics.synced .mu-line.now { color: #fff; }
 
-/* The mini player (music.js: musicMini): the cover, the line being sung,
+/* The mini player (music/mini.js musicMini): the cover, the line being sung,
    the seek bar and the buttons, on the cover's blurred colours. */
 .mu-mini { position: absolute; inset: 0; z-index: 4; overflow: hidden; container: mu-mini / size; border-radius: inherit; background: #111; }
 .mu-mini[hidden] { display: none; }
@@ -290,7 +290,7 @@ body:not(.wm) .mu-mini-body { padding-top: max(64px, calc(env(safe-area-inset-to
   body.wm .mu-mini-ctls .mu-mini-next { grid-column: 4; }
   body.wm .mu-mini-ctls .mu-mini-volrow { grid-column: 5; justify-self: end; }
 }
-/* Its look (music.js: miniLook), in desktop mode only: the button after the
+/* Its look (music/mini.js miniLook), in desktop mode only: the button after the
    modes in one row, else in the top corner across from the way back; on,
    the window's own glass shows instead of the cover's colours, the cover
    alone keeping them. */
@@ -304,7 +304,7 @@ body.wm .mu-mini-look { display: grid; }
 .mu-mini :is(.mu-mini-bg, .cover-lava) { transition: opacity 0.45s ease, visibility 0s; }
 body.wm .mu-mini.glass { background-color: transparent; }
 body.wm .mu-mini.glass :is(.mu-mini-bg, .cover-lava) { opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s 0.45s; }
-/* In and out (music.js: musicMini). */
+/* In and out (music/mini.js musicMini). */
 .mu-mini.opening { animation: mu-mini-in 0.4s ease-out both; }
 .mu-mini.opening .mu-mini-art { animation: mu-mini-art-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
 .mu-mini.opening .mu-mini-body > :not(.mu-mini-art) { animation: mu-mini-rise 0.45s 0.12s ease-out both; }
