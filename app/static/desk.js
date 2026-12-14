@@ -9,9 +9,9 @@
 // across it picks those it touches; then Delete, Ctrl+C, Ctrl+X and a drag
 // are for all of them.
 // Uses $, el, svg, api, toast, desktopMode, openFiles, openEntry, editFile,
-// downloadFile, clip, paste, renamePath, deletePaths, newFolder, newTextFile,
-// uploadFiles, openMenu, menuFor, FILE_ICONS, files, filesPost, watchTask,
-// refreshFiles.
+// downloadFile, shareFile, unshareFile, clip, paste, renamePath, deletePaths,
+// newFolder, newTextFile, uploadFiles, openMenu, menuFor, FILE_ICONS, files,
+// filesPost, watchTask, refreshFiles.
 "use strict";
 
 const desk = { entries: [], on: false, timer: null, at: 0, drag: null, sel: new Set(), anchor: null };
@@ -648,6 +648,8 @@ function deskMenu(target) {
     const items = [{ label: "Open", run: () => openEntry(entry, path) }];
     if (entry.kind === "text" || (!entry.dir && entry.size < 2 * 1024 * 1024 && entry.kind === "file")) items.push({ label: "Edit as text", run: () => editFile(path) });
     if (!entry.dir) items.push({ label: "Download", run: () => downloadFile(path) });
+    if (!entry.dir) items.push({ label: "Copy share link…", run: () => shareFile(entry, path) });
+    if (entry.shared) items.push({ label: "Stop sharing", run: () => unshareFile(entry, path) });
     if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
     if (tsSendable([entry])) items.push(...tsSendItem([path]));
     items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path),
