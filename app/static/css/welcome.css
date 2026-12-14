@@ -31,6 +31,8 @@
 .welcome-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .welcome-count { font-size: 12px; color: rgb(255 255 255 / 0.5); }
 .welcome-text { margin: 0; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / 0.8); }
+.welcome-modes { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / 0.8); }
+.welcome-modes strong { color: #fff; font-weight: 600; }
 .welcome-roots { width: 100%; min-height: 76px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; resize: vertical; }
 .welcome-status { font-size: 13px; color: rgb(255 255 255 / 0.65); }
 .welcome-log {

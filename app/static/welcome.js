@@ -4,9 +4,10 @@
 // for while you watch; a homelab: the catalog's apps you can still add);
 // making your accounts in them; your storage, as a desktop; and adlerOS's
 // apps over Navidrome, Immich, Paperless, Radicale, Vikunja, Jellyfin and
-// Audiobookshelf, each one's connection asked live, with how to connect it.
-// Then a short look around: the pages, the dock, search, the bell, the modes,
-// and where the rest is. Seen once, it's remembered on the server.
+// Audiobookshelf (Contacts on Radicale too, with Monica), each one's
+// connection asked live, with how to connect it. Then a short look around:
+// the pages, the dock, search, the bell, the five modes, and the keys. Seen
+// once, it's remembered on the server.
 // Uses $, el, api, toast, state, refresh, postAction, waitForJob, plateFor,
 // openStore, renderStore, store, openFiles, openMusic, openGallery,
 // openDocuments, openCalendar, openTasks, openVideos, openBooks,
@@ -133,7 +134,7 @@ const welcomeFolders = {
     notNow.addEventListener("click", () => goWelcome(welcome.at + 1));
     return {
       title: "Where are your containers?",
-      body: [welcomeText("The folders that hold your docker compose files, one per line: ~/docker, /opt/stacks… adlerOS looks up to three folders deep and puts each app in a collection (the ones it doesn't know go in Extras). It only reads them: nothing's started, stopped or changed."),
+      body: [welcomeText("The folders that hold your docker compose files, one per line: ~/docker, /opt/stacks… adlerOS looks up to three folders deep and puts each app in a collection (the ones it doesn't know go in Extras). It only reads them, so nothing's started, stopped or changed."),
         area, status, log],
       extra: known ? [look] : [notNow],
       primary: known ? next : look,
@@ -210,7 +211,7 @@ const welcomeCatalog = {
       })));
     return {
       title: "Apps you can add",
-      body: [welcomeText(`Your homelab runs ${state.apps.length} apps. These ${available.length} come with it too, ready to install from the App Store; nothing's installed until you say so.`),
+      body: [welcomeText(`Your homelab runs ${state.apps.length} apps. These ${available.length} come with it too, ready to install from the App Store. Nothing's installed until you say so.`),
         el("div", { class: "welcome-apps" }, ...lists)],
     };
   },
@@ -221,8 +222,8 @@ const welcomeAccounts = {
   view: () => ({
     title: "Make your accounts",
     body: [
-      welcomeText("Every app keeps its own accounts. Once one's installed, open it and make yours there; the first account is usually the app's admin."),
-      welcomeText("adlerOS doesn't sign in to your apps or change what's inside them. It opens them, starts and stops them, updates them and shows their logs; their users, settings and data stay theirs, and they work the same without adlerOS."),
+      welcomeText("Every app keeps its own accounts. Once one's installed, open it and make yours there. The first account is usually the app's admin."),
+      welcomeText("adlerOS doesn't sign in to your apps or change what's inside them. It opens them, starts and stops them, updates them and shows their logs. Their users, settings and data stay theirs, and they work the same without adlerOS."),
       welcomeText("A few of adlerOS's own apps can show you what's in yours, once they have a login or key from them. More on that in a moment."),
     ],
   }),
@@ -238,7 +239,8 @@ const welcomeStorage = {
       title: "Your storage, as a desktop",
       body: [
         welcomeText("Next to the containers is your storage folder: the photos Immich keeps, the music Navidrome plays, Paperless's documents, your notes, and the rest. On its own it's a folder on a server, reached with File Browser or ssh."),
-        welcomeText(`${computerName()} makes it a desktop to work from: open and edit what's in it, move it, upload to it, keep things on the Desktop, and every app reads the same folders. Luna writes your notes in it, as the Markdown files they are.`),
+        welcomeText(`${computerName()} makes it a desktop to work from. Open and edit what's in it, move it, upload to it and keep things on the Desktop, and every app reads the same folders. Luna writes your notes in it, as the Markdown files they are.`),
+        welcomeText("Right-click a file (or long-press it) to copy a share link, which works for a day, a week or a month, or to send it to another of your devices over Tailscale."),
       ],
       extra: [open],
     };
@@ -271,6 +273,11 @@ const LAYERED = [
     alone: "is an empty calendar, with how to connect it at the top",
   },
   {
+    id: "contacts", name: "Contacts", over: "Radicale", apps: ["radicale"], icon: "contacts", open: () => openContacts(),
+    adds: "your phone's address book, to look through and edit, the same as on your phone, and with Monica, your notes about people",
+    alone: "shows Monica's people if Monica is connected, and nothing without either",
+  },
+  {
     id: "tasks", name: "Tasks", over: "Vikunja", apps: ["vikunja"], icon: "tasks", open: () => openTasks(),
     adds: "your projects as lists and boards, due dates, labels and repeats, the same as on your phone",
     alone: "keeps your tasks in adlerOS, and moves them to Vikunja once it's connected",
@@ -292,8 +299,8 @@ function welcomeLinks(again = false) {
   if (welcome.links && !again) return welcome.links;
   const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? body : { error: "noanswer" }), () => ({ error: "noanswer" }));
   welcome.links = Promise.all([ask("/api/music/navidrome"), ask("/api/gallery/status"), ask("/api/paperless/status"), ask("/api/calendar/status"),
-    ask("/api/tasks/status"), ask("/api/videos/status"), ask("/api/books/status")])
-    .then(([music, gallery, documents, calendar, tasks, videos, books]) => ({ music, gallery, documents, calendar, tasks, videos, books }));
+    ask("/api/contacts/cards-status"), ask("/api/tasks/status"), ask("/api/videos/status"), ask("/api/books/status")])
+    .then(([music, gallery, documents, calendar, contacts, tasks, videos, books]) => ({ music, gallery, documents, calendar, contacts, tasks, videos, books }));
   return welcome.links;
 }
 
@@ -321,6 +328,12 @@ function layeredState(l, st) {
     if (st.error === "refused") return { at: 2, label: "Login refused" };
     if (st.configured) return { at: 3, label: st.error === "nocalendars" ? "No calendars" : "Not answering" };
     return st.error === "noserver" ? { at: 0, label: `No ${l.over}` } : { at: 1, label: "Needs your login" };
+  }
+  if (l.id === "contacts") {
+    if (st.error === "refused") return { at: 2, label: "Login refused" };
+    if (st.error === "noserver") return { at: 0, label: `No ${l.over}` };
+    if (st.error === "nologin") return { at: 1, label: "Needs your login" };
+    return { at: 3, label: st.error === "nobook" ? "No address book" : "Not answering" };
   }
   if (st.error === "noimmich" || st.error === "nopaperless") return { at: 0, label: `No ${l.over}` };
   if (st.error === "nokey" || st.error === "notoken") return { at: 1, label: l.id === "gallery" ? "Needs a key" : "Needs a token" };
@@ -351,9 +364,9 @@ const welcomeLayered = {
     return {
       title: "Apps on top of your apps",
       body: [
-        welcomeText("Music, Gallery, Documents, Calendar, Tasks, Videos, Books and Podcasts sit on top of Navidrome, Immich, Paperless, Radicale, Vikunja, Jellyfin and Audiobookshelf. They read what those apps already know, through the apps' own APIs, and show it the same way, all in one place."),
+        welcomeText("Music, Gallery, Documents, Calendar, Contacts, Tasks, Videos, Books and Podcasts sit on top of Navidrome, Immich, Paperless, Radicale, Vikunja, Jellyfin and Audiobookshelf. They read what those apps already know, through the apps' own APIs, and show it the same way, all in one place."),
         el("div", { class: "welcome-apps" }, ...rows),
-        welcomeText("They don't replace those apps or touch how your homelab is set up: the photos stay Immich's and the documents Paperless's, and what you do here (a play, an upload) goes to the app, as if you'd done it there. They need those apps for the good parts; without them, each still shows the files themselves, and says what connecting adds."),
+        welcomeText("They don't replace those apps or change how your homelab is set up. The photos stay Immich's and the documents Paperless's, and what you do here (a play, an upload) goes to the app, as if you'd done it there. The good parts need those apps. Without them, most still show the files themselves, and each says what connecting adds."),
       ],
     };
   },
@@ -363,27 +376,31 @@ const welcomeLayered = {
 function welcomeHow(l, s, st) {
   const perms = (st.permissions || []).map((p) => el("code", {}, p));
   const file = settingsFile();
-  const install = `Install ${l.over} (the App Store has it), or if it runs elsewhere, put its address in ${file} as ${{ music: "NAVIDROME_URL", gallery: "IMMICH_URL", documents: "PAPERLESS_URL", calendar: "CALDAV_URL", tasks: "VIKUNJA_URL", videos: "JELLYFIN_URL", books: "ABS_URL" }[l.id]}=…${l.id === "calendar" ? " (any CalDAV server's)" : ""}`;
+  const install = `Install ${l.over} (the App Store has it), or if it runs elsewhere, put its address in ${file} as ${{ music: "NAVIDROME_URL", gallery: "IMMICH_URL", documents: "PAPERLESS_URL", calendar: "CALDAV_URL", contacts: "CARDDAV_URL", tasks: "VIKUNJA_URL", videos: "JELLYFIN_URL", books: "ABS_URL" }[l.id]}=…${l.id === "calendar" ? " (any CalDAV server's)" : l.id === "contacts" ? " (any CardDAV server's)" : ""}`;
   // A homelab's install.sh makes Paperless's admin itself.
   const account = state.mode !== "standalone" && l.id === "documents"
     ? "Log in to Paperless as admin: install.sh made the account, with the password PAPERLESS_ADMIN_PASSWORD in containers/productivity/paperless-ngx/.env."
     : l.id === "calendar" ? `Have a login for ${l.over}, and a calendar in it (your phone's calendar app can make one).`
+      : l.id === "contacts" ? `Have a login for ${l.over}, and an address book in it (your phone's contacts app can make one).`
       : l.id === "videos" ? "Open Jellyfin and finish its wizard (that's your admin account), with a library on your videos' folder."
         : l.id === "books" ? "Open Audiobookshelf, make your account, and give it a library on each folder: audiobooks, podcasts (a podcast library), books."
           : `Open ${l.over} and make your account.`;
   const key = {
-    music: [`Your Navidrome login is all it takes: put it in ${file} as NAVIDROME_USER=… and NAVIDROME_PASSWORD=…${settingsThen()}.`],
+    music: [`Your Navidrome login is all it takes. Put it in ${file} as NAVIDROME_USER=… and NAVIDROME_PASSWORD=…${settingsThen()}.`],
     gallery: ["In Immich: Account Settings → API Keys → New API Key, with these permissions (they only read):", el("span", { class: "welcome-perms" }, ...perms),
       `Put it in ${file} as IMMICH_API_KEY=…${settingsThen()}.`, ...(st.mapKey ? [] : [welcomeMapKey()])],
     documents: ["In Paperless: your name (top right) → My Profile → API Auth Token.", `Put it in ${file} as PAPERLESS_TOKEN=…${settingsThen()}.`],
-    calendar: [`Your ${l.over} login is all it takes: put it in ${file} as CALDAV_USER=… and CALDAV_PASSWORD=…${settingsThen()}.`],
+    calendar: [`Your ${l.over} login is all it takes. Put it in ${file} as CALDAV_USER=… and CALDAV_PASSWORD=…${settingsThen()}.`],
+    contacts: [`Calendar's ${l.over} login works here too, so once Calendar is connected, Contacts is as well. For another server or login, put CARDDAV_URL=…, CARDDAV_USER=… and CARDDAV_PASSWORD=… in ${file}${settingsThen()}.`,
+      "For notes about people, paste a Monica token in Contacts (Connect Monica). That part is up to you."],
     tasks: ["In Vikunja: Settings → API Tokens → Create a token, with tasks, projects and labels (or all of them).", `Put it in ${file} as VIKUNJA_TOKEN=…${settingsThen()}. (Or your login, as VIKUNJA_USER and VIKUNJA_PASSWORD.)`],
     videos: ["In Jellyfin: Dashboard → API Keys → +, and call it adlerOS.", "Paste it in Videos: Connect Jellyfin, at the bottom of its sidebar."],
     books: ["In Audiobookshelf: Settings → API Keys → Add API Key (any name, your user, no expiry).", "Paste it in Books or Podcasts (Connect Audiobookshelf): one key does both."],
   }[l.id];
   const steps = s.at === 0 ? [install, account, ...key]
     : s.at === 1 ? [account, ...key]
-      : s.at === 2 ? [`${l.over} doesn't know the ${l.id === "music" || l.id === "calendar" ? "login" : ["gallery", "videos", "books"].includes(l.id) ? "key" : "token"}${["videos", "books"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
+      : s.at === 2 ? [`${l.over} doesn't know the ${["music", "calendar", "contacts"].includes(l.id) ? "login" : ["gallery", "videos", "books"].includes(l.id) ? "key" : "token"}${["videos", "books"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
+        : st.error === "nobook" ? [`${l.over} answered, but has no address book for that login. Make one (your phone's contacts app can), or set CARDDAV_URL.`]
         : st.error === "nocalendars" ? [`${l.over} answered at ${st.url}, but has no calendars for that login. Make one (your phone's calendar app can), or check CALDAV_URL.`]
           : [`${l.over} isn't answering${st.url ? ` at ${st.url}` : ""}. Is it running? The App Store starts it.`];
   const items = [];
@@ -417,7 +434,7 @@ const welcomeConnect = {
     return {
       title: "Connecting them",
       body: [
-        welcomeText(`Each takes one login or key, made in that app: put in ${settingsFile()}, or for Videos, Books and Podcasts, pasted in the app itself. It stays on this server; your browser never sees it.`),
+        welcomeText(`Each takes one login or key, made in that app. It goes in ${settingsFile()}, or for Videos, Books, Podcasts and Contacts' Monica, it's pasted in the app itself. It stays on this server, and your browser never sees it.`),
         welcomeText(state.mode === "standalone"
           ? "Or let adlerOS's installer do it: ./install.sh --connect in adlerOS's folder, in a terminal, makes each one's key with your login (and the admin, where an app has none yet)."
           : "Or let the installer do it: ./install.sh again in your homelab's folder, in a terminal, connects Documents by itself, and Gallery and Music with your login (making their admin, where they have none yet)."),
@@ -438,25 +455,33 @@ function welcomeMapKey() {
 const TOUR = [
   {
     spot: "#grid-area",
-    view: () => ({ title: "Your apps", body: [welcomeText("One page per collection, its name above it. Swipe, use the dots, or the arrow keys to move between them. Right-click (or long-press) an app to keep it in the dock, put it on the Desktop, or rearrange the page.")] }),
+    view: () => ({ title: "Your apps", body: [welcomeText("adlerOS's own apps come first, on pages of their own, then a page for each collection of your apps, its name above it. Swipe, use the dots, or the arrow keys to move between them."),
+      welcomeText("Right-click (or long-press) an app to keep it in the dock, put it on the Desktop, or rearrange the page. Right-click an empty spot to edit the widgets above them.")] }),
   },
   {
     spot: "#dock",
-    view: () => ({ title: "The dock", body: [welcomeText("The apps you keep here (adlerOS's own too: Music, Gallery, Videos…), then All apps, always here, the App Store (start, stop, update, install, and each app's address), Settings, and Live Usage.")] }),
+    view: () => ({ title: "The dock", body: [welcomeText(`The apps you keep here, then All apps, which is always there. It starts with the App Store, Settings, Live Usage and ${computerName()} (and the Terminal, in admin mode). Right-click one to take it out, or any app to put it in.`),
+      welcomeText("The App Store is where your apps are started, stopped, updated and installed, with each one's logs and address.")] }),
   },
   {
     spot: "#search-open",
-    view: () => ({ title: "Search", body: [welcomeText("Alt+Space or / finds apps, settings, adlerOS's windows and your files.")] }),
+    view: () => ({ title: "Search", body: [welcomeText("Alt+Space or / finds apps, settings, adlerOS's windows and your files. For anything else, it searches the web.")] }),
   },
   {
     spot: "#bell",
-    view: () => ({ title: "Notifications", body: [welcomeText("When an app goes offline (or comes back), an install or update finishes, or the disk fills up.")] }),
+    view: () => ({ title: "Notifications", body: [welcomeText("The bell tells you when an app goes offline or comes back, when an install, an update, a backup or a maintenance task finishes or fails, when the disk fills up or the machine runs hot, and when your apps have newer versions.")] }),
   },
   {
     view: () => ({
-      title: "Four ways to use it",
-      body: [welcomeText("Each device picks its mode (right-click the desktop, or Settings → Mode): the Home screen, as here; Desktop, for a computer, with windows side by side that you drag and snap; TV, big and made for a remote or arrow keys; and Car, for a phone on the dashboard, with music and the road."),
-        welcomeText(`${computerName()}, Notepad, Luna, Music, Videos, Books, Podcasts, Gallery, Documents, Calendar, Tasks and Contacts are in All apps. Press ? for every key; it all works without a mouse.`),
+      title: "Five ways to use it",
+      body: [welcomeText("Each device picks its own mode. Right-click an empty spot, or go to Settings → Mode."),
+        el("ul", { class: "welcome-modes" },
+          el("li", {}, el("strong", {}, "Home screen"), " is this one."),
+          el("li", {}, el("strong", {}, "Desktop"), " is for a computer, with a menu bar and windows you drag, snap and tile, across workspaces and screens."),
+          el("li", {}, el("strong", {}, "TV"), " is big, and made for a remote or the arrow keys."),
+          el("li", {}, el("strong", {}, "Car"), " is for a phone on the dashboard, with music and the road."),
+          el("li", {}, el("strong", {}, "StandBy"), " turns a screen on its side into a bedside clock, a photo frame and a glance at your day.")),
+        welcomeText("Press ? for every key. It all works without a mouse."),
         welcomeText("This tour is in Settings, if you want it again.")],
     }),
   },
