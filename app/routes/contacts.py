@@ -88,8 +88,8 @@ def card_photo(req):
     data = base64.b64decode(re.sub(r"\s", "", value), validate=False)
     if not data[:4] in (b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"\xff\xd8\xff\xdb", b"\xff\xd8\xff\xee") and not data.startswith((b"\x89PNG", b"GIF8", b"\xff\xd8")):
         return req.send(404, b"not a picture")
-    return req.send(200, data, [("Content-Type", "image/png" if data.startswith(b"\x89PNG") else "image/gif" if data.startswith(b"GIF8") else "image/jpeg"),
-                                ("Cache-Control", "private, max-age=300")])
+    ctype = "image/png" if data.startswith(b"\x89PNG") else "image/gif" if data.startswith(b"GIF8") else "image/jpeg"
+    return req.send(200, data, ctype, [("Cache-Control", "private, max-age=300")])
 
 
 @get("/api/contacts/list")
