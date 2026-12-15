@@ -102,9 +102,13 @@ function mdOpensAtEnd(tab) {
 
 // Live: the note as it reads, written in line by line (flow.js). It opens
 // with the caret in its name, so no line of it shows its marks; ↓ or Enter
-// there goes to the first line.
+// there goes to the first line, and ↑ there comes back.
 function mdLiveNote(tab, title, head, read) {
   const scroll = el("div", { class: "md-scroll" }, el("div", { class: "md-page" }, title, el("div", { class: "md-note-body mode-live" }, read)));
+  const toTitle = () => {
+    title.focus({ preventScroll: true });
+    title.setSelectionRange(title.value.length, title.value.length);
+  };
   const live = mdFlow(read, {
     text: () => tab.text,
     set: (text) => { tab.text = text; mdDirty(tab); },
@@ -112,6 +116,12 @@ function mdLiveNote(tab, title, head, read) {
     writable: () => tab.writable,
     wire: (area) => mdWireEditor(area, tab),
     left: () => mdSave(tab),
+    above: () => {
+      if (adler.complete) return false; // ↑ is the [[ list's
+      toTitle();
+      title.scrollIntoView({ block: "nearest" });
+      return true;
+    },
   });
   title.addEventListener("keydown", (e) => {
     if (e.isComposing || (e.key !== "ArrowDown" && e.key !== "Enter") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -133,8 +143,7 @@ function mdLiveNote(tab, title, head, read) {
     else {
       if (tab.writable && !mdFrontmatter(tab.text).body.trim()) live.atEnd({ focus: false }); // where Insert puts things
       if (document.activeElement === document.body || live.root.contains(document.activeElement)) {
-        title.focus({ preventScroll: true }); // Luna's keys (Ctrl+E) reach it there too
-        title.setSelectionRange(title.value.length, title.value.length);
+        toTitle(); // Luna's keys (Ctrl+E) reach it there too
       }
     }
     tab.toText = false;

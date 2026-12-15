@@ -496,18 +496,21 @@ function mdFlowMake(box, opts) {
     if (e.target === root && !["Control", "Shift", "Alt", "Meta"].includes(e.key)) wake();
     if (mod && !e.altKey && e.key.toLowerCase() === "z") { e.preventDefault(); return back(e.shiftKey ? 1 : -1); }
     if (mod && !e.altKey && e.key.toLowerCase() === "y") { e.preventDefault(); return back(1); }
-    // Up and down into a block drawn as one (its lines out of sight): its first or last line.
+    // Up and down into a block drawn as one (its lines out of sight): its
+    // first or last line. Up from the first line: what's above, if anything (opts.above).
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey && !mod) {
       const s = selection();
       if (!s) return;
       const i = s.focus.i;
       const next = i + (e.key === "ArrowDown" ? 1 : -1);
       const there = lineEl(next);
-      if (!there || !there.classList.contains("mf-raw") || there.classList.contains("mf-open")) return;
+      const out = next < 0 && s.start === s.end && !e.altKey && f.opts.above;
+      if (!out && (!there || !there.classList.contains("mf-raw") || there.classList.contains("mf-open"))) return;
       // Only from this line's last (or first) row on screen.
       const caret = getSelection().getRangeAt(0).getBoundingClientRect();
       const box = lineEl(i)?.getBoundingClientRect();
       if (box && caret.height && (e.key === "ArrowDown" ? box.bottom - caret.bottom > caret.height * 0.6 : caret.top - box.top > caret.height * 0.6)) return;
+      if (out) { if (out()) e.preventDefault(); return; }
       e.preventDefault();
       const col = Math.min(s.focus.col, lines()[next].length);
       setCaret(absOf(next, col));
