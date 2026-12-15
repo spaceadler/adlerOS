@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `0afb340` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `88a4370` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,10 +15,10 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
-    n_app_static_terminal_js["app/static/terminal.js · 62"]
+    n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_static_desk_js["app/static/desk.js · 55"]
     n_app_static_tasks_js["app/static/tasks.js · 52"]
@@ -37,7 +37,7 @@ flowchart LR
     n_app_web_handler_py["app/web/handler.py · 29"]
 ```
 
-(115 smaller files not drawn.)
+(116 smaller files not drawn.)
 
 ## Hubs
 
@@ -644,6 +644,11 @@ flowchart LR
 - `.updates()` L133 → `image_updates()`, `notify()`
 - `.run()` L145
 
+### `app/features/pasted.py`
+
+- `picture_type()` L16
+- `keep_picture()` L27 → `place_host()`
+
 ### `app/features/podcasts_local.py`
 
 - `pods_status()` L22 → `abs_conn()`, `pods_roots()`, `abs_json()`
@@ -1142,10 +1147,11 @@ flowchart LR
 
 ### `app/routes/terminal.py`
 
-- `terminal()` L18 → `terminal_enabled()`, `terminal_sessions()`
-- `open_terminal()` L23 → `terminal_enabled()`, `locate()`, `place_host()`, `write_private()`
-- `connect()` L55 → `terminal_folder()`, `TerminalRelay`
-- `close()` L75 → `terminal_folder()`, `terminal_append()`
+- `terminal()` L19 → `terminal_enabled()`, `terminal_sessions()`
+- `open_terminal()` L24 → `terminal_enabled()`, `locate()`, `place_host()`, `write_private()`
+- `connect()` L56 → `terminal_folder()`, `TerminalRelay`
+- `paste_picture()` L76 → `terminal_enabled()`, `terminal_folder()`, `place_host()`, `picture_type()`, `keep_picture()`
+- `close()` L101 → `terminal_folder()`, `terminal_append()`
 
 ### `app/routes/videos.py`
 
@@ -2801,7 +2807,6 @@ flowchart LR
 - `newTerminalWindow()` L618 → `openTerminal()`, `terminalReady()`, `makeTerm()`, `closeTerminal()`, `hideTerminal()`, `newTerminal()`
 - `termFont()` L644
 - `terminalReady()` L653 → `termFont()`, `terminalOffDialog()`
-- `terminalOffDialog()` L663
 - `newTerminal()` L675 → `showTerminalWindow()`, `termFont()`, `measureTerminal()`, `startTerminal()`
 - `measureTerminal()` L694
 - `showTerminalWindow()` L710
@@ -2816,13 +2821,14 @@ flowchart LR
 - `termKeysBar()` L863 → `termModsShow()`, `sendTerminal()`, `termKeyWithMods()`, `termModsUsed()`
 - `termModsShow()` L904
 - `termKeyWithMods()` L913 → `keySequence()`
-- `termModsDown()` L917
 - `termModsUsed()` L918 → `termModsShow()`
 - `termCell()` L925
 - `termMouseReport()` L930
 - `termMouse()` L935 → `termCell()`, `sendTerminal()`, `termMouseReport()`
-- `wireTerminal()` L957 → `termMouse()`, `termCell()`, `termMouseReport()`, `resizeTerminal()`, `termKeysBar()`, `closeTerminal()`, `termModsDown()`, `keySequence()`, `sendTerminal()`, `termModsUsed()`
-- … and 2 less-connected functions
+- `termPaste()` L957 → `sendTerminal()`
+- `termPastePictures()` L961 → `sendTerminal()`, `termPaste()`
+- `wireTerminal()` L971 → `keySequence()`, `termModsUsed()`, `termPastePictures()`, `termPaste()`, `termMouse()`, `termCell()`, `termMouseReport()`, `resizeTerminal()`, `termKeysBar()`, `closeTerminal()`, +2
+- … and 4 less-connected functions
 
 ### `app/static/tiling.js`
 
