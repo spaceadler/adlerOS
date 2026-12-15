@@ -390,7 +390,8 @@ function renderFiles(f) {
       // One of several picked: the menu's for all of them; else just this one, picked.
       if (!row.classList.contains("selected")) pickRow(row, f, {});
       const many = pickedPaths(f);
-      openMenu(e.clientX, e.clientY, many.length > 1 ? manyMenu(many, f) : entryMenu(entry, path, f));
+      const dirs = (p) => ({ dir: Boolean(f.part("list").querySelector(`.file-row[data-file="${CSS.escape(p)}"][data-dir]`)) });
+      openMenu(e.clientX, e.clientY, many.length > 1 ? manyMenu(many, many.map(dirs), f.writable) : entryMenu(entry, path, f));
     });
     row.addEventListener("keydown", (e) => entryKeys(e, entry, path, row, f));
     return row;
@@ -503,16 +504,16 @@ function pickRow(row, f, e) {
   f.anchor = path;
 }
 
-// Several picked: copy, cut or delete all of them.
-function manyMenu(paths, f) {
+// Several picked: copy, cut or delete all of them. entries: whether each
+// is a folder. The desktop's menu is this one too (writable, always).
+function manyMenu(paths, entries, writable = true) {
   const n = `${paths.length} items`;
-  const entries = paths.map((p) => ({ dir: Boolean(f.part("list").querySelector(`.file-row[data-file="${CSS.escape(p)}"][data-dir]`)) }));
   return [
     ...downloadManyItem(paths, entries),
     ...(tsSendable(entries) ? tsSendItem(paths) : []),
     { label: `Copy ${n}`, run: () => clipPaths(paths, true) },
     ...(docSendable(paths) ? [{ label: `Upload ${n} to Documents`, run: () => docUploadPaths(paths) }] : []),
-    ...(f.writable ? [{ label: `Cut ${n}`, run: () => clipPaths(paths, false) },
+    ...(writable ? [{ label: `Cut ${n}`, run: () => clipPaths(paths, false) },
       { label: `Delete ${n}`, run: () => deletePaths(paths), destructive: true }] : []),
   ];
 }
@@ -576,7 +577,9 @@ function dragBox(e, area, items, set, picked, { under = false } = {}) {
   addEventListener("pointercancel", up);
 }
 
-function entryMenu(entry, path, f) {
+// One file or folder. With no window (f), it's one on the desktop, which
+// you can always change.
+function entryMenu(entry, path, f = null) {
   if (entry.outside) return [{ label: "Can't open: it leads outside this place", run: () => {} }];
   const items = [{ label: "Open", run: () => openEntry(entry, path, f) }];
   if (entry.dir && desktopMode()) items.push({ label: "Open in a new window", run: () => newFilesWindow(path) });
@@ -591,7 +594,7 @@ function entryMenu(entry, path, f) {
   if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
   if (tsSendable([entry])) items.push(...tsSendItem([path]));
   items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path));
-  if (f.writable) {
+  if (f ? f.writable : true) {
     items.push({ label: "Cut", run: () => clip(entry, path, false) });
     items.push({ label: "Rename…", run: () => renamePath(entry, path) });
     items.push({ label: "Delete", run: () => deletePaths([path]), destructive: true });
@@ -1047,6 +1050,17 @@ async function fileUp(e) {
   refreshFiles();
 }
 
+// The empty part of a folder: what can go in it (and Tailscale's files).
+// With no window (f), it's the desktop's, which you can always change and
+// whose Upload… uses the main window's picker.
+function folderMenu(path, f = null) {
+  const writable = f ? f.writable : true;
+  const items = writable ? [{ label: "New folder", run: () => newFolder(path) }, { label: "New text file", run: () => newTextFile(path) },
+    ...(files.clip ? [{ label: `Paste ${files.clip.label}`, run: () => paste(path) }] : []),
+    { label: "Upload…", run: () => uploadFrom(() => { files.uploadTo = path; (f || mainFiles()).part("picker").click(); }, (paths) => (f ? copyInto(paths, path, f) : copyInto(paths, path))) }] : [];
+  return [...items, ...tsItem(path, writable)];
+}
+
 // ---------------------------------------------------------------- wiring
 
 // A window's own buttons, list and drops.
@@ -1058,14 +1072,11 @@ function wireFiles(f) {
   f.part("sort").addEventListener("change", () => setFilesSort({ by: f.part("sort").value }));
   f.part("order").addEventListener("click", () => setFilesSort({ desc: !filesSort().desc }));
   f.part("list").addEventListener("pointerdown", fileDown);
-  // The empty part of a folder: what can go in it (and Tailscale's files).
+  // A right click on its empty part opens folderMenu.
   f.part("list").addEventListener("contextmenu", (e) => {
     if (e.target.closest(".file-row, input") || f.view !== "folder" || f.path === "/") return;
     e.preventDefault();
-    const items = f.writable ? [{ label: "New folder", run: () => newFolder(f.path) }, { label: "New text file", run: () => newTextFile(f.path) },
-      ...(files.clip ? [{ label: `Paste ${files.clip.label}`, run: () => paste(f.path) }] : []),
-      { label: "Upload…", run: () => uploadFrom(() => { files.uploadTo = f.path; f.part("picker").click(); }, (paths) => copyInto(paths, f.path, f)) }] : [];
-    items.push(...tsItem(f.path, f.writable));
+    const items = folderMenu(f.path, f);
     if (items.length) openMenu(e.clientX, e.clientY, items);
   });
   f.part("list").addEventListener("pointerdown", (e) => {

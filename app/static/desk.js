@@ -8,9 +8,9 @@
 // A click picks an icon (Ctrl adds one, Shift those between), a box dragged
 // across it picks those it touches; then Delete, Ctrl+C, Ctrl+X and a drag
 // are for all of them.
-// Uses $, el, svg, api, toast, desktopMode, openFiles, openEntry, editFile,
-// downloadFile, shareFile, unshareFile, clip, paste, renamePath, deletePaths,
-// newFolder, newTextFile, uploadFiles, openMenu, menuFor, FILE_ICONS, files,
+// Uses $, el, svg, api, toast, desktopMode, openFiles, openEntry, clip,
+// clipPaths, paste, renamePath, deletePaths, entryMenu, manyMenu,
+// folderMenu (files.js), uploadFiles, openMenu, menuFor, FILE_ICONS, files,
 // filesPost, watchTask, refreshFiles.
 "use strict";
 
@@ -632,40 +632,18 @@ function deskMenu(target) {
   const icon = target.closest(".desk-icon");
   if (icon && !icon.classList.contains("selected")) deskSetPicked([deskKey(icon)]);
   const many = icon ? deskPickedFiles() : [];
+  // Files and folders, and the desktop itself: the same menus as in My
+  // Computer (files.js), so the two always offer the same things.
   if (icon && many.length > 1) {
     const entries = many.map((p) => desk.entries.find((x) => `/desktop/${x.name}` === p) || { dir: true });
-    return [...downloadManyItem(many, entries),
-      ...(docSendable(many) ? [{ label: `Upload ${many.length} items to Documents`, run: () => docUploadPaths(many) }] : []),
-      ...(tsSendable(entries) ? tsSendItem(many) : []),
-      { label: `Copy ${many.length} items`, run: () => clipPaths(many, true) },
-      { label: `Cut ${many.length} items`, run: () => clipPaths(many, false) },
-      { label: `Delete ${many.length} items`, run: () => deletePaths(many), destructive: true }];
+    return manyMenu(many, entries);
   }
   if (icon) {
     const entry = desk.entries.find((e) => `/desktop/${e.name}` === icon.dataset.file);
-    if (!entry) return null;
-    const path = icon.dataset.file;
-    const items = [{ label: "Open", run: () => openEntry(entry, path) }];
-    if (entry.kind === "text" || (!entry.dir && entry.size < 2 * 1024 * 1024 && entry.kind === "file")) items.push({ label: "Edit as text", run: () => editFile(path) });
-    if (!entry.dir) items.push({ label: "Download", run: () => downloadFile(path) });
-    if (!entry.dir) items.push({ label: "Copy share link…", run: () => shareFile(entry, path) });
-    if (entry.shared) items.push({ label: "Stop sharing", run: () => unshareFile(entry, path) });
-    if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
-    if (tsSendable([entry])) items.push(...tsSendItem([path]));
-    items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path),
-      { label: "Cut", run: () => clip(entry, path, false) },
-      { label: "Rename…", run: () => renamePath(entry, path) },
-      { label: "Delete", run: () => deletePaths([path]), destructive: true });
-    return items;
+    return entry ? entryMenu(entry, icon.dataset.file) : null;
   }
   const items = [];
-  if (desk.on) {
-    items.push({ label: "New folder", run: () => newFolder("/desktop") },
-      { label: "New text file", run: () => newTextFile("/desktop") });
-    if (files.clip) items.push({ label: `Paste ${files.clip.label}`, run: () => paste("/desktop") });
-    items.push({ label: "Upload…", run: () => uploadFrom(() => { files.uploadTo = "/desktop"; mainFiles().part("picker").click(); }, (paths) => copyInto(paths, "/desktop")) },
-      ...tsItem("/desktop", true), { label: `Open in ${computerName()}`, run: () => openFiles("/desktop") });
-  }
+  if (desk.on) items.push(...folderMenu("/desktop"), { label: `Open in ${computerName()}`, run: () => openFiles("/desktop") });
   const cell = desk.menuAt && deskCellAt(desk.menuAt[0], desk.menuAt[1]);
   items.push({ label: "Add widget…", run: () => deskWidgetPicker(cell) },
     { label: "Change wallpaper", run: () => openSettings("wallpaper") },
