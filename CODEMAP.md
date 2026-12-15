@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `dc5d95e` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `33f50f6` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,8 +15,8 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 61"]
     n_app_static_settings_js["app/static/settings.js · 55"]
@@ -1999,32 +1999,35 @@ flowchart LR
 
 ### `app/static/luna/flow.js`
 
-- `mdLiveCRLF()` L21
-- `mdFlow()` L24 → `mdFlowMake()`
-- `mdFlowStop()` L32
-- `mdFlowOf()` L39
-- `mfParts()` L50
-- `mfLineKind()` L94
-- `mfMk()` L108
-- `mfTxt()` L109
-- `mfTok()` L110
-- `mfInline()` L118 → `mfTxt()`, `mfMk()`, `mfTok()`
-- `mfLine()` L159 → `mfLineKind()`, `mfMk()`, `mfInline()`
-- `mdFlowMake()` L182
-- `plan()` L206 → `mfParts()`, `mfLine()`, `widget()`
-- `widget()` L220
-- `draw()` L231 → `plan()`
-- `posOf()` L261
-- `selection()` L280 → `posOf()`
-- `domPoint()` L291
-- `setCaret()` L308 → `activate()`, `domPoint()`
-- `activate()` L319
-- `follow()` L339 → `activate()`, `selection()`
-- `setText()` L348 → `selection()`, `draw()`, `setCaret()`
-- `change()` L365 → `setText()`
-- `back()` L370 → `selection()`, `setText()`
-- `.load()` L566 → `mdLiveCRLF()`
-- `.stop()` L575
+- `mdLiveCRLF()` L23
+- `mdFlow()` L26 → `mdFlowMake()`
+- `mdFlowStop()` L34
+- `mdFlowOf()` L41
+- `mfParts()` L52
+- `mfLineKind()` L96
+- `mfMk()` L110
+- `mfTxt()` L111
+- `mfTok()` L112
+- `mfInline()` L120 → `mfTxt()`, `mfMk()`, `mfTok()`
+- `mfLine()` L161 → `mfLineKind()`, `mfMk()`, `mfInline()`
+- `mdFlowMake()` L184
+- `plan()` L209 → `mfParts()`, `mfLine()`, `widget()`
+- `widget()` L223
+- `draw()` L234 → `plan()`
+- `posOf()` L264
+- `selection()` L283 → `posOf()`
+- `domPoint()` L294
+- `setCaret()` L311 → `activate()`, `domPoint()`
+- `activate()` L322
+- `follow()` L346 → `activate()`, `selection()`
+- `rest()` L356 → `selection()`, `activate()`
+- `wake()` L367 → `setCaret()`
+- `mouseAt()` L378
+- `setText()` L401 → `selection()`, `draw()`, `setCaret()`
+- `change()` L418 → `setText()`
+- `back()` L423 → `selection()`, `setText()`
+- `.load()` L631 → `mdLiveCRLF()`
+- `.stop()` L640
 
 ### `app/static/luna/folders.js`
 
@@ -2072,26 +2075,26 @@ flowchart LR
 
 - `mdRenderMain()` L7 → `mdNoteView()`
 - `mdNoteView()` L27 → `mdSetMode()`, `mdNoteMenu()`, `mdLiveNote()`, `mdCtx()`, `mdWireEditor()`, `mdOpensAtEnd()`, `mdCaretToLine()`, `mdFit()`, `mdNoteDrops()`
-- `mdOpensAtEnd()` L93
-- `mdLiveNote()` L102 → `mdCtx()`, `mdWireEditor()`, `mdOpensAtEnd()`, `mdNoteDrops()`
-- `mdWireEditor()` L132
-- `mdNoteDrops()` L152
-- `mdFit()` L167
-- `mdCaretToLine()` L172
-- `mdSetMode()` L181 → `mdRenderMain()`
-- `mdFocus()` L193
-- `mdNoteMenu()` L206 → `mdFocus()`
-- `mdCtx()` L222 → `mdFollow()`, `mdVaultEmbed()`
-- `mdFollow()` L247 → `mdScrollToHeading()`
-- `mdEmbedTools()` L269 → `mdUnembed()`
-- `mdEmbedBlock()` L297
-- `mdUnembed()` L307 → `mdEmbedBlock()`, `mdRenderMain()`
-- `mdPdfJs()` L344
-- `mdPdfDrawn()` L351
-- `mdPdfPages()` L354 → `mdPdfJs()`
-- `mdScrollToHeading()` L448
-- `mdVaultEmbed()` L458 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
-- `mdText()` L509
+- `mdOpensAtEnd()` L95
+- `mdLiveNote()` L106 → `mdCtx()`, `mdWireEditor()`, `mdOpensAtEnd()`, `mdNoteDrops()`
+- `mdWireEditor()` L150
+- `mdNoteDrops()` L170
+- `mdFit()` L185
+- `mdCaretToLine()` L190
+- `mdSetMode()` L199 → `mdRenderMain()`
+- `mdFocus()` L211
+- `mdNoteMenu()` L224 → `mdFocus()`
+- `mdCtx()` L240 → `mdFollow()`, `mdVaultEmbed()`
+- `mdFollow()` L265 → `mdScrollToHeading()`
+- `mdEmbedTools()` L287 → `mdUnembed()`
+- `mdEmbedBlock()` L315
+- `mdUnembed()` L325 → `mdEmbedBlock()`, `mdRenderMain()`
+- `mdPdfJs()` L362
+- `mdPdfDrawn()` L369
+- `mdPdfPages()` L372 → `mdPdfJs()`
+- `mdScrollToHeading()` L466
+- `mdVaultEmbed()` L476 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
+- `mdText()` L527
 
 ### `app/static/luna/panels.js`
 
