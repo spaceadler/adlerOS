@@ -1,4 +1,4 @@
-/* Markdown (markdown.js, mdflow.js) and Luna (luna/). */
+/* Markdown (markdown.js, luna/flow.js) and Luna (luna/). */
 
 /* ============================================================== Markdown
    markdown.js's elements: Notepad's preview, Luna's reading view. */
@@ -148,7 +148,7 @@ button.md-crumb:hover, button.md-crumb:focus-visible { background: rgb(255 255 2
 .md-title { width: 100%; margin: 6px 0 14px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 2em; font-weight: 700; letter-spacing: -0.02em; outline: none; }
 .md-sheet .md-source { display: block; width: 100%; min-height: 60vh; padding: 0; overflow: hidden; background: none; font: var(--md-font-size)/1.7 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
 .md-sheet .md-read { font-size: var(--md-font-size); outline: none; }
-/* Live (mdflow.js): the note written in as it reads, line by line. A
+/* Live (luna/flow.js): the note written in as it reads, line by line. A
    line's marks (# - > **…) out of sight but on the caret's line, and in
    the span it's in; a block drawn as one until the caret's in it. */
 .md-flow { min-height: 50vh; outline: none; cursor: text; caret-color: var(--md-accent, #8b7cf6); white-space: pre-wrap; tab-size: 4; }

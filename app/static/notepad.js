@@ -182,7 +182,7 @@ function setPadMode(pad, mode, keep = true) {
 function renderPadPreview(pad) {
   clearTimeout(pad.renderTimer);
   if (pad.mode === "live") {
-    // Written in line by line (mdflow.js); the text area behind it holds the file.
+    // Written in line by line (luna/flow.js); the text area behind it holds the file.
     const live = mdFlow(pad.preview, {
       text: () => pad.area.value,
       set: (text) => { pad.area.value = text; setPadDirty(pad, true); },

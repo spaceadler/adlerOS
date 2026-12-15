@@ -98,7 +98,7 @@ function mdOpensAtEnd(tab) {
     && !!folder && mdFolderNote(folder) === tab.path;
 }
 
-// Live: the note as it reads, written in line by line (mdflow.js).
+// Live: the note as it reads, written in line by line (flow.js).
 function mdLiveNote(tab, title, head, read) {
   const scroll = el("div", { class: "md-scroll" }, el("div", { class: "md-page" }, title, el("div", { class: "md-note-body mode-live" }, read)));
   const live = mdFlow(read, {

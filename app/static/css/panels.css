@@ -1,6 +1,6 @@
 /* Luna's Insert, a sidebar put away, and the workspaces' map. */
 
-/* Luna's Insert (mdinsert.js): everything Markdown does, searched. */
+/* Luna's Insert (luna/insert.js): everything Markdown does, searched. */
 .md-ins { width: min(520px, calc(100vw - 24px)); max-height: min(620px, calc(100dvh - 40px)); display: flex; flex-direction: column; gap: 8px; padding: 14px; text-align: left; }
 .md-ins-search { width: 100%; }
 .md-ins-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }

@@ -5,7 +5,7 @@
 // daily notes, templates, the graph's) and never writes. Files down the
 // side, with search and tags; notes in tabs, to edit, read, or both side by
 // side, saved as you go; backlinks, outgoing links and the outline; the
-// graph (mdgraph.js); Bases (mdbases.js).
+// graph (graph.js); Bases (bases.js).
 // Opening Luna (All apps, the dock, the desktop) opens your vault. A
 // Markdown file opened from My Computer is Notepad's quick look instead,
 // and its File → Load vault comes here (notepad.js).

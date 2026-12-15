@@ -11,7 +11,7 @@
 // $, toast, openMenu, openModal, closeModal, nameDialog, filesPost, and
 // Luna's mdTab, mdSetMode, mdLinkTo, mdPasteFiles, mdCreate, mdOpen,
 // mdFileName, mdLineEnd, mdFolderOf, mdFolderNote, mdFull, mdRefreshIndex,
-// mdFlowOf (mdflow.js).
+// mdFlowOf (flow.js).
 "use strict";
 
 // ------------------------------------------------- where it goes, how
