@@ -637,8 +637,21 @@ async function newTerminalWindow(path = null) {
   newTerminal(t, path);
 }
 
+// The terminal's font (css/terminal.css), fetched the first time one opens.
+// The rows and columns are counted from its size, so a new shell waits for
+// it, a second at most; if it comes later, they're counted again.
+let termFontWait = null;
+function termFont() {
+  termFontWait ??= Promise.race([
+    document.fonts.load('13px "JetBrainsMono Nerd Font"').then(() => terms.forEach(resizeTerminal)).catch(() => {}),
+    new Promise((r) => setTimeout(r, 1000)),
+  ]);
+  return termFontWait;
+}
+
 // Whether a terminal may open: switched on, admin mode. The body, or null.
 async function terminalReady() {
+  termFont();
   const { status, body } = await api("/api/terminal").catch(() => ({ status: 0 }));
   if (status === 401) return showLock();
   if (status !== 200) return toast("Can't reach adlerOS right now.");
@@ -663,6 +676,7 @@ async function newTerminal(t, path = null) {
   showTerminalWindow(t);
   // Its size once it's laid out where it opens (a frame or two), so the
   // shell starts as big as the window is.
+  await termFont();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const size = measureTerminal(t);
   const { status, body } = await api("/api/terminal", {

@@ -121,6 +121,7 @@ Made by `install.sh` and never committed: `.env`, `data/`, `registry/`, `apps/`,
 - **Design:** modelled on the umbrelOS desktop by [Umbrel](https://umbrel.com). Its layout, sizes and behaviour were studied from umbrelOS's public source and reimplemented here in plain HTML, CSS and JS. No umbrelOS code or artwork is included.
 - **Dock icons:** drawn for adlerOS (`app/static/dock/`). The App Store icon is its own design, not Apple's.
 - **Font:** [Inter](https://rsms.me/inter/) by Rasmus Andersson, under the SIL Open Font License (`app/static/fonts/OFL.txt`).
+- **Terminal font:** [JetBrains Mono](https://www.jetbrains.com/lp/mono/) patched with icons by [Nerd Fonts](https://www.nerdfonts.com), under the SIL Open Font License (`app/static/fonts/OFL-JetBrainsMono.txt`).
 - **Wallpapers:** NASA photographs from the ISS and the Space Shuttle, in the public domain: the aurora (`iss072e159172`) and a sunrise over Earth's limb (`STS052-23-022`), from [images.nasa.gov](https://images.nasa.gov).
 - **App icons:** fetched at runtime from [dashboard-icons](https://github.com/homarr-labs/dashboard-icons), or else from the app's own page (its apple-touch-icon or favicon). Each icon belongs to its app's project.
 

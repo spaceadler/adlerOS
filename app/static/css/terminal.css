@@ -1,5 +1,18 @@
 /* ============================================================= terminal */
 
+/* JetBrains Mono with Nerd Fonts' icons (fonts/README.txt), so a prompt's,
+   exa's and nvim's icons show on any device. The icons are files of their
+   own, fetched only once one is on the screen, and a family of their own:
+   the same drawing for bold and italic text. */
+@font-face { font-family: "JetBrainsMono Nerd Font"; src: url("/static/fonts/jetbrains-mono-nerd-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrainsMono Nerd Font"; src: url("/static/fonts/jetbrains-mono-nerd-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrainsMono Nerd Font"; src: url("/static/fonts/jetbrains-mono-nerd-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrainsMono Nerd Font"; src: url("/static/fonts/jetbrains-mono-nerd-bold-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Nerd Font Icons"; src: url("/static/fonts/jetbrains-mono-nerd-icons.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; unicode-range: U+E000-F8FF; }
+@font-face { font-family: "Nerd Font Icons"; src: url("/static/fonts/jetbrains-mono-nerd-icons.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: block; unicode-range: U+E000-F8FF; }
+@font-face { font-family: "Nerd Font Icons"; src: url("/static/fonts/jetbrains-mono-nerd-icons-md.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; unicode-range: U+F0000-F1FFF; }
+@font-face { font-family: "Nerd Font Icons"; src: url("/static/fonts/jetbrains-mono-nerd-icons-md.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: block; unicode-range: U+F0000-F1FFF; }
+
 /* Glass like the other windows, a little darker for the text; --term-bg
    stays solid for what's drawn in it (inverse text, the cursor). */
 .term-sheet { --term-bg: #0d0f12; --term-fg: #d7dae0; display: flex; flex-direction: column; }
@@ -28,18 +41,19 @@
   overflow-y: auto;
   background: transparent;
   color: var(--term-fg);
-  font: 13px/1.35 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  /* 1.32 is the font's own line: boxes and a prompt's arrows meet from row to row. */
+  font: 13px/1.32 "JetBrainsMono Nerd Font", "Nerd Font Icons", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   white-space: pre;
   cursor: text;
 }
 .term.alt .term-back { display: none; }
-.term-row { height: 1.35em; overflow: hidden; }
+.term-row { height: 1.32em; overflow: hidden; }
 .term-row span.b { font-weight: 700; }
 .term-row span.d { opacity: 0.6; }
 .term-row span.i { font-style: italic; }
 .term-row span.u { text-decoration: underline; }
 /* A wide character (an emoji, CJK): exactly two cells, whatever the font draws. */
-.term-row span.w { display: inline-block; width: 2ch; height: 1.35em; overflow: hidden; vertical-align: top; text-align: center; }
+.term-row span.w { display: inline-block; width: 2ch; height: 1.32em; overflow: hidden; vertical-align: top; text-align: center; }
 .term-probe { position: absolute; visibility: hidden; white-space: pre; }
 /* Typed text lands here, out of sight; the screen above shows it. */
 .term-input {

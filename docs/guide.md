@@ -946,6 +946,11 @@ The shell is your account's own (fish, zsh, bash…; `chsh` changes it). It
 starts in `ADLEROS_TERMINAL_DIR` if that's set, else the homelab's folder in a
 homelab, else your home folder.
 
+Its font is JetBrains Mono with [Nerd Fonts](https://www.nerdfonts.com)'
+icons, served by adlerOS itself: the icons of a prompt (starship), of
+`exa --icons` or of nvim's plugins show on every device, with nothing to
+install on it.
+
 It's a real terminal: colours, emoji and other wide characters, `htop`,
 `nano`, `vim`, Tab completion, scrollback (scroll up), copy (select it;
 **Ctrl+Shift+C**, as Ctrl+C is the shell's) and paste. A program that takes

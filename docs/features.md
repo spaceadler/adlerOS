@@ -130,7 +130,7 @@ one, each still shows the files themselves. More in
   browser. With My Computer and the terminal, an old laptop is enough to work on
   your homelab.
 - **A terminal**, if you want one: a real shell in a window (colours, emoji,
-  `htop`, `vim`, the mouse), on one connection that picks up where it was
+  Nerd Font icons, `htop`, `vim`, the mouse), on one connection that picks up where it was
   after a reload or on another device; off unless you switch it on on the
   machine, and only there in admin mode. On a touch screen, a bar of the keys
   a phone hasn't (Esc, Tab, Ctrl, Alt, Shift, the arrows, Home, End, PgUp,
