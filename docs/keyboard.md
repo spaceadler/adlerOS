@@ -118,6 +118,7 @@ wallpaper is Alt+Shift+P.
 | ↑, ↓ (Live) | Into a table, a code block, a callout above or below: its lines |
 | Ctrl+click (Live) | Follow a link (a click puts the caret in it) |
 | Ctrl+Z, Ctrl+Shift+Z (Live) | Undo, redo |
+| Enter, Tab, Escape (a Base's table) | Write in the cell and keep it; keep it and on to the next (Shift: back); leave it as it was |
 | Ctrl+/ | Insert…: everything Markdown does (headings, tables, callouts…), searched |
 | Alt+↑ (a note), Backspace (a folder) | Up: the folder note above (Academics/academics.md from Uni/uni.md), else the folder |
 

@@ -668,6 +668,14 @@ vault**.
 - **The graph** (Ctrl+G, or a note's menu for just its part of it), laid
   out as `graph.json` says, with its colour groups. **Bases** (`.base`
   files, or a `base` code block) show their table and card views.
+- **Writing in a Base's table**: click a cell (or Enter on it) and type; a
+  date has its picker, a box ticks, a list is its items with commas between.
+  Enter or a click elsewhere keeps it, Tab keeps it and goes on to the next
+  cell, Escape leaves it as it was. It goes into that note's own properties
+  (Bases keep nothing themselves), and the rest of the note stays as it is.
+  A row that no longer fits the view's filters leaves it. The note's name,
+  what's the file's (its folder, when it changed) and formulas aren't
+  written in; nor are cards.
 - **Ctrl+O** finds (or makes) a note by name; the calendar button opens
   today's **daily note** (`daily-notes.json`'s folder, format and
   template); a note's menu **inserts a template** (`templates.json`).

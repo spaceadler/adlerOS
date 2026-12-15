@@ -6,7 +6,8 @@
 // HTML: what formats a note (tags, tables, <details>, pictures, videos'
 // iframes), never what could run or reach into adlerOS (mdHtml). ctx says
 // where a link goes and what an embed shows (luna/).
-// Also a small YAML reader, for frontmatter and Bases files.
+// Also a small YAML reader, for frontmatter and Bases files, and a writer
+// for one property of a note's frontmatter.
 // Uses el, svg.
 "use strict";
 
@@ -15,9 +16,15 @@
 // The YAML notes use: maps, lists, nested by indentation; strings (quoted
 // or not), numbers, booleans, null; [inline, lists] and {inline: maps};
 // | and > blocks. Not anchors, tags or documents.
+// A line without its comment (a # in a quoted value isn't one).
+function yamlBare(t) {
+  const quoted = t.match(/^(\s*(?:- +)*(?:[^\s"'][^:]*:\s+)?(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'))\s*(?:#.*)?$/);
+  return (quoted ? quoted[1] : t.replace(/\s+#(?=\s).*$|^\s*#.*$/, "")).replace(/\s+$/, "");
+}
+
 function yamlParse(text) {
   const lines = String(text).replace(/\t/g, "  ").split("\n")
-    .map((t, n) => ({ t: t.replace(/\s+#(?=\s).*$|^\s*#.*$/, "").replace(/\s+$/, ""), raw: t, n }))
+    .map((t, n) => ({ t: yamlBare(t), raw: t, n }))
     .filter((l) => l.t.trim() !== "" || false);
   let i = 0;
   const indent = (l) => l.t.length - l.t.trimStart().length;
@@ -115,6 +122,61 @@ function mdFrontmatter(text) {
   const data = yamlParse(m[1]);
   return { data: data && typeof data === "object" && !Array.isArray(data) ? data : {}, raw: m[1], body: text.slice(m[0].length),
     lines: m[0].split("\n").length - 1 };
+}
+
+// A value as YAML writes it: text in quotes only where it'd read as
+// something else without them (or `quote`: it had them before).
+function yamlScalar(v, { quote = false, flow = false } = {}) {
+  if (v === null || v === undefined || v === "") return "";
+  if (typeof v !== "string") return String(v);
+  const odd = /^[\s\-?:,[\]{}#&*!|>'"%@`]|:(\s|$)|\s#|\s$|\t/.test(v) || (flow && /[,[\]{}]/.test(v))
+    || /^(true|false|null|yes|no|on|off|y|n|~|=)$/i.test(v) || /^[+.]?\d[\d_,.]*(e[-+]?\d+)?$/i.test(v) || /^0[xob]/i.test(v) || /^\d+(:\d+)+$/.test(v);
+  return quote || odd ? `"${v.replace(/["\\]/g, "\\$&").replace(/\t/g, "\\t")}"` : v;
+}
+
+// A note's text with one property of its frontmatter set (null: left
+// empty), every other character as it was. A property that isn't there goes
+// last. null if the frontmatter isn't one it can write in.
+function mdSetProperty(text, key, value) {
+  const name = /^[\w$][\w$ -]*$/.test(key) ? key : yamlScalar(key, { quote: true });
+  const nl = /^[^\n]*\r\n/.test(text) ? "\r\n" : "\n";
+  const write = (old = "") => {
+    if (!Array.isArray(value)) {
+      const v = yamlScalar(value, { quote: /^["']/.test(old) });
+      return [v ? ` ${v}` : ""];
+    }
+    if (!value.length) return [""];
+    if (old.startsWith("[")) return [` [${value.map((x) => yamlScalar(x, { flow: true })).join(", ")}]`];
+    return ["", ...value.map((x) => `  - ${yamlScalar(x)}`)];
+  };
+  const open = text.match(/^---[ \t]*\r?\n/);
+  const front = open && text.slice(open[0].length).match(/^([\s\S]*?)(?:^|\n)---[ \t]*(?:\r?\n|$)/);
+  if (!front) {
+    const [first, ...more] = write();
+    return `---${nl}${[`${name}:${first}`, ...more].join(nl)}${nl}---${nl}${text}`;
+  }
+  const raw = front[1].replace(/\r$/, "");
+  const lines = raw === "" ? [] : raw.split(/\r?\n/);
+  if (/^\s*[[{]/.test(raw) || /^\s/.test(lines.find((l) => l.trim() && !l.trim().startsWith("#")) || "")) return null;
+  const keyOf = (l) => l.match(/^("[^"]*"|'[^']*'|[^\s#:-][^:]*?|-[^\s:][^:]*?)\s*:(?=\s|$)/);
+  const at = lines.findIndex((l) => { const m = keyOf(l); return m && m[1].replace(/^["']|["']$/g, "") === key; });
+  if (at < 0) {
+    const [first, ...more] = write();
+    lines.push(`${name}:${first}`, ...more);
+  } else {
+    // What's the property's: its line, and those under it (a list, a block of text).
+    let end = at + 1;
+    for (let k = end; k < lines.length; k++) {
+      if (/^\s+\S|^-(\s|$)/.test(lines[k])) end = k + 1;
+      else if (lines[k].trim()) break;
+    }
+    const head = keyOf(lines[at])[0];
+    const bare = yamlBare(lines[at]);
+    const note = lines[at].slice(bare.length);
+    const [first, ...more] = write(bare.slice(head.length).trim());
+    lines.splice(at, end - at, `${head}${first}${note.trim().startsWith("#") ? note : ""}`, ...more);
+  }
+  return `${open[0]}${lines.join(nl)}${nl}${text.slice(open[0].length + front[0].length - front[0].match(/---[ \t]*(?:\r?\n|$)$/)[0].length)}`;
 }
 
 // ----------------------------------------------------------- the blocks

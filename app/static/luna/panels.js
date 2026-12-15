@@ -218,8 +218,10 @@ function mdBaseView(tab) {
 
 function mdBaseCtx(tab) {
   return {
-    notes: [...adler.notes.values()].map((n) => ({ ...n, name: mdNoteName(n.path), folder: mdFolderOf(n.path) })),
-    files: adler.index.files,
+    // As they are now: what's written in a table shows in it at once.
+    get notes() { return [...adler.notes.values()].map((n) => ({ ...n, name: mdNoteName(n.path), folder: mdFolderOf(n.path) })); },
+    get files() { return adler.index.files; },
+    set: adler.index.writable ? mdPutProperty : null,
     thisFile: tab.path,
     open: (path, e) => mdOpen(path, { newTab: e?.ctrlKey || e?.metaKey }),
     image: (value, from) => {
@@ -227,4 +229,58 @@ function mdBaseCtx(tab) {
       return r.exists && padKind(r.path) === "image" ? fileUrl(mdFull(r.path), true) : null;
     },
   };
+}
+
+// A property written from a Base: in the index at once (so every Base has
+// it), then in the note itself, one after the other. False if it couldn't be.
+function mdPutProperty(path, key, value) {
+  const full = mdFull(path);
+  const entry = adler.index.files.find((f) => f.path === path);
+  const front = entry && mdSetProperty(`---\n${entry.front ? `${entry.front}\n` : ""}---\n`, key, value);
+  if (!front) {
+    toast(`Can't write in ${mdNoteName(path)}'s properties from here. Open the note instead.`);
+    return Promise.resolve(false);
+  }
+  entry.front = mdFrontmatter(front).raw;
+  mdIndex();
+  adler.putting = (adler.putting || Promise.resolve()).then(() => mdWriteProperty(full, path, entry, key, value)).catch(() => false)
+    .then(async (ok) => {
+      if (!ok) await mdRefreshIndex();
+      return ok;
+    });
+  return adler.putting;
+}
+
+async function mdWriteProperty(full, path, entry, key, value) {
+  const tab = adler.tabs.find((t) => t.kind === "note" && mdFull(t.path) === full && t.text !== null);
+  const show = () => { if (tab && tab === mdTab()) { tab.scroll = $("md-main").querySelector(".md-scroll")?.scrollTop || 0; mdRenderMain(); } };
+  if (tab && (tab.dirty || tab.saving)) {
+    // Being written in, in a tab: there, and saved with the rest of it.
+    const text = mdSetProperty(tab.text, key, value);
+    if (text === null) return false;
+    tab.text = text;
+    mdDirty(tab, 300);
+    show();
+    return true;
+  }
+  // Read, changed, and saved only if nobody saved it in between (else again).
+  for (let tries = 0; tries < 3; tries++) {
+    const { status, body } = await api(`/api/files/text?path=${encodeURIComponent(full)}`).catch(() => ({ status: 0 }));
+    if (status === 401) { showLock(); return false; }
+    const text = status === 200 && body.writable !== false ? mdSetProperty(body.text, key, value) : null;
+    if (text === null) { toast(body?.error || `Can't write in ${mdNoteName(path)}.`); return false; }
+    const reply = await filesPost("text", { path: full, text, mtime: body.mtime });
+    if (reply?.conflict) continue;
+    if (!reply) return false;
+    entry.mtime = reply.mtime;
+    if (tab && !tab.dirty) {
+      Object.assign(tab, { text, mtime: reply.mtime });
+      show();
+    }
+    clearTimeout(adler.reindex);
+    adler.reindex = setTimeout(mdRefreshIndex, 1500);
+    return true;
+  }
+  toast(`${mdNoteName(path)} keeps changing somewhere else. Try again in a moment.`);
+  return false;
 }

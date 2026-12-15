@@ -9,6 +9,8 @@
 // .startsWith(), .endsWith(), .lower(), .upper(), .length, .isEmpty(),
 // .join(); if(), now(), today(), date(), number(), list(); dates and
 // durations ("7d", "2 weeks") add and subtract.
+// A table's cells that are a note's own properties can be written in
+// (ctx.set puts it in the note); what's worked out, or the file's, can't.
 // Uses el, mdInline, yamlParse.
 "use strict";
 
@@ -17,8 +19,9 @@ function mdBase(yamlText, ctx) {
   try { base = yamlParse(yamlText) || {}; } catch { base = {}; }
   if (typeof base !== "object" || Array.isArray(base)) base = {};
   const views = Array.isArray(base.views) && base.views.length ? base.views : [{ type: "table", name: "Table" }];
-  const box = el("div", { class: "md-base" });
+  const box = el("div", { class: "md-base", tabindex: "-1" });
   let current = 0;
+  ctx = Object.create(ctx, { redraw: { value: () => draw() } });
   const draw = () => {
     const view = views[current] || views[0];
     const rows = baseRows(base, view, ctx);
@@ -37,10 +40,11 @@ function mdBase(yamlText, ctx) {
 // The notes (and files) the base and its view pick, sorted, as many as the
 // view's limit.
 function baseRows(base, view, ctx) {
-  const thisNote = ctx.notes.find((n) => n.path === ctx.thisFile) || null;
+  const notes = ctx.notes;
+  const thisNote = notes.find((n) => n.path === ctx.thisFile) || null;
   const rows = [];
   const seen = new Set();
-  for (const n of ctx.notes) {
+  for (const n of notes) {
     seen.add(n.path);
     rows.push(baseFile(n));
   }
@@ -317,6 +321,10 @@ function baseCell(prop, env, ctx) {
   }
   if ((prop === "file.mtime" || prop === "file.ctime") && typeof v === "number") return document.createTextNode(new Date(v).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
   if (prop === "file.size" && typeof v === "number") return document.createTextNode(bytes(v));
+  return baseShown(v);
+}
+
+function baseShown(v) {
   if (v === true || v === false) return el("input", { type: "checkbox", disabled: "", ...(v ? { checked: "" } : {}) });
   if (Array.isArray(v)) return el("span", { class: "md-prop-list" }, ...v.map((x) => el("span", { class: "md-prop-pill" }, ...mdInline(String(x ?? ""), { ctx: {} }))));
   if (v == null) return document.createTextNode("");
@@ -325,10 +333,145 @@ function baseCell(prop, env, ctx) {
 }
 
 function baseTable(base, view, rows, ctx) {
-  const cols = baseColumns(base, view, rows);
+  const cols = baseColumns(base, view, rows).map((c) => ({ c, label: baseLabel(base, c), key: ctx.set ? baseOwn(c) : null }));
+  for (const col of cols) if (col.key) col.kind = baseKind(rows.map(({ row }) => row.props[col.key]));
   return el("div", { class: "md-table-wrap" }, el("table", { class: "md-table md-base-table" },
-    el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, baseLabel(base, c))))),
-    el("tbody", {}, ...rows.map(({ env }) => el("tr", {}, ...cols.map((c) => el("td", {}, baseCell(c, env, ctx))))))));
+    el("thead", {}, el("tr", {}, ...cols.map(({ label }) => el("th", {}, label)))),
+    el("tbody", {}, ...rows.map(({ row, env }) => el("tr", {}, ...cols.map((col) => {
+      const td = el("td", {}, baseCell(col.c, env, ctx));
+      if (col.key && /\.md$/i.test(row.path)) baseWritable(td, row, col, ctx);
+      return td;
+    }))))));
+}
+
+// ---------------------------------------------------- writing in a table
+
+// The property a column is (note.due, due), if it's a note's own: not the
+// file's, not worked out.
+function baseOwn(col) {
+  const m = String(col).match(/^\s*(?:note\.)?([A-Za-z_$][\w$-]*)\s*$/);
+  return m && !["file", "this", "note", "formula", "true", "false", "null"].includes(m[1]) ? m[1] : null;
+}
+
+// What a property holds, by its value; a column's, by the most of its values.
+const BASE_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const baseKindOf = (v) => (v === null || v === undefined || v === "" ? null : Array.isArray(v) ? "list" : typeof v === "string" ? (BASE_DAY.test(v) ? "date" : "text") : typeof v);
+function baseKind(values) {
+  const n = new Map();
+  for (const k of values.map(baseKindOf)) if (k) n.set(k, (n.get(k) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
+// What's typed, as the kind of value it goes in as.
+function baseTyped(text, kind) {
+  const t = text.replace(/\s*\n\s*/g, " ").trim();
+  if (kind === "list") return t.split(",").map((x) => x.trim()).filter(Boolean);
+  if (t === "") return null;
+  return (kind === "number" || kind === null) && /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(t) ? Number(t) : t;
+}
+
+// A cell you can write in: a click (or Enter) opens it, Enter or leaving it
+// keeps what's there, Escape doesn't, Tab goes on to the next one.
+function baseWritable(td, row, { key, kind: colKind, label }, ctx) {
+  const now = () => ctx.notes.find((n) => n.path === row.path)?.props[key] ?? null;
+  const was = now();
+  const kind = baseKindOf(was) || colKind;
+  // More than a cell can show: written in the note.
+  if (kind === "object" || (typeof was === "string" && was.includes("\n"))
+    || (Array.isArray(was) && was.some((x) => (x !== null && typeof x === "object") || String(x).includes(",")))) return;
+  const box = () => td.closest(".md-base");
+  const name = `${label}, ${row.basename}`;
+  const put = (value) => ctx.set(row.path, key, value).then((ok) => { if (!ok) ctx.redraw(); });
+  td.classList.add("md-base-own");
+  td.dataset.path = row.path;
+  td.dataset.prop = key;
+  // In Live mode a click on a block opens its lines: not one in here.
+  for (const type of ["mousedown", "dblclick"]) td.addEventListener(type, (e) => { if (!e.target.closest("a")) e.stopPropagation(); });
+
+  if (kind === "boolean") {
+    const check = el("input", { type: "checkbox", "aria-label": name, ...(was === true ? { checked: "" } : {}) });
+    check.addEventListener("change", () => {
+      put(check.checked);
+      const at = box();
+      ctx.redraw();
+      baseAt(at, row.path, key)?.querySelector("input")?.focus({ preventScroll: true });
+    });
+    for (const type of ["keydown", "input"]) check.addEventListener(type, (e) => { if (type === "input" || e.key === " ") e.stopPropagation(); });
+    td.replaceChildren(check);
+    return;
+  }
+
+  td.tabIndex = 0;
+  td.title = "Click to write here";
+  const open = () => {
+    if (td.querySelector(".md-base-edit")) return;
+    const old = now();
+    const text = Array.isArray(old) ? old.join(", ") : String(old ?? "");
+    const day = kind === "date" && (text === "" || BASE_DAY.test(text));
+    const field = day ? el("input", { type: "date", class: "md-base-edit", "aria-label": name }) : el("textarea", { class: "md-base-edit", rows: "1", "aria-label": name });
+    field.value = text;
+    // Inside a note being written in (Live), which would take its keys.
+    const host = td.closest('.md-flow[contenteditable]:not([contenteditable="false"])');
+    const hosted = host?.contentEditable;
+    if (host) host.contentEditable = "false";
+    const fit = () => { if (!day) mdFit(field); };
+    let done = false;
+    const close = (keep, next) => {
+      if (done) return;
+      done = true;
+      const value = baseTyped(field.value, kind);
+      const changed = keep && !field.validity?.badInput && field.value !== text;
+      const at = box();
+      // The next cell, by name: the rows may be in another order after.
+      const all = at ? [...at.querySelectorAll("td.md-base-own[tabindex]")] : [];
+      const to = next ? all[all.indexOf(td) + next] || td : td;
+      if (host) host.contentEditable = hosted;
+      td.replaceChildren(baseShown(changed ? value : old));
+      if (changed) put(value);
+      if (next === undefined) return baseSettle(at, ctx); // left with the mouse: the rows stay put under it
+      ctx.redraw();
+      const there = baseAt(at, to.dataset.path, to.dataset.prop);
+      (there || at)?.focus({ preventScroll: true });
+      if (next && to !== td) there?.dispatchEvent(new Event("md-write"));
+    };
+    for (const type of ["beforeinput", "input", "keyup", "copy", "cut", "paste", "drop", "compositionend", "contextmenu", "mouseup"]) field.addEventListener(type, (e) => e.stopPropagation());
+    field.addEventListener("input", fit);
+    field.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      const save = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s";
+      if (e.key !== "Enter" && e.key !== "Escape" && e.key !== "Tab" && !save) return;
+      e.preventDefault();
+      close(e.key !== "Escape", e.key === "Tab" ? (e.shiftKey ? -1 : 1) : 0);
+    });
+    field.addEventListener("blur", () => close(true));
+    td.replaceChildren(field);
+    fit();
+    field.focus({ preventScroll: true });
+    if (!day) field.select();
+  };
+  td.addEventListener("md-write", open);
+  td.addEventListener("click", (e) => {
+    if (e.target.closest("a, .md-base-edit") || String(getSelection() || "").trim()) return;
+    open();
+  });
+  td.addEventListener("keydown", (e) => {
+    if (e.target !== td || e.ctrlKey || e.metaKey || e.altKey || (e.key !== "Enter" && e.key !== "F2")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open();
+  });
+}
+
+const baseAt = (box, path, prop) => [...(box?.querySelectorAll("td.md-base-own") || [])].find((x) => x.dataset.path === path && x.dataset.prop === prop) || null;
+
+// Sorted and filtered again, once nobody's writing in it or clicking on it.
+function baseSettle(box, ctx) {
+  setTimeout(() => {
+    if (!box?.isConnected || box.querySelector(".md-base-edit")) return;
+    if (box.matches(":active")) return baseSettle(box, ctx);
+    ctx.redraw();
+  }, 250);
 }
 
 function baseCards(base, view, rows, ctx) {
