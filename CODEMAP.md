@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `88a4370` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `56e8967` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -10,13 +10,13 @@ Each box is a source file and its function count; an arrow means calls into that
 
 ```mermaid
 flowchart LR
-    n_app_static_windows_js["app/static/windows.js · 98"]
+    n_app_static_windows_js["app/static/windows.js · 101"]
     n_app_static_bigui_js["app/static/bigui.js · 98"]
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_agent_apps_py["agent/apps.py · 74"]
+    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_static_settings_js["app/static/settings.js · 55"]
@@ -50,13 +50,13 @@ The most connected functions: where a change reaches furthest.
 | `calendar_write()` | `app/features/calendar.py:175` | 1 | 29 |
 | `tkShow()` | `app/static/tasks.js:190` | 18 | 7 |
 | `installed_apps()` | `app/features/apps.py:83` | 21 | 3 |
-| `calEditor()` | `app/static/calendar.js:1122` | 2 | 20 |
+| `calEditor()` | `app/static/calendar.js:1131` | 2 | 20 |
 | `install_setting()` | `app/core/settings.py:50` | 21 | 1 |
-| `calShowEvent()` | `app/static/calendar.js:692` | 4 | 17 |
-| `calTimeGrid()` | `app/static/calendar.js:556` | 1 | 20 |
+| `calShowEvent()` | `app/static/calendar.js:701` | 4 | 17 |
+| `calTimeGrid()` | `app/static/calendar.js:565` | 1 | 20 |
+| `desktopMode()` | `app/static/windows.js:24` | 21 | 0 |
 | `load_settings()` | `app/core/settings.py:18` | 21 | 0 |
 | `wireFiles()` | `app/static/files.js:1067` | 1 | 20 |
-| `desktopMode()` | `app/static/windows.js:24` | 20 | 0 |
 | `renderFiles()` | `app/static/files.js:363` | 4 | 16 |
 | `abs_json()` | `app/features/audiobookshelf.py:71` | 17 | 1 |
 | `bigListen()` | `app/static/bigui.js:369` | 9 | 9 |
@@ -72,9 +72,9 @@ flowchart LR
     n_app_core_settings_install_setting["install_setting()"]
     n_app_static_calendar_calshowevent["calShowEvent()"]
     n_app_static_calendar_caltimegrid["calTimeGrid()"]
+    n_app_static_windows_desktopmode["desktopMode()"]
     n_app_core_settings_load_settings["load_settings()"]
     n_app_static_files_wirefiles["wireFiles()"]
-    n_app_static_windows_desktopmode["desktopMode()"]
     n_app_static_files_renderfiles["renderFiles()"]
     n_app_features_audiobookshelf_abs_json["abs_json()"]
     n_app_static_bigui_biglisten["bigListen()"]
@@ -1262,42 +1262,42 @@ flowchart LR
 - `bkSetView()` L441 → `bkPosExact()`, `bkPdfText()`, `bkSavePrefs()`, `bkLayout()`, `bkSaveSoon()`
 - `bkFont()` L455 → `bkPosExact()`, `bkSavePrefs()`, `bkLayout()`
 - `bkResizeSoon()` L468 → `bkLayout()`, `bkPosExact()`
-- `bkSmallScreen()` L481
-- `bkMeasureBox()` L485 → `bkSmallScreen()`
-- `bkLayout()` L506 → `bkMeasureBox()`, `bkDirMark()`, `bkShow()`, `bkStart()`, `bkSections()`, `bkFlow()`
-- `bkStart()` L532
-- `bkSectionHtml()` L565 → `bkGet()`
-- `bkFlowEl()` L574
-- `bkPlace()` L581 → `bkFlowEl()`, `bkSectionHtml()`
-- `bkFlow()` L598 → `bkPosSection()`, `bkPlace()`, `bkColumns()`, `bkColumnOf()`, `bkRecount()`, `bkShow()`, `bkStart()`, `bkFootUpdate()`, `bkPosNow()`
-- `bkPosSection()` L647
-- `bkTextNodes()` L663
-- `bkColOfRect()` L674
-- `bkColumnOf()` L680 → `bkPlace()`, `bkColOfRect()`, `bkTextNodes()`
-- `bkOffsetOf()` L703 → `bkPlace()`, `bkTextNodes()`, `bkColOfRect()`
-- `bkWhere()` L727
-- `bkPosExact()` L734 → `bkWhere()`, `bkOffsetOf()`, `bkPosNow()`
-- `bkPosNow()` L746 → `bkWhere()`
-- `bkFace()` L763 → `bkPdfFace()`, `bkWhere()`, `bkFlowEl()`, `bkSectionHtml()`
-- `bkPdfFace()` L788 → `bkPdfDraw()`
-- `bkPdfDraw()` L801
-- `bkShow()` L835 → `bkStart()`, `bkFace()`, `bkFootUpdate()`, `bkSaveSoon()`, `bkPdfDraw()`
-- `bkCountText()` L856
-- `bkFootUpdate()` L862 → `bkCountText()`
-- `bkGo()` L874 → `bkStart()`, `bkShow()`, `bkTurn()`
-- `bkTurn()` L886 → `bkCurlAuto()`, `bkSlideAuto()`
-- `bkCurlStart()` L947 → `bkFace()`
-- `bkCurlDraw()` L986 → `bkShade()`, `bkFold()`, `bkPoly()`
-- `bkCurlAnimate()` L1023 → `bkCurlDraw()`
-- `bkCurlAuto()` L1036 → `bkCurlStart()`, `bkCurlRetarget()`, `bkCurlDraw()`, `bkCurlAnimate()`, `bkCurlEnd()`
-- `bkCurlEnd()` L1074 → `bkShow()`
-- `bkSlideAuto()` L1082 → `bkFace()`, `bkShow()`
-- `bkPointer()` L1103 → `bkMx()`, `bkCurlStart()`, `bkLocal()`, `bkCurlDraw()`, `bkSlideStart()`, `bkSlideMove()`, `bkTurn()`, `bkCurlAnimate()`, `bkCurlEnd()`, `bkSlideEnd()`, +1
-- `bkGoTo()` L1284 → `bkGo()`, `bkPosSection()`, `bkColumnOf()`
-- `bkFollow()` L1291 → `bkWhere()`, `bkGoTo()`
-- `bkPdfText()` L1301 → `bkNoText()`, `bkGet()`, `bkPageText()`, `bkPost()`
-- `bkSaveSoon()` L1384 → `bkPosExact()`, `bkSaveNow()`
-- `bkSaveNow()` L1389 → `bkPosNow()`
+- `bkSmallScreen()` L482
+- `bkMeasureBox()` L486 → `bkSmallScreen()`
+- `bkLayout()` L507 → `bkMeasureBox()`, `bkDirMark()`, `bkShow()`, `bkStart()`, `bkSections()`, `bkFlow()`
+- `bkStart()` L533
+- `bkSectionHtml()` L566 → `bkGet()`
+- `bkFlowEl()` L575
+- `bkPlace()` L582 → `bkFlowEl()`, `bkSectionHtml()`
+- `bkFlow()` L599 → `bkPosSection()`, `bkPlace()`, `bkColumns()`, `bkColumnOf()`, `bkRecount()`, `bkShow()`, `bkStart()`, `bkFootUpdate()`, `bkPosNow()`
+- `bkPosSection()` L648
+- `bkTextNodes()` L664
+- `bkColOfRect()` L675
+- `bkColumnOf()` L681 → `bkPlace()`, `bkColOfRect()`, `bkTextNodes()`
+- `bkOffsetOf()` L704 → `bkPlace()`, `bkTextNodes()`, `bkColOfRect()`
+- `bkWhere()` L728
+- `bkPosExact()` L735 → `bkWhere()`, `bkOffsetOf()`, `bkPosNow()`
+- `bkPosNow()` L747 → `bkWhere()`
+- `bkFace()` L764 → `bkPdfFace()`, `bkWhere()`, `bkFlowEl()`, `bkSectionHtml()`
+- `bkPdfFace()` L789 → `bkPdfDraw()`
+- `bkPdfDraw()` L802
+- `bkShow()` L836 → `bkStart()`, `bkFace()`, `bkFootUpdate()`, `bkSaveSoon()`, `bkPdfDraw()`
+- `bkCountText()` L857
+- `bkFootUpdate()` L863 → `bkCountText()`
+- `bkGo()` L875 → `bkStart()`, `bkShow()`, `bkTurn()`
+- `bkTurn()` L887 → `bkCurlAuto()`, `bkSlideAuto()`
+- `bkCurlStart()` L948 → `bkFace()`
+- `bkCurlDraw()` L987 → `bkShade()`, `bkFold()`, `bkPoly()`
+- `bkCurlAnimate()` L1024 → `bkCurlDraw()`
+- `bkCurlAuto()` L1037 → `bkCurlStart()`, `bkCurlRetarget()`, `bkCurlDraw()`, `bkCurlAnimate()`, `bkCurlEnd()`
+- `bkCurlEnd()` L1075 → `bkShow()`
+- `bkSlideAuto()` L1083 → `bkFace()`, `bkShow()`
+- `bkPointer()` L1104 → `bkMx()`, `bkCurlStart()`, `bkLocal()`, `bkCurlDraw()`, `bkSlideStart()`, `bkSlideMove()`, `bkTurn()`, `bkCurlAnimate()`, `bkCurlEnd()`, `bkSlideEnd()`, +1
+- `bkGoTo()` L1285 → `bkGo()`, `bkPosSection()`, `bkColumnOf()`
+- `bkFollow()` L1292 → `bkWhere()`, `bkGoTo()`
+- `bkPdfText()` L1302 → `bkNoText()`, `bkGet()`, `bkPageText()`, `bkPost()`
+- `bkSaveSoon()` L1385 → `bkPosExact()`, `bkSaveNow()`
+- `bkSaveNow()` L1390 → `bkPosNow()`
 - … and 19 less-connected functions
 
 ### `app/static/calendar.js`
@@ -1317,89 +1317,89 @@ flowchart LR
 - `calView()` L75
 - `openCalendar()` L79 → `calBuild()`, `calCheck()`, `calRender()`, `calTick()`
 - `calKeepFocus()` L90
-- `calBuild()` L103 → `calMidnight()`, `calGo()`, `calSetView()`, `calListsPop()`, `calNew()`, `calStep()`, `calPopClose()`, `calEdit()`, `calDelete()`, `calDraw()`
-- `calTick()` L173 → `calNowLine()`, `calLoad()`, `calDraw()`, `calSameDay()`
-- `calSave()` L194
-- `calSetView()` L196 → `calSave()`, `calRender()`
-- `calGo()` L203 → `calMidnight()`, `calRender()`
-- `calStep()` L209 → `calView()`, `calAdd()`, `calSameDay()`, `calMidnight()`, `calRender()`
-- `calLoad()` L221 → `calRange()`, `calYmd()`, `calZone()`, `calRender()`, `calNoteError()`, `calDraw()`, `calRenderSide()`
-- `calColor()` L255
-- `calCalendar()` L257
-- `calEventColor()` L259 → `calCalendar()`, `calColor()`
-- `calLong24()` L267
-- `calLastDay()` L270 → `calMidnight()`
-- `calRender()` L274 → `calView()`, `calRenderNote()`, `calRenderSide()`, `calRange()`, `calYmd()`, `calDraw()`
-- `calDraw()` L291 → `calKeepFocus()`
-- `calDrawNow()` L293 → `calView()`, `calTitle()`, `calPopClose()`, `calVisible()`, `calMonth()`, `calTimeGrid()`
-- `calTitle()` L305 → `calLong()`, `calRange()`
-- `calRenderSide()` L348 → `calKeepFocus()`
-- `calRenderSideNow()` L350 → `calRenderSide()`, `calWeekStart()`, `calAdd()`, `calRange()`, `calLong()`, `calSameDay()`, `calView()`, `calGo()`, `calListsBox()`
-- `calListsBox()` L380 → `calColor()`, `calSave()`, `calRenderSide()`, `calDraw()`
-- `calListsPop()` L410 → `calPopClose()`, `calListsBox()`, `calPopOpen()`
-- `calMonth()` L417 → `calRange()`, `calAdd()`, `calLong()`, `calYmd()`, `calSameDay()`, `calNew()`, `calCanEdit()`, `calDraw()`, `calRenderSide()`, `calGo()`, +7
-- `calChip()` L520 → `calEventColor()`, `calTime()`, `calShowEvent()`, `calEventHooks()`, `calDayDrag()`
-- `calAgenda()` L536 → `calAdd()`, `calLong()`, `calLong24()`, `calTime()`, `calEventColor()`, `calShowEvent()`
-- `calTimeGrid()` L556 → `calRange()`, `CAL_HOUR()`, `calAdd()`, `calLong()`, `calSameDay()`, `calGo()`, `calSave()`, `calLong24()`, `calDays()`, `calLastDay()`, +10
-- `calNowLine()` L680 → `calYmd()`, `CAL_HOUR()`, `calMidnight()`
-- `calShowEvent()` L692 → `calEventColor()`, `calCalendar()`, `calLastDay()`, `calLong()`, `calSameDay()`, `calAdd()`, `calMidnight()`, `calTime()`, `calZone()`, `calRuleParse()`, +7
-- `calPopOpen()` L749 → `calPopClose()`
-- `calPopClose()` L771 → `calKeepFocus()`
-- `calCanEdit()` L775
-- `calMinutes()` L776
-- `calWhen()` L782 → `calYmd()`
-- `calFocus()` L787
-- `calSend()` L789 → `calZone()`, `calLoad()`
-- `calScope()` L801 → `calFocus()`
-- `calEventHooks()` L819 → `calCanEdit()`, `calShowEvent()`, `calEdit()`, `calDelete()`
-- `calColumnHooks()` L835 → `calCanEdit()`, `calNew()`, `calTime()`
-- `calTimeDrag()` L883 → `calCanEdit()`, `calTime()`, `calShifted()`, `calDraw()`, `calCommit()`
-- `calDayDrag()` L946 → `calCanEdit()`, `calFromYmd()`, `calAdd()`, `calRange()`, `calView()`, `calEventColor()`, `calYmd()`, `calDays()`, `calCommit()`, `calShifted()`
-- `calCommit()` L1001 → `calScope()`, `calDraw()`, `calWhen()`, `calSend()`
-- `calDelete()` L1013 → `calPopClose()`, `calScope()`, `calFocus()`, `calDraw()`, `calSend()`
-- `calNew()` L1032 → `calCanEdit()`, `calMidnight()`, `calAdd()`, `calEditor()`, `calSameDay()`
-- `calEdit()` L1048 → `calPopClose()`, `calEditor()`
-- `calRuleParse()` L1056 → `calYmd()`
-- `calRuleSentence()` L1099 → `calWdName()`, `calList()`, `calMonthName()`, `calFromYmd()`
-- `calEditor()` L1122 → `calAdd()`, `calYmd()`, `calMinutes()`, `calRuleParse()`, `calRulePreset()`, `calFromYmd()`, `calRuleSentence()`, `calWdName()`, `calMonthName()`, `calCalendar()`, +10
+- `calBuild()` L103 → `calMidnight()`, `calGo()`, `calSetView()`, `calListsPop()`, `calNew()`, `calStep()`, `calPopClose()`, `calEdit()`, `calDelete()`, `calTick()`, +1
+- `calTick()` L181 → `calNowLine()`, `calLoad()`, `calDraw()`, `calSameDay()`
+- `calSave()` L202
+- `calSetView()` L204 → `calSave()`, `calRender()`
+- `calGo()` L211 → `calMidnight()`, `calRender()`
+- `calStep()` L217 → `calView()`, `calAdd()`, `calSameDay()`, `calMidnight()`, `calRender()`
+- `calLoad()` L229 → `calRange()`, `calYmd()`, `calZone()`, `calRender()`, `calNoteError()`, `calDraw()`, `calRenderSide()`
+- `calColor()` L263
+- `calCalendar()` L265
+- `calEventColor()` L267 → `calCalendar()`, `calColor()`
+- `calLong24()` L275
+- `calLastDay()` L278 → `calMidnight()`
+- `calRender()` L282 → `calView()`, `calRenderNote()`, `calRenderSide()`, `calRange()`, `calYmd()`, `calDraw()`
+- `calDraw()` L299 → `calKeepFocus()`
+- `calDrawNow()` L301 → `calView()`, `calTitle()`, `calPopClose()`, `calVisible()`, `calMonth()`, `calTimeGrid()`
+- `calTitle()` L314 → `calLong()`, `calRange()`
+- `calRenderSide()` L357 → `calKeepFocus()`
+- `calRenderSideNow()` L359 → `calRenderSide()`, `calWeekStart()`, `calAdd()`, `calRange()`, `calLong()`, `calSameDay()`, `calView()`, `calGo()`, `calListsBox()`
+- `calListsBox()` L389 → `calColor()`, `calSave()`, `calRenderSide()`, `calDraw()`
+- `calListsPop()` L419 → `calPopClose()`, `calListsBox()`, `calPopOpen()`
+- `calMonth()` L426 → `calRange()`, `calAdd()`, `calLong()`, `calYmd()`, `calSameDay()`, `calNew()`, `calCanEdit()`, `calDraw()`, `calRenderSide()`, `calGo()`, +7
+- `calChip()` L529 → `calEventColor()`, `calTime()`, `calShowEvent()`, `calEventHooks()`, `calDayDrag()`
+- `calAgenda()` L545 → `calAdd()`, `calLong()`, `calLong24()`, `calTime()`, `calEventColor()`, `calShowEvent()`
+- `calTimeGrid()` L565 → `calRange()`, `CAL_HOUR()`, `calAdd()`, `calLong()`, `calSameDay()`, `calGo()`, `calSave()`, `calLong24()`, `calDays()`, `calLastDay()`, +10
+- `calNowLine()` L689 → `calYmd()`, `CAL_HOUR()`, `calMidnight()`
+- `calShowEvent()` L701 → `calEventColor()`, `calCalendar()`, `calLastDay()`, `calLong()`, `calSameDay()`, `calAdd()`, `calMidnight()`, `calTime()`, `calZone()`, `calRuleParse()`, +7
+- `calPopOpen()` L758 → `calPopClose()`
+- `calPopClose()` L780 → `calKeepFocus()`
+- `calCanEdit()` L784
+- `calMinutes()` L785
+- `calWhen()` L791 → `calYmd()`
+- `calFocus()` L796
+- `calSend()` L798 → `calZone()`, `calLoad()`
+- `calScope()` L810 → `calFocus()`
+- `calEventHooks()` L828 → `calCanEdit()`, `calShowEvent()`, `calEdit()`, `calDelete()`
+- `calColumnHooks()` L844 → `calCanEdit()`, `calNew()`, `calTime()`
+- `calTimeDrag()` L892 → `calCanEdit()`, `calTime()`, `calShifted()`, `calDraw()`, `calCommit()`
+- `calDayDrag()` L955 → `calCommit()`, `calShifted()`, `calCanEdit()`, `calFromYmd()`, `calAdd()`, `calRange()`, `calView()`, `calEventColor()`, `calYmd()`, `calDays()`
+- `calCommit()` L1010 → `calScope()`, `calDraw()`, `calWhen()`, `calSend()`
+- `calDelete()` L1022 → `calPopClose()`, `calScope()`, `calFocus()`, `calDraw()`, `calSend()`
+- `calNew()` L1041 → `calCanEdit()`, `calMidnight()`, `calAdd()`, `calEditor()`, `calSameDay()`
+- `calEdit()` L1057 → `calPopClose()`, `calEditor()`
+- `calRuleParse()` L1065 → `calYmd()`
+- `calRuleSentence()` L1108 → `calWdName()`, `calList()`, `calMonthName()`, `calFromYmd()`
+- `calEditor()` L1131 → `calAdd()`, `calYmd()`, `calMinutes()`, `calRuleParse()`, `calRulePreset()`, `calFromYmd()`, `calRuleSentence()`, `calWdName()`, `calMonthName()`, `calCalendar()`, +10
 - … and 13 less-connected functions
 
 ### `app/static/car.js`
 
 - `carOn()` L35
 - `setCar()` L37 → `carOn()`, `carShow()`
-- `carLeave()` L55 → `setCar()`
-- `carBuild()` L66 → `carLeave()`, `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`
-- `carPaging()` L119
-- `carShow()` L173 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
-- `carDuration()` L186 → `carPods()`, `carMusicReady()`
-- `carClock()` L191
-- `carShowAt()` L196 → `carDuration()`, `carClock()`
-- `carSeekBar()` L205 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
-- `carPods()` L233
-- `carMusicReady()` L234
-- `carToggle()` L236 → `carPods()`, `carMusicReady()`
-- `carUpdate()` L247 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
-- `carLyricsWanted()` L297
-- `carLyricsLoad()` L299 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
-- `carLyricsDraw()` L318 → `carPods()`, `carLyricsFollow()`
-- `carLyricsFollow()` L331 → `carLyricsWanted()`
-- `carLyricsMode()` L352 → `carGlide()`, `carLyricsLoad()`
-- `carGlide()` L360
-- `carFull()` L375 → `carMorph()`, `carLyricsLoad()`
-- `carMorph()` L394 → `carLyricsFollow()`
-- `carNextEvent()` L408 → `carEventShow()`
-- `carEventShow()` L415
-- `carPlacesClean()` L430
-- `carPlaces()` L434 → `carPlacesClean()`
-- `carPlacesLoad()` L436 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
-- `carPlacesSave()` L447 → `carPlacesClean()`
-- `carGo()` L456 → `carPlaces()`, `carPlacesSave()`
-- `carPlacesChange()` L468 → `carPlaces()`, `carPlacesSave()`
-- `carNavigate()` L477 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
-- `carCorner()` L493
-- `carNavigateDraw()` L499 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
-- `carNameIt()` L535 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
+- `carLeave()` L56 → `setCar()`
+- `carBuild()` L67 → `carLeave()`, `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`
+- `carPaging()` L120
+- `carShow()` L174 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
+- `carDuration()` L187 → `carPods()`, `carMusicReady()`
+- `carClock()` L192
+- `carShowAt()` L197 → `carDuration()`, `carClock()`
+- `carSeekBar()` L206 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
+- `carPods()` L234
+- `carMusicReady()` L235
+- `carToggle()` L237 → `carPods()`, `carMusicReady()`
+- `carUpdate()` L248 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
+- `carLyricsWanted()` L298
+- `carLyricsLoad()` L300 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
+- `carLyricsDraw()` L319 → `carPods()`, `carLyricsFollow()`
+- `carLyricsFollow()` L332 → `carLyricsWanted()`
+- `carLyricsMode()` L353 → `carGlide()`, `carLyricsLoad()`
+- `carGlide()` L361
+- `carFull()` L376 → `carMorph()`, `carLyricsLoad()`
+- `carMorph()` L395 → `carLyricsFollow()`
+- `carNextEvent()` L409 → `carEventShow()`
+- `carEventShow()` L416
+- `carPlacesClean()` L431
+- `carPlaces()` L435 → `carPlacesClean()`
+- `carPlacesLoad()` L437 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
+- `carPlacesSave()` L448 → `carPlacesClean()`
+- `carGo()` L457 → `carPlaces()`, `carPlacesSave()`
+- `carPlacesChange()` L469 → `carPlaces()`, `carPlacesSave()`
+- `carNavigate()` L478 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
+- `carCorner()` L494
+- `carNavigateDraw()` L500 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
+- `carNameIt()` L536 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
 
 ### `app/static/clock.js`
 
@@ -1844,9 +1844,9 @@ flowchart LR
 - `startKeepAlive()` L26 → `stopKeepAlive()`, `showLock()`
 - `stopKeepAlive()` L32
 - `showLock()` L37 → `markTab()`, `stopKeepAlive()`
-- `unlock()` L65 → `markTab()`, `showDesktop()`
-- `logout()` L102 → `showLock()`
-- `showDesktop()` L108 → `startKeepAlive()`
+- `unlock()` L66 → `markTab()`, `showDesktop()`
+- `logout()` L103 → `showLock()`
+- `showDesktop()` L109 → `startKeepAlive()`
 
 ### `app/static/home/menus.js`
 
@@ -2879,38 +2879,38 @@ flowchart LR
 
 - `tvOn()` L81
 - `setTv()` L83 → `tvOn()`, `tvShow()`, `tvControlCenterClose()`
-- `tvBuild()` L98 → `tvControlCenterClose()`, `tvOn()`, `tvTiles()`
-- `tvShow()` L124 → `tvBuild()`, `tvTiles()`, `tvFeed()`
-- `tvColumns()` L144
-- `tvAppList()` L147
-- `tvTiles()` L151 → `tvAppList()`, `tvColumns()`
-- `tvIcon()` L167
-- `tvTile()` L177 → `tvIcon()`, `tvFocusSoon()`, `tvFocused()`, `tvTiltReset()`, `tvTilt()`
-- `tvFocused()` L195 → `tvScrollTo()`, `tvShelf()`
-- `tvScrollTo()` L207
-- `tvScrolled()` L214
-- `tvTilt()` L219
-- `tvTiltReset()` L228
-- `tvNudge()` L231
-- `tvFeedItems()` L244
-- `tvFeed()` L256 → `tvFeedItems()`, `tvHoverFocus()`
-- `tvHoverFocus()` L282
-- `tvVideoList()` L288
-- `tvBackdrop()` L310
-- `tvHead()` L329
-- `tvCard()` L334
-- `tvShelf()` L342 → `tvBackdrop()`, `tvHead()`, `tvVideosShelf()`, `tvFeedShelf()`, `tvCard()`
-- `tvFeedShelf()` L379 → `tvFeedItems()`, `tvBackdrop()`, `tvHoverFocus()`, `tvHead()`
-- `tvVideosShelf()` L394 → `tvVideoList()`, `tvBackdrop()`, `tvHead()`, `tvCard()`, `tvFocusSoon()`
-- `tvControlCenter()` L417 → `tvControlCenterClose()`, `tvFocusSoon()`
-- `tvControlCenterClose()` L457
-- `tvScope()` L472
-- `tvShown()` L485
-- `tvFocusFirst()` L493 → `tvScrollTo()`
-- `tvFocusLost()` L509 → `tvScope()`, `tvShown()`
-- `tvFocusSoon()` L522 → `tvOn()`, `tvScope()`, `tvFocusFirst()`, `tvFocusLost()`
-- `tvMove()` L536 → `tvScope()`, `tvShown()`, `tvNudge()`
-- `tvBack()` L562 → `tvControlCenterClose()`, `tvFocusSoon()`, `tvFocusFirst()`, `tvFocusLost()`, `tvScrollTo()`
+- `tvBuild()` L99 → `tvControlCenterClose()`, `tvOn()`, `tvTiles()`
+- `tvShow()` L125 → `tvBuild()`, `tvTiles()`, `tvFeed()`
+- `tvColumns()` L145
+- `tvAppList()` L148
+- `tvTiles()` L152 → `tvAppList()`, `tvColumns()`
+- `tvIcon()` L168
+- `tvTile()` L178 → `tvIcon()`, `tvFocusSoon()`, `tvFocused()`, `tvTiltReset()`, `tvTilt()`
+- `tvFocused()` L196 → `tvScrollTo()`, `tvShelf()`
+- `tvScrollTo()` L208
+- `tvScrolled()` L215
+- `tvTilt()` L220
+- `tvTiltReset()` L229
+- `tvNudge()` L232
+- `tvFeedItems()` L245
+- `tvFeed()` L257 → `tvFeedItems()`, `tvHoverFocus()`
+- `tvHoverFocus()` L283
+- `tvVideoList()` L289
+- `tvBackdrop()` L311
+- `tvHead()` L330
+- `tvCard()` L335
+- `tvShelf()` L343 → `tvBackdrop()`, `tvHead()`, `tvVideosShelf()`, `tvFeedShelf()`, `tvCard()`
+- `tvFeedShelf()` L380 → `tvFeedItems()`, `tvBackdrop()`, `tvHoverFocus()`, `tvHead()`
+- `tvVideosShelf()` L395 → `tvVideoList()`, `tvBackdrop()`, `tvHead()`, `tvCard()`, `tvFocusSoon()`
+- `tvControlCenter()` L418 → `tvControlCenterClose()`, `tvFocusSoon()`
+- `tvControlCenterClose()` L458
+- `tvScope()` L473
+- `tvShown()` L486
+- `tvFocusFirst()` L494 → `tvScrollTo()`
+- `tvFocusLost()` L510 → `tvScope()`, `tvShown()`
+- `tvFocusSoon()` L523 → `tvOn()`, `tvScope()`, `tvFocusFirst()`, `tvFocusLost()`
+- `tvMove()` L537 → `tvScope()`, `tvShown()`, `tvNudge()`
+- `tvBack()` L563 → `tvControlCenterClose()`, `tvFocusSoon()`, `tvFocusFirst()`, `tvFocusLost()`, `tvScrollTo()`
 
 ### `app/static/usage.js`
 
@@ -3019,15 +3019,13 @@ flowchart LR
 - `desktopMode()` L24
 - `computerScreen()` L30
 - `smallTouch()` L35
-- `dockHides()` L40 → `winLoad()`
 - `dockAway()` L41 → `desktopMode()`, `dockHides()`, `smallTouch()`
-- `setDockHide()` L42 → `winSave()`, `desktopMode()`
 - `sidewaysPhone()` L63 → `computerScreen()`, `smallTouch()`, `winLoad()`
 - `landPhone()` L68 → `sidewaysPhone()`, `winLoad()`
 - `setLandStyle()` L69 → `winSave()`, `landSync()`, `desktopMode()`, `winApply()`
 - `landOn()` L77 → `desktopMode()`
 - `wantDesktop()` L79 → `computerScreen()`, `sidewaysPhone()`, `winLoad()`
-- `landSync()` L81 → `landPhone()`, `desktopMode()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
+- `landSync()` L81 → `landPhone()`, `desktopMode()`, `smallTouch()`, `switchDesktopMode()`, `wantDesktop()`, `landOn()`
 - `winLoad()` L95
 - `winSave()` L103
 - `openInFor()` L156 → `winLoad()`, `firefoxApp()`
@@ -3037,46 +3035,48 @@ flowchart LR
 - `currentMode()` L252 → `desktopMode()`
 - `setMode()` L274 → `modeName()`, `currentMode()`, `setModeNow()`, `modeDip()`
 - `modeItems()` L289 → `computerScreen()`, `currentMode()`, `setMode()`
-- `registerWindow()` L323 → `winFrame()`, `winZoomApply()`
-- `winFrame()` L332 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
-- `zoomFromIcon()` L410 → `homeIcon()`, `sheetToRect()`
-- `zoomToIcon()` L421 → `homeIcon()`, `sheetToRect()`
-- `openWindow()` L434 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
-- `closeWindow()` L470 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
-- `toggleWindow()` L506 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
-- `raiseWindow()` L514 → `desktopMode()`, `winScreenOf()`, `winGenie()`, `winDock()`
-- `winActivateTop()` L538 → `winScreenOf()`, `raiseWindow()`
-- `minimizeWindow()` L561 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
-- `winGenieIcon()` L584 → `winScreenOf()`, `desktopMode()`
-- `winGenie()` L601 → `winGenieStop()`
-- `winTop()` L651 → `desktopMode()`, `landOn()`
-- `winLeft()` L653 → `landOn()`
-- `winArea()` L654 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
-- `winScreenOf()` L666 → `winPlaceScreen()`
-- `winPlaceScreen()` L673 → `winLeft()`, `winTop()`
-- `winModeBox()` L683 → `winArea()`, `winScreenOf()`
-- `winOnScreen()` L694 → `winLeft()`, `winTop()`
-- `winPlace()` L702 → `winArea()`, `winApply()`
-- `winApply()` L718 → `landOn()`, `winArea()`, `winModeBox()`, `winLeft()`, `winTop()`
-- `winRemember()` L751 → `winSave()`
-- `winSnap()` L757 → `winScreenOf()`, `winOnScreen()`, `winApply()`, `winRemember()`
-- `toggleMaximize()` L772 → `desktopMode()`, `landOn()`, `winSnap()`
-- `winPointerDown()` L778 → `desktopMode()`, `landOn()`, `winDragStart()`
-- `winDragStart()` L783 → `raiseWindow()`, `winTop()`, `winScreenOf()`
-- `winPointerMove()` L793 → `winTop()`, `winSnapHint()`, `winApply()`
-- `winPointerUp()` L844 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
-- `winSnapHint()` L864 → `winArea()`, `winTop()`
-- `winKeys()` L878 → `raiseWindow()`, `winTop()`, `winScreenOf()`
-- `winMenu()` L900 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
-- `winZoomable()` L936
-- `winZoomOf()` L937 → `winLoad()`, `winZoomKind()`
-- `winZoomApply()` L939 → `winZoomable()`, `winZoomOf()`
-- `winZoom()` L952 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
-- `winDock()` L1028 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
-- `winDockItem()` L1100 → `openWindow()`, `toggleWindow()`
-- `openAppWindow()` L1127 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
-- `openInFirefox()` L1183 → `appsInTabs()`, `desktopMode()`
-- … and 38 less-connected functions
+- `switchDesktopMode()` L325 → `winTurnKeeps()`, `winPark()`, `winGenieStop()`, `winPlace()`, `raiseWindow()`
+- `registerWindow()` L386 → `winFrame()`, `winZoomApply()`
+- `winFrame()` L395 → `minimizeWindow()`, `toggleMaximize()`, `winZoom()`, `winPointerDown()`, `winMenu()`
+- `zoomFromIcon()` L473 → `homeIcon()`, `sheetToRect()`
+- `zoomToIcon()` L484 → `homeIcon()`, `sheetToRect()`
+- `openWindow()` L497 → `desktopMode()`, `zoomFromIcon()`, `winPlace()`, `raiseWindow()`, `winDock()`, `winGenie()`
+- `closeWindow()` L534 → `winGenieIcon()`, `desktopMode()`, `zoomToIcon()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`, `winGenieStop()`
+- `toggleWindow()` L575 → `desktopMode()`, `raiseWindow()`, `minimizeWindow()`
+- `raiseWindow()` L583 → `desktopMode()`, `winScreenOf()`, `winGenie()`, `winDock()`
+- `winActivateTop()` L607 → `winScreenOf()`, `raiseWindow()`
+- `minimizeWindow()` L630 → `desktopMode()`, `winOnTop()`, `winGenie()`, `winActivateTop()`, `winFocusNext()`, `winDock()`
+- `winGenieIcon()` L653 → `winScreenOf()`, `desktopMode()`
+- `winGenieStop()` L664
+- `winGenie()` L670 → `winGenieStop()`
+- `winTop()` L720 → `desktopMode()`, `landOn()`
+- `winLeft()` L722 → `landOn()`
+- `winArea()` L723 → `landOn()`, `landRight()`, `winLeft()`, `dockAway()`, `winTop()`
+- `winScreenOf()` L735 → `winPlaceScreen()`
+- `winPlaceScreen()` L742 → `winLeft()`, `winTop()`
+- `winModeBox()` L752 → `winArea()`, `winScreenOf()`
+- `winOnScreen()` L763 → `winLeft()`, `winTop()`
+- `winPlace()` L771 → `winArea()`, `winApply()`
+- `winApply()` L787 → `landOn()`, `winArea()`, `winModeBox()`, `winLeft()`, `winTop()`
+- `winRemember()` L820 → `winSave()`
+- `winSnap()` L826 → `winScreenOf()`, `winOnScreen()`, `winApply()`, `winRemember()`
+- `toggleMaximize()` L841 → `desktopMode()`, `landOn()`, `winSnap()`
+- `winPointerDown()` L847 → `desktopMode()`, `landOn()`, `winDragStart()`
+- `winDragStart()` L852 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winPointerMove()` L862 → `winTop()`, `winSnapHint()`, `winApply()`
+- `winPointerUp()` L913 → `winSnapHint()`, `winTop()`, `winApply()`, `winRemember()`
+- `winSnapHint()` L933 → `winArea()`, `winTop()`
+- `winKeys()` L947 → `raiseWindow()`, `winTop()`, `winScreenOf()`
+- `winMenu()` L969 → `reloadAppWindow()`, `winZoomable()`, `winZoom()`, `winZoomOf()`, `toggleMaximize()`, `winSnap()`, `winKeys()`, `minimizeWindow()`
+- `winZoomable()` L1005
+- `winZoomOf()` L1006 → `winLoad()`, `winZoomKind()`
+- `winZoomApply()` L1008 → `winZoomable()`, `winZoomOf()`
+- `winZoom()` L1021 → `winZoomable()`, `winZoomOf()`, `winLoad()`, `winZoomKind()`, `winSave()`, `winZoomApply()`
+- `winDock()` L1097 → `desktopMode()`, `winDockItem()`, `dockRunMotion()`
+- `winDockItem()` L1169 → `openWindow()`, `toggleWindow()`
+- `openAppWindow()` L1196 → `toggleWindow()`, `frameCheck()`, `openInFirefox()`, `raiseWindow()`, `closeWindow()`, `headButton()`, `reloadAppWindow()`, `registerWindow()`, `openWindow()`
+- `openInFirefox()` L1252 → `appsInTabs()`, `desktopMode()`
+- … and 41 less-connected functions
 
 ### `app/web/handler.py`
 
