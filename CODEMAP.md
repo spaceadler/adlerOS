@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `b38ffb8` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `7f62c02` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,8 +15,8 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_agent_apps_py["agent/apps.py · 74"]
+    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_terminal_js["app/static/terminal.js · 61"]
     n_app_static_settings_js["app/static/settings.js · 55"]
@@ -1949,27 +1949,35 @@ flowchart LR
 
 ### `app/static/luna/bases.js`
 
-- `mdBase()` L15 → `baseRows()`, `baseCards()`, `baseTable()`
-- `baseRows()` L39 → `baseFile()`, `baseFilter()`, `baseValue()`, `baseCompare()`
-- `baseFile()` L64
-- `baseFilter()` L75 → `baseEval()`, `baseTruthy()`
-- `baseTruthy()` L87
-- `baseCompare()` L89
-- `baseValue()` L98 → `baseEval()`
-- `baseTokens()` L104
-- `baseEval()` L117 → `baseTokens()`, `baseCall()`, `baseMethod()`, `baseResolve()`, `baseProp()`, `baseTruthy()`, `baseArith()`, `baseCompare()`, `baseDateish()`
-- `baseResolve()` L207 → `baseProp()`
-- `baseProp()` L224
-- `baseMethod()` L231 → `baseResolve()`
-- `baseCall()` L256 → `baseResolve()`, `baseTruthy()`, `baseDateish()`
-- `baseDuration()` L273
-- `baseDateish()` L280
-- `baseArith()` L287 → `baseDateish()`, `baseDuration()`
-- `baseColumns()` L297
-- `baseLabel()` L304
-- `baseCell()` L311 → `baseValue()`
-- `baseTable()` L327 → `baseColumns()`, `baseLabel()`, `baseCell()`
-- `baseCards()` L334 → `baseColumns()`, `baseValue()`, `baseCell()`, `baseLabel()`
+- `mdBase()` L17 → `baseRows()`, `baseCards()`, `baseTable()`
+- `baseRows()` L42 → `baseFile()`, `baseFilter()`, `baseValue()`, `baseCompare()`
+- `baseFile()` L68
+- `baseFilter()` L79 → `baseEval()`, `baseTruthy()`
+- `baseTruthy()` L91
+- `baseCompare()` L93
+- `baseValue()` L102 → `baseEval()`
+- `baseTokens()` L108
+- `baseEval()` L121 → `baseTokens()`, `baseCall()`, `baseMethod()`, `baseResolve()`, `baseProp()`, `baseTruthy()`, `baseArith()`, `baseCompare()`, `baseDateish()`
+- `baseResolve()` L211 → `baseProp()`
+- `baseProp()` L228
+- `baseMethod()` L235 → `baseResolve()`
+- `baseCall()` L260 → `baseResolve()`, `baseTruthy()`, `baseDateish()`
+- `baseDuration()` L277
+- `baseDateish()` L284
+- `baseArith()` L291 → `baseDateish()`, `baseDuration()`
+- `baseColumns()` L301
+- `baseLabel()` L308
+- `baseCell()` L315 → `baseValue()`, `baseShown()`
+- `baseShown()` L327
+- `baseTable()` L335 → `baseColumns()`, `baseLabel()`, `baseOwn()`, `baseKind()`, `baseCell()`, `baseWritable()`
+- `baseOwn()` L351
+- `baseKindOf()` L358
+- `baseKind()` L359
+- `baseTyped()` L366
+- `baseWritable()` L375 → `baseKindOf()`, `baseAt()`, `baseTyped()`, `baseShown()`, `baseSettle()`
+- `baseAt()` L466
+- `baseSettle()` L469
+- `baseCards()` L477 → `baseColumns()`, `baseValue()`, `baseCell()`, `baseLabel()`
 
 ### `app/static/luna/editing.js`
 
@@ -2109,6 +2117,8 @@ flowchart LR
 - `mdGraphData()` L169
 - `mdBaseView()` L205 → `mdBaseCtx()`
 - `mdBaseCtx()` L219
+- `mdPutProperty()` L236 → `mdWriteProperty()`
+- `mdWriteProperty()` L254
 
 ### `app/static/luna/vaults.js`
 
@@ -2168,32 +2178,35 @@ flowchart LR
 
 ### `app/static/markdown.js`
 
-- `yamlParse()` L18
-- `scalar()` L24 → `splitFlow()`
-- `splitFlow()` L42
-- `block()` L56
-- `node()` L70 → `scalar()`, `block()`
-- `mdFrontmatter()` L112 → `yamlParse()`
-- `mdIndent()` L146
-- `mdSlug()` L147
-- `mdRender()` L151 → `mdFrontmatter()`, `mdProperties()`, `mdBlocks()`, `mdInline()`, `mdSlug()`
-- `mdProperties()` L169 → `mdInline()`
-- `mdBlocks()` L178 → `mdHtml()`, `mdInline()`, `mdSlug()`, `mdQuote()`, `mdCells()`, `mdList()`, `mdSoloEmbed()`
-- `mdShowable()` L300
-- `mdSoloEmbed()` L301 → `mdShowable()`
-- `mdCells()` L312
-- `mdQuote()` L329 → `mdInline()`
-- `mdList()` L345 → `mdIndent()`, `startsLikeBlock()`, `mdInline()`
-- `startsLikeBlock()` L388
-- `mdInline()` L425
-- `mdLink()` L464 → `mdInline()`
-- `mdEmbed()` L482 → `mdLink()`
-- `mdHtml()` L523 → `mdHtmlNodes()`
-- `mdHtmlNodes()` L528 → `mdHtmlElement()`
-- `mdHtmlElement()` L548 → `mdHtmlStyle()`, `mdHtmlSrc()`
-- `mdHtmlSrc()` L592
-- `mdHtmlStyle()` L602
-- `mdInlineHtml()` L615 → `mdHtmlElement()`, `mdInline()`
+- `yamlBare()` L20
+- `yamlParse()` L25 → `yamlBare()`
+- `scalar()` L31 → `splitFlow()`
+- `splitFlow()` L49
+- `block()` L63
+- `node()` L77 → `block()`, `scalar()`
+- `mdFrontmatter()` L119 → `yamlParse()`
+- `yamlScalar()` L129
+- `mdSetProperty()` L140 → `yamlScalar()`, `yamlBare()`
+- `mdIndent()` L208
+- `mdSlug()` L209
+- `mdRender()` L213 → `mdFrontmatter()`, `mdProperties()`, `mdBlocks()`, `mdInline()`, `mdSlug()`
+- `mdProperties()` L231 → `mdInline()`
+- `mdBlocks()` L240 → `mdHtml()`, `mdInline()`, `mdSlug()`, `mdQuote()`, `mdCells()`, `mdList()`, `mdSoloEmbed()`
+- `mdShowable()` L362
+- `mdSoloEmbed()` L363 → `mdShowable()`
+- `mdCells()` L374
+- `mdQuote()` L391 → `mdInline()`
+- `mdList()` L407 → `mdIndent()`, `startsLikeBlock()`, `mdInline()`
+- `startsLikeBlock()` L450
+- `mdInline()` L487
+- `mdLink()` L526 → `mdInline()`
+- `mdEmbed()` L544 → `mdLink()`
+- `mdHtml()` L585 → `mdHtmlNodes()`
+- `mdHtmlNodes()` L590 → `mdHtmlElement()`
+- `mdHtmlElement()` L610 → `mdHtmlStyle()`, `mdHtmlSrc()`
+- `mdHtmlSrc()` L654
+- `mdHtmlStyle()` L664
+- `mdInlineHtml()` L677 → `mdHtmlElement()`, `mdInline()`
 
 ### `app/static/menubar.js`
 
