@@ -328,7 +328,7 @@ function mdFlowMake(box, opts) {
     }
     // A block: open (its lines) while the caret's in it; drawn, else.
     const from = line?.dataset.block;
-    root.querySelectorAll(".mf-open").forEach((n) => { if (n.dataset.block !== from && n.dataset.from !== from) n.classList.remove("mf-open"); });
+    root.querySelectorAll(".mf-open").forEach((n) => { if (from === undefined || (n.dataset.block !== from && n.dataset.from !== from)) n.classList.remove("mf-open"); });
     if (from !== undefined) {
       root.querySelectorAll(`:scope > [data-block="${from}"], :scope > .mf-widget[data-from="${from}"]`).forEach((n) => n.classList.add("mf-open"));
       f.active.block = Number(from);
