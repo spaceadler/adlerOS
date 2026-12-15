@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `0106854` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `dc5d95e` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -12,7 +12,7 @@ Each box is a source file and its function count; an arrow means calls into that
 flowchart LR
     n_app_static_windows_js["app/static/windows.js · 98"]
     n_app_static_bigui_js["app/static/bigui.js · 98"]
-    n_app_static_files_js["app/static/files.js · 91"]
+    n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
     n_agent_apps_py["agent/apps.py · 74"]
@@ -55,7 +55,7 @@ The most connected functions: where a change reaches furthest.
 | `calShowEvent()` | `app/static/calendar.js:692` | 4 | 17 |
 | `calTimeGrid()` | `app/static/calendar.js:556` | 1 | 20 |
 | `load_settings()` | `app/core/settings.py:18` | 21 | 0 |
-| `wireFiles()` | `app/static/files.js:1053` | 1 | 20 |
+| `wireFiles()` | `app/static/files.js:1067` | 1 | 20 |
 | `desktopMode()` | `app/static/windows.js:24` | 20 | 0 |
 | `renderFiles()` | `app/static/files.js:363` | 4 | 16 |
 | `abs_json()` | `app/features/audiobookshelf.py:71` | 17 | 1 |
@@ -1612,6 +1612,7 @@ flowchart LR
 - `filesHere()` L54
 - `filesWent()` L55
 - `filesNav()` L60 → `filesHere()`, `showTrash()`, `showFolder()`
+- `mainFiles()` L67
 - `frontFiles()` L68 → `mainFiles()`
 - `fileWinOf()` L69
 - `join()` L90
@@ -1619,8 +1620,6 @@ flowchart LR
 - `placeOf()` L92
 - `fileUrl()` L93
 - `when()` L95
-- `filesHome()` L108
-- `toggleFiles()` L109 → `filesHome()`, `openFiles()`
 - `openFiles()` L111 → `showFolder()`
 - `newFilesWindow()` L119 → `filesHome()`, `openFiles()`, `makeFileWin()`, `closeFiles()`
 - `showFolder()` L147 → `filesHere()`, `filesHosts()`, `filesWent()`, `renderFiles()`
@@ -1633,40 +1632,41 @@ flowchart LR
 - `tsSendItem()` L329 → `tsSend()`
 - `tsSend()` L330 → `tsStatus()`, `tsExplain()`
 - `renderFiles()` L363 → `renderPlaces()`, `renderNote()`, `renderTools()`, `renderTrash()`, `crumbs()`, `hiddenShown()`, `sortEntries()`, `join()`, `when()`, `openEntry()`, +6
-- `filesSort()` L410
-- `sortEntries()` L414 → `filesSort()`, `byName()`, `extOf()`
-- `setFilesSort()` L422 → `filesSort()`, `renderFiles()`
-- `renderTools()` L427 → `filesSort()`
-- `entryKeys()` L448 → `pickedPaths()`, `deletePaths()`, `renamePath()`, `clip()`, `clipPaths()`, `pickable()`, `setPicked()`, `entryMenu()`
-- `pickable()` L480
-- `pickedPaths()` L481
-- `setPicked()` L483
-- `pickRow()` L488 → `setPicked()`, `pickable()`
-- `manyMenu()` L507 → `downloadManyItem()`, `tsSendable()`, `tsSendItem()`, `clipPaths()`, `deletePaths()`
-- `entryMenu()` L579 → `openEntry()`, `newFilesWindow()`, `editFile()`, `downloadFile()`, `downloadFolder()`, `shareFile()`, `unshareFile()`, `tsSendable()`, `tsSendItem()`, `clip()`, +3
-- `openEntry()` L605 → `filesOpen()`, `frontFiles()`, `openFiles()`, `showFolder()`, `viewFile()`, `downloadFile()`
-- `downloadFile()` L619 → `fileUrl()`
-- `unshareFile()` L658 → `filesPost()`, `refreshFiles()`
-- `nameDialog()` L700
-- `rootOk()` L721 → `placeOf()`
-- `filesPost()` L733
-- `newFolder()` L759 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
-- `newTextFile()` L765 → `rootOk()`, `nameDialog()`, `filesPost()`, `join()`, `refreshFiles()`
-- `renamePath()` L775 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
-- `deletePaths()` L781 → `rootOk()`, `filesPost()`, `refreshFiles()`
-- `refreshFiles()` L792 → `showFolder()`
-- `clip()` L799 → `renderTools()`
-- `clipPaths()` L805 → `clip()`, `renderTools()`
-- `paste()` L812 → `rootOk()`, `filesPost()`, `watchTask()`, `refreshFiles()`
-- `watchTask()` L825 → `pollTasks()`
-- `copyInto()` L870 → `filesPost()`, `watchTask()`, `refreshFiles()`
-- `uploadFiles()` L878 → `placeOf()`, `showFolder()`
-- `showTrash()` L907 → `filesHere()`, `filesWent()`, `renderFiles()`
-- `renderTrash()` L921 → `rootOk()`, `filesPost()`, `fromLabel()`, `showTrash()`, `when()`
-- `fileDropTarget()` L981 → `fileWinOf()`, `appDropTarget()`
-- `fileUp()` L1022 → `fileDropTarget()`, `deletePaths()`, `parentOf()`, `rootOk()`, `filesPost()`, `watchTask()`, `fromLabel()`, `refreshFiles()`
-- `wireFiles()` L1053 → `closeFiles()`, `setFilesSort()`, `filesSort()`, `newFolder()`, `newTextFile()`, `paste()`, `copyInto()`, `uploadFrom()`, `tsItem()`, `dragBox()`, +10
-- … and 31 less-connected functions
+- `filesSort()` L411
+- `sortEntries()` L415 → `filesSort()`, `byName()`, `extOf()`
+- `setFilesSort()` L423 → `filesSort()`, `renderFiles()`
+- `renderTools()` L428 → `filesSort()`
+- `entryKeys()` L449 → `pickedPaths()`, `deletePaths()`, `renamePath()`, `clip()`, `clipPaths()`, `pickable()`, `setPicked()`, `entryMenu()`
+- `pickable()` L481
+- `pickedPaths()` L482
+- `setPicked()` L484
+- `pickRow()` L489 → `setPicked()`, `pickable()`
+- `manyMenu()` L509 → `downloadManyItem()`, `tsSendable()`, `tsSendItem()`, `clipPaths()`, `deletePaths()`
+- `entryMenu()` L582 → `openEntry()`, `newFilesWindow()`, `editFile()`, `downloadFile()`, `downloadFolder()`, `shareFile()`, `unshareFile()`, `tsSendable()`, `tsSendItem()`, `clip()`, +3
+- `openEntry()` L608 → `filesOpen()`, `frontFiles()`, `openFiles()`, `showFolder()`, `viewFile()`, `downloadFile()`
+- `downloadFile()` L622 → `fileUrl()`
+- `unshareFile()` L661 → `filesPost()`, `refreshFiles()`
+- `nameDialog()` L703
+- `rootOk()` L724 → `placeOf()`
+- `filesPost()` L736
+- `newFolder()` L762 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
+- `newTextFile()` L768 → `rootOk()`, `nameDialog()`, `filesPost()`, `join()`, `refreshFiles()`
+- `renamePath()` L778 → `rootOk()`, `nameDialog()`, `filesPost()`, `refreshFiles()`
+- `deletePaths()` L784 → `rootOk()`, `filesPost()`, `refreshFiles()`
+- `refreshFiles()` L795 → `showFolder()`
+- `clip()` L802 → `renderTools()`
+- `clipPaths()` L808 → `clip()`, `renderTools()`
+- `paste()` L815 → `rootOk()`, `filesPost()`, `watchTask()`, `refreshFiles()`
+- `watchTask()` L828 → `pollTasks()`
+- `copyInto()` L873 → `filesPost()`, `watchTask()`, `refreshFiles()`
+- `uploadFiles()` L881 → `placeOf()`, `showFolder()`
+- `showTrash()` L910 → `filesHere()`, `filesWent()`, `renderFiles()`
+- `renderTrash()` L924 → `rootOk()`, `filesPost()`, `fromLabel()`, `showTrash()`, `when()`
+- `fileDropTarget()` L984 → `fileWinOf()`, `appDropTarget()`
+- `fileUp()` L1025 → `fileDropTarget()`, `deletePaths()`, `parentOf()`, `rootOk()`, `filesPost()`, `watchTask()`, `fromLabel()`, `refreshFiles()`
+- `folderMenu()` L1056 → `newFolder()`, `newTextFile()`, `paste()`, `copyInto()`, `mainFiles()`, `uploadFrom()`, `tsItem()`
+- `wireFiles()` L1067 → `closeFiles()`, `setFilesSort()`, `filesSort()`, `folderMenu()`, `dragBox()`, `pickable()`, `setPicked()`, `showFolder()`, `parentOf()`, `crumbsEdit()`, +10
+- … and 32 less-connected functions
 
 ### `app/static/folders.js`
 
@@ -1947,6 +1947,30 @@ flowchart LR
 - `typing()` L204
 - `caretAtStart()` L211
 
+### `app/static/luna/bases.js`
+
+- `mdBase()` L15 → `baseRows()`, `baseCards()`, `baseTable()`
+- `baseRows()` L39 → `baseFile()`, `baseFilter()`, `baseValue()`, `baseCompare()`
+- `baseFile()` L64
+- `baseFilter()` L75 → `baseEval()`, `baseTruthy()`
+- `baseTruthy()` L87
+- `baseCompare()` L89
+- `baseValue()` L98 → `baseEval()`
+- `baseTokens()` L104
+- `baseEval()` L117 → `baseTokens()`, `baseCall()`, `baseMethod()`, `baseResolve()`, `baseProp()`, `baseTruthy()`, `baseArith()`, `baseCompare()`, `baseDateish()`
+- `baseResolve()` L207 → `baseProp()`
+- `baseProp()` L224
+- `baseMethod()` L231 → `baseResolve()`
+- `baseCall()` L256 → `baseResolve()`, `baseTruthy()`, `baseDateish()`
+- `baseDuration()` L273
+- `baseDateish()` L280
+- `baseArith()` L287 → `baseDateish()`, `baseDuration()`
+- `baseColumns()` L297
+- `baseLabel()` L304
+- `baseCell()` L311 → `baseValue()`
+- `baseTable()` L327 → `baseColumns()`, `baseLabel()`, `baseCell()`
+- `baseCards()` L334 → `baseColumns()`, `baseValue()`, `baseCell()`, `baseLabel()`
+
 ### `app/static/luna/editing.js`
 
 - `mdSourceKeys()` L7 → `mdCompleteKeys()`
@@ -1973,6 +1997,35 @@ flowchart LR
 - `mdMoveDialog()` L345
 - `mdDelete()` L361
 
+### `app/static/luna/flow.js`
+
+- `mdLiveCRLF()` L21
+- `mdFlow()` L24 → `mdFlowMake()`
+- `mdFlowStop()` L32
+- `mdFlowOf()` L39
+- `mfParts()` L50
+- `mfLineKind()` L94
+- `mfMk()` L108
+- `mfTxt()` L109
+- `mfTok()` L110
+- `mfInline()` L118 → `mfTxt()`, `mfMk()`, `mfTok()`
+- `mfLine()` L159 → `mfLineKind()`, `mfMk()`, `mfInline()`
+- `mdFlowMake()` L182
+- `plan()` L206 → `mfParts()`, `mfLine()`, `widget()`
+- `widget()` L220
+- `draw()` L231 → `plan()`
+- `posOf()` L261
+- `selection()` L280 → `posOf()`
+- `domPoint()` L291
+- `setCaret()` L308 → `activate()`, `domPoint()`
+- `activate()` L319
+- `follow()` L339 → `activate()`, `selection()`
+- `setText()` L348 → `selection()`, `draw()`, `setCaret()`
+- `change()` L365 → `setText()`
+- `back()` L370 → `selection()`, `setText()`
+- `.load()` L566 → `mdLiveCRLF()`
+- `.stop()` L575
+
 ### `app/static/luna/folders.js`
 
 - `mdFolderThere()` L6
@@ -1985,6 +2038,35 @@ flowchart LR
 - `mdFolderSig()` L105 → `mdFolderItems()`
 - `mdFolderView()` L110 → `mdFolderThere()`, `mdFolderItems()`, `mdFolderSig()`, `mdCrumbs()`, `mdOpenFolder()`
 - `mdFileView()` L177 → `mdCrumbs()`
+
+### `app/static/luna/graph.js`
+
+- `mdGraph()` L10 → `groupTest()`
+- `tick()` L48
+- `fit()` L84
+- `draw()` L100
+- `frame()` L144 → `tick()`, `fit()`, `draw()`
+- `nodeAt()` L154
+- `groupTest()` L216
+
+### `app/static/luna/insert.js`
+
+- `mdEditorAt()` L21
+- `mdHold()` L46
+- `mdPut()` L61
+- `mdWrap()` L80 → `mdPut()`
+- `mdLines()` L89 → `mdPut()`
+- `mdInsertHooks()` L163 → `mdSwapEmbed()`, `mdInsertMenu()`
+- `mdInsertMenu()` L216 → `mdHold()`, `mdEditorAt()`, `mdPut()`, `mdInsertPalette()`
+- `mdInsertButton()` L247 → `mdInsertMenu()`
+- `mdInsertPalette()` L261 → `mdHold()`
+- `mdTableDialog()` L306 → `mdHold()`, `mdPut()`
+- `mdNewPage()` L336 → `mdHold()`, `mdPut()`
+- `mdPickFiles()` L357 → `mdHold()`
+- `mdNoteLink()` L373 → `mdHold()`, `mdPut()`
+- `mdFootnote()` L409 → `mdPut()`
+- `mdSwapEmbed()` L424
+- `mdVaultFilePick()` L447 → `mdHold()`, `mdPut()`
 
 ### `app/static/luna/note.js`
 
@@ -2109,88 +2191,6 @@ flowchart LR
 - `mdHtmlSrc()` L592
 - `mdHtmlStyle()` L602
 - `mdInlineHtml()` L615 → `mdHtmlElement()`, `mdInline()`
-
-### `app/static/mdbases.js`
-
-- `mdBase()` L15 → `baseRows()`, `baseCards()`, `baseTable()`
-- `baseRows()` L39 → `baseFile()`, `baseFilter()`, `baseValue()`, `baseCompare()`
-- `baseFile()` L64
-- `baseFilter()` L75 → `baseEval()`, `baseTruthy()`
-- `baseTruthy()` L87
-- `baseCompare()` L89
-- `baseValue()` L98 → `baseEval()`
-- `baseTokens()` L104
-- `baseEval()` L117 → `baseTokens()`, `baseCall()`, `baseMethod()`, `baseResolve()`, `baseProp()`, `baseTruthy()`, `baseArith()`, `baseCompare()`, `baseDateish()`
-- `baseResolve()` L207 → `baseProp()`
-- `baseProp()` L224
-- `baseMethod()` L231 → `baseResolve()`
-- `baseCall()` L256 → `baseResolve()`, `baseTruthy()`, `baseDateish()`
-- `baseDuration()` L273
-- `baseDateish()` L280
-- `baseArith()` L287 → `baseDateish()`, `baseDuration()`
-- `baseColumns()` L297
-- `baseLabel()` L304
-- `baseCell()` L311 → `baseValue()`
-- `baseTable()` L327 → `baseColumns()`, `baseLabel()`, `baseCell()`
-- `baseCards()` L334 → `baseColumns()`, `baseValue()`, `baseCell()`, `baseLabel()`
-
-### `app/static/mdflow.js`
-
-- `mdLiveCRLF()` L21
-- `mdFlow()` L24 → `mdFlowMake()`
-- `mdFlowStop()` L32
-- `mdFlowOf()` L39
-- `mfParts()` L50
-- `mfLineKind()` L94
-- `mfMk()` L108
-- `mfTxt()` L109
-- `mfTok()` L110
-- `mfInline()` L118 → `mfTxt()`, `mfMk()`, `mfTok()`
-- `mfLine()` L159 → `mfLineKind()`, `mfMk()`, `mfInline()`
-- `mdFlowMake()` L182
-- `plan()` L206 → `mfParts()`, `mfLine()`, `widget()`
-- `widget()` L220
-- `draw()` L231 → `plan()`
-- `posOf()` L261
-- `selection()` L280 → `posOf()`
-- `domPoint()` L291
-- `setCaret()` L308 → `activate()`, `domPoint()`
-- `activate()` L319
-- `follow()` L339 → `activate()`, `selection()`
-- `setText()` L348 → `selection()`, `draw()`, `setCaret()`
-- `change()` L365 → `setText()`
-- `back()` L370 → `selection()`, `setText()`
-- `.load()` L566 → `mdLiveCRLF()`
-- `.stop()` L575
-
-### `app/static/mdgraph.js`
-
-- `mdGraph()` L10 → `groupTest()`
-- `tick()` L48
-- `fit()` L84
-- `draw()` L100
-- `frame()` L144 → `tick()`, `fit()`, `draw()`
-- `nodeAt()` L154
-- `groupTest()` L216
-
-### `app/static/mdinsert.js`
-
-- `mdEditorAt()` L21
-- `mdHold()` L46
-- `mdPut()` L61
-- `mdWrap()` L80 → `mdPut()`
-- `mdLines()` L89 → `mdPut()`
-- `mdInsertHooks()` L163 → `mdSwapEmbed()`, `mdInsertMenu()`
-- `mdInsertMenu()` L216 → `mdHold()`, `mdEditorAt()`, `mdPut()`, `mdInsertPalette()`
-- `mdInsertButton()` L247 → `mdInsertMenu()`
-- `mdInsertPalette()` L261 → `mdHold()`
-- `mdTableDialog()` L306 → `mdHold()`, `mdPut()`
-- `mdNewPage()` L336 → `mdHold()`, `mdPut()`
-- `mdPickFiles()` L357 → `mdHold()`
-- `mdNoteLink()` L373 → `mdHold()`, `mdPut()`
-- `mdFootnote()` L409 → `mdPut()`
-- `mdSwapEmbed()` L424
-- `mdVaultFilePick()` L447 → `mdHold()`, `mdPut()`
 
 ### `app/static/menubar.js`
 
@@ -2948,21 +2948,21 @@ flowchart LR
 
 ### `app/static/welcome.js`
 
-- `welcomeOpen()` L18
-- `openWelcome()` L20 → `welcomeLinks()`, `renderWelcome()`
-- `closeWelcome()` L38 → `welcomeOpen()`, `spotlight()`
-- `goWelcome()` L48 → `renderWelcome()`
-- `welcomeTo()` L54 → `closeWelcome()`
-- `renderWelcome()` L61 → `spotlight()`
-- `spotlight()` L85
-- `welcomeText()` L97
-- `welcomeKnown()` L144
-- `lookForApps()` L153 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
-- `welcomeLinks()` L291
-- `layeredState()` L302
-- `welcomeChip()` L331 → `welcomeLinks()`, `layeredState()`
-- `welcomeHow()` L363 → `welcomeMapKey()`
-- `welcomeMapKey()` L432
+- `welcomeOpen()` L19
+- `openWelcome()` L21 → `welcomeLinks()`, `renderWelcome()`
+- `closeWelcome()` L39 → `welcomeOpen()`, `spotlight()`
+- `goWelcome()` L49 → `renderWelcome()`
+- `welcomeTo()` L55 → `closeWelcome()`
+- `renderWelcome()` L62 → `spotlight()`
+- `spotlight()` L86
+- `welcomeText()` L98
+- `welcomeKnown()` L145
+- `lookForApps()` L154 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
+- `welcomeLinks()` L298
+- `layeredState()` L309
+- `welcomeChip()` L344 → `welcomeLinks()`, `layeredState()`
+- `welcomeHow()` L376 → `welcomeMapKey()`
+- `welcomeMapKey()` L449
 
 ### `app/static/widgets.js`
 
