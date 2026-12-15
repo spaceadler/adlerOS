@@ -954,6 +954,20 @@ function termMouse(t, e, kind) {
   }
 }
 
+function termPaste(t, text) { sendTerminal(t, t.screen?.bracketed ? `\x1b[200~${text}\x1b[201~` : text); }
+
+// Pictures from this device's clipboard: kept on the machine, and each one's
+// path pasted in (Claude Code takes a picture's path as the picture).
+async function termPastePictures(t, pictures) {
+  for (const [i, picture] of pictures.entries()) {
+    if (picture.size > 1024 * 1024) toast("Sending the picture…");
+    const { status, body } = await api(`/api/terminal/${t.sid}/picture`, { method: "PUT", body: picture }).catch(() => ({ status: 0 }));
+    if (status !== 200) return toast(body?.error || "Couldn't send the picture to the machine.");
+    if (i) sendTerminal(t, " ");
+    termPaste(t, /^[\w./-]+$/.test(body.path) ? body.path : `'${body.path.replace(/'/g, "'\\''")}'`);
+  }
+}
+
 function wireTerminal(t) {
   const input = t.input;
   termKeysBar(t);
@@ -964,6 +978,14 @@ function wireTerminal(t) {
       return closeTerminal(t);
     }
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "v") return; // paste (the paste event sends it)
+    // Ctrl+V: a picture on this device's clipboard goes in (the paste event
+    // has it); with none, it's the program's key, as ever (vim's block).
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "v" && !termModsDown(t)) {
+      e.stopPropagation();
+      clearTimeout(t.ctrlV);
+      t.ctrlV = setTimeout(() => { t.ctrlV = null; sendTerminal(t, "\x16"); }, 100); // no paste event came (a Mac's is ⌘V)
+      return;
+    }
     // Ctrl+Shift+C copies what you selected (Ctrl+C alone stays the shell's interrupt).
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "c") {
       e.preventDefault();
@@ -1005,8 +1027,15 @@ function wireTerminal(t) {
   });
   input.addEventListener("paste", (e) => {
     e.preventDefault();
-    const text = (e.clipboardData?.getData("text") || "").replace(/\r?\n/g, "\r");
-    sendTerminal(t, t.screen?.bracketed ? `\x1b[200~${text}\x1b[201~` : text);
+    const key = Boolean(t.ctrlV);
+    clearTimeout(t.ctrlV);
+    t.ctrlV = null;
+    const text = e.clipboardData?.getData("text") || "";
+    const pictures = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+    // Cells copied from a spreadsheet are a picture too: their text is meant.
+    if (pictures.length && (key || !text)) return termPastePictures(t, pictures);
+    if (key) return sendTerminal(t, "\x16");
+    termPaste(t, text.replace(/\r?\n/g, "\r"));
   });
   input.addEventListener("focus", () => { if (t.screen) { t.screen.focused = true; t.screen.scheduleDraw(); } });
   input.addEventListener("blur", () => { if (t.screen) { t.screen.focused = false; t.screen.scheduleDraw(); } });

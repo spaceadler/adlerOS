@@ -1,15 +1,16 @@
 """The Terminal window: whether it's on, a new shell (admin mode, and the
 terminal switched on on the machine), a window's connection to its shell
-(a WebSocket), and closing one."""
+(a WebSocket), a picture pasted into one, and closing one."""
 import json
 import os
 import secrets
 import time
 
-from web.router import get, post
+from web.router import get, post, put
 
 from core.util import write_private
 from features.files import PLACES, locate, place_host
+from features.pasted import PASTED_LIMIT, keep_picture, picture_type
 from features.terminal import (TERM_DIR, TerminalRelay, terminal_append, terminal_enabled, terminal_folder,
                                terminal_sessions)
 
@@ -69,6 +70,31 @@ def connect(req):
     ws = req.websocket()
     if ws:
         TerminalRelay(ws, folder, req.login_id).run()
+
+
+@put("/api/terminal/", admin=True, storage=True)
+def paste_picture(req):
+    """/api/terminal/<id>/picture: a picture from your device's clipboard, the
+    file as the body, kept where the shell can read it. A program there
+    (Claude Code) sees only the machine's own clipboard, so the window
+    types it this path instead."""
+    sid, _, what = req.rest.partition("/")
+    if what != "picture" or not terminal_enabled() or not terminal_folder(sid):
+        return req.send_json(404, {"error": "no such terminal"})
+    if not place_host("user"):
+        return req.send_json(409, {"error": "adlerOS doesn't know where your storage is on the machine: re-run install.sh"})
+    length = req.length()
+    if not 0 < length <= PASTED_LIMIT:
+        req.close_connection = True  # the body's left unread
+        return req.send_json(413, {"error": "too big to paste (over 25 MB)" if length > 0 else "no picture"})
+    data = req.rfile.read(length)
+    suffix = picture_type(data)
+    if len(data) != length or not suffix:
+        return req.send_json(415, {"error": "only PNG, JPEG, GIF and WebP pictures can be pasted"})
+    try:
+        return req.send_json(200, {"path": keep_picture(data, suffix)})
+    except OSError as e:
+        return req.send_json(500, {"error": f"can't keep the picture: {e.strerror or e}"})
 
 
 @post("/api/terminal/", admin=True)

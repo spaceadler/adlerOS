@@ -224,7 +224,8 @@ Escape, Tab and the arrows, so `vim` and Tab completion work as usual.
 **Ctrl+Shift+Q** closes the window (and ends the session). To copy, select
 text with the mouse and press Ctrl+C (selecting takes the keyboard away from
 the shell, so it copies instead of interrupting); click the screen to type
-again. To paste, Ctrl+Shift+V (⌘V on a Mac).
+again. To paste, Ctrl+Shift+V (⌘V on a Mac); a picture, Ctrl+V (⌘V on a
+Mac), which pastes the path of a copy on the machine.
 
 ## Rearranging from the keyboard
 

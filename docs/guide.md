@@ -961,6 +961,13 @@ arrow keys; Shift+wheel always scrolls the scrollback. A program that copies
 in it, every key goes to the shell, Escape included; **Ctrl+Shift+Q** or ✕
 closes it and ends the session.
 
+**A picture** (a screenshot you just copied) goes in with **Ctrl+V** (⌘V on
+a Mac), into Claude Code, say. The shell is on the machine and your clipboard
+is on the device you're at, so adlerOS puts the picture in your storage
+(`.pasted`, a hidden folder, for a day) and pastes its path. Text is
+Ctrl+Shift+V as before, and with no picture on the clipboard Ctrl+V is the
+program's own key.
+
 Each window has one connection to its shell (a WebSocket): what you type
 goes straight up it, what the shell prints comes straight down. Opening
 another window only puts it away: `t` brings the same session back, and so

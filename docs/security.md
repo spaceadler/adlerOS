@@ -132,6 +132,11 @@ mode. The host keeps the last 1 MB a shell printed, for a window that
 connects again. A session ends when its shell exits or when it's closed; any
 number can run at once.
 
+A picture pasted into a terminal is sent to adlerOS (in admin mode, for a
+session that's open; only PNG, JPEG, GIF and WebP, by what's in the file, up
+to 25 MB) and kept in `.pasted` in your storage, readable by you alone. One
+older than a day goes the next time you paste a picture.
+
 The honest limit: with the terminal on, someone who took over the web app
 itself (not just a login) could ask the host for a shell, since the host
 trusts adlerOS's requests. Leave it off unless you use it.
