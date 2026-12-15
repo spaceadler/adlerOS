@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `7f62c02` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `0afb340` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -18,7 +18,7 @@ flowchart LR
     n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
-    n_app_static_terminal_js["app/static/terminal.js · 61"]
+    n_app_static_terminal_js["app/static/terminal.js · 62"]
     n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_static_desk_js["app/static/desk.js · 55"]
     n_app_static_tasks_js["app/static/tasks.js · 52"]
@@ -2796,33 +2796,33 @@ flowchart LR
 - `keySequence()` L536
 - `makeTerm()` L567 → `wireTerminal()`
 - `mainTerm()` L577
-- `terminalOpen()` L578
 - `openTerminal()` L584 → `mainTerm()`, `showTerminalWindow()`, `terminalReady()`, `startTerminal()`, `newTerminal()`
 - `openTerminalAt()` L603 → `newTerminalWindow()`, `terminalReady()`, `mainTerm()`, `showTerminalWindow()`, `sendTerminal()`, `newTerminal()`
 - `newTerminalWindow()` L618 → `openTerminal()`, `terminalReady()`, `makeTerm()`, `closeTerminal()`, `hideTerminal()`, `newTerminal()`
-- `terminalReady()` L641 → `terminalOffDialog()`
-- `terminalOffDialog()` L650
-- `newTerminal()` L662 → `showTerminalWindow()`, `measureTerminal()`, `startTerminal()`
-- `measureTerminal()` L680
-- `showTerminalWindow()` L696
-- `startTerminal()` L698 → `showTerminalWindow()`, `measureTerminal()`, `TermScreen`, `sendTerminal()`, `connectTerminal()`
-- `connectTerminal()` L715 → `measureTerminal()`, `endTerminal()`, `reconnectTerminal()`
-- `reconnectTerminal()` L768 → `endTerminal()`
-- `endTerminal()` L782
-- `sendTerminal()` L794
-- `resizeTerminal()` L800 → `measureTerminal()`
-- `closeTerminal()` L812 → `hideTerminal()`
-- `hideTerminal()` L831
-- `termKeysBar()` L849 → `termModsShow()`, `sendTerminal()`, `termKeyWithMods()`, `termModsUsed()`
-- `termModsShow()` L890
-- `termKeyWithMods()` L899 → `keySequence()`
-- `termModsDown()` L903
-- `termModsUsed()` L904 → `termModsShow()`
-- `termCell()` L911
-- `termMouseReport()` L916
-- `termMouse()` L921 → `termCell()`, `sendTerminal()`, `termMouseReport()`
-- `wireTerminal()` L943 → `termMouse()`, `termCell()`, `termMouseReport()`, `resizeTerminal()`, `termKeysBar()`, `closeTerminal()`, `termModsDown()`, `keySequence()`, `sendTerminal()`, `termModsUsed()`
-- … and 1 less-connected functions
+- `termFont()` L644
+- `terminalReady()` L653 → `termFont()`, `terminalOffDialog()`
+- `terminalOffDialog()` L663
+- `newTerminal()` L675 → `showTerminalWindow()`, `termFont()`, `measureTerminal()`, `startTerminal()`
+- `measureTerminal()` L694
+- `showTerminalWindow()` L710
+- `startTerminal()` L712 → `showTerminalWindow()`, `measureTerminal()`, `TermScreen`, `sendTerminal()`, `connectTerminal()`
+- `connectTerminal()` L729 → `measureTerminal()`, `endTerminal()`, `reconnectTerminal()`
+- `reconnectTerminal()` L782 → `endTerminal()`
+- `endTerminal()` L796
+- `sendTerminal()` L808
+- `resizeTerminal()` L814 → `measureTerminal()`
+- `closeTerminal()` L826 → `hideTerminal()`
+- `hideTerminal()` L845
+- `termKeysBar()` L863 → `termModsShow()`, `sendTerminal()`, `termKeyWithMods()`, `termModsUsed()`
+- `termModsShow()` L904
+- `termKeyWithMods()` L913 → `keySequence()`
+- `termModsDown()` L917
+- `termModsUsed()` L918 → `termModsShow()`
+- `termCell()` L925
+- `termMouseReport()` L930
+- `termMouse()` L935 → `termCell()`, `sendTerminal()`, `termMouseReport()`
+- `wireTerminal()` L957 → `termMouse()`, `termCell()`, `termMouseReport()`, `resizeTerminal()`, `termKeysBar()`, `closeTerminal()`, `termModsDown()`, `keySequence()`, `sendTerminal()`, `termModsUsed()`
+- … and 2 less-connected functions
 
 ### `app/static/tiling.js`
 
