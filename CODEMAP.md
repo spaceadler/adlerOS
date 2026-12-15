@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `33f50f6` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `b38ffb8` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -2026,8 +2026,8 @@ flowchart LR
 - `setText()` L401 → `selection()`, `draw()`, `setCaret()`
 - `change()` L418 → `setText()`
 - `back()` L423 → `selection()`, `setText()`
-- `.load()` L631 → `mdLiveCRLF()`
-- `.stop()` L640
+- `.load()` L634 → `mdLiveCRLF()`
+- `.stop()` L643
 
 ### `app/static/luna/folders.js`
 
@@ -2077,24 +2077,24 @@ flowchart LR
 - `mdNoteView()` L27 → `mdSetMode()`, `mdNoteMenu()`, `mdLiveNote()`, `mdCtx()`, `mdWireEditor()`, `mdOpensAtEnd()`, `mdCaretToLine()`, `mdFit()`, `mdNoteDrops()`
 - `mdOpensAtEnd()` L95
 - `mdLiveNote()` L106 → `mdCtx()`, `mdWireEditor()`, `mdOpensAtEnd()`, `mdNoteDrops()`
-- `mdWireEditor()` L150
-- `mdNoteDrops()` L170
-- `mdFit()` L185
-- `mdCaretToLine()` L190
-- `mdSetMode()` L199 → `mdRenderMain()`
-- `mdFocus()` L211
-- `mdNoteMenu()` L224 → `mdFocus()`
-- `mdCtx()` L240 → `mdFollow()`, `mdVaultEmbed()`
-- `mdFollow()` L265 → `mdScrollToHeading()`
-- `mdEmbedTools()` L287 → `mdUnembed()`
-- `mdEmbedBlock()` L315
-- `mdUnembed()` L325 → `mdEmbedBlock()`, `mdRenderMain()`
-- `mdPdfJs()` L362
-- `mdPdfDrawn()` L369
-- `mdPdfPages()` L372 → `mdPdfJs()`
-- `mdScrollToHeading()` L466
-- `mdVaultEmbed()` L476 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
-- `mdText()` L527
+- `mdWireEditor()` L159
+- `mdNoteDrops()` L179
+- `mdFit()` L194
+- `mdCaretToLine()` L199
+- `mdSetMode()` L208 → `mdRenderMain()`
+- `mdFocus()` L220
+- `mdNoteMenu()` L233 → `mdFocus()`
+- `mdCtx()` L249 → `mdFollow()`, `mdVaultEmbed()`
+- `mdFollow()` L274 → `mdScrollToHeading()`
+- `mdEmbedTools()` L296 → `mdUnembed()`
+- `mdEmbedBlock()` L324
+- `mdUnembed()` L334 → `mdEmbedBlock()`, `mdRenderMain()`
+- `mdPdfJs()` L371
+- `mdPdfDrawn()` L378
+- `mdPdfPages()` L381 → `mdPdfJs()`
+- `mdScrollToHeading()` L475
+- `mdVaultEmbed()` L485 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
+- `mdText()` L536
 
 ### `app/static/luna/panels.js`
 
