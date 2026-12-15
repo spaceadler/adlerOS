@@ -322,13 +322,16 @@ body.phone .dialog {
 
 /* ------------------------------------------------------- the lock screen */
 
-body.phone .lock { justify-content: flex-start; gap: 16px; padding-top: calc(env(safe-area-inset-top) + 36px); }
-body.phone .lock-clock { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; text-shadow: 0 2px 20px rgb(0 0 0 / 0.25); }
+/* The password box is in the top half, clear of the phone's keyboard: the
+   clock and the room around it shrink with the screen's height to keep it
+   there on a small one. */
+body.phone .lock { justify-content: flex-start; gap: 16px; padding-top: calc(env(safe-area-inset-top) + clamp(8px, 4svh, 36px)); }
+body.phone .lock-clock { display: flex; flex-direction: column; align-items: center; margin-bottom: clamp(4px, 2svh, 18px); text-shadow: 0 2px 20px rgb(0 0 0 / 0.25); }
 #lock-date { font-size: 19px; font-weight: 600; opacity: 0.9; }
-#lock-time { font-size: 92px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+#lock-time { font-size: clamp(48px, 11svh, 92px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 body.phone .lock-mark { display: none; }
 body.phone .lock .title { font-size: 20px; }
-body.phone .lock .login-form { width: 100%; max-width: 340px; margin-top: auto; margin-bottom: calc(env(safe-area-inset-bottom) + 36px); }
+body.phone .lock .login-form { width: 100%; max-width: 340px; }
 
 /* Folders, iPhone-sized. */
 body.phone .folder-panel { width: min(340px, 100%); padding: 16px 14px 20px; border-radius: 38px; background: rgb(255 255 255 / 0.16); }
