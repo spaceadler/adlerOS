@@ -26,12 +26,14 @@ function mdRenderMain() {
 
 function mdNoteView(tab) {
   const title = el("input", { class: "md-title", type: "text", value: mdNoteName(tab.path), spellcheck: "false", "aria-label": "The note's name", ...(tab.writable ? {} : { readonly: "" }) });
-  title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); title.blur(); } if (e.key === "Escape") { title.value = mdNoteName(tab.path); title.blur(); } });
-  title.addEventListener("change", () => {
+  title.addEventListener("keydown", (e) => { if (e.key === "Enter" && tab.mode !== "live") { e.preventDefault(); title.blur(); } if (e.key === "Escape") { title.value = mdNoteName(tab.path); title.blur(); } });
+  title.addEventListener("change", async () => {
     const name = title.value.trim().replace(/[\\/:]/g, "-");
-    if (!name || name === mdNoteName(tab.path)) { title.value = mdNoteName(tab.path); return; }
+    if (!name || name === mdNoteName(tab.path)) { title.value = mdNoteName(tab.path); tab.toText = false; return; }
     const folder = mdFolderOf(tab.path);
-    mdRename(tab.path, `${folder ? `${folder}/` : ""}${name}.md`);
+    const was = tab.path;
+    await mdRename(was, `${folder ? `${folder}/` : ""}${name}.md`);
+    if (tab.path === was) tab.toText = false; // not renamed: nothing's drawn again
   });
   const modes = el("div", { class: "md-modes", role: "group", "aria-label": "View" }, ...[["live", "Live"], ["edit", "Source"], ["split", "Both"], ["read", "Read"]].map(([m, label]) => {
     const b = el("button", { type: "button", class: `md-mode${tab.mode === m ? " on" : ""}`, "aria-pressed": String(tab.mode === m) }, label);
@@ -98,7 +100,9 @@ function mdOpensAtEnd(tab) {
     && !!folder && mdFolderNote(folder) === tab.path;
 }
 
-// Live: the note as it reads, written in line by line (flow.js).
+// Live: the note as it reads, written in line by line (flow.js). It opens
+// with the caret in its name, so no line of it shows its marks; ↓ or Enter
+// there goes to the first line.
 function mdLiveNote(tab, title, head, read) {
   const scroll = el("div", { class: "md-scroll" }, el("div", { class: "md-page" }, title, el("div", { class: "md-note-body mode-live" }, read)));
   const live = mdFlow(read, {
@@ -109,6 +113,13 @@ function mdLiveNote(tab, title, head, read) {
     wire: (area) => mdWireEditor(area, tab),
     left: () => mdSave(tab),
   });
+  title.addEventListener("keydown", (e) => {
+    if (e.isComposing || (e.key !== "ArrowDown" && e.key !== "Enter") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    if (title.value === mdNoteName(tab.path)) return live.atStart();
+    tab.toText = true; // a new name draws the note again, and then it's to the text
+    title.blur();
+  });
   requestAnimationFrame(() => {
     scroll.scrollTop = tab.scroll || 0;
     const atEnd = mdOpensAtEnd(tab);
@@ -116,10 +127,17 @@ function mdLiveNote(tab, title, head, read) {
       live.gotoLine(tab.gotoLine);
       tab.gotoLine = null;
     } else if (atEnd) {
-      live.atEnd();
+      live.atEnd({ quiet: true });
       scroll.scrollTop = scroll.scrollHeight;
-    } else if (tab.writable && !mdFrontmatter(tab.text).body.trim()) live.atEnd({ focus: false }); // somewhere to start
-    if (document.activeElement === document.body) live.focus(); // so its keys (Ctrl+E) still reach Luna
+    } else if (tab.toText) live.atStart();
+    else {
+      if (tab.writable && !mdFrontmatter(tab.text).body.trim()) live.atEnd({ focus: false }); // where Insert puts things
+      if (document.activeElement === document.body || live.root.contains(document.activeElement)) {
+        title.focus({ preventScroll: true }); // Luna's keys (Ctrl+E) reach it there too
+        title.setSelectionRange(title.value.length, title.value.length);
+      }
+    }
+    tab.toText = false;
   });
   const note = el("div", { class: "md-note" }, head, scroll);
   mdNoteDrops(note, tab);

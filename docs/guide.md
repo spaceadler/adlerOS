@@ -602,7 +602,8 @@ vault**.
   properties, a PDF or picture shown) reads as it reads until the caret
   goes in (a click on it, or the arrows), then shows its lines to write in.
   Move the mouse away and it all goes back to how it reads; the next key
-  carries on where you were.
+  carries on where you were. A note opens with the caret in its name, and
+  ↓ or Enter goes to its first line.
   Typing, Enter (a list goes on), Backspace, pasting, cutting and Ctrl+Z
   change the note's text exactly. Or **Source** (all of it as Markdown), **Read**, or
   **Both** side by side. Ctrl+E switches between reading and editing; a

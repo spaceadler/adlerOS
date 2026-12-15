@@ -617,6 +617,12 @@ function mdFlowMake(box, opts) {
       setCaret(f.text.length);
       if (quiet) rest();
     },
+    // The first line after the properties.
+    atStart() {
+      const first = mfParts(lines())[0];
+      root.focus({ preventScroll: true });
+      setCaret(absOf(first?.type === "front" ? Math.min(first.to, lines().length - 1) : 0, 0));
+    },
   };
   f.api = api;
   // Held while something else has the focus (a dialog), for setSelectionRange after.
