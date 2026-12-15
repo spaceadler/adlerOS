@@ -596,11 +596,13 @@ vault**.
   line by line. What's only there to make it look so stays out of sight
   but where the caret is: the `**` of the bold word it's in, a link's
   `[ ](address)` when it's on that link, a heading's `#` or a list's `-`
-  on the caret's line; the rest of the line reads as it reads. Click a link
-  to write in it; **Ctrl** (⌘) and a click follows it. A task's box ticks
+  on the caret's line; the rest of the line reads as it reads. A click on a
+  link follows it; take the caret into it with the arrows to write in it. A task's box ticks
   with a click. What takes several lines (a table, code, a callout, the
   properties, a PDF or picture shown) reads as it reads until the caret
   goes in (a click on it, or the arrows), then shows its lines to write in.
+  Move the mouse away and it all goes back to how it reads; the next key
+  carries on where you were.
   Typing, Enter (a list goes on), Backspace, pasting, cutting and Ctrl+Z
   change the note's text exactly. Or **Source** (all of it as Markdown), **Read**, or
   **Both** side by side. Ctrl+E switches between reading and editing; a

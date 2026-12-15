@@ -8,6 +8,8 @@
 // takes several lines to be what it is (a table, a code block, a callout,
 // the properties at the top, a PDF or a picture shown) reads as it reads
 // until the caret goes in (a click on it, the arrows), then its lines.
+// Move the mouse away and it all reads as it reads again, the caret kept
+// where it was: the next key opens it there and goes in.
 //
 // The note's text is the one truth: every keystroke (typing, deleting,
 // Enter, pasting, cutting, undo) changes it, and the lines that changed are
@@ -183,7 +185,8 @@ function mdFlowMake(box, opts) {
   box.classList.add("md-flow-box");
   const root = el("div", { class: "md-flow", spellcheck: "true" });
   box.replaceChildren(root);
-  const f = { opts, root, text: "", crlf: false, items: [], active: { line: -1, block: null }, undo: [], redo: [], typing: 0 };
+  const f = { opts, root, text: "", crlf: false, items: [], active: { line: -1, block: null }, undo: [], redo: [], typing: 0,
+    rest: null, near: Infinity, keyAt: 0, away: 0 };
 
   const writable = () => Boolean(f.opts.writable?.());
   const lines = () => f.text.split("\n");
@@ -317,6 +320,8 @@ function mdFlowMake(box, opts) {
   // The line (and what in it) the caret's in: its marks seen; a block it's
   // in, its lines to write in.
   function activate(i, col) {
+    const was = f.active;
+    if (i >= 0) f.rest = null;
     root.querySelectorAll(":scope > .mf-line.on, .mf-tok.on").forEach((t) => t.classList.remove("on"));
     const line = i >= 0 ? lineEl(i) : null;
     f.active = { line: i, lineEl: line, block: null };
@@ -333,6 +338,8 @@ function mdFlowMake(box, opts) {
       root.querySelectorAll(`:scope > [data-block="${from}"], :scope > .mf-widget[data-from="${from}"]`).forEach((n) => n.classList.add("mf-open"));
       f.active.block = Number(from);
     }
+    // Somewhere else: the mouse's way from it is measured afresh.
+    if (i < 0 || was.line !== i || was.block !== f.active.block) { clearTimeout(f.away); f.near = Infinity; }
   }
 
   // Only while it's being written in (the focus in it): else it reads as it reads.
@@ -340,8 +347,54 @@ function mdFlowMake(box, opts) {
     if (!root.contains(document.activeElement)) return activate(-1, 0);
     const s = selection();
     if (!s) return;
+    if (f.rest && s.start === f.rest.start && s.end === f.rest.end) return; // at rest, and the caret hasn't moved
     activate(s.focus.i, s.focus.col);
   }
+
+  // At rest: everything as it reads, though the caret's still in it. Text
+  // picked stays in sight (but a shown file's link, picked by a double click).
+  function rest() {
+    clearTimeout(f.away);
+    const s = selection();
+    if (!s || f.rest) return;
+    const block = f.active.block;
+    if (s.start !== s.end && (block === null || !root.querySelector(`:scope > .mf-w-embed[data-from="${block}"]`))) return;
+    activate(-1, 0);
+    f.rest = { start: s.start, end: s.end };
+  }
+
+  // A key: back where the caret was, its marks (or its lines) seen again.
+  function wake() {
+    clearTimeout(f.away);
+    f.keyAt = Date.now();
+    if (f.rest) setCaret(f.rest.start, f.rest.end);
+  }
+
+  // The mouse going away from what the caret's in. It may have opened far
+  // from its lines (a click low on a tall table of notes, now one line), so
+  // what counts is going further from them than it's been, or staying off
+  // them a while. Not in the middle of a word being typed.
+  const AWAY_PX = 12, AWAY_MS = 1200, TYPED_MS = 800;
+  function mouseAt(e) {
+    if (!root.isConnected) return unwatch();
+    if (e.pointerType === "touch" || f.rest || f.active.line < 0) return;
+    if (e.buttons) return clearTimeout(f.away); // picking text
+    const { block, lineEl: line } = f.active;
+    const open = block === null ? [line] : [...root.querySelectorAll(`:scope > [data-block="${block}"]`)];
+    let far = Infinity;
+    for (const n of open) {
+      const r = n.getBoundingClientRect();
+      far = Math.min(far, Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)));
+    }
+    f.near = Math.min(f.near, far);
+    clearTimeout(f.away);
+    if (far === 0) return;
+    const typed = TYPED_MS - (Date.now() - f.keyAt);
+    f.away = setTimeout(rest, Math.max(typed, far > f.near + AWAY_PX ? 0 : AWAY_MS));
+  }
+  // (pointerover too: over a PDF's frame the page gets no moves.)
+  const watch = () => { for (const t of ["pointermove", "pointerover"]) document.addEventListener(t, mouseAt, { passive: true }); };
+  const unwatch = () => { clearTimeout(f.away); for (const t of ["pointermove", "pointerover"]) document.removeEventListener(t, mouseAt); };
 
   // ------------------------------------------------------- changing it
 
@@ -440,6 +493,7 @@ function mdFlowMake(box, opts) {
   });
   root.addEventListener("keydown", (e) => {
     const mod = e.ctrlKey || e.metaKey;
+    if (e.target === root && !["Control", "Shift", "Alt", "Meta"].includes(e.key)) wake();
     if (mod && !e.altKey && e.key.toLowerCase() === "z") { e.preventDefault(); return back(e.shiftKey ? 1 : -1); }
     if (mod && !e.altKey && e.key.toLowerCase() === "y") { e.preventDefault(); return back(1); }
     // Up and down into a block drawn as one (its lines out of sight): its first or last line.
@@ -460,12 +514,15 @@ function mdFlowMake(box, opts) {
     }
   });
   document.addEventListener("selectionchange", f.onSel = () => { if (root.isConnected && root.contains(getSelection().anchorNode)) follow(); });
-  root.addEventListener("focusin", () => follow());
+  root.addEventListener("focusin", () => { watch(); follow(); });
+  // A click in a line at rest, the caret already there: no selectionchange to say so.
+  root.addEventListener("mouseup", (e) => { if (f.rest && e.target.closest(".mf-line")) { f.rest = null; follow(); } });
   // Away from it: it reads as it reads, every mark out of sight; and it's kept.
   root.addEventListener("focusout", (e) => {
     if (root.contains(e.relatedTarget)) return;
     setTimeout(() => {
       if (root.contains(document.activeElement)) return;
+      unwatch();
       activate(-1, 0);
       f.opts.left?.();
     }, 0);
@@ -554,9 +611,11 @@ function mdFlowMake(box, opts) {
       setCaret(absOf(i, 0));
       lineEl(i)?.scrollIntoView({ block: "center" });
     },
-    atEnd({ focus = true } = {}) {
+    // quiet: the caret there, but the line still as it reads (till a key).
+    atEnd({ focus = true, quiet = false } = {}) {
       if (focus) root.focus({ preventScroll: true });
       setCaret(f.text.length);
+      if (quiet) rest();
     },
   };
   f.api = api;
@@ -572,7 +631,7 @@ function mdFlowMake(box, opts) {
       draw();
     }
   };
-  f.stop = () => { document.removeEventListener("selectionchange", f.onSel); box.classList.remove("md-flow-box"); };
+  f.stop = () => { unwatch(); document.removeEventListener("selectionchange", f.onSel); box.classList.remove("md-flow-box"); };
   f.load();
   f.opts.wire?.(api);
   return f;
