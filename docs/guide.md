@@ -1086,7 +1086,7 @@ Held upright, a phone gets adlerOS laid out like an iPhone's home screen
   pull down a list that's at its top, to close one. Settings is grouped
   lists, like an iPhone's.
 - Messages drop in from the top, and the lock screen shows the time, with
-  the password right under it, clear of the keyboard.
+  the password in the top half, clear of the keyboard.
 
 **On its side**, a phone gets desktop mode made for a short, wide screen,
 whichever mode you'd picked: your Desktop folder and the dock, with no bar
