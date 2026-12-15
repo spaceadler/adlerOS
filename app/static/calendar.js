@@ -163,8 +163,16 @@ function calBuild() {
     if (Math.abs(dx) > 70 && Math.abs(dy) < 50 && Date.now() - touch.t < 600) calStep(dx < 0 ? 1 : -1);
     touch = null;
   }, { passive: true });
+  // A phone turned may be in another view now (calView): that one's events too.
   let resize = null;
-  new ResizeObserver(() => { clearTimeout(resize); resize = setTimeout(() => { if (isOpen("calendar")) calDraw(); }, 120); }).observe(main);
+  new ResizeObserver(() => {
+    clearTimeout(resize);
+    resize = setTimeout(() => {
+      if (!isOpen("calendar")) return;
+      if (!cal.timer) calTick(); // it waited while the phone was upright
+      (cal.drawn && cal.drawn !== calView() ? calRender : calDraw)();
+    }, 120);
+  }).observe(main);
   // Clicks elsewhere put an event's details away.
   section.addEventListener("pointerdown", (e) => { if ($("cal-pop") && !e.target.closest("#cal-pop, .cal-ev, .cal-bar, .cal-lists-button")) calPopClose(); });
 }
@@ -294,6 +302,7 @@ function calDrawNow() {
   const v = calView();
   const main = $("cal-main");
   if (!main) return;
+  cal.drawn = v;
   $("cal-title").textContent = calTitle(v);
   calPopClose();
   const events = calVisible(cal.shown?.events || []);

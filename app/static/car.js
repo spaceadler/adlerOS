@@ -42,6 +42,7 @@ function setCar(on, quiet = false) {
     if (tvOn()) { document.body.classList.remove("tv"); winSave(TV_KEY, false); $("tv")?.setAttribute("hidden", ""); }
     if (desktopMode()) { if (!landOn()) winSave(DESKTOP_MODE_KEY, false); switchDesktopMode(false); } // a phone on its side's isn't a choice
   }
+  winDropParked();
   for (const [id, w] of wm.windows) if (isOpen(id)) (w.hide || w.close)();
   document.body.classList.toggle("car", on);
   winSave(CAR_KEY, on);

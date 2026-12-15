@@ -1095,7 +1095,10 @@ the notch between them has none: adlerOS's menu and the time (a tap on it:
 Notification Center) at the top, Search and Control Center at the bottom.
 An app fills the room beside them, with close and minimize and nothing to
 drag; the dock steps aside over it. Held upright again, it's the home
-screen. **Settings → A phone on its side → Desktop** gives it desktop mode as
+screen. Turning it closes nothing: the app you're in stays open and takes its
+new size. The home screen shows one app at a time, so with several open on
+its side the one in front stays, and the others are back when you turn it
+again. **Settings → A phone on its side → Desktop** gives it desktop mode as
 a computer has it instead (the menu bar, windows to drag).
 
 *Share → Add to Home Screen* makes it open full-screen, like an app.

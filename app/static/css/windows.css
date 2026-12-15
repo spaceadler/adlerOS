@@ -91,6 +91,8 @@ body.wm .sheet {
   animation: hl-pop-in 0.41s var(--hl-win-in) both, hl-fade-in 1s var(--hl-default) both;
 }
 body.wm.win-moving .sheet, body.wm .sheet.win-keyed, body.wm .sheet.win-placing { transition: none; }
+/* Open while a phone turned (windows.js switchDesktopMode): it only changes size. */
+body .sheet.win-turned:not(.closing) { animation: none; }
 @keyframes hl-pop-in { from { transform: scale(0.8); } }
 @keyframes hl-fade-in { from { opacity: 0; } }
 @keyframes hl-pop-out { to { transform: scale(0.8); } }

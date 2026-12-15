@@ -48,6 +48,7 @@ function showLock() {
   closeStore();
   closeUsage();
   closeDrawer();
+  winDropParked();
   closeTerminal();
   forgetFileEdits(); // logging out: no "unsaved changes" question
   closeFiles();

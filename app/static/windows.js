@@ -14,7 +14,7 @@
 // screenOfPointer, scrFocusOn, scrDockFor, scrPaint, screensChanged.
 "use strict";
 
-const wm = { windows: new Map(), stack: [], order: [], active: null, geometry: {}, drag: null, keys: null, frames: {} };
+const wm = { windows: new Map(), stack: [], order: [], active: null, geometry: {}, drag: null, keys: null, frames: {}, parked: new Map() };
 const WIN_MIN = [340, 220];
 const WIN_Z = 20; // above the desktop, under the dock (50)
 const WIN_CLOSE_MS = 1000; // its fade (css/windows.css, Hyprland's fade, 10 ds)
@@ -82,7 +82,7 @@ function landSync() {
   const c = document.body.classList;
   if (c.contains("tv") || c.contains("car")) return;
   c.toggle("land", landPhone());
-  if (wantDesktop() !== desktopMode()) switchDesktopMode(wantDesktop());
+  if (wantDesktop() !== desktopMode()) switchDesktopMode(wantDesktop(), smallTouch());
   if (landOn() && typeof landRail === "function") landRail();
 }
 // The room on the right a window leaves: the notch's, when it's that side.
@@ -290,8 +290,47 @@ function modeItems() {
   return MODES.map(([m, label]) => ({ label, checked: currentMode() === m, muted: MODES_SOON.has(m) || (m === "desktop" && !computerScreen()), run: () => setMode(m) }));
 }
 
-function switchDesktopMode(on) {
-  for (const [id, w] of wm.windows) if (isOpen(id)) (w.hide || w.close)();
+// A phone turned: nothing closes, the window only takes its new size. The
+// home screen shows one at a time: the one in front, with a photo over it if
+// there's one (back to front, here). The others wait, as they are (wm.parked:
+// id → whether it was minimized), and are back when it's on its side again.
+function winTurnKeeps() {
+  const shown = (desktopMode() ? wm.stack : wm.order).filter((id) => isOpen(id) && wsHere(id) && !$(id).classList.contains("minimized"));
+  const float = (id) => Boolean(wm.windows.get(id)?.float);
+  const base = shown.filter((id) => !float(id)).slice(-1);
+  // In desktop mode a photo may be under another window: not that one.
+  const over = desktopMode() && base.length ? shown.slice(shown.indexOf(base[0])) : shown;
+  return [...base, ...over.filter(float)];
+}
+function winPark(id) {
+  const sheet = $(id);
+  wm.parked.set(id, sheet.classList.contains("minimized"));
+  if (wm.windows.get(id).float) for (const n of sheet.querySelectorAll("video, audio")) n.pause(); // a photo viewer's: nothing upright would stop it
+  sheet.hidden = true;
+}
+// The waiting ones closed after all: logging out, TV and car mode.
+function winDropParked() {
+  const ids = [...wm.parked.keys()];
+  wm.parked.clear();
+  for (const id of ids) {
+    const w = wm.windows.get(id), sheet = $(id);
+    if (!w || !sheet) continue;
+    sheet.hidden = false; // open again, for its own way to close
+    (w.hide || w.close)();
+    sheet.hidden = true;
+  }
+}
+
+// turned: a phone was turned, so its windows stay. Otherwise they close.
+function switchDesktopMode(on, turned = false) {
+  const keep = turned ? winTurnKeeps() : [];
+  let back = []; // the waiting ones, behind what's open
+  if (turned && on) {
+    back = [...wm.parked.keys()].filter((id) => wm.windows.has(id) && $(id));
+  } else if (turned) {
+    for (const id of [...wm.stack]) if (isOpen(id) && !keep.includes(id)) winPark(id);
+  }
+  for (const [id, w] of wm.windows) if (isOpen(id) && !keep.includes(id)) (w.hide || w.close)();
   // Back to sliding sheets: no window keeps its place or size.
   for (const id of wm.windows.keys()) {
     const sheet = $(id);
@@ -299,16 +338,40 @@ function switchDesktopMode(on) {
     for (const prop of ["left", "top", "width", "height", "zIndex"]) sheet.style[prop] = "";
     sheet.classList.remove("active", "minimized");
     delete sheet.dataset.mode;
+    if (!keep.includes(id) && !back.includes(id)) continue;
+    // No coming in again: each mode has an animation of its own for that.
+    for (const a of sheet.getAnimations()) if (a.id === "zoom") a.cancel();
+    winGenieStop(sheet);
+    sheet.style.animation = sheet.style.transform = "";
+    sheet.classList.add("win-turned", "win-placing");
+    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.remove("win-placing")));
+  }
+  // On the home screen when it turned: in the dock, not in the way.
+  const small = new Set(back.filter((id) => wm.parked.get(id) || !keep.length));
+  for (const id of back) {
+    $(id).classList.toggle("minimized", small.has(id));
+    $(id).hidden = false;
+    wm.parked.delete(id);
   }
   wm.stack = [];
-  wm.order = [];
+  wm.order = [...back, ...keep];
   tilesReset();
+  if (turned) document.body.classList.toggle("sheet-open", wm.order.some((id) => !wm.windows.get(id).float));
   document.body.classList.toggle("wm", on);
   wm.active = null;
   dockKey = null;
   buildDock();
-  if (on) refreshDesk();
-  else layout(true);
+  if (on) {
+    for (const id of wm.order) {
+      wsClaim(id);
+      winPlace(id);
+      if (small.has(id)) wm.stack.push(id);
+      else raiseWindow(id);
+    }
+    refreshDesk();
+  } else {
+    layout(true);
+  }
   if (typeof screensChanged === "function") screensChanged(); // several screens are desktop mode's
 }
 
@@ -440,10 +503,11 @@ function openWindow(id) {
     for (const [other, o] of wm.windows) if (other !== id && !o.float && isOpen(other)) (o.hide || o.close)();
     document.body.classList.remove("dock-peek"); // the dock steps aside again
   }
+  wm.parked.delete(id); // it was waiting (a phone turned): here it is
   const sheet = $(id);
   const fresh = sheet.hidden || sheet.classList.contains("closing");
   for (const a of sheet.getAnimations()) if (a.id === "zoom") a.cancel();
-  if (fresh) { sheet.style.animation = ""; delete sheet.dataset.fromApp; }
+  if (fresh) { sheet.style.animation = ""; sheet.classList.remove("win-turned"); delete sheet.dataset.fromApp; }
   sheet.classList.remove("closing", "minimized");
   sheet.hidden = false;
   // From a home screen icon just tapped: out of it.
@@ -469,6 +533,11 @@ function openWindow(id) {
 
 function closeWindow(id) {
   const sheet = $(id);
+  if (sheet && wm.parked.delete(id)) { // waiting (a phone turned), out of sight already
+    const w = wm.windows.get(id);
+    if (w?.app || w?.copy) { sheet.remove(); wm.windows.delete(id); delete wm.geometry[id]; }
+    return true;
+  }
   if (!sheet || sheet.hidden || sheet.classList.contains("closing")) return false;
   const w = wm.windows.get(id);
   const hadFocus = sheet.contains(document.activeElement);
@@ -1299,7 +1368,7 @@ if (wantDesktop()) document.body.classList.add("wm");
 NARROW_SCREEN.addEventListener("change", () => {
   if (document.body.classList.contains("tv") || document.body.classList.contains("car")) return;
   document.body.classList.toggle("land", landPhone());
-  if (wantDesktop() !== desktopMode()) switchDesktopMode(wantDesktop());
+  if (wantDesktop() !== desktopMode()) switchDesktopMode(wantDesktop(), smallTouch());
 });
 
 document.addEventListener("pointermove", winPointerMove);

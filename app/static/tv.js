@@ -85,6 +85,7 @@ function setTv(on) {
   bigClose(); // an app drawn big (a channel playing in it) goes with the mode
   if (on && desktopMode()) { if (!landOn()) winSave(DESKTOP_MODE_KEY, false); switchDesktopMode(false); } // a phone on its side's isn't a choice
   if (on && carOn()) { document.body.classList.remove("car"); winSave(CAR_KEY, false); $("car")?.setAttribute("hidden", ""); clearInterval(car.timer); }
+  winDropParked();
   for (const [id, w] of wm.windows) if (isOpen(id)) (w.hide || w.close)();
   document.body.classList.toggle("tv", on);
   winSave(TV_KEY, on);

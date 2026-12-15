@@ -471,6 +471,7 @@ function bkResizeSoon() {
     const r = bk.r;
     if (!r || r.turning || !r.box) return;
     const stage = $("bk-stage");
+    if (!stage.clientWidth) return; // out of sight (a phone turned): as it was, for when it's back
     if (Math.abs(stage.clientWidth - r.box.sw) < 4 && Math.abs(stage.clientHeight - r.box.sh) < 4) return;
     bkPosExact(r).then((pos) => bkLayout(r, pos));
   }, 180);
