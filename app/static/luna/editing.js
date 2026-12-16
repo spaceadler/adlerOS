@@ -307,7 +307,8 @@ async function mdNewFolder(parent) {
 
 // A rename or a move. Links to it (and its own relative ones) follow, when
 // the vault says so (Obsidian's Automatically update internal links); else
-// you're asked.
+// you're asked. Moved to another folder, its link goes from the old folder's
+// page to the new one's (the server does it, with the links).
 async function mdRename(from, to) {
   if (adler.names.has(to) || adler.index.folders.includes(to)) return toast(`There's already ${to.split("/").pop()} there.`);
   let links = mdSetting("app").alwaysUpdateLinks === true;
@@ -317,7 +318,7 @@ async function mdRename(from, to) {
     if (!answer) return;
     links = answer === "yes";
   }
-  for (const t of adler.tabs) if (t.path === from || t.path?.startsWith(`${from}/`)) await mdSave(t);
+  await mdSaveAll(); // any of them may have a link to it
   const reply = await mdPost("rename", { vault: adler.vault, from, to, links });
   if (!reply) return;
   const moved = (p) => (p === from ? to : p?.startsWith(`${from}/`) ? to + p.slice(from.length) : p);
@@ -325,7 +326,8 @@ async function mdRename(from, to) {
     t.path = moved(t.path);
     for (const l of [...(t.back || []), ...(t.fwd || [])]) l.path = moved(l.path);
   }
-  if (reply.updated) toast(`Moved; ${reply.updated} note${reply.updated === 1 ? "" : "s"} with links to it updated.`);
+  if (reply.page) toast(`Moved; its link is on ${mdNoteName(reply.page)} now.`);
+  else if (reply.updated) toast(`Moved; ${reply.updated} note${reply.updated === 1 ? "" : "s"} with links to it updated.`);
   await mdRefreshIndex();
   for (const t of adler.tabs) if (t.kind === "note" && !t.dirty) t.text = null;
   mdKeepTabs();

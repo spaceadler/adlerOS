@@ -6,6 +6,7 @@ import posixpath
 import re
 import secrets
 import threading
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -194,10 +195,162 @@ def note_rewrite(real, text):
     os.replace(tmp, real)
 
 
+def folder_note(folder, names):
+    """A folder's own page: the note in it named as it is (Uni: uni.md;
+    Second-Year: second-year.md), or None."""
+    def key(t):
+        return "".join(c for c in unicodedata.normalize("NFKD", t).lower() if c.isalnum())
+    if not folder:
+        return None
+    name = key(posixpath.basename(folder))
+    return next((n for n in sorted(names) if posixpath.dirname(n) == folder and n.lower().endswith(".md")
+                 and key(posixpath.basename(n)[:-3]) == name), None)
+
+
+def page_of(path, names):
+    """The page that lists a note, file or folder: its folder's own, or for
+    that page itself, the one of the folder above."""
+    folder = posixpath.dirname(path)
+    page = folder_note(folder, names)
+    return folder_note(posixpath.dirname(folder), names) if page == path else page
+
+
+def page_lines(text):
+    """A note's lines, as [line, its line end, (marker, link) or None]: a link
+    alone on its line (in a list or not), the way a page lists others. Not one
+    in the frontmatter or a code block, shown (an embed), or with a list of
+    its own under it."""
+    out, fence = [], None
+    raw = re.findall(r"([^\r\n]*)(\r\n|\n|\r|$)", text)
+    if raw and raw[-1] == ("", ""):
+        raw.pop()
+    front = bool(raw) and raw[0][0] == "---" and any(line == "---" for line, _ in raw[1:])
+    for i, (line, nl) in enumerate(raw):
+        found = None
+        tick = re.match(r"\s*(```|~~~)", line)
+        if front:
+            front = not (i and line == "---")
+        elif fence or tick:
+            fence = fence if not tick else None if tick[1] == fence else fence or tick[1]
+        else:
+            mark = re.match(r"\s*(?:(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)?", line)[0]
+            link = line[len(mark):].strip()
+            m = LINK_MD.fullmatch(link) or LINK_WIKI.fullmatch(link)
+            below = raw[i + 1][0] if i + 1 < len(raw) else ""
+            nested = below.strip() and len(below) - len(below.lstrip()) > len(line) - len(line.lstrip())
+            if m and not m[1] and not nested:
+                found = (mark, m)
+        out.append([line, nl, found])
+    return out
+
+
+def page_links(page, text, names):
+    """The files a note links to anywhere in it."""
+    body = CODE.sub(" ", text)
+    return ({link_target(page, m[3], False, names)[0] for m in LINK_MD.finditer(body)}
+            | {link_target(page, m[2], True, names)[0] for m in LINK_WIKI.finditer(body)})
+
+
+def page_add(page, text, links):
+    """Links put on a page, each on its own line: after the last one it lists,
+    written as that one is (its bullet or number, the spaces it ends with),
+    else at the end."""
+    lines = page_lines(text)
+    nl = "\r\n" if "\r\n" in text else "\n"
+    listed = [i for i, (_, _, found) in enumerate(lines) if found]
+    at = listed[-1] + 1 if listed else len(lines)
+    ends = [re.search(r"[ \t]*$", lines[i][0])[0] for i in listed]
+    end = next((e for e in ends if len(e) > 1), "")
+    mark = re.sub(r"\[[xX]\]", "[ ]", lines[at - 1][2][0]) if listed else ""
+    if at and not lines[at - 1][1]:
+        lines[at - 1][1] = nl  # the page's last line had no line end
+    if listed and not mark.strip() and end:
+        lines[at - 1][0] = lines[at - 1][0].rstrip() + end  # else the two would run together
+    if not listed and at and lines[at - 1][0].strip():
+        lines.append(["", nl, None])
+        at += 1
+    new = []
+    for link in links:
+        mark = re.sub(r"\d+", lambda m: str(int(m[0]) + 1), mark, count=1) if re.match(r"\s*\d", mark) else mark
+        new.append([f"{mark}{link}{end}", nl, None])
+    lines[at:at] = new
+    return "".join(line + e for line, e, _ in lines)
+
+
+def page_link(page, target, title, names, app):
+    """A new link on a page, as the vault writes them (app.json)."""
+    wanted = app.get("newLinkFormat") or "shortest"
+    style = {"relative": "relative", "absolute": "absolute"}.get(wanted, "name")
+    if app.get("useMarkdownLinks"):
+        return f"[{title}]({link_href(page, target, style, names)})"
+    path = urllib.parse.unquote(link_href(page, target, style, names))
+    path = path[:-3] if path.lower().endswith(".md") else path
+    return f"[[{path}]]" if title == path else f"[[{path}|{title}]]"
+
+
+def page_take(page, text, inside, names):
+    """The links a page lists to what's inside(path): (the page without those
+    lines, [(target, how it was written, the link)])."""
+    kept, taken = [], []
+    for line, nl, found in page_lines(text):
+        m = found and found[1]
+        wiki = bool(m) and m.re is LINK_WIKI
+        target, style = link_target(page, m[2] if wiki else m[3], wiki, names) if m else (None, None)
+        if target and inside(target):
+            taken.append((target, style, m))
+        else:
+            kept.append(line + nl)
+    return "".join(kept), taken
+
+
+def page_list(top, path, names, was=None):
+    """Put what's at path (a note, file or folder) on its folder's page, if it
+    has one: was, the page that listed it before a move, gives up its lines
+    for it. The page it's newly on, or None."""
+    page = page_of(path, names)
+    if not page or page == was:
+        return None
+
+    def inside(target):
+        return target == path or target.startswith(path + "/")
+
+    try:
+        text = (top / page).read_bytes().decode("utf-8")
+        before = (top / was).read_bytes().decode("utf-8") if was else ""
+        app = json.loads((top / ".obsidian" / "app.json").read_text()) if (top / ".obsidian" / "app.json").is_file() else {}
+    except (OSError, ValueError):  # not text, or settings that aren't JSON
+        return None
+    app = app if isinstance(app, dict) else {}
+    left, taken = page_take(was, before, inside, names) if was else (before, [])
+    listed = {target for target, _, _ in page_take(page, text, lambda _: True, names)[1]}
+    links = []
+    for target, style, m in taken:
+        if target in listed:
+            continue
+        listed.add(target)
+        if m.re is LINK_WIKI:
+            links.append(m[0])  # by name, or from the vault's top: the same from any note
+        else:
+            frag = m[3][len(m[3].split("#", 1)[0]):]
+            links.append(f"[{m[2]}]({link_href(page, target, style, names)}{frag})")
+    own = path if path in names else folder_note(path, names)
+    if own and not taken and own not in page_links(page, text, names):
+        stem = posixpath.basename(path)
+        title = posixpath.splitext(stem)[0] if path in names else stem.replace("-", " ")
+        links.append(page_link(page, own, title, names, app))
+    if links:
+        note_rewrite(top / page, page_add(page, text, links))
+    if taken:
+        note_rewrite(top / was, left)
+    return page if links or taken else None
+
+
 def vault_rename(vault, old, new, links=True):
     """Rename (or move) a note, file or folder in a vault, and every link in
     the vault that points into it (and the moved notes' own relative links),
-    as Obsidian does with Automatically update internal links. {updated: n}."""
+    as Obsidian does with Automatically update internal links. Moved to another
+    folder, its link goes from the old folder's page to the new one's, too.
+    {updated: n, page: the page its link is on now, or None}."""
     place, top = locate(vault)
     if not top or place not in WRITABLE:
         return {"error": "that vault can't be changed here"}
@@ -244,4 +397,7 @@ def vault_rename(vault, old, new, links=True):
         if fixed != text:
             note_rewrite(real, fixed)
             updated += 1
-    return {"ok": True, "updated": updated, "path": new}
+    page = None
+    if links and posixpath.dirname(old) != posixpath.dirname(new):
+        page = page_list(top, new, names_after, was=page_of(old, names_before))
+    return {"ok": True, "updated": updated, "path": new, "page": page}

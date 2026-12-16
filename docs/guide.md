@@ -659,7 +659,11 @@ vault**.
   own (named as it is) opens as a folder, as before.
 - **Renaming or moving** a note or folder updates the links to it (and its
   own), as Obsidian's *Automatically update internal links* does; with that
-  off, it asks.
+  off, it asks. **Moving** one (a note, a folder, a PDF) to another folder
+  takes its link along: the line for it on the old folder's own note goes,
+  and the new folder's own note gets it, after the last link there. A link
+  in a sentence stays where it is, updated, and so does the line if the new
+  folder has no note of its own.
 - **Focus mode** (a note's **…** menu): only the note, for reading on a
   small screen; the tabs, the path and the view buttons, the ribbon and the
   side panels go until you leave it (its corner button, or Escape).
