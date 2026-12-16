@@ -186,6 +186,14 @@ def link_href(note_rel, target, style, names):
     return urllib.parse.quote(path, safe="/-_.~!*'&=+,;@$")  # ( ) too: a ) would end the link
 
 
+def note_rewrite(real, text):
+    """A note's new text, put in its place in one go."""
+    tmp = real.with_name(f".{real.name}.{secrets.token_hex(4)}.saving")
+    tmp.write_bytes(text.encode("utf-8"))
+    os.chmod(tmp, real.stat().st_mode & 0o7777)
+    os.replace(tmp, real)
+
+
 def vault_rename(vault, old, new, links=True):
     """Rename (or move) a note, file or folder in a vault, and every link in
     the vault that points into it (and the moved notes' own relative links),
@@ -211,7 +219,7 @@ def vault_rename(vault, old, new, links=True):
         now = after_of(rel)
         real = top / now
         try:
-            text = real.read_text(encoding="utf-8")
+            text = real.read_bytes().decode("utf-8")  # as it is: its line ends too
         except (OSError, UnicodeDecodeError):
             continue
 
@@ -234,9 +242,6 @@ def vault_rename(vault, old, new, links=True):
 
         fixed = LINK_WIKI.sub(fix_wiki, LINK_MD.sub(fix_md, text))
         if fixed != text:
-            tmp = real.with_name(f".{real.name}.{secrets.token_hex(4)}.saving")
-            tmp.write_text(fixed, encoding="utf-8")
-            os.chmod(tmp, real.stat().st_mode & 0o7777)
-            os.replace(tmp, real)
+            note_rewrite(real, fixed)
             updated += 1
     return {"ok": True, "updated": updated, "path": new}
