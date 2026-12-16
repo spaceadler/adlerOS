@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `56e8967` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `12e03cc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -45,7 +45,7 @@ The most connected functions: where a change reaches furthest.
 
 | Function | Where | Called by | Calls |
 |---|---|---|---|
-| `locate()` | `app/features/files.py:81` | 37 | 2 |
+| `locate()` | `app/features/files.py:81` | 38 | 2 |
 | `write_private()` | `app/core/util.py:13` | 31 | 0 |
 | `calendar_write()` | `app/features/calendar.py:175` | 1 | 29 |
 | `tkShow()` | `app/static/tasks.js:190` | 18 | 7 |
@@ -619,17 +619,29 @@ flowchart LR
 
 ### `app/features/notes.py`
 
-- `default_vault()` L35 → `install_setting()`, `locate()`
-- `vault_list()` L44 → `default_vault()`, `load_settings()`, `locate()`
-- `note_facts()` L54
-- `vault_walk()` L83
-- `vault_index()` L102 → `locate()`, `vault_walk()`, `note_facts()`
-- `vault_search()` L132 → `locate()`, `vault_walk()`, `note_facts()`
-- `link_target()` L159
-- `link_href()` L178
-- `vault_rename()` L189 → `locate()`, `vault_walk()`
-- `fix_md()` L218 → `link_target()`, `link_href()`
-- `fix_wiki()` L226 → `link_target()`
+- `default_vault()` L36 → `install_setting()`, `locate()`
+- `vault_list()` L45 → `default_vault()`, `load_settings()`, `locate()`
+- `note_facts()` L55
+- `vault_walk()` L84
+- `vault_index()` L103 → `locate()`, `vault_walk()`, `note_facts()`
+- `vault_search()` L133 → `locate()`, `vault_walk()`, `note_facts()`
+- `link_target()` L160
+- `link_href()` L179
+- `note_rewrite()` L190
+- `folder_note()` L198
+- `key()` L201
+- `page_of()` L210 → `folder_note()`
+- `page_lines()` L218
+- `page_links()` L247 → `link_target()`
+- `page_add()` L254 → `page_lines()`
+- `page_link()` L280 → `link_href()`
+- `page_take()` L291 → `page_lines()`, `link_target()`, `inside()`
+- `page_list()` L306 → `page_of()`, `page_take()`, `link_href()`, `folder_note()`, `page_links()`, `page_link()`, `note_rewrite()`, `page_add()`
+- `inside()` L314
+- `vault_list_note()` L348 → `locate()`, `vault_walk()`, `page_list()`
+- `vault_rename()` L360 → `locate()`, `vault_walk()`, `note_rewrite()`, `page_list()`, `page_of()`
+- `fix_md()` L391 → `link_target()`, `link_href()`
+- `fix_wiki()` L399 → `link_target()`
 
 ### `app/features/notifications.py`
 
@@ -1090,7 +1102,8 @@ flowchart LR
 - `index()` L32 → `vault_index()`
 - `search()` L38 → `vault_search()`
 - `rename()` L44 → `vault_rename()`
-- `choose_vault()` L55 → `load_settings()`, `locate()`, `good_name()`, `place_path()`, `save_settings()`, `vault_list()`
+- `list_note()` L54 → `vault_list_note()`
+- `choose_vault()` L64 → `load_settings()`, `locate()`, `good_name()`, `place_path()`, `save_settings()`, `vault_list()`
 
 ### `app/routes/podcasts.py`
 
@@ -2006,10 +2019,10 @@ flowchart LR
 - `mdNewNote()` L280 → `mdNewNoteDir()`, `mdCreate()`
 - `mdNewNoteDir()` L292
 - `mdNewFolder()` L299
-- `mdRename()` L311 → `mdSave()`
-- `mdRenameDialog()` L337 → `mdRename()`
-- `mdMoveDialog()` L345
-- `mdDelete()` L361
+- `mdRename()` L312 → `mdSaveAll()`
+- `mdRenameDialog()` L339 → `mdRename()`
+- `mdMoveDialog()` L347
+- `mdDelete()` L363
 
 ### `app/static/luna/flow.js`
 
@@ -2116,15 +2129,15 @@ flowchart LR
 - `mdSwitcher()` L45
 - `mdDate()` L89
 - `mdDailyNote()` L99 → `mdDate()`, `mdFill()`
-- `mdFill()` L113 → `mdDate()`
-- `mdInsertTemplate()` L119 → `mdFill()`
-- `mdOpenGraph()` L141
-- `mdGraphView()` L153 → `mdGraphData()`
-- `mdGraphData()` L169
-- `mdBaseView()` L205 → `mdBaseCtx()`
-- `mdBaseCtx()` L219
-- `mdPutProperty()` L236 → `mdWriteProperty()`
-- `mdWriteProperty()` L254
+- `mdFill()` L117 → `mdDate()`
+- `mdInsertTemplate()` L123 → `mdFill()`
+- `mdOpenGraph()` L145
+- `mdGraphView()` L157 → `mdGraphData()`
+- `mdGraphData()` L173
+- `mdBaseView()` L209 → `mdBaseCtx()`
+- `mdBaseCtx()` L223
+- `mdPutProperty()` L240 → `mdWriteProperty()`
+- `mdWriteProperty()` L258
 
 ### `app/static/luna/vaults.js`
 
