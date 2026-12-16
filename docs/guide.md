@@ -682,7 +682,8 @@ vault**.
   written in; nor are cards.
 - **Ctrl+O** finds (or makes) a note by name; the calendar button opens
   today's **daily note** (`daily-notes.json`'s folder, format and
-  template); a note's menu **inserts a template** (`templates.json`).
+  template), and a new one is linked on its folder's own note (`Diary`:
+  `diary.md`), if there is one; a note's menu **inserts a template** (`templates.json`).
 
 ## Music
 

@@ -345,6 +345,18 @@ def page_list(top, path, names, was=None):
     return page if links or taken else None
 
 
+def vault_list_note(vault, path):
+    """A new note put on its folder's page (a daily note on Diary's).
+    {page: where its link went, or None}."""
+    place, top = locate(vault)
+    if not top or place not in WRITABLE:
+        return {"error": "that vault can't be changed here"}
+    names = {rel for rel, _ in vault_walk(top)[1]}
+    if path not in names:
+        return {"error": "it isn't in the vault"}
+    return {"ok": True, "page": page_list(top, path, names)}
+
+
 def vault_rename(vault, old, new, links=True):
     """Rename (or move) a note, file or folder in a vault, and every link in
     the vault that points into it (and the moved notes' own relative links),

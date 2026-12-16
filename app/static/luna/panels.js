@@ -106,7 +106,11 @@ async function mdDailyNote() {
   let text = "";
   if (cfg.template) text = mdFill(await mdText(`${cfg.template.replace(/^\/+/, "").replace(/\.md$/i, "")}.md`), mdNoteName(rel));
   const made = await mdCreate(rel, text);
-  if (made) mdOpen(made, { mode: "edit" });
+  if (!made) return;
+  await mdOpen(made, { mode: "edit" });
+  // Its link, on its folder's own page (Diary: diary.md), if there is one.
+  await mdSaveAll();
+  if ((await mdPost("list", { vault: adler.vault, path: made }))?.page) mdRefreshIndex();
 }
 
 // A template's {{title}}, {{date}} and {{time}} (with a format, too: {{date:YYYY}}).

@@ -6,7 +6,7 @@ from web.router import get, post
 
 from core.settings import load_settings, save_settings
 from features.files import WRITABLE, good_name, locate, place_path
-from features.notes import default_vault, vault_index, vault_list, vault_rename, vault_search
+from features.notes import default_vault, vault_index, vault_list, vault_list_note, vault_rename, vault_search
 from features.search import _search_wake
 
 
@@ -47,6 +47,15 @@ def rename(req):
     if not all(isinstance(x, str) and 0 < len(x) < 2000 for x in (vault, old, new)):
         return req.send_json(400, {"error": "expected vault, from and to"})
     result = vault_rename(vault, old, new, links=body.get("links") is not False)
+    return req.send_json(200 if result.get("ok") else 409, result)
+
+
+@post("/api/notes/list", storage=True)
+def list_note(req):
+    vault, path = req.body.get("vault"), req.body.get("path")
+    if not all(isinstance(x, str) and 0 < len(x) < 2000 for x in (vault, path)):
+        return req.send_json(400, {"error": "expected vault and path"})
+    result = vault_list_note(vault, path)
     return req.send_json(200 if result.get("ok") else 409, result)
 
 
