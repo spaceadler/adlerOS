@@ -35,3 +35,18 @@ crop anything private (addresses, names in notifications).
 | `phone-desktop.png` | The home screen on a phone held upright: widgets, apps four across, the Search pill and the dock | guide |
 | `phone-library.png` | The App Library on a phone: collections as folders of four | guide |
 | `install.png` | A terminal running `./install.sh`, ending with the address and password | standalone |
+
+## Desktop mode
+
+`desktop-mode/` holds a second set, all taken in desktop mode. The docs don't
+use them yet, so pick from them for posts and new pages.
+
+| File | What it shows |
+| --- | --- |
+| `desktop.png` | The empty desktop |
+| `windows.png` | Gallery, Documents and Music open together |
+| `side-by-side.png` | A note in Luna next to its folder in Files |
+| `control-center.png` | The Control Center |
+| `search.png`, `all-apps.png` | Search and All apps |
+| `app-store.png`, `live-usage.png`, `settings.png` | adlerOS's own windows |
+| `files.png`, `gallery.png`, `documents.png`, `music.png`, `tasks.png`, `luna.png` | One app each |
