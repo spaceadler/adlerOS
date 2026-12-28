@@ -834,6 +834,18 @@
       "keywords": "connect key token login api monica"
     },
     {
+      "id": "conn-mail",
+      "category": "connections",
+      "icon": "user",
+      "title": "Mail: your accounts",
+      "description": "Purelymail, iCloud or any IMAP server, as many accounts as you have.",
+      "control": {
+        "type": "connection",
+        "service": "mail"
+      },
+      "keywords": "connect email account login password imap purelymail icloud"
+    },
+    {
       "id": "conn-beszel",
       "category": "connections",
       "icon": "cpu",

@@ -1,0 +1,80 @@
+/* Mail (mail.js): Music's window; the messages, and the one you're reading
+   beside them. */
+.mail-app { --mu-accent: #3d9bff; }
+#ml-accounts { display: flex; flex-shrink: 0; flex-direction: column; gap: 1px; margin-bottom: 12px; }
+#ml-folders { padding-bottom: 34px; }
+.ml-count { margin-left: auto; color: rgb(255 255 255 / 0.55); font-size: 12px; font-style: normal; font-variant-numeric: tabular-nums; }
+.mu-main.ml-main { overflow: hidden auto; }
+.ml-split { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); height: 100%; }
+.ml-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid rgb(255 255 255 / 0.07); }
+.ml-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 12px 10px 18px; }
+.ml-list-head h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.ml-list-head p { min-height: 17px; margin: 2px 0 0; color: rgb(255 255 255 / 0.5); font-size: 12.5px; }
+.ml-rows { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 20px; }
+.ml-row { position: relative; display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 10px 9px 20px; border: 0; border-radius: 9px; background: none; color: rgb(255 255 255 / 0.72); font: inherit; text-align: left; cursor: pointer; }
+.ml-row:hover { background: rgb(255 255 255 / 0.06); }
+.ml-row.on { background: rgb(255 255 255 / 0.14); }
+.ml-row.unread { color: #fff; }
+.ml-row.unread::before { position: absolute; top: 15px; left: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--mu-accent); content: ""; }
+.ml-row-top, .ml-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ml-row-top b { flex: 1; overflow: hidden; font-size: 14px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.ml-row.unread .ml-row-top b { font-weight: 700; }
+.ml-row-top time { flex-shrink: 0; color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.ml-row-sub { font-size: 13px; }
+.ml-row-sub > span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ml-row-sub svg { flex-shrink: 0; width: 13px; height: 13px; fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ml-note { margin: 14px 12px; color: rgb(255 255 255 / 0.55); font-size: 13.5px; line-height: 1.5; }
+.ml-reader { min-width: 0; min-height: 0; overflow-y: auto; padding: 0 24px 40px; outline: none; }
+.ml-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 0 0; }
+body:not(.wm) .ml-bar { padding-right: 44px; } /* the window's own close button */
+.ml-back { display: none; }
+.ml-head { margin: 14px 0 16px; }
+.ml-head h1 { margin: 0 0 10px; font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.ml-line { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 3px 0; font-size: 13.5px; line-height: 1.45; }
+.ml-line > span:first-child { width: 36px; color: rgb(255 255 255 / 0.5); }
+.ml-person { overflow-wrap: anywhere; user-select: text; }
+.ml-date { margin: 6px 0 0; color: rgb(255 255 255 / 0.5); font-size: 12.5px; }
+.ml-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.ml-file { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.09); color: #fff; font-size: 13px; text-decoration: none; }
+.ml-file:hover { background: rgb(255 255 255 / 0.15); }
+.ml-file span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ml-file small { flex-shrink: 0; color: rgb(255 255 255 / 0.5); }
+.ml-file svg { flex-shrink: 0; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ml-blocked { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 9px 10px 9px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.07); color: rgb(255 255 255 / 0.7); font-size: 13px; line-height: 1.4; }
+.ml-blocked button { flex-shrink: 0; }
+.ml-frame { display: block; width: 100%; border: 0; border-radius: 12px; background: #fff; }
+.ml-text { max-width: 760px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.ml-text a { color: var(--mu-accent); }
+
+/* The accounts, and adding one. */
+.ml-setup-page .mu-head { margin-top: 10px; }
+.ml-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 600px; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.07); }
+.ml-account-row > div { display: grid; flex: 1 1 200px; min-width: 0; }
+.ml-account-row small { overflow: hidden; color: rgb(255 255 255 / 0.55); text-overflow: ellipsis; }
+.ml-form { display: grid; gap: 12px; max-width: 480px; margin-bottom: 30px; font-size: 14px; line-height: 1.5; }
+.ml-form p { margin: 0; }
+.ml-providers { display: flex; flex-wrap: wrap; gap: 8px; }
+.ml-field { display: grid; gap: 5px; color: rgb(255 255 255 / 0.7); font-size: 13px; }
+.ml-field[hidden] { display: none; }
+.ml-field input { width: 100%; }
+.ml-form > .mu-button { justify-self: start; }
+.ml-problem { color: #ff9b93; }
+.ml-problem:empty { display: none; }
+
+/* A narrower window: the list, or the message, one at a time. */
+@container sheet (max-width: 900px) {
+  .ml-split { grid-template-columns: minmax(0, 1fr); }
+  .ml-list { border-right: 0; }
+  .ml-reader, .ml-split.reading .ml-list { display: none; }
+  .ml-split.reading .ml-reader { display: block; }
+  .ml-back { display: inline-flex; margin-right: auto; }
+}
+@container sheet (max-width: 640px) {
+  #ml-accounts { flex-direction: row; margin-bottom: 0; }
+  #ml-accounts .ml-setup { display: flex; }
+  #ml-folders { padding-bottom: 0; }
+  .ml-count { margin-left: 2px; }
+  .ml-reader { padding: 0 14px 30px; }
+  body:not(.wm) .ml-bar { padding-right: 0; }
+  .ml-blocked { flex-wrap: wrap; }
+}

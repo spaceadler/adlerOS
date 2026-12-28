@@ -50,6 +50,7 @@ const BUILTIN_PINS = {
   "adleros:calendar": { name: "Calendar", icon: "calendar", dock: "calendar", open: () => toggleCalendar() },
   "adleros:tasks": { name: "Tasks", icon: "tasks", dock: "tasks", open: () => toggleTasks() },
   "adleros:contacts": { name: "Contacts", icon: "contacts", dock: "contacts", open: () => toggleContacts() },
+  "adleros:mail": { name: "Mail", icon: "mail", dock: "mail", open: () => toggleMail() },
   "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
   "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
   "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
@@ -153,6 +154,7 @@ function buildDock() {
   markDockOpen("calendar", isOpen("calendar"));
   markDockOpen("tasks", isOpen("tasks"));
   markDockOpen("contacts", isOpen("contacts"));
+  markDockOpen("mail", isOpen("mail"));
   markDockOpen("iptv", isOpen("iptv"));
   markDockOpen("clock", isOpen("clock"));
   markDockOpen("phone", isOpen("phone"));

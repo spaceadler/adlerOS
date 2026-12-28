@@ -1,6 +1,6 @@
 # Roadmap
 
-What adlerOS will get next, and why. Nothing here is built
+What adlerOS will get next, and why. Nothing planned here is built
 yet; [features.md](features.md) has what is.
 
 ## The idea behind its apps
@@ -18,6 +18,7 @@ and maintained by the people who make it:
 | Videos | Jellyfin |
 | Books, Podcasts | Audiobookshelf |
 | Documents | Paperless-ngx |
+| Mail | your mail server (IMAP) |
 
 New apps follow the same rule: the service does the work and keeps the
 data, adlerOS shows it. A service an app needs can be installed from the
@@ -29,8 +30,8 @@ App Store, so another install can have the app too.
   categories, articles, a clean reading view (with Miniflux's "fetch
   original content" for feeds that only carry a summary), starred articles.
   Miniflux goes into the App Store; FreshRSS stays there too.
-- **Mail**: your mail, read and searched in adlerOS first (folders,
-  attachments, remote images blocked), writing and sending after that.
+- **Mail**, the rest of it: writing and sending, moving and deleting.
+  Reading is there (folders, search, attachments, remote images blocked).
 - **Journal**: either a Journal folder of daily notes in Luna, or an app of
   its own with entries encrypted on the device, unreadable to anyone with
   the files alone. Not decided.

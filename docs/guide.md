@@ -105,7 +105,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
-  Gallery), **Your Day** (Calendar, Tasks, Clock, Phone, Contacts) and
+  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Phone, Contacts) and
   **Notes & Documents** (Luna, Notepad, Documents). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -911,6 +911,38 @@ Until then it's the calendar itself, empty, with how to connect it above.
   them moves the whole series (its skipped and changed ones with it).
 - A change goes to the server only if nobody changed that event meanwhile
   (on your phone, say); if they did, it says so and shows it as it is now.
+
+## Mail
+
+Your email, from the servers it's on: open it from All apps, the dock, or
+Alt+Space "mail". Nothing is copied to this machine but the login; the mail
+stays where it is, so your phone and Mail show the same.
+
+**Adding an account**: pick where it is, then its address and password.
+
+- **Purelymail**: your full address. With two-step login on, it wants an app
+  password, made in Purelymail.
+- **iCloud**: your main iCloud address and an **app-specific password**
+  (account.apple.com → Sign-In and Security). Changing your Apple password
+  ends those, so make a new one then.
+- **Gmail** and **Fastmail** want an app password too. **Another server** is
+  any other with IMAP over TLS: its name and port.
+
+Add as many as you like; each is on its own down the side, with its folders
+and how many messages are unread. **Accounts** changes a login or removes one
+(its mail stays on its server).
+
+- A message opens beside the list (in a narrow window or on a phone, in its
+  place) and is marked read; **Mark unread** puts it back. New mail is looked
+  for every minute and a half while the window's open, or with the round
+  arrow.
+- **Search** (Enter) looks through the folder you're in, inside the messages
+  too: the server does it, so a big folder may take a moment.
+- **Pictures from the internet** don't load by themselves, as they can tell
+  the sender you opened it. **Load pictures** gets them, for that message.
+- **Attachments** are at the top: a click downloads one.
+
+Writing, sending, moving and deleting aren't there yet.
 
 ## Tasks
 

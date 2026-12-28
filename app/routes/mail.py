@@ -1,0 +1,102 @@
+"""Mail: your accounts' folders and messages, from their own servers (IMAP).
+Reading is all it does there, but for marking read or unread."""
+import functools
+import urllib.parse
+
+from web.router import get, post
+
+from features.mail import (MailError, account_public, accounts, connect, disconnect, folders, messages,
+                           raw_message, set_seen)
+from features.mail_message import Message
+
+CHANGE = 16 * 1024
+
+
+def mail(answer):
+    """A route that asks a mail server."""
+    @functools.wraps(answer)
+    def asking(req):
+        try:
+            return answer(req)
+        except MailError as e:
+            return req.send_json(e.status, {"error": str(e), "refused": e.refused})
+    return asking
+
+
+def opened(req):
+    """The message a request is about."""
+    return Message(raw_message(req.arg("account"), req.arg("folder"), req.arg("validity"), req.arg("uid")))
+
+
+@get("/api/mail/accounts")
+def account_list(req):
+    return req.send_json(200, {"accounts": [account_public(a) for a in accounts()]})
+
+
+@get("/api/mail/folders")
+@mail
+def folder_list(req):
+    return req.send_json(200, {"folders": folders(req.arg("account"))})
+
+
+@get("/api/mail/messages")
+@mail
+def message_list(req):
+    return req.send_json(200, messages(req.arg("account"), req.arg("folder"), req.arg("q").strip(), req.arg("after")))
+
+
+@get("/api/mail/message")
+@mail
+def message(req):
+    return req.send_json(200, opened(req).about())
+
+
+@get("/api/mail/html")
+@mail
+def message_html(req):
+    """An HTML message as a page for Mail's frame. Nothing in it runs, and
+    nothing is asked of the internet but pictures, once you say so."""
+    pictures = req.arg("pictures") == "1"
+    page, _ = opened(req).page(pictures)
+    csp = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:" + (" https: http:" if pictures else "")
+           + "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; "
+           "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox")
+    return req.send(200, page.encode("utf-8", "replace"), "text/html; charset=utf-8", [("Cache-Control", "private, no-store")], csp=csp, framed="SAMEORIGIN")
+
+
+@get("/api/mail/file")
+@mail
+def message_file(req):
+    """One attachment, always as a download."""
+    found = opened(req)
+    n = req.arg("n")
+    part = next((p for i, p in found.files() if str(i) == n), None)
+    if part is None:
+        return req.send_json(404, {"error": "no such attachment"})
+    name = urllib.parse.quote(found.file_name(int(n), part), safe="")
+    return req.send(200, found.content(part), "application/octet-stream",
+                    [("Content-Disposition", f"attachment; filename*=UTF-8''{name}"), ("Cache-Control", "private, no-store")],
+                    csp="default-src 'none'; sandbox")
+
+
+@post("/api/mail/seen", body=CHANGE)
+@mail
+def seen(req):
+    b = req.body
+    uids = b.get("uids")
+    set_seen(str(b.get("account") or ""), str(b.get("folder") or ""), str(b.get("validity") or ""),
+             uids if isinstance(uids, list) else [], b.get("seen") is True)
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/mail/connect")
+@mail
+def add_account(req):
+    return req.send_json(200, {"ok": True, "account": connect(req.body)})
+
+
+@post("/api/mail/disconnect")
+@mail
+def remove_account(req):
+    disconnect(str(req.body.get("account") or ""))
+    return req.send_json(200, {"ok": True})

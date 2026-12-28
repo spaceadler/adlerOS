@@ -62,6 +62,7 @@ const BUILT_IN = [
   { id: "phone", name: "Phone", about: "Call the people in your contacts, or a number", open: () => openPhone(), keywords: "phone call dial keypad" },
   { id: "clock", name: "Clock", about: "World clock, alarms, a stopwatch and timers", open: () => openClock(), keywords: "clock alarm timer stopwatch world time" },
   { id: "contacts", name: "Contacts", about: "The people in your life, from Monica", open: () => openContacts(), keywords: "contacts people friends phone email birthday monica" },
+  { id: "mail", name: "Mail", about: "Your email accounts, from their own servers", open: () => openMail(), keywords: "mail email inbox messages imap" },
   { id: "gallery", name: "Gallery", about: "Your photos and videos, from Immich", open: () => openGallery(), keywords: "gallery photos pictures albums people immich" },
   { id: "documents", name: "Documents", about: "Your papers, from Paperless", open: () => openDocuments(), keywords: "documents papers paperless pdf scans" },
   { id: "calendar", name: "Calendar", about: "Your calendars, from Radicale (CalDAV)", open: () => openCalendar(), keywords: "calendar events schedule radicale caldav agenda" },

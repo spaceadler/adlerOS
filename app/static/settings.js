@@ -55,7 +55,7 @@ const FORMATTERS = {
 
 // The services adlerOS's own apps sit on: each one's state, asked when the
 // row is drawn, and what to do about it. Most read a key from the settings
-// file (settingsFile()); Videos, Books, Podcasts and Contacts take theirs
+// file (settingsFile()); Videos, Books, Podcasts, Contacts and Mail take theirs
 // pasted in the app.
 const CONNECTIONS = {
   navidrome: { path: "/api/music/navidrome", app: "Music", open: () => openMusic(), key: "NAVIDROME_USER and NAVIDROME_PASSWORD (your login)" },
@@ -68,6 +68,8 @@ const CONNECTIONS = {
   jellyfin: { path: "/api/videos/status", app: "Videos", open: () => openVideos(), paste: "Videos: Connect Jellyfin (a key from its Dashboard, API Keys)" },
   audiobookshelf: { path: "/api/books/status", app: "Books and Podcasts", open: () => openBooks(), paste: "Books or Podcasts: Connect Audiobookshelf (a key from its Settings, API Keys)" },
   monica: { path: "/api/contacts/status", app: "Contacts", open: () => openContacts(), paste: "Contacts: a token from Monica's Settings, API" },
+  mail: { path: "/api/mail/accounts", app: "Mail", open: () => openMail(), paste: "Mail: Add an account",
+    state: (b) => (b.accounts?.length ? { ok: true, label: `${b.accounts.length} account${b.accounts.length === 1 ? "" : "s"}` } : { label: "No accounts" }) },
   beszel: { path: "/api/widgets", app: "Machine numbers", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
     state: (b) => { const s = b.data?.system || {}; return s.source === "beszel" ? { ok: true, label: "Connected" } : { label: { nologin: "Needs your login", refused: "Login refused", unreachable: "Not answering", nobeszel: "No Beszel", nosystem: "Not watching this machine" }[s.beszel?.error] || "Not connected", why: "CPU, memory, storage and temperature are measured by adlerOS meanwhile." }; } },
   iptv: { path: "/api/iptv/settings", app: "Live TV", open: () => openIptv(), paste: "Live TV: Playlists (an M3U address, a .m3u file, or free channels)",

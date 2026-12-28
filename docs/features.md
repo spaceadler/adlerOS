@@ -105,6 +105,10 @@ one, each still shows the files themselves. More in
 - **Contacts**: the people in Monica (a personal CRM, in the store): how
   to reach them, birthdays, what you know and your notes, changed here and
   in Monica alike. Its token is pasted once in Contacts.
+- **Mail**: your email accounts, as many as you have, each read from its own
+  server (IMAP: Purelymail, iCloud, Gmail, Fastmail or any other): folders
+  with what's unread, search, attachments. Pictures from the internet are
+  blocked until you ask for them. Reading only, for now.
 - **Live TV**: the channels in your M3U playlists (your provider's link, a
   .m3u in your storage, or iptv-org's free channels by country), by group,
   with favorites and search; Up and Down zap. In TV mode and in the car it's
