@@ -64,7 +64,7 @@ body:not(.wm) .ml-compose-head { padding-right: 44px; }
 .ml-compose .ml-files { margin: 0; }
 .ml-compose .ml-files:empty { display: none; }
 .ml-compose .ml-problem { margin: 0; font-size: 14px; }
-.ml-writing.field-input { flex: 1; width: 100%; height: auto; min-height: 220px; padding: 14px; font-size: 14.5px; line-height: 1.6; resize: none; }
+.ml-writing.field-input { flex: 1; width: 100%; height: auto; min-height: 220px; padding: 14px 16px; border-radius: 10px; font-size: 14.5px; line-height: 1.6; resize: none; }
 .ml-file-off { display: grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(255 255 255 / 0.6); cursor: pointer; }
 .ml-file-off:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
 .ml-file-off svg { width: 11px; height: 11px; }
