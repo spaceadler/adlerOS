@@ -1,5 +1,83 @@
 # adlerOS
 
+<details>
+  <summary>Screenshots</summary>
+
+Taken on a demo install, where everything is made up: the people, the tasks, the documents and the notes. The photos are from NASA.
+
+### Home screen
+
+| **Home screen**<br>![Home screen](docs/screenshots/desktop.png) | **All apps**<br>![All apps](docs/screenshots/all-apps.png) |
+| :---: | :---: |
+| **Search**<br>![Search](docs/screenshots/search.png) | **Widgets**<br>![Widgets](docs/screenshots/widgets-picker.png) |
+| **An app's menu**<br>![An app's menu](docs/screenshots/dock-menu.png) | **Notifications**<br>![Notifications](docs/screenshots/notifications.png) |
+| **App Store**<br>![App Store](docs/screenshots/app-store.png) | **An app's logs**<br>![An app's logs](docs/screenshots/app-logs.png) |
+| **Importing an app**<br>![Importing an app](docs/screenshots/import-file.png) | **Live Usage**<br>![Live Usage](docs/screenshots/live-usage.png) |
+| **Settings**<br>![Settings](docs/screenshots/settings.png) | **Admin mode**<br>![Admin mode](docs/screenshots/admin-mode.png) |
+| **Lock screen**<br>![Lock screen](docs/screenshots/lock.png) | **Welcome**<br>![Welcome](docs/screenshots/welcome.png) |
+| **Keyboard shortcuts**<br>![Keyboard shortcuts](docs/screenshots/keyboard-help.png) | **Moving by keyboard**<br>![Moving by keyboard](docs/screenshots/keyboard-focus.png) |
+| **Installing**<br>![Installing](docs/screenshots/install.png) |   |
+
+### Built-in apps
+
+| **Files**<br>![Files](docs/screenshots/files.png) | **Notepad**<br>![Notepad](docs/screenshots/editor.png) |
+| :---: | :---: |
+| **Terminal**<br>![Terminal](docs/screenshots/terminal.png) | **Luna**<br>![Luna](docs/screenshots/apps/luna.png) |
+| **Luna's graph**<br>![Luna's graph](docs/screenshots/apps/luna-graph.png) | **Music**<br>![Music](docs/screenshots/apps/music.png) |
+| **Gallery**<br>![Gallery](docs/screenshots/apps/gallery.png) | **Documents**<br>![Documents](docs/screenshots/apps/documents.png) |
+| **Calendar**<br>![Calendar](docs/screenshots/apps/calendar.png) | **Tasks**<br>![Tasks](docs/screenshots/apps/tasks.png) |
+| **Videos**<br>![Videos](docs/screenshots/apps/videos.png) | **Books**<br>![Books](docs/screenshots/apps/books.png) |
+| **Podcasts**<br>![Podcasts](docs/screenshots/apps/podcasts.png) | **Live TV**<br>![Live TV](docs/screenshots/apps/live-tv.png) |
+| **Contacts**<br>![Contacts](docs/screenshots/apps/contacts.png) | **Phone**<br>![Phone](docs/screenshots/apps/phone.png) |
+| **Clock**<br>![Clock](docs/screenshots/apps/clock.png) |   |
+
+### Desktop mode
+
+| **Three windows**<br>![Three windows](docs/screenshots/desktop-mode/windows.png) | **Side by side**<br>![Side by side](docs/screenshots/desktop-mode/side-by-side.png) |
+| :---: | :---: |
+| **Desktop**<br>![Desktop](docs/screenshots/desktop-mode/desktop.png) | **Files over Gallery**<br>![Files over Gallery](docs/screenshots/desktop-mode.png) |
+| **Control Center**<br>![Control Center](docs/screenshots/desktop-mode/control-center.png) | **Search**<br>![Search](docs/screenshots/desktop-mode/search.png) |
+| **All apps**<br>![All apps](docs/screenshots/desktop-mode/all-apps.png) | **App Store**<br>![App Store](docs/screenshots/desktop-mode/app-store.png) |
+| **Live Usage**<br>![Live Usage](docs/screenshots/desktop-mode/live-usage.png) | **Settings**<br>![Settings](docs/screenshots/desktop-mode/settings.png) |
+| **Files**<br>![Files](docs/screenshots/desktop-mode/files.png) | **Luna**<br>![Luna](docs/screenshots/desktop-mode/luna.png) |
+| **Music**<br>![Music](docs/screenshots/desktop-mode/music.png) | **Gallery**<br>![Gallery](docs/screenshots/desktop-mode/gallery.png) |
+| **Documents**<br>![Documents](docs/screenshots/desktop-mode/documents.png) | **Calendar**<br>![Calendar](docs/screenshots/desktop-mode/calendar.png) |
+| **Tasks**<br>![Tasks](docs/screenshots/desktop-mode/tasks.png) | **Videos**<br>![Videos](docs/screenshots/desktop-mode/videos.png) |
+| **Books**<br>![Books](docs/screenshots/desktop-mode/books.png) | **Podcasts**<br>![Podcasts](docs/screenshots/desktop-mode/podcasts.png) |
+| **Live TV**<br>![Live TV](docs/screenshots/desktop-mode/live-tv.png) | **Contacts**<br>![Contacts](docs/screenshots/desktop-mode/contacts.png) |
+| **Phone**<br>![Phone](docs/screenshots/desktop-mode/phone.png) | **Clock**<br>![Clock](docs/screenshots/desktop-mode/clock.png) |
+
+### TV mode
+
+| **Home**<br>![Home](docs/screenshots/modes/tv-home.png) | **Control Center**<br>![Control Center](docs/screenshots/modes/tv-control-center.png) |
+| :---: | :---: |
+| **Videos**<br>![Videos](docs/screenshots/modes/tv-videos.png) | **Live TV**<br>![Live TV](docs/screenshots/modes/tv-live-tv.png) |
+| **Music**<br>![Music](docs/screenshots/modes/tv-music.png) | **Podcasts**<br>![Podcasts](docs/screenshots/modes/tv-podcasts.png) |
+| **Photos**<br>![Photos](docs/screenshots/modes/tv-photos.png) | **Books**<br>![Books](docs/screenshots/modes/tv-books.png) |
+| **Calendar**<br>![Calendar](docs/screenshots/modes/tv-calendar.png) |   |
+
+### Car mode
+
+| **Home**<br>![Home](docs/screenshots/modes/car-home.png) | **Music**<br>![Music](docs/screenshots/modes/car-music.png) |
+| :---: | :---: |
+| **Phone**<br>![Phone](docs/screenshots/modes/car-phone.png) | **Calendar**<br>![Calendar](docs/screenshots/modes/car-calendar.png) |
+
+### StandBy
+
+| **Widgets**<br>![Widgets](docs/screenshots/modes/standby-widgets.png) | **Photos**<br>![Photos](docs/screenshots/modes/standby-photos.png) |
+| :---: | :---: |
+| **Clock**<br>![Clock](docs/screenshots/modes/standby-clock.png) | **Analog**<br>![Analog](docs/screenshots/modes/standby-analog.png) |
+| **World**<br>![World](docs/screenshots/modes/standby-world.png) | **Solar**<br>![Solar](docs/screenshots/modes/standby-solar.png) |
+
+### On a phone
+
+| **Home screen**<br>![Home screen](docs/screenshots/phone-desktop.png) | **App Library**<br>![App Library](docs/screenshots/phone-library.png) | **Music**<br>![Music](docs/screenshots/phone/music.png) | **Gallery**<br>![Gallery](docs/screenshots/phone/gallery.png) |
+| :---: | :---: | :---: | :---: |
+| **Videos**<br>![Videos](docs/screenshots/phone/videos.png) | **Podcasts**<br>![Podcasts](docs/screenshots/phone/podcasts.png) | **Calendar**<br>![Calendar](docs/screenshots/phone/calendar.png) | **Tasks**<br>![Tasks](docs/screenshots/phone/tasks.png) |
+| **Files**<br>![Files](docs/screenshots/phone/files.png) | **Luna**<br>![Luna](docs/screenshots/phone/luna.png) |   |   |
+
+</details>
+
 > A home screen and App Store for the Docker apps on your homelab: umbrelOS's look, on any machine with Docker, and your compose files stay yours.
 
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)

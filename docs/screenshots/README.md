@@ -1,5 +1,8 @@
 # Screenshots
 
+To look at them all, open the dropdown at the top of the [README](../../README.md).
+A new one goes in there too.
+
 The docs show these images; each file name below is where it goes, in this
 folder. Until one exists, its spot in the docs shows a broken image and an
 HTML comment saying what belongs there.
@@ -38,8 +41,7 @@ crop anything private (addresses, names in notifications).
 
 ## Desktop mode
 
-`desktop-mode/` holds a second set, all taken in desktop mode. The docs don't
-use them yet, so pick from them for posts and new pages.
+`desktop-mode/` holds a second set, all taken in desktop mode.
 
 | File | What it shows |
 | --- | --- |
