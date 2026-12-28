@@ -961,6 +961,8 @@ plain text, with the message you answer quoted under yours.
 phone whose browser does that) for **Move to**, **Delete** and mark read or
 unread. An open message has the same as buttons at its top.
 
+- With a mouse, **drag** a message from the list onto a folder at the side.
+  Onto Trash deletes it, out of Trash brings it back.
 - **Delete** moves it to the account's Trash. Deleting from Trash itself is
   for good, so it asks first.
 

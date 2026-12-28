@@ -47,7 +47,7 @@ const ML_EVERY = 90 * 1000; // new mail is looked for this often while the windo
 
 const ml = {
   built: false, accounts: [], account: null, folders: [], folder: null, q: "", validity: "",
-  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(),
+  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(), drag: null,
 };
 
 async function mlApi(path, options) {
@@ -168,6 +168,7 @@ function mlSide() {
       svg(ML_ICONS[f.kind] || ML_ICONS.folder), el("span", {}, f.name), f.unread ? el("em", { class: "ml-count" }, String(f.unread)) : "");
     if (f.depth && !f.kind) b.style.paddingLeft = `${10 + Math.min(f.depth, 4) * 14}px`;
     b.addEventListener("click", () => mlPickFolder(f.id));
+    mlDropOn(b, f.id);
     return b;
   }));
 }
@@ -256,7 +257,7 @@ async function mlMore() {
 // New mail, and what other devices read: the first page again, put on top
 // of what's there. A longer list you'd scrolled to stays.
 async function mlRefresh(say = false) {
-  if (!ml.folder || ml.busy || ml.page !== "mail") return;
+  if (!ml.folder || ml.busy || ml.drag || ml.page !== "mail") return;
   const ask = ml.listAsk;
   try {
     const [, got] = await Promise.all([mlLoadFolders(), mlPage()]);
@@ -287,18 +288,23 @@ function mlRows(total) {
   const box = $("ml-rows");
   if (!box) return;
   if (total !== undefined) ml.total = total;
+  if (ml.drag) { ml.drag.redraw = true; return; } // the row in your hand stays; drawn once it's let go
+  total ??= ml.total;
   if (total !== undefined) $("ml-sub").textContent = ml.q ? `${total} for “${ml.q}”` : `${total} ${total === 1 ? "message" : "messages"}`;
   if (!ml.list.length) return box.replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Nothing found in this folder." : "No messages here."));
   const kind = ml.folders.find((f) => f.id === ml.folder)?.kind;
   const focused = document.activeElement?.closest?.(".ml-row")?.dataset.uid;
   box.replaceChildren(...ml.list.map((m) => {
     const who = kind === "sent" || kind === "drafts" ? `To: ${mlWho(m.to) || "nobody yet"}` : mlWho(m.from) || "Unknown sender";
-    const row = el("button", { type: "button", class: `ml-row${m.seen ? "" : " unread"}${ml.open?.uid === m.uid ? " on" : ""}`, "data-uid": m.uid },
+    // Not a button: Firefox doesn't let those be dragged.
+    const row = el("div", { role: "button", tabindex: "0", class: `ml-row${m.seen ? "" : " unread"}${ml.open?.uid === m.uid ? " on" : ""}`, "data-uid": m.uid },
       el("span", { class: "ml-row-top" }, el("b", { dir: "auto" }, who), el("time", {}, mlWhen(m.date))),
       el("span", { class: "ml-row-sub" }, el("span", { dir: "auto" }, m.subject || "(no subject)"), m.flagged ? svg(ML_ICONS.flagged) : "", m.files ? svg(ML_ICONS.clip) : ""));
     if (!m.seen) row.setAttribute("aria-label", `Unread. ${who}. ${m.subject || "No subject"}. ${mlWhen(m.date)}`);
     row.addEventListener("click", () => mlOpen(m));
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mlOpen(m); } });
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, mlMenu(m)); });
+    mlDraggable(row, m);
     return row;
   }), ml.more ? el("p", { class: "ml-note" }, "Loading older messages…") : "");
   if (focused) box.querySelector(`[data-uid="${focused}"]`)?.focus({ preventScroll: true });
@@ -366,6 +372,40 @@ async function mlDelete(m, at) {
 function mlMove(m, at, to) {
   const name = ml.folders.find((f) => f.id === to)?.name || "that folder";
   mlTake(m, at, "move", { to }, `Moved to ${name}.`, to);
+}
+
+// A message dragged from the list onto a folder at the side. With a mouse
+// only: on a touch screen holding one opens its menu.
+function mlDraggable(row, m) {
+  if (!matchMedia("(pointer: fine)").matches) return;
+  row.draggable = true;
+  row.addEventListener("dragstart", (e) => {
+    ml.drag = { m, at: mlHere(), redraw: false };
+    e.dataTransfer.setData("text/x-adleros-mail", m.uid);
+    e.dataTransfer.effectAllowed = "move";
+    row.classList.add("leaving");
+  });
+  row.addEventListener("dragend", () => {
+    const redraw = ml.drag?.redraw;
+    ml.drag = null;
+    if (!ml.gone.has(mlAbout({ ...mlHere(), uid: m.uid }))) row.classList.remove("leaving"); // dropped nowhere
+    if (redraw) mlRows();
+  });
+}
+function mlDropOn(node, folder) {
+  node.addEventListener("dragover", (e) => {
+    if (!ml.drag || ml.drag.at.folder === folder) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    node.classList.add("drop");
+  });
+  node.addEventListener("dragleave", () => node.classList.remove("drop"));
+  node.addEventListener("drop", (e) => {
+    node.classList.remove("drop");
+    if (!ml.drag || ml.drag.at.folder === folder) return;
+    e.preventDefault();
+    mlMove(ml.drag.m, ml.drag.at, folder);
+  });
 }
 
 // Takes a message out of its folder. Its row goes once the server has done it.
