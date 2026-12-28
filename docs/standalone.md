@@ -32,7 +32,7 @@ its compose file, settings and data in its own folder. It never lists itself,
 though, so you can't stop it from inside it.
 
 <!-- screenshot: ./install.sh finishing -->
-![install.sh](screenshots/install.png)
+![install.sh](screenshots/install.webp)
 
 It asks nine things, each with a guess you can take by pressing Enter:
 

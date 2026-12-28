@@ -4,7 +4,7 @@ adlerOS works without a mouse: a keyboard and a TV is enough (or a TV remote
 that acts like a keyboard). Press `?` on the desktop for this list on screen.
 
 <!-- screenshot: the ? keyboard list -->
-![The keyboard list](screenshots/keyboard-help.png)
+![The keyboard list](screenshots/keyboard-help.webp)
 
 ## Moving around
 
@@ -16,7 +16,7 @@ dialogs they move between its controls the same way, and **Tab** goes round
 the open window without ever landing behind it.
 
 <!-- screenshot: an app selected by keyboard -->
-![An app selected](screenshots/keyboard-focus.png)
+![An app selected](screenshots/keyboard-focus.webp)
 
 The selected thing has a thick white ring, made to be seen from across a
 room.

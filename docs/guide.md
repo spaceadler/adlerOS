@@ -42,7 +42,7 @@ for (each one's section below says how, and so does the welcome).
 ## Logging in
 
 <!-- screenshot: the lock screen -->
-![The lock screen](screenshots/lock.png)
+![The lock screen](screenshots/lock.webp)
 
 adlerOS asks for its password (`OS_PASSWORD` in `.env`, until you change it in
 Settings) every time you open it: a new tab or window, the browser started
@@ -54,7 +54,7 @@ Settings.
 ## The welcome
 
 <!-- screenshot: the welcome asking where the compose folders are -->
-![The welcome](screenshots/welcome.png)
+![The welcome](screenshots/welcome.webp)
 
 The first time anyone logs in, adlerOS welcomes you, in a few steps:
 
@@ -89,7 +89,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 ## The desktop
 
 <!-- screenshot: the desktop -->
-![The desktop](screenshots/desktop.png)
+![The desktop](screenshots/desktop.webp)
 
 - **The search bar** searches the web: your own SearXNG or 4get if adlerOS
   finds one, else DuckDuckGo. Change where it goes in Settings → Web search.
@@ -100,7 +100,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
   Settings.
 
   <!-- screenshot: the widget picker -->
-  ![Edit widgets](screenshots/widgets-picker.png)
+  ![Edit widgets](screenshots/widgets-picker.webp)
 
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
@@ -146,7 +146,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 ## The dock
 
 <!-- screenshot: the right-click menu on an app, with Keep in Dock -->
-![An app's menu](screenshots/dock-menu.png)
+![An app's menu](screenshots/dock-menu.webp)
 
 Like a Mac's. Pin any app: right-click it (long-press on a phone) → **Keep
 in Dock**, on the page, on the desktop or in All apps, or drag it from All
@@ -170,12 +170,12 @@ pinned one whose window is open to put it away again. Put your own icon for
 any of adlerOS's in `icons/` ([customizing](customizing.md#dock-icons)).
 
 <!-- screenshot: the All apps drawer -->
-![All apps](screenshots/all-apps.png)
+![All apps](screenshots/all-apps.webp)
 
 ## Desktop mode
 
 <!-- screenshot: desktop mode, My Computer and an app side by side, icons on the desktop -->
-![Desktop mode](screenshots/desktop-mode.png)
+![Desktop mode](screenshots/desktop-mode.webp)
 
 For a computer with a mouse: windows side by side, like any desktop. Switch it
 on in **Settings → Desktop mode**, Alt+Space "desktop mode", or right-click the
@@ -303,7 +303,7 @@ image](https://docs.linuxserver.io/images/docker-firefox/), so:
 ## Search
 
 <!-- screenshot: Alt+Space search -->
-![Search](screenshots/search.png)
+![Search](screenshots/search.webp)
 
 **Alt+Space** (or `/`, or the Search pill) opens a search across your apps
 (all of them, the list scrolls), every setting ("timezone", "back up"),
@@ -320,7 +320,7 @@ widget do the same. Arrow keys pick, Enter opens.
 ## The App Store
 
 <!-- screenshot: the App Store -->
-![The App Store](screenshots/app-store.png)
+![The App Store](screenshots/app-store.webp)
 
 Every app on your desktop, by collection, with what its containers are doing:
 *Running*, *Partly running (1 of 2)*, *Stopped*, *Restarting*, *Running,
@@ -341,7 +341,7 @@ buttons:
 | **Remove** | (An imported or found app, once deleted, under *Not installed*) forgets it altogether, without touching its containers or files. |
 
 <!-- screenshot: an app's Logs window -->
-![Logs](screenshots/app-logs.png)
+![Logs](screenshots/app-logs.webp)
 
 **Not installed**, below your apps, lists what you can install: apps from
 adlerOS's store (standalone) or the homelab's catalog (homelab mode), and apps
@@ -371,7 +371,7 @@ folder, then lists the compose files in it and two levels below. Tick the
 ones to bring in and go through them one at a time, *File 2 of 5*:
 
 <!-- screenshot: an import step -->
-![Import, one file at a time](screenshots/import-file.png)
+![Import, one file at a time](screenshots/import-file.webp)
 
 - The compose file is on the left; its services on the right.
 - **Tick each service that's an app of its own**, the one with a web page you
@@ -389,7 +389,7 @@ goes in its collection; anything else in Extras.
 ## Live Usage
 
 <!-- screenshot: Live Usage -->
-![Live Usage](screenshots/live-usage.png)
+![Live Usage](screenshots/live-usage.webp)
 
 CPU, memory, storage and temperature, each with a word for how it's doing
 (*Normal*, *Busy*, *High*; for the temperature *Normal*, *Warm*, *Hot*), and charts of the last three minutes: hover one for
@@ -400,7 +400,7 @@ the bottom; containers that aren't part of any app are a line of text.
 ## Notifications
 
 <!-- screenshot: the notifications panel -->
-![Notifications](screenshots/notifications.png)
+![Notifications](screenshots/notifications.webp)
 
 The bell, top right, collects what happened while you weren't looking, and new
 ones pop up as a message (at the bottom of the screen; on a phone, at the top):
@@ -416,7 +416,7 @@ Opening the panel marks them read; click one to go where it's about.
 ## Settings
 
 <!-- screenshot: Settings -->
-![Settings](screenshots/settings.png)
+![Settings](screenshots/settings.webp)
 
 On the left, a small picture of this device's screen in the mode it's in
 (the home screen's first page, the desktop with its windows, the TV's or
@@ -449,7 +449,7 @@ or the search box:
 **Admin mode** is off until you switch it on, which asks for your password:
 
 <!-- screenshot: the admin mode dialog -->
-![Admin mode](screenshots/admin-mode.png)
+![Admin mode](screenshots/admin-mode.webp)
 
 Only while it's on can you restart or shut down the machine, delete apps,
 stop, restart or update core apps, or use the Terminal. adlerOS's server
@@ -461,7 +461,7 @@ terminal you had keeps running for when it's back on.
 ## My Computer
 
 <!-- screenshot: My Computer, a folder of documents, the places down the side -->
-![My Computer](screenshots/files.png)
+![My Computer](screenshots/files.webp)
 
 Your files, in a window: the dock, **All apps → My Computer**, Alt+Space "files",
 or `f`. It starts in Root in admin mode, in User otherwise. Down the
@@ -539,7 +539,7 @@ itself only sees Root read-only. Git and the terminal are still the better
 way to change a homelab.
 
 <!-- screenshot: the text editor -->
-![The editor](screenshots/editor.png)
+![The editor](screenshots/editor.webp)
 
 **The editor** opens text files up to 2 MB: notes, configs, compose files,
 code. Ctrl+S (⌘S) saves; Tab indents. If something else changed the file
@@ -571,7 +571,7 @@ if it's in one); with changes it asks whether to save them first.
 
 ## Luna
 
-![Luna](screenshots/apps/luna.png)
+![Luna](screenshots/apps/luna.webp)
 
 Your notes, in **vaults**, Obsidian's way: a vault is a folder of Markdown
 notes and their attachments, and an Obsidian vault works here as it is (and
@@ -689,7 +689,7 @@ vault**.
 
 ## Music
 
-![Music](screenshots/apps/music.png)
+![Music](screenshots/apps/music.webp)
 
 Your songs: `MUSIC_DIR` in your storage (`Media/Music` if it isn't set).
 Open it from All apps, the dock, or Alt+Space "music". The first time, it
@@ -772,7 +772,7 @@ that only what changed, so it opens straight away.
 
 ## Gallery
 
-![Gallery](screenshots/apps/gallery.png)
+![Gallery](screenshots/apps/gallery.webp)
 
 Your photos and videos as Immich has them: open it from All apps, the dock,
 or Alt+Space "gallery". It needs a key from Immich (Immich → Account
@@ -823,7 +823,7 @@ saying how to connect; a note above the photos says what connecting adds.
 
 ## Documents
 
-![Documents](screenshots/apps/documents.png)
+![Documents](screenshots/apps/documents.webp)
 
 Your papers as Paperless-ngx has them: open it from All apps, the dock, or
 Alt+Space "documents". The files in your storage are only numbers
@@ -857,7 +857,7 @@ inside them and adding documents are Paperless's, so they wait for it;
 
 ## Calendar
 
-![Calendar](screenshots/apps/calendar.png)
+![Calendar](screenshots/apps/calendar.webp)
 
 Your calendars as Radicale (or any CalDAV server) has them: open it from All
 apps, the dock, or Alt+Space "calendar". What you change here is changed on
@@ -914,7 +914,7 @@ Until then it's the calendar itself, empty, with how to connect it above.
 
 ## Tasks
 
-![Tasks](screenshots/apps/tasks.png)
+![Tasks](screenshots/apps/tasks.webp)
 
 Your to-dos as Vikunja has them: open it from All apps, the dock, or
 Alt+Space "tasks". It needs a token from Vikunja (Settings → API Tokens →
@@ -950,7 +950,7 @@ missing, labels too), and the file's put aside as `tasks-moved-…json`.
 ## Terminal
 
 <!-- screenshot: the Terminal window running htop -->
-![Terminal](screenshots/terminal.png)
+![Terminal](screenshots/terminal.webp)
 
 A shell on this machine, as you, in a window: the dock, **Settings → System →
 Terminal**, Alt+Space "terminal", or `t`. It's there only in admin mode: with admin
@@ -1000,7 +1000,7 @@ Manager: *Websockets Support* on adlerOS's host).
 
 ## Clock
 
-![Clock](screenshots/apps/clock.png)
+![Clock](screenshots/apps/clock.webp)
 
 After the iPhone's and the Mac's: **World Clock**, **Alarms**, **Stopwatch**
 and **Timers**, down the side (along the top on a phone).
@@ -1027,7 +1027,7 @@ page after opening adlerOS lets it play them.
 
 ## Phone
 
-![Phone](screenshots/apps/phone.png)
+![Phone](screenshots/apps/phone.webp)
 
 Calls the people in your contacts, or any number: **Favorites**, **Recents**,
 **Contacts** and **Keypad**, down the side. A call goes to the device's own
@@ -1054,7 +1054,7 @@ Phone on the home screen, parked.
 
 ## StandBy
 
-![StandBy](screenshots/modes/standby-widgets.png)
+![StandBy](screenshots/modes/standby-widgets.webp)
 
 After the iPhone's: a bedside clock, a photo frame and a glance at your day,
 for a screen on its side (a phone on a stand, an old tablet). Pick it from
@@ -1082,10 +1082,10 @@ screen on, which browsers only allow on HTTPS.
 ## On a phone
 
 <!-- screenshot: the home screen on a phone held upright -->
-![On a phone](screenshots/phone-desktop.png)
+![On a phone](screenshots/phone-desktop.webp)
 
 <!-- screenshot: the App Library on a phone -->
-![The App Library](screenshots/phone-library.png)
+![The App Library](screenshots/phone-library.webp)
 
 Held upright, a phone gets adlerOS laid out like an iPhone's home screen
 (a computer keeps the Mac-like one; on its side, see the end of this part):
