@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `12e03cc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `7390620` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,29 +15,29 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 73"]
+    n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_static_desk_js["app/static/desk.js · 55"]
+    n_app_features_mail_py["app/features/mail.py · 54"]
+    n_app_static_mail_js["app/static/mail.js · 54"]
     n_app_static_tasks_js["app/static/tasks.js · 52"]
     n_app_static_store_js["app/static/store.js · 43"]
     n_app_static_clock_js["app/static/clock.js · 42"]
     n_app_static_tiling_js["app/static/tiling.js · 42"]
+    n_app_static_voicememos_js["app/static/voicememos.js · 40"]
     n_app_static_menubar_js["app/static/menubar.js · 39"]
     n_app_ical_py["app/ical.py · 38"]
     n_app_static_documents_js["app/static/documents.js · 37"]
     n_app_static_tv_js["app/static/tv.js · 34"]
     n_app_static_car_js["app/static/car.js · 34"]
-    n_app_static_videos_js["app/static/videos.js · 33"]
-    n_app_static_music_views_js["app/static/music/views.js · 32"]
-    n_agent_terminal_py["agent/terminal.py · 31"]
-    n_install_sh["install.sh · 30"]
-    n_app_web_handler_py["app/web/handler.py · 29"]
+    n_app_web_handler_py["app/web/handler.py · 33"]
 ```
 
-(116 smaller files not drawn.)
+(126 smaller files not drawn.)
 
 ## Hubs
 
@@ -46,7 +46,7 @@ The most connected functions: where a change reaches furthest.
 | Function | Where | Called by | Calls |
 |---|---|---|---|
 | `locate()` | `app/features/files.py:81` | 38 | 2 |
-| `write_private()` | `app/core/util.py:13` | 31 | 0 |
+| `write_private()` | `app/core/util.py:13` | 34 | 0 |
 | `calendar_write()` | `app/features/calendar.py:175` | 1 | 29 |
 | `tkShow()` | `app/static/tasks.js:190` | 18 | 7 |
 | `installed_apps()` | `app/features/apps.py:83` | 21 | 3 |
@@ -57,9 +57,9 @@ The most connected functions: where a change reaches furthest.
 | `desktopMode()` | `app/static/windows.js:24` | 21 | 0 |
 | `load_settings()` | `app/core/settings.py:18` | 21 | 0 |
 | `wireFiles()` | `app/static/files.js:1067` | 1 | 20 |
+| `MailError` | `app/features/mail.py:49` | 20 | 0 |
 | `renderFiles()` | `app/static/files.js:363` | 4 | 16 |
 | `abs_json()` | `app/features/audiobookshelf.py:71` | 17 | 1 |
-| `bigListen()` | `app/static/bigui.js:369` | 9 | 9 |
 
 ```mermaid
 flowchart LR
@@ -75,9 +75,9 @@ flowchart LR
     n_app_static_windows_desktopmode["desktopMode()"]
     n_app_core_settings_load_settings["load_settings()"]
     n_app_static_files_wirefiles["wireFiles()"]
+    n_app_features_mail_mailerror["MailError"]
     n_app_static_files_renderfiles["renderFiles()"]
     n_app_features_audiobookshelf_abs_json["abs_json()"]
-    n_app_static_bigui_biglisten["bigListen()"]
     n_app_static_calendar_caltimegrid --> n_app_static_calendar_calshowevent
     n_app_static_files_wirefiles --> n_app_static_files_renderfiles
 ```
@@ -523,7 +523,7 @@ flowchart LR
 - `_IconLinks` L73
 - `.__init__()` L76
 - `.handle_starttag()` L80
-- `site_icon()` L91 → `_fetch()`, `_IconLinks`
+- `site_icon()` L91 → `_fetch()`, `_IconLinks`, `look()`
 - `app_icon()` L129 → `read_catalog()`, `registry_apps()`, `store_apps()`, `dashboard_icon()`, `site_icon()`
 - `dashboard_icon()` L139 → `legible()`, `_fetch()`
 
@@ -550,6 +550,109 @@ flowchart LR
 - `documents_local()` L93 → `local_cached()`, `media_root()`
 - `make()` L98
 - `exif_thumbnail()` L134
+
+### `app/features/mail.py`
+
+- `MailError` L49
+- `.__init__()` L52
+- `accounts()` L62
+- `account_public()` L71 → `smtp_of()`, `addresses()`
+- `smtp_of()` L82
+- `addresses()` L90
+- `account()` L95 → `accounts()`, `MailError`
+- `connect()` L102 → `accounts()`, `MailError`, `log_in()`, `log_out()`, `why()`, `write_private()`, `forget()`, `account_public()`
+- `field()` L105 → `MailError`
+- `disconnect()` L165 → `account()`, `write_private()`, `accounts()`, `all_pins()`, `forget()`
+- `Box` L178
+- `.__init__()` L181
+- `.drop()` L189 → `log_out()`
+- `forget()` L198
+- `log_in()` L210 → `MailError`, `log_out()`
+- `log_out()` L240
+- `why()` L248
+- `with_box()` L263 → `account()`, `Box`, `MailError`, `log_in()`, `work()`, `why()`
+- `quoted()` L300
+- `good()` L305 → `MailError`
+- `choose()` L313 → `MailError`, `quoted()`
+- `folder_name()` L332
+- `letters()` L334
+- `folders_in()` L344 → `folder_name()`
+- `folders()` L377 → `with_box()`
+- `work()` L378 → `folders_in()`, `good()`, `quoted()`
+- `to_text()` L391
+- `decoded()` L400 → `to_text()`
+- `people()` L412 → `decoded()`
+- `when()` L420
+- `header_facts()` L428 → `decoded()`, `people()`, `when()`
+- `fetched()` L433
+- `listed()` L452 → `header_facts()`, `when()`
+- `searching()` L469 → `quoted()`
+- `look()` L484 → `searching()`, `good()`
+- `messages()` L498 → `with_box()`
+- `work()` L500 → `choose()`, `look()`, `pins()`, `keep_pins()`, `good()`, `fetched()`, `listed()`
+- `raw_message()` L531 → `MailError`, `with_box()`
+- `work()` L540 → `choose()`, `fetched()`, `good()`, `MailError`
+- `numbers()` L559 → `MailError`
+- `mark()` L569 → `numbers()`, `with_box()`
+- `work()` L572 → `choose()`, `good()`
+- `all_pins()` L582
+- `pins()` L590 → `all_pins()`
+- `keep_pins()` L596 → `change()`, `pins()`, `all_pins()`, `write_private()`
+- `pin()` L606 → `numbers()`, `with_box()`
+- `change()` L609 → `MailError`
+- `work()` L615 → `choose()`, `keep_pins()`
+- `take_out()` L621 → `good()`
+- `put()` L634 → `good()`, `quoted()`, `take_out()`
+- `move()` L644 → `numbers()`, `with_box()`
+- `work()` L647 → `folders_in()`, `good()`, `MailError`, `choose()`, `put()`
+- `delete()` L655 → `numbers()`, `with_box()`
+- `work()` L660 → `folders_in()`, `good()`, `MailError`, `choose()`, `take_out()`, `put()`
+
+### `app/features/mail_message.py`
+
+- `Clean` L30
+- `.__init__()` L33
+- `.picture()` L39
+- `.handle_starttag()` L51 → `.picture()`
+- `.handle_startendtag()` L83 → `.handle_starttag()`
+- `.handle_endtag()` L87
+- `.handle_data()` L97
+- `Words` L108
+- `.__init__()` L112
+- `.handle_starttag()` L116
+- `.handle_endtag()` L122
+- `.handle_data()` L128
+- `.words()` L132
+- `Message` L137
+- `.__init__()` L140 → `.find_leaves()`, `.bodies()`
+- `.find_leaves()` L146
+- `.is_file()` L154
+- `.bodies()` L157 → `.is_file()`
+- `.words()` L173 → `to_text()`
+- `.content()` L177
+- `.is_html()` L184
+- `.text()` L187 → `.words()`
+- `.quote()` L190 → `.text()`, `.is_file()`, `.words()`, `Words`, `.words()`
+- `.cid()` L206
+- `.files()` L209 → `.words()`, `.cid()`, `.is_file()`
+- `.file_name()` L220 → `decoded()`
+- `.about()` L227 → `.content()`, `.file_name()`, `.files()`, `header_facts()`, `.quote()`, `people()`, `.page()`, `.text()`
+- `.page()` L240 → `.cid()`, `.content()`, `Clean`, `.words()`
+
+### `app/features/mail_send.py`
+
+- `written()` L30
+- `recipients()` L35 → `MailError`
+- `original()` L54 → `Message`, `raw_message()`
+- `compose()` L63 → `addresses()`, `MailError`, `recipients()`, `written()`, `attach()`
+- `attach()` L94 → `MailError`, `written()`
+- `hand_over()` L113 → `smtp_of()`, `MailError`, `why()`, `plain()`
+- `plain()` L155
+- `keep_copy()` L159 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`, `with_box()`
+- `work()` L164 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`
+- `mark_answered()` L175 → `choose()`, `with_box()`
+- `work()` L176 → `choose()`
+- `send()` L182 → `MailError`, `account()`, `original()`, `compose()`, `hand_over()`, `keep_copy()`, `mark_answered()`
 
 ### `app/features/maintenance.py`
 
@@ -1046,19 +1149,19 @@ flowchart LR
 
 ### `app/routes/home.py`
 
-- `healthz()` L23
-- `page()` L28
-- `page_by_name()` L33
-- `static()` L38
-- `wallpaper()` L43 → `selected_wallpaper_id()`, `wallpaper_path()`
-- `dock_icon()` L54 → `dock_icon_path()`
-- `apps()` L62 → `installed_apps()`, `placed()`, `app_status()`, `read_env_file()`, `display_name()`, `search_url()`, `dock_pins()`, `app_folders()`, `admin_left()`, `load_settings()`, +4
-- `app_icon_image()` L85 → `app_icon()`
-- `widgets()` L94 → `selected_widgets()`, `widget_data()`
-- `frame()` L99 → `installed_apps()`, `frame_answer()`
-- `updates()` L108 → `image_updates()`
-- `notifications()` L114 → `load_notifications()`
-- `notifications_change()` L120 → `update_notifications()`
+- `healthz()` L24
+- `page()` L29
+- `page_by_name()` L34
+- `static()` L39
+- `wallpaper()` L44 → `selected_wallpaper_id()`, `wallpaper_path()`
+- `dock_icon()` L55 → `unhash()`, `dock_icon_path()`
+- `apps()` L64 → `installed_apps()`, `placed()`, `app_status()`, `read_env_file()`, `display_name()`, `search_url()`, `dock_pins()`, `app_folders()`, `admin_left()`, `load_settings()`, +4
+- `app_icon_image()` L87 → `app_icon()`
+- `widgets()` L96 → `selected_widgets()`, `widget_data()`
+- `frame()` L101 → `installed_apps()`, `frame_answer()`
+- `updates()` L110 → `image_updates()`
+- `notifications()` L116 → `load_notifications()`
+- `notifications_change()` L122 → `update_notifications()`
 
 ### `app/routes/iptv.py`
 
@@ -1076,6 +1179,27 @@ flowchart LR
 - `maintenance()` L38 → `maint_status()`
 - `maintenance_log()` L43 → `maint_logs()`, `maint_result()`
 - `maintenance_schedule()` L59 → `set_maint_schedule()`
+
+### `app/routes/mail.py`
+
+- `mail()` L17
+- `asking()` L20
+- `opened()` L28 → `Message`, `raw_message()`
+- `picked()` L33
+- `account_list()` L40 → `account_public()`, `accounts()`
+- `folder_list()` L46 → `folders()`
+- `message_list()` L52 → `messages()`
+- `message()` L58 → `opened()`
+- `message_html()` L64 → `opened()`
+- `message_file()` L77 → `opened()`
+- `seen()` L92 → `mark()`, `picked()`
+- `star()` L99 → `mark()`, `picked()`
+- `pin_message()` L106 → `pin()`, `picked()`
+- `move_messages()` L113 → `move()`, `picked()`
+- `delete_messages()` L120 → `delete()`, `picked()`
+- `send_message()` L127 → `send()`
+- `add_account()` L133 → `connect()`
+- `remove_account()` L139 → `disconnect()`
 
 ### `app/routes/music.py`
 
@@ -1183,7 +1307,8 @@ flowchart LR
 
 ### `app/server.py`
 
-- `main()` L41 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `migrate_settings()`
+- `Server` L43
+- `main()` L50 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `Server`, `migrate_settings()`
 
 ### `app/static/bigui.js`
 
@@ -1312,6 +1437,134 @@ flowchart LR
 - `bkSaveSoon()` L1385 → `bkPosExact()`, `bkSaveNow()`
 - `bkSaveNow()` L1390 → `bkPosNow()`
 - … and 19 less-connected functions
+
+### `app/static/calculator/graph.js`
+
+- `cuGraphDraw()` L19 → `cuGraphAngle()`
+- `cuGraphAngle()` L36
+- `cuGraphMenu()` L37
+- `cuPlot()` L45
+- `.draw()` L50
+- `now()` L55 → `cuAxes()`
+- `.look()` L77 → `.draw()`
+- `.square()` L78 → `.look()`
+- `cuNice()` L108
+- `cuAxes()` L109 → `cuNice()`
+- `cuCurve()` L126
+- `cuPath()` L146
+- `cuDot()` L159
+- `cuAt()` L160
+- `cuAsX()` L165
+- `cuFunction()` L166 → `cuAsX()`, `cuGraphAngle()`
+- `cuTurn()` L170 → `cuGraphAngle()`
+- `cuGraphPanel()` L172 → `cuFunction()`, `cuPlot()`, `cuPath()`, `cuTurn()`, `cuCurve()`, `cuDot()`, `cuAt()`, `cuSwatch()`
+- `letters()` L279
+- `rows()` L318
+- `cuSwatch()` L330
+- `cuConicPanel()` L334 → `cuPlot()`, `cuCurve()`, `cuPath()`, `cuDot()`, `cuAt()`
+- `cuRecurPanel()` L357 → `cuDot()`, `cuPlot()`
+- `cuStatGraph()` L383 → `cuPlot()`, `cuCurve()`, `cuDot()`, `cuNice()`
+- `cuValues()` L443
+- `cuList()` L444
+- `cuTestsPanel()` L445 → `cuValues()`, `cuList()`
+- `cuDistsPanel()` L462 → `cuValues()`
+- `cuMoneyPanel()` L478 → `cuValues()`, `cuList()`
+- `cuThreePanel()` L523 → `.draw()`, `cuGraphAngle()`
+
+### `app/static/calculator/modes.js`
+
+- `cuChoice()` L9
+- `cuButton()` L15
+- `cuTable()` L16
+- `cuDecimal()` L17
+- `cuKept()` L19
+- `cuKeptField()` L20
+- `cuPanel()` L26 → `cuStorePanel()`
+- `cuForm()` L31 → `cuButton()`
+- `cuAnswer()` L43
+- `cuBasePanel()` L48 → `cuBaseShow()`, `cuButton()`
+- `cuBaseEquals()` L53 → `cuBaseShow()`
+- `cuBaseShow()` L61
+- `cuPickStore()` L72 → `cuKept()`, `cuPanel()`
+- `cuStorePanel()` L73 → `cuKept()`, `cuButton()`, `cuChoice()`
+- `cuStatData()` L96 → `cuKept()`
+- `cuStat()` L108 → `cuStatData()`
+- `cuStatPanel()` L115 → `cuKept()`, `cuStatData()`, `cuDecimal()`, `cuChoice()`, `cuButton()`
+- `cuDistPanel()` L151 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`, `cuDecimal()`, `cuTable()`
+- `cuTablePanel()` L168 → `cuKept()`, `cuKeptField()`, `cuForm()`, `cuTable()`
+- `cuCoefficients()` L187 → `cuKeptField()`
+- `cuPowerNames()` L191
+- `cuEqnPanel()` L192 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
+- `cuIneqPanel()` L221 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`
+- `cuRatioPanel()` L234 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
+- `cuCell()` L249
+- `cuShift()` L271
+- `cuSheetPanel()` L276 → `cuKept()`, `cuCell()`, `cuDecimal()`, `cuTable()`
+- `cuSheetFill()` L309 → `cuButton()`, `cuKept()`, `cuShift()`
+
+### `app/static/calculator/window.js`
+
+- `cuPack()` L26
+- `cuUnpack()` L27
+- `cuSave()` L28 → `cuPack()`
+- `cuLoad()` L32 → `cuUnpack()`
+- `cuEnv()` L42
+- `openCalculator()` L47 → `cuBuild()`, `cuDraw()`, `cuFocus()`
+- `cuBuild()` L56 → `cuLoad()`, `cuDraw()`
+- `cuDraw()` L73 → `cuBasic()`, `cuSci()`, `cuSave()`
+- `cuFocus()` L82
+- `cuPick()` L87 → `cuDraw()`, `cuFocus()`
+- `cuViewMenu()` L93 → `cuMenu()`, `cuPick()`
+- `cuMenu()` L94
+- `cuMathNode()` L108 → `cuDress()`
+- `cuMath()` L114 → `cuMathNode()`
+- `cuHow()` L119
+- `cuShow()` L121 → `cuHow()`, `cuMath()`
+- `cuPlain()` L122 → `cuEnv()`, `cuHow()`
+- `cuSaid()` L123
+- `cuInsert()` L129 → `cuFresh()`, `cuCaret()`
+- `cuFresh()` L140 → `cuFull()`
+- `cuFull()` L149
+- `cuCaret()` L150
+- `cuClear()` L168 → `cuResult()`
+- `cuMove()` L174 → `cuCaret()`
+- `cuStep()` L184 → `cuResult()`
+- `cuEntry()` L200 → `cuFresh()`, `cuResult()`, `cuStep()`
+- `cuEquals()` L216 → `cuEnv()`, `cuResult()`, `cuSaid()`, `cuPlain()`, `cuSave()`
+- `cuResult()` L240 → `cuEnv()`, `cuShow()`, `cuMath()`
+- `cuResultWay()` L260 → `cuResult()`
+- `cuHistoryMenu()` L271 → `cuMenu()`, `cuFocus()`, `cuResult()`, `cuSave()`
+- `cuTool()` L276
+- `cuBasic()` L280 → `cuTool()`, `cuEntry()`, `cuInsert()`
+- `cuSign()` L294 → `cuFull()`, `cuResult()`
+- `cuKeysTop()` L311 → `cuLayer()`, `cuMove()`, `cuClear()`, `cuMode()`, `cuStep()`, `cuInsert()`, `cuResultWay()`, `cuEng()`, `cuMemory()`
+- `cuKeysLow()` L321 → `cuResultWay()`
+- `cuKey()` L327 → `cuStoreIn()`, `cuLayer()`, `cuStoring()`, `cuInsert()`
+- `cuLayer()` L340
+- `cuSci()` L347 → `cuTool()`, `cuEntry()`, `cuKeysLow()`, `cuKeysTop()`, `cuStatus()`, `cuResult()`
+- `cuMode()` L361 → `cuDraw()`, `cuFocus()`
+- `cuStatus()` L362
+- `cuSet()` L378 → `cuResult()`, `cuSave()`, `cuStatus()`
+- `cuSetupMenu()` L379 → `cuSet()`, `cuMenu()`, `cuDraw()`
+- `cuStoring()` L398 → `cuStatus()`
+- `cuStore()` L399 → `cuEquals()`, `cuStoring()`
+- `cuStoreIn()` L404 → `cuStoring()`, `cuSave()`, `cuPlain()`
+- `cuRecall()` L410 → `cuInsert()`, `cuMenu()`, `cuPlain()`
+- `cuMemory()` L411 → `cuEquals()`, `cuSave()`, `cuStatus()`, `cuPlain()`
+- `cuEng()` L420 → `cuResultWay()`
+- `cuFactors()` L421 → `cuEquals()`, `cuResultWay()`, `cuSaid()`
+- `cuReset()` L426 → `cuMenu()`, `cuSet()`, `cuDraw()`, `cuFocus()`
+- `cuPut()` L434 → `cuInsert()`
+- `cuConstants()` L435 → `cuMenu()`, `cuPut()`
+- `cuConversions()` L436 → `cuMenu()`, `cuPut()`
+- `cuOptions()` L440 → `cuPut()`, `cuDraw()`, `cuMenu()`
+- `cuLetters()` L458
+- `cuAsk()` L459 → `cuField()`, `cuNumber()`, `cuSaid()`, `cuSave()`, `cuDraw()`, `cuFocus()`, `cuResult()`, `cuMath()`
+- `cuReadEntry()` L471 → `cuResult()`, `cuSaid()`
+- `cuCalcAsk()` L477 → `cuReadEntry()`, `cuLetters()`, `cuEquals()`, `cuSolveAsk()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuShow()`
+- `cuSolveAsk()` L491 → `cuReadEntry()`, `cuLetters()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuMath()`
+- `cuNumber()` L516 → `cuEnv()`
+- … and 7 less-connected functions
 
 ### `app/static/calendar.js`
 
@@ -1618,10 +1871,10 @@ flowchart LR
 - `openDrawer()` L16 → `renderDrawer()`
 - `closeDrawer()` L30 → `drawerOpen()`
 - `drawerMatches()` L38
-- `builtIns()` L71
-- `builtInTile()` L73 → `closeDrawer()`
-- `renderLibrary()` L92 → `builtIns()`, `closeDrawer()`
-- `renderDrawer()` L124 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
+- `builtIns()` L74
+- `builtInTile()` L76 → `closeDrawer()`
+- `renderLibrary()` L95 → `builtIns()`, `closeDrawer()`
+- `renderDrawer()` L127 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
 
 ### `app/static/files.js`
 
@@ -1806,19 +2059,19 @@ flowchart LR
 - `appById()` L10
 - `computerName()` L25
 - `nameChanged()` L30 → `buildDock()`
-- `pinFor()` L58 → `appById()`
-- `phoneLayout()` L62
-- `bounce()` L64
-- `fixedDockItem()` L74 → `bounce()`
-- `builtinDockItem()` L89 → `bounce()`
-- `pinnedDockItem()` L105 → `builtinDockItem()`, `bounce()`
-- `dockKeyFor()` L123
-- `buildDock()` L124 → `phoneLayout()`, `dockKeyFor()`
-- `isPinned()` L163
-- `setPinned()` L166 → `buildDock()`
-- `dockDims()` L188 → `phoneLayout()`
-- `sizeDock()` L205 → `dockDims()`
-- `magnify()` L219 → `phoneLayout()`, `dockDims()`
+- `pinFor()` L61 → `appById()`
+- `phoneLayout()` L65
+- `bounce()` L67
+- `fixedDockItem()` L77 → `bounce()`
+- `builtinDockItem()` L92 → `bounce()`
+- `pinnedDockItem()` L108 → `builtinDockItem()`, `bounce()`
+- `dockKeyFor()` L126
+- `buildDock()` L127 → `phoneLayout()`, `dockKeyFor()`
+- `isPinned()` L169
+- `setPinned()` L172 → `buildDock()`
+- `dockDims()` L194 → `phoneLayout()`
+- `sizeDock()` L211 → `dockDims()`
+- `magnify()` L225 → `phoneLayout()`, `dockDims()`
 
 ### `app/static/home/grid.js`
 
@@ -1909,14 +2162,14 @@ flowchart LR
 
 ### `app/static/home/search.js`
 
-- `openSearch()` L34 → `renderResults()`
-- `closeSearch()` L41
-- `toggleSearch()` L42 → `closeSearch()`, `openSearch()`
-- `searchFilesSoon()` L47
-- `renderResults()` L58 → `searchFilesSoon()`, `select()`, `runResult()`
-- `select()` L104
-- `runResult()` L111 → `closeSearch()`, `webSearch()`
-- `webSearch()` L146
+- `openSearch()` L37 → `renderResults()`
+- `closeSearch()` L44
+- `toggleSearch()` L45 → `closeSearch()`, `openSearch()`
+- `searchFilesSoon()` L50
+- `renderResults()` L61 → `select()`, `runResult()`, `searchFilesSoon()`
+- `select()` L107
+- `runResult()` L114 → `closeSearch()`, `webSearch()`
+- `webSearch()` L152
 
 ### `app/static/home/start.js`
 
@@ -2194,6 +2447,63 @@ flowchart LR
 - `mdRenderTabs()` L364 → `mdTabName()`, `mdCloseTab()`
 - `mdTabName()` L378
 - `mdLoadTab()` L384 → `mdRenderTabs()`
+
+### `app/static/mail.js`
+
+- `mlApi()` L55
+- `mlPost()` L61 → `mlApi()`
+- `mlQuery()` L62
+- `mlAbout()` L63 → `mlQuery()`
+- `openMail()` L67 → `mlBuild()`, `mlLoad()`, `mlRefresh()`
+- `toggleMail()` L73 → `openMail()`
+- `closeMail()` L74
+- `mlBuild()` L76 → `mlSearch()`, `mlCloseMessage()`, `mlRefresh()`
+- `mlLoad()` L99 → `mlSay()`, `mlApi()`, `mlAccountsPage()`, `mlSide()`, `mlPickAccount()`
+- `mlSay()` L110
+- `mlPickAccount()` L120 → `mlSide()`, `mlSay()`, `mlLoadFolders()`, `mlAccountsPage()`, `mlPickFolder()`
+- `mlLoadFolders()` L140 → `mlApi()`, `mlQuery()`, `mlSide()`
+- `mlSide()` L150 → `mlDropOn()`
+- `mlPickFolder()` L180 → `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlSearch()` L188 → `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlShell()` L197 → `mlRefresh()`, `mlMore()`, `mlRender()`
+- `mlPage()` L211 → `mlApi()`, `mlListUrl()`, `mlAbout()`
+- `mlListUrl()` L221 → `mlQuery()`
+- `mlFirstPage()` L223 → `mlPage()`, `mlRows()`
+- `mlMore()` L242 → `mlPage()`, `mlFirstPage()`, `mlRows()`
+- `mlRefresh()` L263 → `mlLoadFolders()`, `mlPage()`, `mlFirstPage()`, `mlRows()`
+- `mlWhen()` L282
+- `mlWho()` L290
+- `mlRows()` L292 → `mlWho()`, `mlWhen()`, `mlToggle()`, `mlMenu()`
+- `mlOpen()` L325 → `mlRows()`, `mlRender()`, `mlAbout()`, `mlApi()`, `mlSeen()`
+- `mlCloseMessage()` L345 → `mlRows()`
+- `mlHere()` L356
+- `mlMenu()` L358 → `mlHere()`, `mlOpen()`, `mlSeen()`, `mlMark()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`
+- `mlMoveItems()` L369 → `mlMove()`
+- `mlForever()` L372
+- `mlDelete()` L376 → `mlForever()`, `mlTake()`
+- `mlMove()` L382 → `mlTake()`
+- `mlDraggable()` L389 → `mlHere()`, `mlAbout()`, `mlRows()`
+- `mlDropOn()` L405 → `mlMove()`
+- `mlTake()` L422 → `mlAbout()`, `mlPost()`, `mlRefresh()`, `mlSide()`, `mlRender()`, `mlFirstPage()`, `mlRows()`
+- `mlCopies()` L467
+- `mlMark()` L470 → `mlPost()`, `mlCopies()`, `mlRows()`, `mlShowMark()`
+- `mlShowMark()` L485
+- `mlToggle()` L494 → `mlShowMark()`, `mlHere()`, `mlMark()`
+- `mlSeen()` L501 → `mlPost()`, `mlCopies()`, `mlSide()`, `mlRows()`
+- `mlRender()` L513 → `mlMark()`, `mlShowMark()`, `mlAnswer()`, `mlSeen()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`, `mlWhen()`, `mlAbout()`, `mlFrame()`, +1
+- `mlFrame()` L563 → `mlAbout()`
+- `mlLinked()` L584
+- `mlFrom()` L600
+- `mlPeople()` L601
+- `mlSame()` L602
+- `mlCompose()` L604 → `mlSide()`, `mlComposePage()`
+- `mlAnswer()` L620 → `mlSame()`, `mlWhen()`, `mlPeople()`, `mlCompose()`, `mlWho()`
+- `mlLeaveCompose()` L640 → `mlPickAccount()`, `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlComposePage()` L648 → `mlFrom()`, `mlLeaveCompose()`, `mlSend()`
+- `mlBase64()` L714
+- `mlSend()` L721 → `mlBase64()`, `mlPost()`, `mlLeaveCompose()`, `mlSide()`
+- `mlAccountsPage()` L750 → `mlSide()`, `mlPost()`, `mlAccountForm()`
+- `mlAccountForm()` L777 → `mlPost()`, `mlPickAccount()`
 
 ### `app/static/markdown.js`
 
@@ -2591,61 +2901,61 @@ flowchart LR
 
 ### `app/static/settings.js`
 
-- `connectionState()` L78
-- `connectionRow()` L90 → `closeSettings()`, `connectionState()`
-- `icon()` L120
-- `bytes()` L126
-- `duration()` L138
-- `lookup()` L148
-- `loadCatalog()` L153
-- `openSettings()` L163 → `loadCatalog()`, `loadSettings()`, `settingsFilter()`, `renderFilters()`, `renderRows()`, `refreshLive()`
-- `closeSettings()` L184
-- `markDockOpen()` L192 → `dockOpened()`
-- `dockOpened()` L202
-- `loadSettings()` L210 → `closeSettings()`, `renderSide()`
-- `refreshLive()` L229 → `loadSettings()`
-- `previewDesktop()` L240
-- `previewTv()` L260 → `icon()`
-- `previewCar()` L267 → `icon()`
-- `renderSide()` L274 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
-- `forMode()` L345
-- `categoryLabel()` L353
-- `renderFilters()` L357 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
-- `settingsFilter()` L372
-- `matches()` L387 → `forMode()`
-- `renderRows()` L395 → `matches()`, `categoryLabel()`, `updateApplyBar()`
-- `buildRow()` L410 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, `icon()`
-- `wallpaperPicker()` L545 → `renderSide()`
-- `configInput()` L568 → `updateApplyBar()`
-- `configRows()` L595
-- `updateApplyBar()` L599 → `configRows()`
-- `discardPending()` L605 → `renderRows()`
-- `applyPending()` L610 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
-- `maintLoad()` L652
-- `maintWhen()` L663
-- `maintSetupRow()` L667 → `maintLoad()`
-- `maintTaskRow()` L692 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
-- `ordinal()` L731
-- `maintScheduleText()` L735 → `ordinal()`
-- `maintWhenThere()` L742
-- `maintScheduleDialog()` L751 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
-- `maintRun()` L819 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
-- `maintLogs()` L831 → `maintLoad()`, `openModal()`
-- `runAction()` L855 → `confirmDialog()`, `startAction()`
-- `startAction()` L865 → `jobDialog()`
-- `adminSwitch()` L883 → `adminDialog()`, `setAdmin()`
-- `setAdmin()` L890 → `showAdmin()`, `armAdmin()`
-- `showAdmin()` L907 → `renderRows()`, `renderSide()`
-- `armAdmin()` L927 → `noteAdmin()`
-- `noteAdmin()` L931 → `showAdmin()`
-- `adminDialog()` L939 → `setAdmin()`, `openModal()`
-- `openModal()` L970 → `closeModal()`
-- `closeModal()` L980
-- `confirmDialog()` L991 → `openModal()`, `closeModal()`
-- `passwordDialog()` L1006 → `openModal()`
-- `jobDialog()` L1047 → `waitForRestart()`, `loadSettings()`, `openModal()`
-- `waitForRestart()` L1102
-- `settingsSearchResults()` L1121 → `forMode()`
+- `connectionState()` L80
+- `connectionRow()` L92 → `connectionState()`, `closeSettings()`
+- `icon()` L122
+- `bytes()` L128
+- `duration()` L140
+- `lookup()` L150
+- `loadCatalog()` L155
+- `openSettings()` L165 → `loadCatalog()`, `loadSettings()`, `settingsFilter()`, `renderFilters()`, `renderRows()`, `refreshLive()`
+- `closeSettings()` L186
+- `markDockOpen()` L194 → `dockOpened()`
+- `dockOpened()` L204
+- `loadSettings()` L212 → `closeSettings()`, `renderSide()`
+- `refreshLive()` L231 → `loadSettings()`
+- `previewDesktop()` L242
+- `previewTv()` L262 → `icon()`
+- `previewCar()` L269 → `icon()`
+- `renderSide()` L276 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
+- `forMode()` L347
+- `categoryLabel()` L355
+- `renderFilters()` L359 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
+- `settingsFilter()` L374
+- `matches()` L389 → `forMode()`
+- `renderRows()` L397 → `matches()`, `categoryLabel()`, `updateApplyBar()`
+- `buildRow()` L412 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, `icon()`
+- `wallpaperPicker()` L547 → `renderSide()`
+- `configInput()` L570 → `updateApplyBar()`
+- `configRows()` L597
+- `updateApplyBar()` L601 → `configRows()`
+- `discardPending()` L607 → `renderRows()`
+- `applyPending()` L612 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
+- `maintLoad()` L654
+- `maintWhen()` L665
+- `maintSetupRow()` L669 → `maintLoad()`
+- `maintTaskRow()` L694 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
+- `ordinal()` L733
+- `maintScheduleText()` L737 → `ordinal()`
+- `maintWhenThere()` L744
+- `maintScheduleDialog()` L753 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
+- `maintRun()` L821 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
+- `maintLogs()` L833 → `maintLoad()`, `openModal()`
+- `runAction()` L857 → `confirmDialog()`, `startAction()`
+- `startAction()` L867 → `jobDialog()`
+- `adminSwitch()` L885 → `adminDialog()`, `setAdmin()`
+- `setAdmin()` L892 → `showAdmin()`, `armAdmin()`
+- `showAdmin()` L909 → `renderRows()`, `renderSide()`
+- `armAdmin()` L929 → `noteAdmin()`
+- `noteAdmin()` L933 → `showAdmin()`
+- `adminDialog()` L941 → `setAdmin()`, `openModal()`
+- `openModal()` L972 → `closeModal()`
+- `closeModal()` L982
+- `confirmDialog()` L993 → `openModal()`, `closeModal()`
+- `passwordDialog()` L1008 → `openModal()`
+- `jobDialog()` L1049 → `waitForRestart()`, `loadSettings()`, `openModal()`
+- `waitForRestart()` L1104
+- `settingsSearchResults()` L1123 → `forMode()`
 
 ### `app/static/standby.js`
 
@@ -2676,7 +2986,7 @@ flowchart LR
 - `sbWidget()` L437 → `sbDate()`, `sbTime()`
 - `sbPhotosBuild()` L508 → `sbPhotosNext()`
 - `sbPhotosNext()` L532 → `sbOn()`
-- `sbPhotoInfo()` L559 → `setStandby()`
+- `sbPhotoInfo()` L570 → `setStandby()`
 
 ### `app/static/store.js`
 
@@ -2981,6 +3291,49 @@ flowchart LR
 - `vdSave()` L390 → `vdPost()`
 - `vdStop()` L402 → `vdSave()`, `vdGet()`, `vdOnline()`, `vdRender()`
 
+### `app/static/voicememos.js`
+
+- `openVoiceMemos()` L31 → `vmBuild()`, `vmLoad()`
+- `toggleVoiceMemos()` L36
+- `closeVoiceMemos()` L37 → `vmStop()`
+- `vmBuild()` L43 → `vmPlaying()`, `vmLength()`, `vmRecorder()`
+- `vmSave()` L70
+- `vmClock()` L71
+- `vmPath()` L72
+- `vmUrl()` L73 → `vmPath()`
+- `vmKeyOf()` L74
+- `vmTitle()` L75
+- `vmPost()` L76
+- `vmFailed()` L77
+- `vmLoad()` L84 → `vmShut()`, `vmDraw()`
+- `vmDraw()` L97 → `vmPlaying()`, `vmTime()`
+- `vmRow()` L105 → `vmTitle()`, `vmClock()`, `vmKeyOf()`, `vmOpen()`, `vmShut()`, `vmMenu()`, `vmPlayer()`
+- `vmMenu()` L115 → `vmDelete()`, `vmDownload()`, `vmRename()`, `vmUrl()`
+- `vmDownload()` L118
+- `vmRename()` L119 → `vmTitle()`, `vmPath()`, `vmPost()`, `vmFailed()`, `vmKeyOf()`, `vmSave()`, `vmShut()`, `vmLoad()`
+- `vmDelete()` L130 → `vmShut()`, `vmPath()`, `vmPost()`, `vmFailed()`, `vmTitle()`, `vmLoad()`
+- `vmOpen()` L140 → `vmUrl()`, `vmDraw()`, `vmWave()`
+- `vmShut()` L150 → `vmDraw()`
+- `vmAll()` L156 → `vmKeyOf()`
+- `vmLength()` L157 → `vmKeyOf()`, `vmSave()`, `vmClock()`, `vmTime()`
+- `vmGo()` L165 → `vmAll()`, `vmTime()`
+- `vmPlayer()` L171 → `vmAll()`, `vmGo()`, `vmSave()`, `vmMenu()`
+- `vmPlay()` L196
+- `vmPlaying()` L200
+- `vmTime()` L208 → `vmAll()`, `vmClock()`, `vmWaveDraw()`
+- `vmPeaks()` L219
+- `vmWave()` L225 → `vmUrl()`, `vmPeaks()`, `vmKeyOf()`, `vmLength()`, `vmWaveDraw()`
+- `vmBars()` L238
+- `vmWaveDraw()` L251 → `vmAll()`, `vmBars()`
+- `vmRecorder()` L260
+- `vmElapsed()` L284
+- `vmName()` L285
+- `vmStart()` L287 → `vmRecorder()`, `vmName()`, `vmDone()`, `vmClock()`, `vmElapsed()`, `vmBars()`
+- `vmStop()` L330
+- `vmDone()` L334 → `vmElapsed()`, `vmRecorder()`, `vmKeep()`
+- `vmKeep()` L349 → `vmDraw()`, `vmPost()`, `vmFailed()`, `vmSave()`, `vmLoad()`
+- `vmUnsavedRow()` L364 → `vmKeep()`, `vmDownload()`, `vmClock()`, `vmTitle()`
+
 ### `app/static/welcome.js`
 
 - `welcomeOpen()` L19
@@ -3114,14 +3467,38 @@ flowchart LR
 - `.length()` L176
 - `.send()` L185
 - `.send_json()` L199 → `.send()`
-- `.send_gzipped()` L203 → `.send()`
-- `.serve_static()` L211 → `.send()`, `.serve_file()`
-- `.serve_file()` L219 → `.send()`
-- `.pass_on()` L231
-- `.send_file_stream()` L254
-- `.send_zip()` L295 → `zip_members()`
-- `.websocket()` L335 → `.send_json()`, `WebSocket`
-- `.log_message()` L357 → `.client()`
+- `.send_gzipped()` L203 → `.takes_gzip()`, `.send()`
+- `.send_kept()` L211 → `.send_unchanged()`, `.takes_gzip()`, `.send()`
+- `.send_unchanged()` L222
+- `.takes_gzip()` L228
+- `.serve_page()` L231 → `.arg()`, `page()`, `.serve_static()`, `.send_kept()`
+- `.serve_static()` L239 → `joined()`, `.send()`, `.send_kept()`, `unhash()`, `.serve_file()`
+- `.serve_file()` L254 → `.send_unchanged()`, `.takes_gzip()`, `.send()`, `packed()`
+- `.pass_on()` L271
+- `.send_file_stream()` L294
+- `.send_zip()` L335 → `zip_members()`
+- `.websocket()` L375 → `.send_json()`, `WebSocket`
+- `.log_message()` L397 → `.client()`
+
+### `app/web/joined.py`
+
+- `Answer` L37
+- `.__init__()` L40 → `digest()`
+- `.plain()` L45
+- `digest()` L49
+- `_files()` L61
+- `_hash_assets()` L75 → `digest()`
+- `_read()` L88
+- `_join_scripts()` L96 → `_read()`
+- `_join_styles()` L103 → `_read()`
+- `_hashed()` L115
+- `_keep()` L119 → `Answer`, `_hashed()`
+- `_swap()` L129
+- `_build()` L135 → `_hash_assets()`, `_join_scripts()`, `_join_styles()`, `_keep()`, `_swap()`, `Answer`, `_hashed()`
+- `page()` L146 → `_files()`, `_build()`
+- `joined()` L159
+- `unhash()` L163
+- `packed()` L172
 
 ### `app/web/network.py`
 
