@@ -26,6 +26,7 @@ const ACTIONS = [
   { id: "contacts", name: "Contacts", keywords: "contacts people friends family address book phone email birthday crm monica" },
   { id: "calculator", name: "Calculator", keywords: "calculator calc maths math scientific graph casio fx-991ex fx-cg50 equation matrix" },
   { id: "voice-memos", name: "Voice Memos", keywords: "voice memos record recording recorder microphone audio dictaphone" },
+  { id: "journal", name: "Journal", keywords: "journal diary dreams thoughts daily notes entry write day" },
   { id: "mail", name: "Mail", keywords: "mail email inbox messages letters imap purelymail icloud gmail" },
   { id: "desktop-mode", name: "Desktop mode or home screen", keywords: "desktop mode windows window manager floating side by side home screen switch" },
   { id: "welcome", name: "Welcome tour", keywords: "welcome tour intro introduction start first help guide find apps compose folders" },
@@ -138,6 +139,7 @@ function runResult(i) {
   else if (r.action.id === "contacts") openContacts();
   else if (r.action.id === "mail") openMail();
   else if (r.action.id === "voice-memos") openVoiceMemos();
+  else if (r.action.id === "journal") openJournal();
   else if (r.action.id === "calculator") openCalculator();
   else if (r.action.id === "iptv") openIptv();
   else if (r.action.id === "clock") openClock();

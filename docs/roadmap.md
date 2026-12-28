@@ -19,6 +19,7 @@ and maintained by the people who make it:
 | Books, Podcasts | Audiobookshelf |
 | Documents | Paperless-ngx |
 | Mail | your mail server (IMAP) |
+| Journal | the notes in your storage |
 
 New apps follow the same rule: the service does the work and keeps the
 data, adlerOS shows it. A service an app needs can be installed from the
@@ -30,9 +31,6 @@ App Store, so another install can have the app too.
   categories, articles, a clean reading view (with Miniflux's "fetch
   original content" for feeds that only carry a summary), starred articles.
   Miniflux goes into the App Store; FreshRSS stays there too.
-- **Journal**: either a Journal folder of daily notes in Luna, or an app of
-  its own with entries encrypted on the device, unreadable to anyone with
-  the files alone. Not decided.
 - **Home**, over Home Assistant's API: your devices and rooms, once Home
   Assistant is installed.
 

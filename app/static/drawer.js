@@ -64,6 +64,7 @@ const BUILT_IN = [
   { id: "contacts", name: "Contacts", about: "The people in your life, from Monica", open: () => openContacts(), keywords: "contacts people friends phone email birthday monica" },
   { id: "calculator", name: "Calculator", about: "Basic, scientific and graphing", open: () => openCalculator(), keywords: "calculator calc maths math scientific graph casio equation" },
   { id: "voice-memos", name: "Voice Memos", about: "Recordings, kept as files in your storage", open: () => openVoiceMemos(), keywords: "voice memos record recording microphone audio" },
+  { id: "journal", name: "Journal", about: "Your dated notes, a day at a time", open: () => openJournal(), keywords: "journal diary dreams thoughts daily notes" },
   { id: "mail", name: "Mail", about: "Your email accounts, from their own servers", open: () => openMail(), keywords: "mail email inbox messages imap" },
   { id: "gallery", name: "Gallery", about: "Your photos and videos, from Immich", open: () => openGallery(), keywords: "gallery photos pictures albums people immich" },
   { id: "documents", name: "Documents", about: "Your papers, from Paperless", open: () => openDocuments(), keywords: "documents papers paperless pdf scans" },

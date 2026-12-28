@@ -1,0 +1,177 @@
+"""Journal: a folder of dated notes. Each folder in it is a part of the
+journal (Diary, Dreams, Thoughts), each note in those an entry, named by
+its day (2026-12-28.md) or month. They stay ordinary notes: Luna, Obsidian
+and your sync see the same files, and nothing here is kept anywhere else."""
+import datetime
+import json
+import posixpath
+import re
+
+from core.settings import load_settings, save_settings
+from features.files import WRITABLE, locate, place_path
+from features.notes import folder_note, note_facts, vault_list, vault_walk
+
+ENTRY_DATE = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?!\d)")
+FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
+LINE_MAX = 180
+
+
+def journal_folder():
+    """The journal's path: the one you chose, else the first folder called
+    Journal in your vaults (the least deep one), or None."""
+    chosen = load_settings().get("journalFolder")
+    if isinstance(chosen, str) and (lambda r: r and r.is_dir())(locate(chosen)[1]):
+        return chosen
+    for vault in vault_list():
+        folders = vault_walk(locate(vault)[1])[0]
+        named = sorted((f for f in folders if posixpath.basename(f).lower() == "journal"), key=lambda f: (f.count("/"), f))
+        if named:
+            return f"{vault}/{named[0]}"
+    return None
+
+
+def entry_date(stem):
+    """'2026-12-28' from a note's name ('2026-12' for a month's), or None."""
+    m = ENTRY_DATE.match(stem)
+    if not m:
+        return None
+    try:
+        datetime.date(int(m[1]), int(m[2]), int(m[3] or 1))
+    except ValueError:
+        return None
+    return m[0]
+
+
+def first_line(text):
+    """An entry's first words, without its marks."""
+    for line in FRONT.sub("", text, count=1).splitlines():
+        line = re.sub(r"!?\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", line))
+        line = re.sub(r"^[\s>#*+-]+(?:\[.\]\s*)?|[*_`=~]{1,3}(?=\S)|(?<=\S)[*_`=~]{1,3}", "", line).strip()
+        if line:
+            return line[:LINE_MAX]
+    return ""
+
+
+def shared_front(entries):
+    """The properties a new entry starts with: those the last few have in
+    common, {{name}} for an entry's own name (date: 2026-12-28). Only plain
+    lines (key: value): anything longer is for you to write."""
+    found = []
+    for name, text in entries[:3]:
+        m = FRONT.match(text)
+        if not m:
+            return ""
+        lines = re.findall(r"^([\w][\w -]*):[ \t]*(\S.*?)[ \t]*$", m[1], re.M)
+        found.append({k: v.replace(name, "{{name}}") for k, v in lines if v not in ("|", ">")})
+    if not found:
+        return ""
+    kept = [f"{k}: {v}" for k, v in found[0].items() if all(f.get(k) == v for f in found)]
+    return "---\n" + "\n".join(kept) + "\n---\n" if kept else ""
+
+
+def daily_template(vault, folder):
+    """The vault's daily note template, if its daily notes go in this folder."""
+    _, top = locate(vault)
+    try:
+        cfg = json.loads((top / ".obsidian" / "daily-notes.json").read_text())
+        if not isinstance(cfg, dict) or str(cfg.get("folder") or "").strip("/") != folder or not cfg.get("template"):
+            return None
+        name = re.sub(r"\.md$", "", str(cfg["template"]).strip("/"), flags=re.I) + ".md"
+        real = locate(f"{vault}/{name}")[1]
+        return real.read_text("utf-8") if real and real.stat().st_size < 65536 else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def sections():
+    """(folder, vault or None, writable, [part]): a part's entries with their
+    text, newest first, the undated ones after."""
+    folder = journal_folder()
+    if not folder:
+        return None, None, False, []
+    place, top = locate(folder)
+    folder = place_path(place, top)
+    vault = next((v for v in sorted(vault_list(), key=len, reverse=True) if folder == v or folder.startswith(v + "/")), None)
+    folders, files = vault_walk(top)
+    names = {rel for rel, _ in files}
+    pages = {folder_note(f, names) for f in folders}
+    parts = {f: [] for f in folders if "/" not in f}
+    for rel, real in files:
+        # The journal's own page (Journal/Journal.md) isn't an entry either.
+        if not rel.lower().endswith(".md") or rel in pages or rel.lower() == f"{top.name.lower()}.md":
+            continue
+        try:
+            st = real.stat()
+            text = note_facts(real, st)[1]
+        except OSError:
+            continue
+        stem = posixpath.basename(rel)[:-3]
+        parts.setdefault(rel.split("/")[0] if "/" in rel else "", []).append(
+            {"path": f"{folder}/{rel}", "name": stem, "date": entry_date(stem), "mtime": st.st_mtime, "text": text})
+    out = []
+    for name, entries in sorted(parts.items(), key=lambda p: (p[0] == "", p[0].lower())):
+        dated = sorted((e for e in entries if e["date"]), key=lambda e: (e["date"], e["name"]), reverse=True)
+        plain = sorted((e for e in entries if not e["date"]), key=lambda e: e["name"].lower())
+        out.append({"id": name, "name": name.replace("-", " ") or "Entries", "folder": f"{folder}/{name}".rstrip("/"), "entries": dated + plain,
+                    "monthly": bool(dated) and all(len(e["date"]) == 7 for e in dated)})
+    return folder, vault, place in WRITABLE, out
+
+
+def journal():
+    """Everything the window lists: no entry's text, only how it starts."""
+    folder, vault, writable, parts = sections()
+    said = []
+    for p in parts:
+        dated = [(e["name"], e["text"]) for e in p["entries"] if e["date"]]
+        template = daily_template(vault, p["folder"][len(vault) + 1:]) if vault else None
+        said.append({**p, "template": template if template is not None else shared_front(dated),
+                     "entries": [{**{k: v for k, v in e.items() if k != "text"}, "line": first_line(e["text"]),
+                                  "words": len(FRONT.sub("", e["text"], count=1).split())} for e in p["entries"]]})
+    return {"folder": folder, "vault": vault, "writable": writable, "parts": said}
+
+
+def journal_search(q):
+    """The entries with every word of q in them, and the line that has one."""
+    words = q.lower().split()[:10]
+    hits = []
+    for p in sections()[3] if words else []:
+        for e in p["entries"]:
+            body = FRONT.sub("", e["text"], count=1)
+            low = f"{e['name']}\n{body}".lower()
+            if all(w in low for w in words):
+                line = next((x.strip() for x in body.splitlines() if any(w in x.lower() for w in words)), "")
+                hits.append({"path": e["path"], "line": line[:LINE_MAX]})
+    return hits
+
+
+def journal_choose(path):
+    """Another folder as the journal: {ok, folder} or {error}."""
+    place, real = locate(path)
+    if not real or not real.is_dir() or place not in WRITABLE:
+        return {"error": "a folder in your Desktop or User"}
+    save_settings({"journalFolder": place_path(place, real)})
+    return {"ok": True, "folder": place_path(place, real)}
+
+
+def journal_start():
+    """A new journal: a Journal folder in your vault (or in User), with a
+    Diary in it. One that's there already is used as it is."""
+    base = next(iter(vault_list()), "/user")
+    place, top = locate(base)
+    if not top or place not in WRITABLE:
+        return {"error": "your storage can't be changed here"}
+    (top / "Journal" / "Diary").mkdir(parents=True, exist_ok=True)
+    return journal_choose(place_path(place, top / "Journal"))
+
+
+def journal_part(name):
+    """A new part (a folder in the journal): {ok, id} or {error}."""
+    folder = journal_folder()
+    place, top = locate(folder) if folder else (None, None)
+    if not top or place not in WRITABLE:
+        return {"error": "there's no journal to add it to"}
+    try:
+        (top / name).mkdir()
+    except FileExistsError:
+        return {"error": "there's one by that name already"}
+    return {"ok": True, "id": name}

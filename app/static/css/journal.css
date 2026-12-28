@@ -1,0 +1,28 @@
+/* Journal (journal.js): Mail's list and reader (mail.css), a month in the side. */
+.journal-app { --mu-accent: #f2a33c; }
+.jr-row .ml-row-top time { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jr-row { padding-left: 12px; }
+#jr-rows .mu-side-title { margin: 14px 12px 4px; }
+.jr-text, .jr-writing.field-input { max-width: 720px; }
+.jr-text { font-size: 15.5px; line-height: 1.65; overflow-wrap: anywhere; user-select: text; }
+.jr-text img { max-width: 100%; border-radius: 8px; }
+.jr-writing.field-input { box-sizing: border-box; min-height: 55cqh; font-size: 15.5px; line-height: 1.65; field-sizing: content; }
+.jr-state { align-self: center; margin-right: auto; color: rgb(255 255 255 / 0.5); font-size: 12.5px; }
+.journal-app .mu-icon:disabled { opacity: 0.3; cursor: default; }
+.jr-month { margin: 18px 4px 34px; }
+.jr-month:empty { display: none; }
+.jr-month-head { display: flex; align-items: center; }
+.jr-month-head .mu-icon { width: 26px; height: 26px; }
+.jr-month-name { flex: 1; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.jr-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; text-align: center; }
+.jr-days b { padding: 3px 0; color: rgb(255 255 255 / 0.4); font-size: 10.5px; font-weight: 600; }
+.jr-day { position: relative; height: 27px; padding: 0; border: 0; border-radius: 8px; background: none; color: rgb(255 255 255 / 0.6); font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.jr-day:hover { background: rgb(255 255 255 / 0.1); }
+.jr-day:disabled { opacity: 0.4; cursor: default; }
+.jr-day:disabled:hover { background: none; }
+.jr-day.has { color: #fff; font-weight: 700; }
+.jr-day.has::after { position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--mu-accent); content: ""; }
+.jr-day.today { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+.jr-day.on { background: rgb(255 255 255 / 0.18); }
+/* The side's a strip along the top here: no room for a month. */
+@container sheet (max-width: 640px) { .jr-month { display: none; } #jr-rows .mu-side-title { display: block; } }

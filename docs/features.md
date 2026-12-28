@@ -124,6 +124,9 @@ one, each still shows the files themselves. More in
   keys and the 12 modes of a Casio fx-991EX, with exact results (fractions,
   roots, π). A third is a graphing one after the fx-CG50: graphs with roots,
   turning points and areas, conics, recursion, statistics tests, loans, 3D.
+- **Journal**: your dated notes (Diary, Dreams, whatever parts you keep) as a
+  journal, with a month to pick days from and the entry before and after a
+  key away. The entries are plain notes in your storage.
 - **Voice Memos**: recorded in the browser, saved as sound files in your
   storage, with a waveform to jump about in.
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,

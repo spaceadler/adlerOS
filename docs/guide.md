@@ -107,7 +107,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
   Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Calculator, Voice Memos, Phone,
   Contacts) and
-  **Notes & Documents** (Luna, Notepad, Documents). Then one page per
+  **Notes & Documents** (Luna, Notepad, Documents, Journal). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
   in admin mode; the App Store and search have it always. Swipe, use the
@@ -1142,6 +1142,30 @@ Browsers give the microphone only to an https page, so recording needs
 adlerOS behind your reverse proxy ([HTTPS](standalone.md#https-behind-a-reverse-proxy)). Files are `.m4a`
 where the browser can make them, else `.ogg` (Firefox) or `.webm` (some
 Chromes), which an iPhone may not play.
+
+## Journal
+
+A folder of dated notes, read and written as a journal. Each folder in it is
+a part (Diary, Dreams, Thoughts) and each note in those is an entry, named by
+its day (`2026-12-28.md`) or its month (`2026-12.md`). They're the same files
+Luna, Obsidian and your sync see, and adlerOS keeps no copy.
+
+It uses the first folder called `Journal` in your vaults. **⋯** over the list
+chooses another folder. With none, it offers to start one.
+
+- **New entry** opens today's, or goes on with it if it's there already. It
+  begins with your daily note template, if the vault has one for that folder,
+  else with the properties your last entries there share (`type`, `date`…).
+- Pick a day in the month at the side to open its entry, or to write one for
+  a day you missed.
+- **←** and **→** go to the entry before and after, in whichever part you're
+  looking at, or in all of them.
+- **Edit** (or a double click) writes Markdown, saved as you type. If the note
+  changed somewhere else meanwhile, nothing is written over: you choose which
+  version stays.
+- Search looks through the words of every entry.
+
+Entries aren't encrypted: whoever can read your storage can read them.
 
 ## Clock
 

@@ -16,7 +16,7 @@ const OWN_PAGES = [
   { id: "adleros", name: "adlerOS", apps: ["adleros:files", "adleros:app-store", "adleros:settings", "adleros:live-usage", "adleros:terminal"] },
   { id: "adleros-watch", name: "Listen & Watch", apps: ["adleros:music", "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:iptv", "adleros:gallery"] },
   { id: "adleros-day", name: "Your Day", apps: ["adleros:mail", "adleros:calendar", "adleros:tasks", "adleros:clock", "adleros:calculator", "adleros:voice-memos", "adleros:phone", "adleros:contacts"] },
-  { id: "adleros-notes", name: "Notes & Documents", apps: ["adleros:luna", "adleros:notepad", "adleros:documents"] },
+  { id: "adleros-notes", name: "Notes & Documents", apps: ["adleros:luna", "adleros:notepad", "adleros:documents", "adleros:journal"] },
 ];
 const isOwnPage = (id) => OWN_PAGES.some((p) => p.id === id);
 
