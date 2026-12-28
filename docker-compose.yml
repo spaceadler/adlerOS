@@ -41,6 +41,8 @@ services:
       ADLEROS_TRUSTED_PROXIES: ${ADLEROS_TRUSTED_PROXIES:-}
       # Who it answers: tailscale, anyone, or addresses and networks.
       ADLEROS_NETWORKS: ${ADLEROS_NETWORKS:-}
+      # off: the page's scripts and styles one by one, to look for a fault.
+      ADLEROS_BUNDLE: ${ADLEROS_BUNDLE:-on}
       PYTHONDONTWRITEBYTECODE: 1
     volumes:
       - ./app:/app:ro

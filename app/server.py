@@ -6,7 +6,8 @@ folder mounted read-only. How it's laid out:
 
     server.py     this: starts everything
     web/          answering requests: who may (handler.py), which function
-                  answers which address (router.py), other apps' errors
+                  answers which address (router.py), the page's scripts and
+                  styles joined into one of each (joined.py), other apps' errors
                   (upstream.py), who's allowed in at all (network.py)
     routes/       every address the page uses, one file per window: each
                   address a short function that calls into features/
@@ -35,12 +36,13 @@ from features.device import cpu_usage
 from features.maintenance import maint_scheduler
 from features.notifications import Watcher
 from features.search import search_indexer
+from web.joined import page
 from web.network import ALLOWED_NETWORKS
 
 
 class Server(ThreadingHTTPServer):
     # New connections that may wait to be accepted. Python's own is 5, and a
-    # reload asks for about 100 files at once: behind a proxy the rest were
+    # page sent one file at a time asks for about 100 at once: behind a proxy the rest were
     # reset (502), and the home screen never started.
     request_queue_size = 512
 
@@ -55,6 +57,7 @@ def main():
     threading.Thread(target=Watcher().run, name="watcher", daemon=True).start()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()
     threading.Thread(target=maint_scheduler, name="maintenance", daemon=True).start()
+    threading.Thread(target=page, name="joining", daemon=True).start()  # so the first visit doesn't wait for it
     server = Server(("0.0.0.0", PORT), Request)
     server.daemon_threads = True
     print(f"adlerOS on :{PORT}, for {os.environ.get('ADLEROS_NETWORKS') or 'anyone'}" if ALLOWED_NETWORKS

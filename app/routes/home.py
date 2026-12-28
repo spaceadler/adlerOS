@@ -1,6 +1,7 @@
 """The page itself, and the desktop around it: the apps and their icons,
 the wallpaper, widgets, notifications, image updates, and whether an app
 can open in a window."""
+from web.joined import FOREVER, unhash
 from web.router import get, post
 
 from core.auth import admin_left
@@ -26,12 +27,12 @@ def healthz(req):
 
 @get("/", public=True)
 def page(req):
-    return req.serve_static("index.html")
+    return req.serve_page()
 
 
 @get("/index.html", public=True)
 def page_by_name(req):
-    return req.serve_static("index.html")
+    return req.serve_page()
 
 
 @get("/static/", public=True)
@@ -52,10 +53,11 @@ def wallpaper(req):
 
 @get("/api/dock-icon/", public=True)
 def dock_icon(req):
-    icon = dock_icon_path(req.rest)
+    name, forever = unhash(req.rest)
+    icon = dock_icon_path(name)
     if not icon:
         return req.send(404, b"no such icon")
-    return req.serve_file(icon, csp=ICON_CSP)
+    return req.serve_file(icon, FOREVER if forever else "no-cache", ICON_CSP)
 
 
 @get("/api/apps")

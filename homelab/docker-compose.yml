@@ -41,6 +41,8 @@ services:
       ADLEROS_HOST_STORAGE: ${STORAGE_DIR:?run ./install.sh}
       # Who it answers, besides ufw: your tailnet (and this machine's nginx).
       ADLEROS_NETWORKS: ${ADLEROS_NETWORKS:-tailscale}
+      # off: the page's scripts and styles one by one, to look for a fault.
+      ADLEROS_BUNDLE: ${ADLEROS_BUNDLE:-on}
       PYTHONDONTWRITEBYTECODE: 1
     volumes:
       # adlerOS itself: the copy the homelab's install.sh fetched (ADLEROS_DIR).

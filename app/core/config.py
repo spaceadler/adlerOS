@@ -51,6 +51,8 @@ BUILTIN_WALLPAPERS = {
 DEFAULT_WALLPAPER = "aurora"
 OWNER_NAME = os.environ.get("OS_NAME", "").strip()
 PORT = int(os.environ.get("OS_PORT", "8686"))
+# off: the page's scripts and styles go out one by one, not joined (web/joined.py).
+BUNDLE = os.environ.get("ADLEROS_BUNDLE", "").strip().lower() not in ("off", "0", "false", "no")
 # The first password. Changing it in Settings stores a hash in settings.json,
 # which from then on wins over this.
 PASSWORD = os.environ["OS_PASSWORD"]

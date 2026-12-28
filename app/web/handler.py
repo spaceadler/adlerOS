@@ -23,7 +23,7 @@ from core.auth import admin_on, session_id
 from core.config import COOKIE, PAGE_CSP, PDF_WORKER_CSP, STATIC, STATIC_TYPES
 from features.files import INLINE_TYPES, ZIP_SQUEEZED, places_on, zip_members
 from features.terminal import WebSocket
-from web import router
+from web import joined, router
 from web.network import ALLOWED_NETWORKS, TRUSTED_PROXIES, note_refused
 
 # What a file passed on from elsewhere may do when opened: nothing.
@@ -203,30 +203,70 @@ class Request(BaseHTTPRequestHandler):
     def send_gzipped(self, body, level=6):
         """A big JSON answer (Music's library), gzipped when the browser takes that."""
         headers = [("Cache-Control", "no-store"), ("Vary", "Accept-Encoding")]
-        if "gzip" in self.headers.get("Accept-Encoding", ""):
+        if self.takes_gzip():
             body = gzip.compress(body, level)
             headers.append(("Content-Encoding", "gzip"))
         return self.send(200, body, "application/json", headers)
 
+    def send_kept(self, answer, ctype, cache, etag):
+        """Something already gzipped in memory (web/joined.py), or a 304 when
+        the browser has it."""
+        headers = [("Cache-Control", cache), ("ETag", etag), ("Vary", "Accept-Encoding")]
+        if self.headers.get("If-None-Match") == etag:
+            return self.send_unchanged(headers)
+        body = answer.packed if self.takes_gzip() else answer.plain
+        if self.takes_gzip():
+            headers.append(("Content-Encoding", "gzip"))
+        self.send(200, body, ctype, headers)
+
+    def send_unchanged(self, headers):
+        self.send_response(304)
+        for name, value in headers:
+            self.send_header(name, value)
+        self.end_headers()
+
+    def takes_gzip(self):
+        return "gzip" in self.headers.get("Accept-Encoding", "")
+
+    def serve_page(self):
+        """The page, its scripts and styles joined, unless that's switched off
+        (ADLEROS_BUNDLE) or this visit asks for them one by one."""
+        page = None if self.arg("separate") else joined.page()
+        if not page:
+            return self.serve_static("index.html")
+        self.send_kept(page, STATIC_TYPES[".html"], "no-cache", f'"{page.hash}"')
+
     def serve_static(self, name):
+        if name.startswith("joined/"):
+            answer = joined.joined(name.removeprefix("joined/"))
+            if not answer:
+                return self.send(404, b"not found")
+            return self.send_kept(answer, STATIC_TYPES[name[name.rindex("."):]], joined.FOREVER, f'"{answer.hash}"')
+        name, forever = joined.unhash(name)
         parts = name.split("/")
         path = STATIC.joinpath(*parts)
         if (len(parts) > 2 or any(not p or p.startswith(".") for p in parts)
                 or not path.is_file() or path.suffix not in STATIC_TYPES):
             return self.send(404, b"not found")
-        self.serve_file(path, csp=PDF_WORKER_CSP if name == "vendor/pdfjs-worker.js" else PAGE_CSP)
+        self.serve_file(path, joined.FOREVER if forever else "no-cache",
+                        PDF_WORKER_CSP if name == "vendor/pdfjs-worker.js" else PAGE_CSP, squeeze=forever)
 
-    def serve_file(self, path, cache="no-cache", csp=PAGE_CSP):
-        """A file with an ETag, so revalidating unchanged files costs a 304."""
+    def serve_file(self, path, cache="no-cache", csp=PAGE_CSP, squeeze=False):
+        """A file with an ETag, so revalidating unchanged files costs a 304.
+        squeeze: gzipped, when it's text and worth it."""
         stat = path.stat()
         etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+        headers = [("Cache-Control", cache), ("ETag", etag)]
         if self.headers.get("If-None-Match") == etag:
-            self.send_response(304)
-            self.send_header("ETag", etag)
-            self.end_headers()
-            return
+            return self.send_unchanged(headers)
         ctype = STATIC_TYPES.get(path.suffix.lower(), "application/octet-stream")
-        self.send(200, path.read_bytes(), ctype, [("Cache-Control", cache), ("ETag", etag)], csp=csp)
+        squeeze = squeeze and stat.st_size > 1024 and path.suffix in (".js", ".json", ".svg", ".wasm", ".ttf")
+        if squeeze:
+            headers.append(("Vary", "Accept-Encoding"))
+        if squeeze and self.takes_gzip():
+            headers.append(("Content-Encoding", "gzip"))
+            return self.send(200, joined.packed(path, etag), ctype, headers, csp=csp)
+        self.send(200, path.read_bytes(), ctype, headers, csp=csp)
 
     def pass_on(self, upstream, ctype, status=200, copy=("Content-Length",), disposition="inline",
                 cache="private, no-cache", csp=SANDBOX):

@@ -154,6 +154,7 @@ To add your own, see [customizing](customizing.md#store-apps).
 | `ADLEROS_TERMINAL_DIR` | where a new terminal starts, e.g. `~/homelab` (your home folder); takes effect on the next one |
 | `ADLEROS_NETWORKS` | who it answers: `tailscale`, `anyone`, or addresses and networks; everyone else gets nothing ([security](security.md#who-it-answers)) |
 | `ADLEROS_TRUSTED_PROXIES` | your reverse proxy's address or network, when adlerOS is behind one ([HTTPS](#https-behind-a-reverse-proxy)) |
+| `ADLEROS_BUNDLE` | `off` sends the page's scripts and styles one by one instead of joined and compressed, to look for a fault (`on`); opening adlerOS at `/?separate=1` does it for one visit |
 | `TZ`, `PUID`, `PGID` | timezone, and the user adlerOS and store apps run as |
 
 After editing: **Settings → Restart adlerOS**, or `docker compose up -d` in this folder.
