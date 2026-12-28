@@ -1,0 +1,32 @@
+/* News (news.js): Mail's list and reader (mail.css), feeds down the side. */
+.news-app { --mu-accent: #ff7a45; }
+#nw-side { padding-bottom: 34px; }
+.nw-icon { flex-shrink: 0; width: 18px; height: 18px; border-radius: 4px; object-fit: contain; }
+.nw-feed { padding-left: 24px; font-size: 13.5px; }
+.nw-feed.problem span { color: #ff9b93; }
+.nw-fold { display: grid; place-items: center; width: 20px; height: 20px; margin: 0 -4px 0 auto; border-radius: 5px; }
+.ml-count + .nw-fold { margin-left: 0; }
+.nw-fold:hover { background: rgb(255 255 255 / 0.12); }
+.nw-fold svg { width: 13px; height: 13px; stroke: rgb(255 255 255 / 0.5); transition: transform 0.15s; }
+.nw-fold.shut svg { transform: rotate(-90deg); }
+.nw-tools { display: flex; align-items: center; gap: 2px; }
+.nw-only { height: 26px; padding: 0 10px; border: 0; border-radius: 13px; background: rgb(255 255 255 / 0.08); color: rgb(255 255 255 / 0.65); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.nw-only[aria-pressed="true"] { background: var(--mu-accent); color: #fff; }
+.nw-row b { display: -webkit-box; overflow: hidden; font-size: 14px; font-weight: 500; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.nw-row.unread b { font-weight: 650; }
+.nw-row b svg { width: 12px; height: 12px; margin-left: 6px; fill: #ffcc33; stroke: #ffcc33; }
+.nw-row { opacity: 0.8; }
+.nw-row.unread, .nw-row.on { opacity: 1; }
+.nw-from { display: flex; justify-content: space-between; gap: 10px; color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.nw-from > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nw-from time { flex-shrink: 0; }
+.news-app .ml-bar { align-items: center; }
+.news-app .ml-head, .news-app .ml-files, .nw-frame { max-width: 760px; }
+.nw-frame { background: #1c1c1f; }
+.nw-dialog { --mu-accent: #e0622f; }
+.nw-dialog [hidden] { display: none; }
+.nw-choices { max-height: 220px; overflow-y: auto; }
+.nw-choices .ml-note { margin: 4px 0; }
+.nw-import { justify-self: start; align-self: flex-start; font-size: 13px; opacity: 0.75; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .nw-fold svg { transition: none; } }
+@container sheet (max-width: 640px) { #nw-side { padding-bottom: 0; } .nw-add { display: flex; } .nw-fold { display: none; } .nw-feed { padding-left: 10px; } }

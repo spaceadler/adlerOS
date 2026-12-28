@@ -28,6 +28,7 @@ const ACTIONS = [
   { id: "voice-memos", name: "Voice Memos", keywords: "voice memos record recording recorder microphone audio dictaphone" },
   { id: "journal", name: "Journal", keywords: "journal diary dreams thoughts daily notes entry write day" },
   { id: "mail", name: "Mail", keywords: "mail email inbox messages letters imap purelymail icloud gmail" },
+  { id: "news", name: "News", keywords: "news rss feeds feed reader articles miniflux blogs atom sites" },
   { id: "desktop-mode", name: "Desktop mode or home screen", keywords: "desktop mode windows window manager floating side by side home screen switch" },
   { id: "welcome", name: "Welcome tour", keywords: "welcome tour intro introduction start first help guide find apps compose folders" },
   { id: "logout", name: "Log out", keywords: "log out sign out lock exit" },
@@ -138,6 +139,7 @@ function runResult(i) {
   else if (r.action.id === "videos") openVideos();
   else if (r.action.id === "contacts") openContacts();
   else if (r.action.id === "mail") openMail();
+  else if (r.action.id === "news") openNews();
   else if (r.action.id === "voice-memos") openVoiceMemos();
   else if (r.action.id === "journal") openJournal();
   else if (r.action.id === "calculator") openCalculator();

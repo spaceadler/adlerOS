@@ -54,6 +54,7 @@ const BUILTIN_PINS = {
   "adleros:voice-memos": { name: "Voice Memos", icon: "voice-memos", dock: "voice-memos", open: () => toggleVoiceMemos() },
   "adleros:journal": { name: "Journal", icon: "journal", dock: "journal", open: () => toggleJournal() },
   "adleros:mail": { name: "Mail", icon: "mail", dock: "mail", open: () => toggleMail() },
+  "adleros:news": { name: "News", icon: "news", dock: "news", open: () => toggleNews() },
   "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
   "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
   "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
@@ -158,6 +159,7 @@ function buildDock() {
   markDockOpen("tasks", isOpen("tasks"));
   markDockOpen("contacts", isOpen("contacts"));
   markDockOpen("mail", isOpen("mail"));
+  markDockOpen("news", isOpen("news"));
   markDockOpen("voice-memos", isOpen("voice-memos"));
   markDockOpen("journal", isOpen("journal"));
   markDockOpen("calculator", isOpen("calculator"));

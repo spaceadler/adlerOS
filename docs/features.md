@@ -128,6 +128,9 @@ one, each still shows the files themselves. More in
   journal, with a month to pick days from and the entry before and after a
   key away. The entries are plain notes in your storage, or, in a part you
   lock with a passphrase, encrypted in the browser before they're saved.
+- **News**: the sites you follow, from Miniflux. Feeds by category, unread and
+  starred, search, and a quiet page to read on, with the whole article fetched
+  for feeds that only carry a summary.
 - **Voice Memos**: recorded in the browser, saved as sound files in your
   storage, with a waveform to jump about in.
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,

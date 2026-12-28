@@ -20,6 +20,7 @@ and maintained by the people who make it:
 | Documents | Paperless-ngx |
 | Mail | your mail server (IMAP) |
 | Journal | the notes in your storage |
+| News | Miniflux |
 
 New apps follow the same rule: the service does the work and keeps the
 data, adlerOS shows it. A service an app needs can be installed from the
@@ -27,10 +28,6 @@ App Store, so another install can have the app too.
 
 ## Planned
 
-- **News**, over [Miniflux](https://miniflux.app)'s API: feeds and
-  categories, articles, a clean reading view (with Miniflux's "fetch
-  original content" for feeds that only carry a summary), starred articles.
-  Miniflux goes into the App Store; FreshRSS stays there too.
 - **Home**, over Home Assistant's API: your devices and rooms, once Home
   Assistant is installed.
 

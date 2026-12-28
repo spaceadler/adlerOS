@@ -1,0 +1,8 @@
+{
+  "name": "Miniflux",
+  "collection": "knowledge",
+  "icon": "di:miniflux",
+  "about": "Feed reader, shown in adlerOS's News",
+  "port": 8390,
+  "firstRun": "Log in as admin; the password is ADMIN_PASSWORD in its .env. Then make a key in Settings, API Keys, and paste it into News."
+}

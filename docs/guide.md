@@ -105,8 +105,8 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
-  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Calculator, Voice Memos, Phone,
-  Contacts) and
+  Gallery), **Your Day** (Mail, News, Calendar, Tasks, Clock, Calculator,
+  Voice Memos, Phone, Contacts) and
   **Notes & Documents** (Luna, Notepad, Documents, Journal). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -1183,6 +1183,27 @@ so your storage, sync and backups only have unreadable files.
   leaves the readable note, its Trash and its backups behind.
 - It needs adlerOS on an https address, as browsers have the cryptography only
   there.
+
+## News
+
+The sites you follow, from [Miniflux](https://miniflux.app), a feed reader
+that runs on your own machine. It fetches the feeds and remembers what you've
+read, so its own page and a reader on your phone have the same.
+
+To connect it, install Miniflux from the App Store (or use one you have), log
+in to it, make a key in **Settings, API Keys**, and paste it into News. The
+key stays on adlerOS's server. `MINIFLUX_URL` sets its address for good.
+
+- **Follow a site** takes a site's address and finds its feed. It also imports
+  the OPML file another reader exports.
+- **Whole article** fetches the original for feeds that only carry a summary.
+  News remembers it for that feed.
+- Right-click a feed to rename it, move it, mark it read or stop following it.
+- **J** and **K** go to the next and previous article, **S** stars, **M** marks
+  unread, **V** opens the original.
+
+Nothing in an article runs. Videos become links, and pictures load from their
+sites unless Miniflux is set to fetch them.
 
 ## Clock
 
