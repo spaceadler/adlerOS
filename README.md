@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.webp" alt="aOS, the adlerOS logo" width="100%">
+  <img src="docs/logo.webp" alt="adlerOS" width="100%">
 </p>
 
 # adlerOS
