@@ -1165,7 +1165,24 @@ chooses another folder. With none, it offers to start one.
   version stays.
 - Search looks through the words of every entry.
 
-Entries aren't encrypted: whoever can read your storage can read them.
+Entries are plain notes: whoever can read your storage can read them. For
+what shouldn't be, make a **locked part** (**New part**, then *Lock it with a
+passphrase*). Its entries are encrypted in your browser before they're saved,
+so your storage, sync and backups only have unreadable files.
+
+- Opening one asks for the passphrase. The part stays unlocked until you close
+  Journal, leave it alone for 10 minutes, or press **⋯**, *Lock now*.
+- **There's no way back in without the passphrase.** Keep it in your password
+  manager. **⋯**, *Change its passphrase* needs the one it has now.
+- The folder's hidden `.journal-lock.json` belongs with the entries. Without
+  that file they can't be opened, so back up the whole folder.
+- Whoever has the files still sees how many entries there are, their dates and
+  roughly how long each is. Luna and Obsidian can't open them, and adlerOS's
+  server can't search them (Journal does, once unlocked).
+- Entries you already have stay as they are. Copying one into a locked part
+  leaves the readable note, its Trash and its backups behind.
+- It needs adlerOS on an https address, as browsers have the cryptography only
+  there.
 
 ## Clock
 

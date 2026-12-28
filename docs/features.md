@@ -126,7 +126,8 @@ one, each still shows the files themselves. More in
   turning points and areas, conics, recursion, statistics tests, loans, 3D.
 - **Journal**: your dated notes (Diary, Dreams, whatever parts you keep) as a
   journal, with a month to pick days from and the entry before and after a
-  key away. The entries are plain notes in your storage.
+  key away. The entries are plain notes in your storage, or, in a part you
+  lock with a passphrase, encrypted in the browser before they're saved.
 - **Voice Memos**: recorded in the browser, saved as sound files in your
   storage, with a waveform to jump about in.
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,

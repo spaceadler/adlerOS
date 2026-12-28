@@ -3,7 +3,7 @@ saved over the files API (/api/files/text), like any note."""
 from web.router import get, post
 
 from features.files import good_name
-from features.journal import journal, journal_choose, journal_part, journal_search, journal_start
+from features.journal import good_lock, journal, journal_choose, journal_part, journal_relock, journal_search, journal_start
 
 
 @get("/api/journal", storage=True)
@@ -26,10 +26,27 @@ def folder(req):
     return req.send_json(200 if got.get("ok") else 400, got)
 
 
+def named(req):
+    name = req.body.get("name")
+    return name if good_name(name) and not name.startswith(".") else None
+
+
 @post("/api/journal/part", storage=True)
 def part(req):
-    name = req.body.get("name")
-    if not good_name(name) or name.startswith("."):
+    """A new part; with "lock", one whose entries the browser encrypts."""
+    name, lock = named(req), req.body.get("lock")
+    if not name:
         return req.send_json(400, {"error": "a name without / that doesn't start with a dot"})
-    got = journal_part(name)
+    if lock is not None and not good_lock(lock):
+        return req.send_json(400, {"error": "that isn't a lock"})
+    got = journal_part(name, lock)
+    return req.send_json(200 if got.get("ok") else 409, got)
+
+
+@post("/api/journal/lock", storage=True)
+def relock(req):
+    name, lock = named(req), req.body.get("lock")
+    if not name or not good_lock(lock):
+        return req.send_json(400, {"error": "a locked part and its new lock"})
+    got = journal_relock(name, lock, req.body.get("was"))
     return req.send_json(200 if got.get("ok") else 409, got)

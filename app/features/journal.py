@@ -1,19 +1,46 @@
 """Journal: a folder of dated notes. Each folder in it is a part of the
 journal (Diary, Dreams, Thoughts), each note in those an entry, named by
 its day (2026-12-28.md) or month. They stay ordinary notes: Luna, Obsidian
-and your sync see the same files, and nothing here is kept anywhere else."""
+and your sync see the same files, and nothing here is kept anywhere else.
+
+A locked part is the exception: the browser encrypts its entries
+(static/journal-lock.js) and what comes here is only ever ciphertext, in
+2026-12-28.md.locked, with the wrapped key in the part's LOCK file. The
+passphrase never reaches this server."""
 import datetime
 import json
 import posixpath
 import re
 
 from core.settings import load_settings, save_settings
+from core.util import write_private
 from features.files import WRITABLE, locate, place_path
 from features.notes import folder_note, note_facts, vault_list, vault_walk
 
 ENTRY_DATE = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?!\d)")
 FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 LINE_MAX = 180
+LOCK = ".journal-lock.json"
+LOCKED = ".md.locked"
+LOCK_TEXT = re.compile(r"[A-Za-z0-9+/=]{16,200}")
+
+
+def good_lock(lock):
+    """A lock as the browser makes it, and nothing else in it."""
+    return (isinstance(lock, dict) and set(lock) == {"v", "iterations", "salt", "iv", "key"} and lock["v"] == 1
+            and type(lock["iterations"]) is int and 100_000 <= lock["iterations"] <= 10_000_000
+            and all(isinstance(lock[k], str) and LOCK_TEXT.fullmatch(lock[k]) for k in ("salt", "iv", "key")))
+
+
+def part_lock(folder):
+    """A part's lock, None without one, False for one that can't be read."""
+    try:
+        lock = json.loads((folder / LOCK).read_text())
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        return False
+    return lock if good_lock(lock) else False
 
 
 def journal_folder():
@@ -98,21 +125,22 @@ def sections():
     parts = {f: [] for f in folders if "/" not in f}
     for rel, real in files:
         # The journal's own page (Journal/Journal.md) isn't an entry either.
-        if not rel.lower().endswith(".md") or rel in pages or rel.lower() == f"{top.name.lower()}.md":
+        locked = rel.endswith(LOCKED)
+        if not (rel.lower().endswith(".md") or locked) or rel in pages or rel.lower() == f"{top.name.lower()}.md":
             continue
         try:
             st = real.stat()
-            text = note_facts(real, st)[1]
+            text = "" if locked else note_facts(real, st)[1]
         except OSError:
             continue
-        stem = posixpath.basename(rel)[:-3]
+        stem = posixpath.basename(rel)[:-len(LOCKED) if locked else -3]
         parts.setdefault(rel.split("/")[0] if "/" in rel else "", []).append(
-            {"path": f"{folder}/{rel}", "name": stem, "date": entry_date(stem), "mtime": st.st_mtime, "text": text})
+            {"path": f"{folder}/{rel}", "name": stem, "date": entry_date(stem), "mtime": st.st_mtime, "text": text, "locked": locked})
     out = []
     for name, entries in sorted(parts.items(), key=lambda p: (p[0] == "", p[0].lower())):
         dated = sorted((e for e in entries if e["date"]), key=lambda e: (e["date"], e["name"]), reverse=True)
         plain = sorted((e for e in entries if not e["date"]), key=lambda e: e["name"].lower())
-        out.append({"id": name, "name": name.replace("-", " ") or "Entries", "folder": f"{folder}/{name}".rstrip("/"), "entries": dated + plain,
+        out.append({"id": name, "name": name.replace("-", " ") or "Entries", "folder": f"{folder}/{name}".rstrip("/"), "entries": dated + plain, "lock": part_lock(top / name) if name else None,
                     "monthly": bool(dated) and all(len(e["date"]) == 7 for e in dated)})
     return folder, vault, place in WRITABLE, out
 
@@ -122,7 +150,7 @@ def journal():
     folder, vault, writable, parts = sections()
     said = []
     for p in parts:
-        dated = [(e["name"], e["text"]) for e in p["entries"] if e["date"]]
+        dated = [(e["name"], e["text"]) for e in p["entries"] if e["date"] and not e["locked"]]
         template = daily_template(vault, p["folder"][len(vault) + 1:]) if vault else None
         said.append({**p, "template": template if template is not None else shared_front(dated),
                      "entries": [{**{k: v for k, v in e.items() if k != "text"}, "line": first_line(e["text"]),
@@ -136,6 +164,8 @@ def journal_search(q):
     hits = []
     for p in sections()[3] if words else []:
         for e in p["entries"]:
+            if e["locked"]:
+                continue  # the browser looks through those itself, once unlocked
             body = FRONT.sub("", e["text"], count=1)
             low = f"{e['name']}\n{body}".lower()
             if all(w in low for w in words):
@@ -164,8 +194,9 @@ def journal_start():
     return journal_choose(place_path(place, top / "Journal"))
 
 
-def journal_part(name):
-    """A new part (a folder in the journal): {ok, id} or {error}."""
+def journal_part(name, lock=None):
+    """A new part (a folder in the journal), locked if it comes with a lock:
+    {ok, id} or {error}."""
     folder = journal_folder()
     place, top = locate(folder) if folder else (None, None)
     if not top or place not in WRITABLE:
@@ -174,4 +205,18 @@ def journal_part(name):
         (top / name).mkdir()
     except FileExistsError:
         return {"error": "there's one by that name already"}
+    if lock:
+        write_private(top / name / LOCK, json.dumps(lock))
     return {"ok": True, "id": name}
+
+
+def journal_relock(name, lock, was):
+    """A locked part's key under a new passphrase; was: the wrapped key it
+    replaces, so two devices at once can't leave a lock nobody can open."""
+    folder = journal_folder()
+    place, top = locate(folder) if folder else (None, None)
+    now = part_lock(top / name) if top and place in WRITABLE and (top / name).is_dir() else None
+    if not now or now["key"] != was:
+        return {"error": "its passphrase was changed somewhere else, or it isn't locked"}
+    write_private(top / name / LOCK, json.dumps(lock))
+    return {"ok": True}

@@ -26,3 +26,12 @@
 .jr-day.on { background: rgb(255 255 255 / 0.18); }
 /* The side's a strip along the top here: no room for a month. */
 @container sheet (max-width: 640px) { .jr-month { display: none; } #jr-rows .mu-side-title { display: block; } }
+/* A locked part (journal-lock.js): asking for its passphrase, making one. */
+.jl-ask { max-width: 320px; margin-top: 24px; }
+.jl-ask .field-input { width: 100%; }
+.jl-dialog { --mu-accent: #d98516; }
+.jl-dialog .jl-ask { max-width: none; margin: 0 0 14px; }
+.jl-more { display: grid; gap: 10px; }
+.jl-more[hidden] { display: none; }
+.jl-more p { margin: 0; font-size: 13px; line-height: 1.45; opacity: 0.75; }
+.jl-tick { display: flex; align-items: center; gap: 9px; font-size: 14px; }
