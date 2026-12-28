@@ -105,8 +105,8 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
-  Gallery), **Your Day** (Mail, News, Calendar, Tasks, Clock, Calculator,
-  Voice Memos, Phone, Contacts) and
+  Gallery), **Your Day** (Mail, News, Home, Calendar, Tasks, Clock,
+  Calculator, Voice Memos, Phone, Contacts) and
   **Notes & Documents** (Luna, Notepad, Documents, Journal). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -1204,6 +1204,30 @@ key stays on adlerOS's server. `MINIFLUX_URL` sets its address for good.
 
 Nothing in an article runs. Videos become links, and pictures load from their
 sites unless Miniflux is set to fetch them.
+
+## Home
+
+Your rooms and the devices in them, from
+[Home Assistant](https://www.home-assistant.io), which runs on your own
+machine and talks to the devices. You add and arrange them there, and they
+show up in Home.
+
+To connect it, install Home Assistant from the App Store (or give the address
+of one you have), open your profile in it, then **Security**, make a
+**long-lived access token** and paste it into Home. An administrator's token
+shows your rooms too. The token stays on adlerOS's server.
+`HOMEASSISTANT_URL` sets its address for good.
+
+- **On now** is everything that's on or open, and one button turns the lights
+  off, for the whole house or a room.
+- Unlocking a lock and opening a garage door or gate ask first.
+- An alarm shows its state. Arming it is for Home Assistant's own page.
+- What you hide in Home Assistant is hidden here as well.
+- It looks again every five seconds while it's open.
+
+From the App Store, Home Assistant uses your machine's own network so it can
+find devices, and always listens on port 8123. If you give it a domain behind
+a proxy, it wants the proxy's address in its `trusted_proxies`.
 
 ## Clock
 

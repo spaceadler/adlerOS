@@ -1,0 +1,8 @@
+{
+  "name": "Home Assistant",
+  "collection": "life",
+  "icon": "di:home-assistant",
+  "about": "Your smart home, shown in adlerOS's Home",
+  "port": 8123,
+  "firstRun": "Open it to make your account and add your devices. Then make a long-lived access token in your profile, under Security, and paste it into Home."
+}

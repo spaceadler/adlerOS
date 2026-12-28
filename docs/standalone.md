@@ -149,6 +149,8 @@ To add your own, see [customizing](customizing.md#store-apps).
 | `GALLERY_DIR` | the photos Gallery shows without Immich, a folder in `STORAGE_DIR` (`Gallery`) |
 | `PAPERLESS_TOKEN` | Documents' token from Paperless-ngx (My Profile → API Auth Token) (none: Documents shows the files themselves, and says how to make one) |
 | `PAPERLESS_URL` | where Paperless is, if not at `ADLEROS_HOST` and its port in the store (none) |
+| `MINIFLUX_URL` | the same for Miniflux (News); its address can be given in News too (none) |
+| `HOMEASSISTANT_URL` | the same for Home Assistant (Home) (none) |
 | `DOCUMENTS_DIR` | the files Documents shows without Paperless, a folder in `STORAGE_DIR` (`Documents`) |
 | `ADLEROS_TERMINAL` | `on` lets the Terminal window open shells (in admin mode); re-run `./install.sh` after changing it |
 | `ADLEROS_TERMINAL_DIR` | where a new terminal starts, e.g. `~/homelab` (your home folder); takes effect on the next one |

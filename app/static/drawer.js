@@ -67,6 +67,7 @@ const BUILT_IN = [
   { id: "journal", name: "Journal", about: "Your dated notes, a day at a time", open: () => openJournal(), keywords: "journal diary dreams thoughts daily notes" },
   { id: "mail", name: "Mail", about: "Your email accounts, from their own servers", open: () => openMail(), keywords: "mail email inbox messages imap" },
   { id: "news", name: "News", about: "The sites you follow, from Miniflux", open: () => openNews(), keywords: "news rss feeds articles blogs miniflux" },
+  { id: "hass", name: "Home", about: "Your rooms and devices, from Home Assistant", open: () => openHass(), keywords: "home smart lights rooms devices assistant" },
   { id: "gallery", name: "Gallery", about: "Your photos and videos, from Immich", open: () => openGallery(), keywords: "gallery photos pictures albums people immich" },
   { id: "documents", name: "Documents", about: "Your papers, from Paperless", open: () => openDocuments(), keywords: "documents papers paperless pdf scans" },
   { id: "calendar", name: "Calendar", about: "Your calendars, from Radicale (CalDAV)", open: () => openCalendar(), keywords: "calendar events schedule radicale caldav agenda" },

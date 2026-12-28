@@ -1,0 +1,13 @@
+# Home Assistant, from adlerOS's store: your smart home. adlerOS's Home
+# shows it and switches things.
+# It's on the machine's own network, as its makers ask, so it can find the
+# devices around it. That also means its port is always 8123.
+services:
+  home-assistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config

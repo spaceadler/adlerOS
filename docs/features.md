@@ -131,6 +131,8 @@ one, each still shows the files themselves. More in
 - **News**: the sites you follow, from Miniflux. Feeds by category, unread and
   starred, search, and a quiet page to read on, with the whole article fetched
   for feeds that only carry a summary.
+- **Home**: your rooms and devices, from Home Assistant. Lights, heating,
+  blinds, locks, media, cameras and readings, each with the controls it has.
 - **Voice Memos**: recorded in the browser, saved as sound files in your
   storage, with a waveform to jump about in.
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,

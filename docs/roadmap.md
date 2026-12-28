@@ -21,6 +21,7 @@ and maintained by the people who make it:
 | Mail | your mail server (IMAP) |
 | Journal | the notes in your storage |
 | News | Miniflux |
+| Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the
 data, adlerOS shows it. A service an app needs can be installed from the
@@ -28,10 +29,7 @@ App Store, so another install can have the app too.
 
 ## Planned
 
-- **Home**, over Home Assistant's API: your devices and rooms, once Home
-  Assistant is installed.
-
-The order isn't settled.
+Nothing new for now: every app on the list is there.
 
 ## For every app: offline mode
 

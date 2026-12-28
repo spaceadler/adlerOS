@@ -1,6 +1,6 @@
 """Every address the page uses, one file per window. Each file claims its
 addresses as it's imported (web/router.py), so importing this imports
 them all."""
-from . import (books, calendar, car, contacts, documents, files, gallery, home,  # noqa: F401
-               iptv, jobs, journal, mail, music, news, notes, podcasts, radio,
-               session, settings, tasks, terminal, videos)
+from . import (books, calendar, car, contacts, documents, files, gallery, hass,  # noqa: F401
+               home, iptv, jobs, journal, mail, music, news, notes, podcasts,
+               radio, session, settings, tasks, terminal, videos)
