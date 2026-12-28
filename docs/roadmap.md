@@ -38,8 +38,11 @@ App Store, so another install can have the app too.
 
 The order isn't settled.
 
-## An idea, not a plan
+## For every app: offline mode
 
-- **Offline mode**: an app that can also run without its service (News
-  fetching feeds itself, say). It would mean building and testing every
-  such app twice, so it waits until there's a clear need.
+Not an app of its own but a feature of all of them. Each app works without
+its service too, on plain files in your storage. Gallery shows a folder of
+pictures when there's no Immich, Tasks keeps its own list when there's no
+Vikunja, and so on. With the service there, the app uses it as now.
+
+It comes later, app by app.
