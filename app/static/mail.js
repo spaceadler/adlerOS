@@ -25,6 +25,8 @@ const ML_ICONS = {
   refresh: ["M20 11a8 8 0 1 0-2.3 6.3", "M20 5v6h-6"],
   back: ["m15 18-6-6 6-6"],
   close: ["M18 6 6 18", "M6 6l12 12"],
+  star: ["m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"],
+  pin: ["M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5z", "M12 13v7.5"],
   clip: ["m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7"],
   unread: ["M3 6h18v12H3z", "m3 7 9 6 9-6"],
   write: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
@@ -47,7 +49,7 @@ const ML_EVERY = 90 * 1000; // new mail is looked for this often while the windo
 
 const ml = {
   built: false, accounts: [], account: null, folders: [], folder: null, q: "", validity: "",
-  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(), drag: null,
+  list: [], pins: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(), drag: null,
 };
 
 async function mlApi(path, options) {
@@ -116,7 +118,7 @@ function mlSay(text, again = false) {
 }
 
 async function mlPickAccount(id) {
-  Object.assign(ml, { account: id, folders: [], folder: null, list: [], open: null, q: "", page: "mail" });
+  Object.assign(ml, { account: id, folders: [], folder: null, list: [], pins: [], open: null, q: "", page: "mail" });
   ml.listAsk++;
   ml.readAsk++;
   $("ml-search").value = "";
@@ -207,10 +209,12 @@ function mlShell() {
 // A page of the list as the server has it, without what's been moved or
 // deleted since it was asked.
 async function mlPage(after) {
+  const from = { account: ml.account, folder: ml.folder };
   const got = await mlApi(mlListUrl(after));
-  const at = { account: ml.account, folder: ml.folder, validity: got.validity };
   const all = got.messages.length;
-  got.messages = got.messages.filter((m) => !ml.gone.has(mlAbout({ ...at, uid: m.uid })));
+  const here = (m) => !ml.gone.has(mlAbout({ ...from, validity: got.validity, uid: m.uid }));
+  got.messages = got.messages.filter(here);
+  got.pinned = got.pinned.filter(here);
   got.total -= all - got.messages.length;
   return got;
 }
@@ -218,13 +222,13 @@ const mlListUrl = (after = "") => `messages?${mlQuery({ account: ml.account, fol
 
 async function mlFirstPage() {
   const ask = ++ml.listAsk;
-  Object.assign(ml, { list: [], more: false, last: "", busy: true });
+  Object.assign(ml, { list: [], pins: [], more: false, last: "", busy: true });
   $("ml-rows").replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Searching…" : "Loading…"));
   $("ml-sub").textContent = "";
   try {
     const got = await mlPage();
     if (ask !== ml.listAsk) return;
-    Object.assign(ml, { list: got.messages, last: got.last, more: got.more, validity: got.validity, busy: false });
+    Object.assign(ml, { list: got.messages, pins: got.pinned, last: got.last, more: got.more, validity: got.validity, busy: false });
     mlRows(got.total);
   } catch (e) {
     if (ask !== ml.listAsk) return;
@@ -263,6 +267,7 @@ async function mlRefresh(say = false) {
     const [, got] = await Promise.all([mlLoadFolders(), mlPage()]);
     if (ask !== ml.listAsk || ml.busy || ml.page !== "mail") return;
     if (got.validity !== ml.validity) return mlFirstPage();
+    ml.pins = got.pinned;
     const fresh = new Set(got.messages.map((m) => m.uid));
     const end = ml.list.findIndex((m) => m.uid === got.last);
     // Older pages only where the first one still joins up with them.
@@ -291,18 +296,21 @@ function mlRows(total) {
   if (ml.drag) { ml.drag.redraw = true; return; } // the row in your hand stays; drawn once it's let go
   total ??= ml.total;
   if (total !== undefined) $("ml-sub").textContent = ml.q ? `${total} for “${ml.q}”` : `${total} ${total === 1 ? "message" : "messages"}`;
-  if (!ml.list.length) return box.replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Nothing found in this folder." : "No messages here."));
+  // The pinned ones first, however old; each only once.
+  const pinned = new Set(ml.pins.map((m) => m.uid));
+  const shown = [...ml.pins, ...ml.list.filter((m) => !pinned.has(m.uid))];
+  if (!shown.length) return box.replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Nothing found in this folder." : "No messages here."));
   const kind = ml.folders.find((f) => f.id === ml.folder)?.kind;
   const focused = document.activeElement?.closest?.(".ml-row")?.dataset.uid;
-  box.replaceChildren(...ml.list.map((m) => {
+  box.replaceChildren(...shown.map((m) => {
     const who = kind === "sent" || kind === "drafts" ? `To: ${mlWho(m.to) || "nobody yet"}` : mlWho(m.from) || "Unknown sender";
     // Not a button: Firefox doesn't let those be dragged.
     const row = el("div", { role: "button", tabindex: "0", class: `ml-row${m.seen ? "" : " unread"}${ml.open?.uid === m.uid ? " on" : ""}`, "data-uid": m.uid },
       el("span", { class: "ml-row-top" }, el("b", { dir: "auto" }, who), el("time", {}, mlWhen(m.date))),
-      el("span", { class: "ml-row-sub" }, el("span", { dir: "auto" }, m.subject || "(no subject)"), m.flagged ? svg(ML_ICONS.flagged) : "", m.files ? svg(ML_ICONS.clip) : ""));
+      el("span", { class: "ml-row-sub" }, el("span", { dir: "auto" }, m.subject || "(no subject)"), mlToggle(m, "pin"), mlToggle(m, "star"), m.files ? svg(ML_ICONS.clip) : ""));
     if (!m.seen) row.setAttribute("aria-label", `Unread. ${who}. ${m.subject || "No subject"}. ${mlWhen(m.date)}`);
     row.addEventListener("click", () => mlOpen(m));
-    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mlOpen(m); } });
+    row.addEventListener("keydown", (e) => { if (e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); mlOpen(m); } });
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, mlMenu(m)); });
     mlDraggable(row, m);
     return row;
@@ -352,6 +360,8 @@ function mlMenu(m) {
   return [
     { label: "Open", run: () => mlOpen(m) },
     { label: m.seen ? "Mark unread" : "Mark read", run: () => mlSeen(m, !m.seen, at) },
+    { label: m.flagged ? "Remove star" : "Star", run: () => mlMark(m, "star", at) },
+    { label: m.pinned ? "Unpin" : "Pin to the top", run: () => mlMark(m, "pin", at) },
     { label: "Move to", items: mlMoveItems(m, at) },
     { label: mlForever(at.folder) ? "Delete forever" : "Delete", run: () => mlDelete(m, at), destructive: true },
   ];
@@ -434,15 +444,58 @@ async function mlTake(m, at, what, args, done, to) {
   mlSide();
   if (ml.open?.uid === m.uid && ml.open.folder === at.folder) { ml.open = null; ml.readAsk++; mlRender(); }
   if (ml.folder !== at.folder || ml.page !== "mail") return;
-  const i = ml.list.findIndex((x) => x.uid === m.uid);
-  if (i < 0) return;
-  ml.list.splice(i, 1);
+  const drawn = [...$("ml-rows").querySelectorAll(".ml-row")].findIndex((r) => r.dataset.uid === m.uid);
+  const count = ml.list.length + ml.pins.length;
+  ml.pins = ml.pins.filter((x) => x.uid !== m.uid);
+  ml.list = ml.list.filter((x) => x.uid !== m.uid);
+  if (ml.list.length + ml.pins.length === count) return;
   if (ml.last === m.uid) ml.last = ml.list.at(-1)?.uid || "";
   if (!ml.list.length && ml.more) return mlFirstPage();
   const focused = document.activeElement?.dataset?.uid === m.uid || !document.activeElement || document.activeElement === document.body;
   mlRows(Math.max(0, ml.total - 1));
   // The keyboard goes on from the message that took its place.
-  if (focused) $("ml-rows")?.querySelectorAll(".ml-row")[Math.min(i, ml.list.length - 1)]?.focus({ preventScroll: true });
+  if (focused) $("ml-rows")?.querySelectorAll(".ml-row")[Math.max(0, drawn)]?.focus({ preventScroll: true });
+}
+
+// A star is the server's own mark, so your other mail apps show it too. A
+// pin is adlerOS's: it keeps the message at the top of its folder.
+const ML_MARKS = {
+  star: { key: "flagged", on: "Remove star", off: "Star" },
+  pin: { key: "pinned", on: "Unpin", off: "Pin to the top" },
+};
+// The same message may be in the list, among the pinned and open: all of them.
+const mlCopies = (m, at) => [m, ...(ml.account === at.account && ml.folder === at.folder ? [...ml.pins, ...ml.list] : []),
+  ...(ml.open?.account === at.account && ml.open.folder === at.folder ? [ml.open.row] : [])].filter((x) => x.uid === m.uid);
+
+async function mlMark(m, what, at) {
+  const { key } = ML_MARKS[what];
+  const on = !m[key];
+  try {
+    await mlPost(what, { ...at, uids: [m.uid], on });
+  } catch (e) { return toast(e.message); }
+  if (!ml.busy) ml.listAsk++; // a refresh asked before this would undo it
+  for (const x of mlCopies(m, at)) x[key] = on;
+  if (what === "pin" && ml.account === at.account && ml.folder === at.folder && !ml.q) {
+    const row = ml.pins.find((x) => x.uid === m.uid) || ml.list.find((x) => x.uid === m.uid) || m;
+    ml.pins = [...(on ? [row] : []), ...ml.pins.filter((x) => x.uid !== m.uid)];
+  }
+  mlRows();
+  if (ml.open?.row.uid === m.uid) mlShowMark($(`ml-${what}`), what, ml.open.row);
+}
+function mlShowMark(button, what, m) {
+  if (!button) return;
+  const { key, on, off } = ML_MARKS[what];
+  button.classList.toggle("on", Boolean(m[key]));
+  button.title = m[key] ? on : off;
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-pressed", String(Boolean(m[key])));
+}
+// The small star and pin on a row: there when it's set, or under the mouse.
+function mlToggle(m, what) {
+  const button = el("button", { type: "button", tabindex: "-1", class: `ml-mark ${what}` }, svg(ML_ICONS[what]));
+  mlShowMark(button, what, m);
+  button.addEventListener("click", (e) => { e.stopPropagation(); mlMark(m, what, mlHere()); });
+  return button;
 }
 
 async function mlSeen(m, seen, at) {
@@ -452,9 +505,7 @@ async function mlSeen(m, seen, at) {
   if (ml.account !== at.account) return;
   const f = ml.folders.find((x) => x.id === at.folder);
   if (f && m.seen !== seen) f.unread = Math.max(0, (f.unread || 0) + (seen ? -1 : 1));
-  m.seen = seen;
-  const listed = ml.folder === at.folder && ml.list.find((x) => x.uid === m.uid); // a refresh may have made it anew
-  if (listed) listed.seen = seen;
+  for (const x of mlCopies(m, at)) x.seen = seen;
   mlSide();
   mlRows();
 }
@@ -477,7 +528,14 @@ function mlRender() {
     button.addEventListener("click", run);
     return button;
   };
-  const parts = [el("div", { class: "ml-bar" }, back, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
+  const [star, pin] = ["star", "pin"].map((what) => {
+    const button = act(what, "", () => mlMark(o.row, what, at));
+    button.id = `ml-${what}`;
+    button.classList.add("ml-mark", what);
+    mlShowMark(button, what, o.row);
+    return button;
+  });
+  const parts = [el("div", { class: "ml-bar" }, back, star, pin, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
     act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); }),
     act("move", "Move to another folder", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, mlMoveItems(o.row, at)); }),
     act("trash", mlForever(o.folder) ? "Delete forever" : "Delete", () => mlDelete(o.row, at))),

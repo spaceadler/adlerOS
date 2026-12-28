@@ -1,7 +1,8 @@
 """Mail: your accounts, each on its own IMAP server, always over TLS:
 folders, messages newest first, search (the server's own) and one message
 with its attachments. The mail stays on the server; here only the logins
-are kept (data/mail.json) and, in memory, the last few messages opened."""
+are kept (data/mail.json), which messages you pinned (data/mail-pins.json)
+and, in memory, the last few messages opened."""
 import base64
 import email
 import imaplib
@@ -21,7 +22,9 @@ from core.config import DATA
 from core.util import write_private
 
 MAIL_FILE = DATA / "mail.json"
+PINS_FILE = DATA / "mail-pins.json"
 PAGE = 50  # messages a page
+MOST_PINS = 30  # a folder
 TIMEOUT = 30
 IDLE = 300  # a connection unused this long is made again, not tried
 REFUSED_WAIT = 300  # a refused login isn't tried again for this long, so nothing locks the account
@@ -164,6 +167,9 @@ def disconnect(wanted):
     account(wanted)
     with _file_lock:
         write_private(MAIL_FILE, json.dumps({"accounts": [a for a in accounts() if a["id"] != wanted]}, indent=2))
+        kept = all_pins()
+        if kept.pop(wanted, None):
+            write_private(PINS_FILE, json.dumps(kept))
     forget(wanted)
 
 
@@ -500,12 +506,20 @@ def messages(account_id, folder, query="", after=""):
             box.lists = {key: uids}
         start = uids.index(after) + 1 if after in uids else 0
         wanted = uids[start:start + PAGE] if start or not after else []
+        there = pins(account_id, folder, box.validity)
+        on_top = []
+        if there and not query and not after:  # the first page brings them all, however old
+            on_top = [u for u in there if u in uids]
+            if on_top != there:  # moved or deleted since
+                keep_pins(account_id, folder, box.validity, lambda now: [u for u in now if u in uids])
         rows = {}
         if wanted:
-            data = good(box.conn.uid("FETCH", ",".join(wanted), "(UID FLAGS INTERNALDATE BODYSTRUCTURE "
+            asked = ",".join(dict.fromkeys(wanted + on_top))
+            data = good(box.conn.uid("FETCH", asked, "(UID FLAGS INTERNALDATE BODYSTRUCTURE "
                                      "BODY.PEEK[HEADER.FIELDS (SUBJECT FROM TO CC DATE)])"), "read the list")
-            rows = {row["uid"]: row for row in (listed(*m) for m in fetched(data)) if row}
+            rows = {row["uid"]: {**row, "pinned": row["uid"] in there} for row in (listed(*m) for m in fetched(data)) if row}
         return {"validity": box.validity, "total": len(uids), "messages": [rows[u] for u in wanted if u in rows],
+                "pinned": [rows[u] for u in on_top if u in rows],
                 "last": wanted[-1] if wanted else "", "more": bool(wanted) and start + PAGE < len(uids)}
     return with_box(account_id, work)
 
@@ -549,12 +563,58 @@ def numbers(uids):
     return ",".join(uids)
 
 
-def set_seen(account_id, folder, validity, uids, seen):
+MARKS = {"seen": "\\Seen", "star": "\\Flagged"}  # the server's own, so every mail app shows them
+
+
+def mark(account_id, folder, validity, uids, what, on):
     uids = numbers(uids)
 
     def work(box):
         choose(box, folder, validity)
-        good(box.conn.uid("STORE", uids, "+FLAGS.SILENT" if seen else "-FLAGS.SILENT", "(\\Seen)"), "change it")
+        good(box.conn.uid("STORE", uids, "+FLAGS.SILENT" if on else "-FLAGS.SILENT", f"({MARKS[what]})"), "change it")
+    with_box(account_id, work)
+
+
+# Mail servers have no pins, so these are adlerOS's own: message numbers by
+# account and folder, the last pinned first. One belongs to its folder, so a
+# message that's moved isn't pinned any more.
+
+def all_pins():
+    try:
+        got = json.loads(PINS_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+    return got if isinstance(got, dict) else {}
+
+
+def pins(account_id, folder, validity):
+    """The numbers pinned in a folder; none once the server renumbered it."""
+    kept = (all_pins().get(account_id) or {}).get(folder) or {}
+    return list(kept.get("uids") or []) if kept.get("validity") == validity else []
+
+
+def keep_pins(account_id, folder, validity, change):
+    with _file_lock:
+        now = change(pins(account_id, folder, validity))
+        kept = all_pins()
+        kept.setdefault(account_id, {})[folder] = {"validity": validity, "uids": now}
+        if not now:
+            del kept[account_id][folder]
+        write_private(PINS_FILE, json.dumps(kept))
+
+
+def pin(account_id, folder, validity, uids, on):
+    numbers(uids)
+
+    def change(now):
+        rest = [u for u in now if u not in uids]
+        if on and len(rest) + len(uids) > MOST_PINS:
+            raise MailError(f"That's {MOST_PINS} pinned here already. Unpin one first.", 400)
+        return [*uids, *rest] if on else rest
+
+    def work(box):
+        choose(box, folder, validity)
+        keep_pins(account_id, folder, validity, change)
     with_box(account_id, work)
 
 

@@ -6,7 +6,7 @@ import urllib.parse
 from web.router import get, post
 
 from features.mail import (MailError, account_public, accounts, connect, delete, disconnect, folders,
-                           messages, move, raw_message, set_seen)
+                           mark, messages, move, pin, raw_message)
 from features.mail_message import Message
 from features.mail_send import FILES_BYTES, send
 
@@ -90,7 +90,21 @@ def message_file(req):
 @post("/api/mail/seen", body=CHANGE)
 @mail
 def seen(req):
-    set_seen(*picked(req), req.body.get("seen") is True)
+    mark(*picked(req), "seen", req.body.get("seen") is True)
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/mail/star", body=CHANGE)
+@mail
+def star(req):
+    mark(*picked(req), "star", req.body.get("on") is True)
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/mail/pin", body=CHANGE)
+@mail
+def pin_message(req):
+    pin(*picked(req), req.body.get("on") is True)
     return req.send_json(200, {"ok": True})
 
 

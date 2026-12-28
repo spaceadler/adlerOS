@@ -957,6 +957,13 @@ plain text, with the message you answer quoted under yours.
 - A copy goes in the account's Sent folder. If something goes wrong you're
   told whether it was sent, and what you wrote stays.
 
+**Stars and pins**: the star and the pin are on a message under the mouse, in
+its right-click menu and at the top of an open one.
+
+- A **star** is kept by the mail server, so your other mail apps show it too.
+- A **pin** keeps a message at the top of its folder. It's adlerOS's own, so
+  only adlerOS shows it, and moving the message to another folder unpins it.
+
 **Moving and deleting**: right-click a message in the list (or hold it, on a
 phone whose browser does that) for **Move to**, **Delete** and mark read or
 unread. An open message has the same as buttons at its top.
