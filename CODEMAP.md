@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `7390620` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `704b30e` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -20,24 +20,24 @@ flowchart LR
     n_app_static_calendar_js["app/static/calendar.js · 73"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
-    n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_static_desk_js["app/static/desk.js · 55"]
+    n_app_static_settings_js["app/static/settings.js · 55"]
     n_app_features_mail_py["app/features/mail.py · 54"]
     n_app_static_mail_js["app/static/mail.js · 54"]
     n_app_static_tasks_js["app/static/tasks.js · 52"]
+    n_app_static_news_js["app/static/news.js · 44"]
     n_app_static_store_js["app/static/store.js · 43"]
     n_app_static_clock_js["app/static/clock.js · 42"]
     n_app_static_tiling_js["app/static/tiling.js · 42"]
+    n_app_static_journal_js["app/static/journal.js · 41"]
     n_app_static_voicememos_js["app/static/voicememos.js · 40"]
     n_app_static_menubar_js["app/static/menubar.js · 39"]
     n_app_ical_py["app/ical.py · 38"]
     n_app_static_documents_js["app/static/documents.js · 37"]
     n_app_static_tv_js["app/static/tv.js · 34"]
-    n_app_static_car_js["app/static/car.js · 34"]
-    n_app_web_handler_py["app/web/handler.py · 33"]
 ```
 
-(126 smaller files not drawn.)
+(136 smaller files not drawn.)
 
 ## Hubs
 
@@ -45,39 +45,39 @@ The most connected functions: where a change reaches furthest.
 
 | Function | Where | Called by | Calls |
 |---|---|---|---|
-| `locate()` | `app/features/files.py:81` | 38 | 2 |
-| `write_private()` | `app/core/util.py:13` | 34 | 0 |
+| `locate()` | `app/features/files.py:81` | 45 | 2 |
+| `write_private()` | `app/core/util.py:13` | 38 | 0 |
 | `calendar_write()` | `app/features/calendar.py:175` | 1 | 29 |
+| `install_setting()` | `app/core/settings.py:50` | 29 | 1 |
+| `installed_apps()` | `app/features/apps.py:83` | 23 | 3 |
 | `tkShow()` | `app/static/tasks.js:190` | 18 | 7 |
-| `installed_apps()` | `app/features/apps.py:83` | 21 | 3 |
 | `calEditor()` | `app/static/calendar.js:1131` | 2 | 20 |
-| `install_setting()` | `app/core/settings.py:50` | 21 | 1 |
+| `load_settings()` | `app/core/settings.py:18` | 22 | 0 |
 | `calShowEvent()` | `app/static/calendar.js:701` | 4 | 17 |
 | `calTimeGrid()` | `app/static/calendar.js:565` | 1 | 20 |
 | `desktopMode()` | `app/static/windows.js:24` | 21 | 0 |
-| `load_settings()` | `app/core/settings.py:18` | 21 | 0 |
 | `wireFiles()` | `app/static/files.js:1067` | 1 | 20 |
 | `MailError` | `app/features/mail.py:49` | 20 | 0 |
+| `place_path()` | `app/features/files.py:103` | 20 | 0 |
 | `renderFiles()` | `app/static/files.js:363` | 4 | 16 |
-| `abs_json()` | `app/features/audiobookshelf.py:71` | 17 | 1 |
 
 ```mermaid
 flowchart LR
     n_app_features_files_locate["locate()"]
     n_app_core_util_write_private["write_private()"]
     n_app_features_calendar_calendar_write["calendar_write()"]
-    n_app_static_tasks_tkshow["tkShow()"]
-    n_app_features_apps_installed_apps["installed_apps()"]
-    n_app_static_calendar_caleditor["calEditor()"]
     n_app_core_settings_install_setting["install_setting()"]
+    n_app_features_apps_installed_apps["installed_apps()"]
+    n_app_static_tasks_tkshow["tkShow()"]
+    n_app_static_calendar_caleditor["calEditor()"]
+    n_app_core_settings_load_settings["load_settings()"]
     n_app_static_calendar_calshowevent["calShowEvent()"]
     n_app_static_calendar_caltimegrid["calTimeGrid()"]
     n_app_static_windows_desktopmode["desktopMode()"]
-    n_app_core_settings_load_settings["load_settings()"]
     n_app_static_files_wirefiles["wireFiles()"]
     n_app_features_mail_mailerror["MailError"]
+    n_app_features_files_place_path["place_path()"]
     n_app_static_files_renderfiles["renderFiles()"]
-    n_app_features_audiobookshelf_abs_json["abs_json()"]
     n_app_static_calendar_caltimegrid --> n_app_static_calendar_calshowevent
     n_app_static_files_wirefiles --> n_app_static_files_renderfiles
 ```
@@ -502,6 +502,22 @@ flowchart LR
 - `gallery_status()` L79 → `immich()`, `install_setting()`, `immich_json()`
 - `gallery_asset_lite()` L106
 
+### `app/features/hass.py`
+
+- `Stay` L62
+- `.redirect_request()` L64
+- `hass()` L71 → `install_setting()`, `found_hass()`
+- `found_hass()` L81 → `install_setting()`, `installed_apps()`
+- `ask_open()` L88 → `hass()`
+- `ask()` L97 → `ask_open()`
+- `hass_status()` L102 → `hass()`, `install_setting()`
+- `hass_connect()` L107 → `install_setting()`, `found_hass()`, `ask()`, `write_private()`
+- `rooms()` L137 → `ask()`
+- `device()` L152
+- `hass_home()` L158 → `ask()`, `rooms()`, `device()`
+- `hass_do()` L169 → `ask()`
+- `hass_picture()` L188 → `ask_open()`
+
 ### `app/features/home.py`
 
 - `collection_name()` L12
@@ -539,6 +555,23 @@ flowchart LR
 - `iptv_channels()` L88 → `iptv_settings()`, `iptv_parse()`, `iptv_read_list()`
 - `iptv_rewrite()` L107
 - `via()` L109 → `iptv_via()`
+
+### `app/features/journal.py`
+
+- `good_lock()` L28
+- `part_lock()` L35 → `good_lock()`
+- `journal_folder()` L46 → `load_settings()`, `locate()`, `vault_list()`, `vault_walk()`
+- `entry_date()` L60
+- `first_line()` L72
+- `shared_front()` L82
+- `daily_template()` L99 → `locate()`
+- `sections()` L113 → `journal_folder()`, `locate()`, `place_path()`, `vault_list()`, `vault_walk()`, `folder_note()`, `note_facts()`, `entry_date()`, `part_lock()`
+- `journal()` L148 → `sections()`, `daily_template()`, `shared_front()`, `first_line()`
+- `journal_search()` L161 → `sections()`
+- `journal_choose()` L177 → `locate()`, `save_settings()`, `place_path()`
+- `journal_start()` L186 → `vault_list()`, `locate()`, `place_path()`, `journal_choose()`
+- `journal_part()` L197 → `journal_folder()`, `locate()`, `write_private()`
+- `journal_relock()` L213 → `journal_folder()`, `locate()`, `part_lock()`, `write_private()`
 
 ### `app/features/local_media.py`
 
@@ -719,6 +752,30 @@ flowchart LR
 - `navidrome_sync()` L227 → `navidrome()`, `navidrome_call()`, `navidrome_bring()`
 - `navidrome_bring()` L251 → `navidrome_matcher()`, `navidrome_songs()`, `match()`, `navidrome_call()`, `music_favorites()`, `save_favorites()`, `navidrome_id()`
 - `music_counts()` L303
+
+### `app/features/news.py`
+
+- `Stay` L27
+- `.redirect_request()` L29
+- `miniflux()` L36 → `install_setting()`, `found_miniflux()`
+- `found_miniflux()` L46 → `install_setting()`, `installed_apps()`
+- `ask()` L53 → `miniflux()`
+- `said()` L67
+- `news_status()` L75 → `miniflux()`, `install_setting()`
+- `news_connect()` L80 → `write_private()`, `install_setting()`, `found_miniflux()`, `ask()`
+- `news_feeds()` L108 → `ask()`
+- `about()` L124
+- `news_entries()` L133 → `ask()`, `about()`
+- `Article` L153
+- `.__init__()` L158 → `.__init__()`
+- `.picture()` L161 → `.picture()`
+- `.handle_starttag()` L165 → `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
+- `news_page()` L183 → `ask()`, `Article`
+- `news_picture()` L194 → `miniflux()`
+- `news_icon()` L204 → `ask()`
+- `news_star()` L216 → `ask()`
+- `news_read_all()` L222 → `ask()`
+- `news_add()` L232 → `ask()`
 
 ### `app/features/notes.py`
 
@@ -1147,6 +1204,16 @@ flowchart LR
 - `search()` L247 → `immich_json()`, `gallery_asset_lite()`
 - `change()` L265 → `immich_open()`, `immich_json()`
 
+### `app/routes/hass.py`
+
+- `home()` L14
+- `asking()` L17
+- `status()` L36 → `hass_status()`
+- `connect()` L41 → `hass_connect()`
+- `everything()` L50 → `hass_home()`
+- `do()` L56 → `hass_do()`
+- `camera()` L63 → `hass_picture()`, `content_type()`
+
 ### `app/routes/home.py`
 
 - `healthz()` L24
@@ -1179,6 +1246,15 @@ flowchart LR
 - `maintenance()` L38 → `maint_status()`
 - `maintenance_log()` L43 → `maint_logs()`, `maint_result()`
 - `maintenance_schedule()` L59 → `set_maint_schedule()`
+
+### `app/routes/journal.py`
+
+- `everything()` L10 → `journal()`
+- `search()` L15 → `journal_search()`
+- `folder()` L20 → `journal_start()`, `journal_choose()`
+- `named()` L29 → `good_name()`
+- `part()` L35 → `named()`, `good_lock()`, `journal_part()`
+- `relock()` L47 → `named()`, `good_lock()`, `journal_relock()`
 
 ### `app/routes/mail.py`
 
@@ -1217,6 +1293,21 @@ flowchart LR
 - `favorite()` L112 → `music_item()`, `music_favorite()`
 - `playlist_file()` L120 → `locate()`
 - `playlists()` L131 → `music_dir()`, `music_library()`, `playlist_file()`, `to_trash()`, `good_name()`, `write_playlist()`, `music_playlist()`
+
+### `app/routes/news.py`
+
+- `news()` L16 → `said()`
+- `asking()` L19 → `said()`
+- `number()` L38
+- `status()` L45 → `news_status()`
+- `connect()` L50 → `news_connect()`
+- `feeds()` L59 → `news_feeds()`
+- `entries()` L65 → `news_entries()`, `number()`
+- `page()` L71 → `news_page()`, `number()`
+- `picture()` L81 → `news_picture()`, `content_type()`
+- `icon()` L91 → `news_icon()`, `number()`
+- `change()` L100 → `number()`, `ask()`, `news_star()`, `news_read_all()`, `news_add()`
+- `import_opml()` L136 → `ask()`
 
 ### `app/routes/notes.py`
 
@@ -1871,10 +1962,10 @@ flowchart LR
 - `openDrawer()` L16 → `renderDrawer()`
 - `closeDrawer()` L30 → `drawerOpen()`
 - `drawerMatches()` L38
-- `builtIns()` L74
-- `builtInTile()` L76 → `closeDrawer()`
-- `renderLibrary()` L95 → `builtIns()`, `closeDrawer()`
-- `renderDrawer()` L127 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
+- `builtIns()` L77
+- `builtInTile()` L79 → `closeDrawer()`
+- `renderLibrary()` L98 → `builtIns()`, `closeDrawer()`
+- `renderDrawer()` L130 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
 
 ### `app/static/files.js`
 
@@ -2022,6 +2113,31 @@ flowchart LR
 - `gaShowFile()` L1237 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
 - … and 14 less-connected functions
 
+### `app/static/hass.js`
+
+- `haApi()` L32
+- `openHass()` L41 → `haBuild()`, `haRefresh()`, `haLoad()`
+- `toggleHass()` L47 → `openHass()`
+- `closeHass()` L48
+- `haBuild()` L50 → `haDraw()`, `haRefresh()`
+- `haSay()` L70
+- `haLoad()` L76 → `haSay()`, `haApi()`, `haDraw()`
+- `haRefresh()` L87 → `haApi()`, `haConnectPage()`, `haDraw()`
+- `haDead()` L103
+- `haIsOn()` L104
+- `haIn()` L113
+- `haCap()` L119
+- `haRound()` L120
+- `haSaid()` L121 → `haDead()`, `haCap()`, `haRound()`
+- `haSide()` L142
+- `haDraw()` L158 → `haSide()`, `haIn()`, `haLightsOff()`
+- `haCard()` L177 → `haDrawCard()`
+- `haDrawCard()` L186 → `haDead()`, `haIsOn()`, `haSaid()`, `haDo()`, `haRound()`, `haCap()`, `haCamera()`
+- `haCamera()` L246
+- `haDo()` L258 → `haDraw()`, `haApi()`, `haConnectPage()`, `haRefresh()`
+- `haLightsOff()` L275 → `haApi()`, `haRefresh()`
+- `haConnectPage()` L283 → `haSide()`, `haApi()`, `haLoad()`
+
 ### `app/static/home/base.js`
 
 - `el()` L58
@@ -2059,19 +2175,19 @@ flowchart LR
 - `appById()` L10
 - `computerName()` L25
 - `nameChanged()` L30 → `buildDock()`
-- `pinFor()` L61 → `appById()`
-- `phoneLayout()` L65
-- `bounce()` L67
-- `fixedDockItem()` L77 → `bounce()`
-- `builtinDockItem()` L92 → `bounce()`
-- `pinnedDockItem()` L108 → `builtinDockItem()`, `bounce()`
-- `dockKeyFor()` L126
-- `buildDock()` L127 → `phoneLayout()`, `dockKeyFor()`
-- `isPinned()` L169
-- `setPinned()` L172 → `buildDock()`
-- `dockDims()` L194 → `phoneLayout()`
-- `sizeDock()` L211 → `dockDims()`
-- `magnify()` L225 → `phoneLayout()`, `dockDims()`
+- `pinFor()` L64 → `appById()`
+- `phoneLayout()` L68
+- `bounce()` L70
+- `fixedDockItem()` L80 → `bounce()`
+- `builtinDockItem()` L95 → `bounce()`
+- `pinnedDockItem()` L111 → `builtinDockItem()`, `bounce()`
+- `dockKeyFor()` L129
+- `buildDock()` L130 → `phoneLayout()`, `dockKeyFor()`
+- `isPinned()` L175
+- `setPinned()` L178 → `buildDock()`
+- `dockDims()` L200 → `phoneLayout()`
+- `sizeDock()` L217 → `dockDims()`
+- `magnify()` L231 → `phoneLayout()`, `dockDims()`
 
 ### `app/static/home/grid.js`
 
@@ -2162,14 +2278,14 @@ flowchart LR
 
 ### `app/static/home/search.js`
 
-- `openSearch()` L37 → `renderResults()`
-- `closeSearch()` L44
-- `toggleSearch()` L45 → `closeSearch()`, `openSearch()`
-- `searchFilesSoon()` L50
-- `renderResults()` L61 → `select()`, `runResult()`, `searchFilesSoon()`
-- `select()` L107
-- `runResult()` L114 → `closeSearch()`, `webSearch()`
-- `webSearch()` L152
+- `openSearch()` L40 → `renderResults()`
+- `closeSearch()` L47
+- `toggleSearch()` L48 → `closeSearch()`, `openSearch()`
+- `searchFilesSoon()` L53
+- `renderResults()` L64 → `select()`, `runResult()`, `searchFilesSoon()`
+- `select()` L110
+- `runResult()` L117 → `closeSearch()`, `webSearch()`
+- `webSearch()` L158
 
 ### `app/static/home/start.js`
 
@@ -2200,6 +2316,81 @@ flowchart LR
 - `ltStop()` L268
 - `ltKeys()` L280 → `ltStop()`, `ltPlay()`
 - `ltPlaylistsPage()` L294 → `ltPost()`, `ltLoad()`
+
+### `app/static/journal-lock.js`
+
+- `jlCan()` L22
+- `jlOpen()` L23
+- `jlTo64()` L24
+- `jlFrom64()` L25
+- `jlRandom()` L26
+- `jlFromWords()` L31
+- `jlWrap()` L35 → `jlFromWords()`, `jlRandom()`, `jlTo64()`
+- `jlUnwrap()` L40 → `jlFrom64()`, `jlFromWords()`
+- `jlUse()` L44
+- `jlSeal()` L46 → `jlRandom()`, `jlTo64()`
+- `jlUnseal()` L52 → `jlFrom64()`
+- `jlUnlock()` L60 → `jlUnwrap()`, `jlUse()`, `jlRead()`
+- `jlRead()` L70 → `jlOpen()`, `jlUnseal()`
+- `jlKeep()` L83
+- `jlBody()` L84
+- `jlLine()` L85 → `jlBody()`
+- `jlSearch()` L89 → `jlBody()`
+- `jlLockAll()` L100
+- `jlLockNow()` L111 → `jlLockAll()`
+- `jlWatch()` L112 → `jlLockNow()`
+- `jlMenu()` L117 → `jlChange()`
+- `jlBox()` L125
+- `jlAsk()` L128 → `jlCan()`, `jlBox()`, `jlUnlock()`
+- `jlUnlockDialog()` L146 → `jlAsk()`
+- `jlPhraseWrong()` L155
+- `jlForm()` L160
+- `jlPartDialog()` L182 → `jlBox()`, `jlCan()`, `jlForm()`, `jlPhraseWrong()`, `jlRandom()`, `jlUse()`, `jlWrap()`
+- `jlChange()` L197 → `jlCan()`, `jlBox()`, `jlForm()`, `jlPhraseWrong()`, `jlUnwrap()`, `jlWrap()`
+
+### `app/static/journal.js`
+
+- `openJournal()` L25 → `jrBuild()`, `jrLoad()`
+- `toggleJournal()` L30 → `openJournal()`
+- `closeJournal()` L31 → `jrSave()`
+- `jrBuild()` L33 → `jrSearch()`, `jrStep()`, `jrSave()`, `jrLoad()`
+- `jrQuery()` L67
+- `jrPost()` L68
+- `jrLoad()` L70 → `jrQuery()`, `jrStartPage()`, `jrSide()`, `jrRows()`, `jrShell()`, `jrAll()`, `jrOpen()`, `jrRead()`
+- `jrStartPage()` L95 → `jrChoose()`
+- `jrPickFolder()` L104 → `jrChoose()`
+- `jrChoose()` L108 → `jrSave()`, `jrPost()`, `jrLoad()`
+- `jrParts()` L119
+- `jrWith()` L120
+- `jrAll()` L121
+- `jrList()` L123 → `jrAll()`, `jrParts()`
+- `jrDay()` L127
+- `jrAsDate()` L128
+- `jrTitle()` L129 → `jrAsDate()`
+- `jrSide()` L136 → `jrDay()`, `jrNew()`, `jrAll()`, `jrMonth()`
+- `jrPick()` L150 → `jrSide()`, `jrRows()`
+- `jrNewPart()` L158 → `jrPost()`, `jrLoad()`
+- `jrMonth()` L169 → `jrParts()`, `jrDay()`, `jrWith()`, `jrNew()`, `jrOpen()`
+- `jrSearch()` L194 → `jrQuery()`, `jrSide()`, `jrRows()`
+- `jrShell()` L210 → `jrMoreButton()`, `jrRows()`, `jrRead()`
+- `jrMoreButton()` L217
+- `jrRows()` L222 → `jrList()`, `jrParts()`, `jrTitle()`, `jrMenu()`, `jrAsDate()`
+- `jrMenu()` L242 → `jrSave()`, `jrDelete()`
+- `jrDelete()` L246 → `jrTitle()`, `jrLoad()`, `jrRead()`
+- `jrNext()` L257 → `jrList()`
+- `jrStep()` L261 → `jrNext()`, `jrOpen()`
+- `jrOpen()` L267 → `jrSave()`, `jrAsDate()`, `jrRows()`, `jrRead()`, `jrQuery()`
+- `jrFront()` L293
+- `jrRead()` L295 → `jrAll()`, `jrRows()`, `jrSave()`, `jrNext()`, `jrStep()`, `jrMenu()`, `jrTitle()`, `jrEditor()`, `jrFront()`, `jrCtx()`
+- `jrCtx()` L330 → `jrAll()`, `jrOpen()`
+- `jrEditor()` L358 → `jrFront()`, `jrSave()`, `jrState()`, `jrDone()`
+- `jrState()` L367
+- `jrEdit()` L368 → `jrRead()`
+- `jrDone()` L376 → `jrSave()`, `jrLoad()`, `jrRead()`
+- `jrSave()` L385 → `jrState()`
+- `jrKeepMine()` L409 → `jrQuery()`, `jrSave()`
+- `jrNew()` L421 → `jrSave()`, `jrParts()`, `jrMake()`
+- `jrMake()` L430 → `jrOpen()`, `jrAsDate()`, `jrLoad()`, `jrAll()`
 
 ### `app/static/keyboard.js`
 
@@ -2750,6 +2941,53 @@ flowchart LR
 - `musicRender()` L143
 - `musicGo()` L165 → `musicShow()`
 - `musicAlbumKey()` L166
+
+### `app/static/news.js`
+
+- `nwApi()` L23
+- `nwPost()` L29 → `nwApi()`
+- `nwDo()` L30 → `nwPost()`
+- `nwTry()` L31
+- `openNews()` L35 → `nwBuild()`, `nwRefresh()`, `nwLoad()`
+- `toggleNews()` L41 → `openNews()`
+- `closeNews()` L42
+- `nwBuild()` L44 → `nwSearch()`, `nwShut()`, `nwOriginal()`, `nwRead()`, `nwStar()`, `nwStep()`, `nwRefresh()`
+- `nwKeep()` L72
+- `nwSay()` L74
+- `nwLoad()` L79 → `nwSay()`, `nwApi()`, `nwFeeds()`, `nwKnown()`, `nwPick()`
+- `nwFeeds()` L89 → `nwApi()`, `nwSide()`
+- `nwAllFeeds()` L94
+- `nwKnown()` L95 → `nwAllFeeds()`
+- `nwName()` L99 → `nwAllFeeds()`
+- `nwIcon()` L107
+- `nwSide()` L113 → `nwKeep()`, `nwDo()`, `nwLoad()`, `nwReadAll()`, `nwTry()`, `nwIcon()`, `nwFeedMenu()`
+- `nwFeedMenu()` L138 → `nwDo()`, `nwReadAll()`, `nwRefresh()`, `nwTry()`, `nwRemove()`
+- `nwRemove()` L147 → `nwDo()`, `nwTry()`, `nwLoad()`
+- `nwPick()` L156 → `nwKeep()`, `nwSide()`, `nwShell()`, `nwFirst()`
+- `nwSearch()` L164 → `nwSide()`, `nwShell()`, `nwFirst()`
+- `nwPlain()` L171
+- `nwShell()` L172 → `nwFirst()`, `nwKeep()`, `nwMore()`, `nwName()`, `nwPlain()`, `nwDo()`, `nwReadAll()`, `nwRefresh()`, `nwTry()`, `nwReader()`
+- `nwUnreadOnly()` L184 → `nwPlain()`
+- `nwUrl()` L185 → `nwUnreadOnly()`
+- `nwFirst()` L187 → `nwApi()`, `nwUrl()`, `nwRows()`, `nwConnectPage()`
+- `nwMore()` L206 → `nwUnreadOnly()`, `nwApi()`, `nwUrl()`, `nwRows()`
+- `nwRefresh()` L226 → `nwApi()`, `nwFeeds()`, `nwUrl()`, `nwRows()`
+- `nwWhen()` L240
+- `nwRows()` L248 → `nwUnreadOnly()`, `nwAllFeeds()`, `nwWhen()`, `nwMenu()`
+- `nwMenu()` L264 → `nwOriginal()`, `nwRead()`, `nwStar()`
+- `nwRead()` L271 → `nwRows()`, `nwSide()`, `nwDo()`, `nwTry()`
+- `nwStar()` L278 → `nwRows()`, `nwDo()`, `nwTry()`
+- `nwReadAll()` L283 → `nwAllFeeds()`, `nwName()`, `nwDo()`, `nwTry()`, `nwFirst()`
+- `nwOriginal()` L291
+- `nwOpen()` L295 → `nwRead()`, `nwRows()`, `nwReader()`
+- `nwShut()` L302 → `nwReader()`, `nwRows()`
+- `nwStep()` L303 → `nwOpen()`, `nwMore()`
+- `nwBar()` L308 → `nwKeep()`, `nwReader()`, `nwOriginal()`, `nwStar()`, `nwStep()`, `nwRead()`
+- `nwReader()` L321 → `nwWhen()`, `nwFrame()`
+- `nwFrame()` L336
+- `fetchPage()` L340
+- `nwAddDialog()` L374 → `nwDo()`, `nwFeeds()`, `nwPick()`, `nwLoad()`, `nwPost()`
+- `nwConnectPage()` L410 → `nwSide()`, `nwLoad()`, `nwPost()`, `nwTry()`, `nwPick()`
 
 ### `app/static/notepad.js`
 
