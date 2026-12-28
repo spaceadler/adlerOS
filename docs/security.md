@@ -238,8 +238,7 @@ events of the days it shows, nothing more.
 **Mail** logs in to each account's IMAP server with the login you gave it,
 kept in `data/mail.json`, readable only by you, and never sent to the
 browser. The connection is always TLS with the server's certificate checked;
-if that fails, the password isn't sent. It only reads there, and marks
-messages read or unread. A refused login isn't tried again for 5 minutes, so
+if that fails, the password isn't sent. A refused login isn't tried again for 5 minutes, so
 it can't lock the account.
 
 A message can come from anyone, so an HTML one is kept apart three ways: the
@@ -248,6 +247,12 @@ in a new tab and show where they go), sends it with a policy that lets it
 load nothing, and the page shows it in a sandboxed frame without scripts.
 Pictures from the internet load only when you ask, for that message.
 Attachments always download, never open in adlerOS's page.
+
+What you write goes only to that account's own server for sending (SMTP), over
+TLS checked the same way, and only from the addresses you gave the account.
+The message doesn't name this machine or adlerOS, and its time is in UTC. The
+server you send through still sees your internet address, as with any mail app,
+and may write it in the message.
 
 **Connecting them** (`install.sh`, in a terminal, through
 `agent/connect.py`) makes those keys with each app's own API, at the

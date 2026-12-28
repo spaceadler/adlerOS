@@ -46,6 +46,28 @@ body:not(.wm) .ml-bar { padding-right: 44px; } /* the window's own close button 
 .ml-text { max-width: 760px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .ml-text a { color: var(--mu-accent); }
 
+/* Writing. */
+#ml-write { flex-shrink: 0; }
+.ml-write { justify-content: center; width: 100%; margin-bottom: 12px; }
+.ml-compose { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; min-height: 100%; padding: 16px 24px 24px; }
+.ml-compose.drop { outline: 3px dashed var(--mu-accent); outline-offset: -10px; }
+.ml-compose-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+body:not(.wm) .ml-compose-head { padding-right: 44px; }
+.ml-compose-head h1 { flex: 1; margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.ml-to { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.ml-to[hidden] { display: none; }
+.ml-to > span { flex: 0 0 54px; color: rgb(255 255 255 / 0.55); font-size: 13px; }
+.ml-to > .field-input { flex: 1; width: auto; min-width: 0; }
+.ml-to-line { display: flex; align-items: center; gap: 8px; }
+.ml-more[hidden] { display: none; }
+.ml-compose .ml-files { margin: 0; }
+.ml-compose .ml-files:empty { display: none; }
+.ml-compose .ml-problem { margin: 0; font-size: 14px; }
+.ml-writing.field-input { flex: 1; width: 100%; height: auto; min-height: 220px; padding: 14px; font-size: 14.5px; line-height: 1.6; resize: none; }
+.ml-file-off { display: grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(255 255 255 / 0.6); cursor: pointer; }
+.ml-file-off:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+.ml-file-off svg { width: 11px; height: 11px; }
+
 /* The accounts, and adding one. */
 .ml-setup-page .mu-head { margin-top: 10px; }
 .ml-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 600px; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.07); }
@@ -70,6 +92,10 @@ body:not(.wm) .ml-bar { padding-right: 44px; } /* the window's own close button 
   .ml-back { display: inline-flex; margin-right: auto; }
 }
 @container sheet (max-width: 640px) {
+  .ml-write { width: auto; margin-bottom: 0; white-space: nowrap; }
+  .ml-compose { padding: 12px 14px 20px; }
+  body:not(.wm) .ml-compose-head { padding-right: 0; }
+  .ml-compose-head h1 { flex-basis: 100%; }
   #ml-accounts { flex-direction: row; margin-bottom: 0; }
   #ml-accounts .ml-setup { display: flex; }
   #ml-folders { padding-bottom: 0; }

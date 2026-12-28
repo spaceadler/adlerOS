@@ -1,5 +1,5 @@
 """Mail: your accounts' folders and messages, from their own servers (IMAP).
-Reading is all it does there, but for marking read or unread."""
+What you write goes out through the same account's server (SMTP)."""
 import functools
 import urllib.parse
 
@@ -8,8 +8,10 @@ from web.router import get, post
 from features.mail import (MailError, account_public, accounts, connect, disconnect, folders, messages,
                            raw_message, set_seen)
 from features.mail_message import Message
+from features.mail_send import FILES_BYTES, send
 
 CHANGE = 16 * 1024
+LETTER = FILES_BYTES * 4 // 3 + 2 * 1024 * 1024  # what you wrote, its files in base64
 
 
 def mail(answer):
@@ -89,7 +91,13 @@ def seen(req):
     return req.send_json(200, {"ok": True})
 
 
-@post("/api/mail/connect")
+@post("/api/mail/send", body=LETTER)
+@mail
+def send_message(req):
+    return req.send_json(200, send(req.body))
+
+
+@post("/api/mail/connect", body=CHANGE)
 @mail
 def add_account(req):
     return req.send_json(200, {"ok": True, "account": connect(req.body)})

@@ -30,8 +30,8 @@ App Store, so another install can have the app too.
   categories, articles, a clean reading view (with Miniflux's "fetch
   original content" for feeds that only carry a summary), starred articles.
   Miniflux goes into the App Store; FreshRSS stays there too.
-- **Mail**, the rest of it: writing and sending, moving and deleting.
-  Reading is there (folders, search, attachments, remote images blocked).
+- **Mail**, the rest of it: moving and deleting. Reading and sending are
+  there.
 - **Journal**: either a Journal folder of daily notes in Luna, or an app of
   its own with entries encrypted on the device, unreadable to anyone with
   the files alone. Not decided.

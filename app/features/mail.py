@@ -66,7 +66,27 @@ def accounts():
 
 
 def account_public(a):
-    return {k: a.get(k, "") for k in ("id", "email", "name", "host", "port", "user")}
+    smtp, smtp_port = smtp_of(a)
+    return {**{k: a.get(k, "") for k in ("id", "email", "name", "host", "port", "user", "sender")},
+            "addresses": addresses(a), "smtp": smtp, "smtpPort": smtp_port}
+
+
+# Where an account's mail is sent from, by where it's read.
+SMTP = {"imap.purelymail.com": ("smtp.purelymail.com", 465), "imap.mail.me.com": ("smtp.mail.me.com", 587),
+        "imap.gmail.com": ("smtp.gmail.com", 465), "imap.fastmail.com": ("smtp.fastmail.com", 465)}
+
+
+def smtp_of(a):
+    """(server, port) for sending: as given, as known, or by its name."""
+    host = a["host"].lower()
+    if a.get("smtp"):
+        return a["smtp"], a.get("smtpPort") or 465
+    return SMTP.get(host) or ("smtp." + host[5:] if host.startswith("imap.") else host, 465)
+
+
+def addresses(a):
+    """What an account may write as: its address, then its aliases."""
+    return [a["email"], *(x for x in a.get("aliases") or [] if isinstance(x, str))]
 
 
 def account(wanted):
@@ -86,6 +106,7 @@ def connect(given):
             raise MailError(f"That {name} doesn't look right.", 400)
         return value
     address, host = field("email"), field("host", 253)
+    old = next((a for a in accounts() if a["email"].casefold() == address.casefold()), None)
     password = str(given.get("password") or "")
     if not re.fullmatch(r"[^@\s]+@[^@\s]+", address):
         raise MailError("That doesn't look like an email address.", 400)
@@ -94,10 +115,23 @@ def connect(given):
     port = field("port", 5) or "993"
     if not port.isdigit() or not 0 < int(port) < 65536:
         raise MailError("That doesn't look like a port.", 400)
+    if not password and old and (host.lower(), int(port)) == (old["host"].lower(), old["port"]) and field("user") in ("", old["user"]):
+        password = old["password"]  # the same login: only what's around it changes
     if not password or len(password) > 1000 or re.search(r"[\x00\r\n]", password):
         raise MailError("It needs the account's password.", 400)
     new = {"id": secrets.token_hex(6), "email": address, "name": field("name", 60), "host": host,
-           "port": int(port), "user": field("user") or address, "password": password}
+           "port": int(port), "user": field("user") or address, "password": password,
+           "sender": field("sender", 80), "aliases": []}
+    for alias in re.split(r"[,;\s]+", field("aliases", 4000)):
+        if alias and not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+", alias):
+            raise MailError(f"“{alias[:80]}” doesn't look like an email address.", 400)
+        if alias and alias.casefold() != address.casefold() and alias not in new["aliases"]:
+            new["aliases"].append(alias)
+    smtp, smtp_port = field("smtp", 253), field("smtpPort", 5) or "465"
+    if smtp:
+        if not HOST.fullmatch(smtp) or not smtp_port.isdigit() or not 0 < int(smtp_port) < 65536:
+            raise MailError("That doesn't look like a server for sending.", 400)
+        new.update(smtp=smtp, smtpPort=int(smtp_port))
     # iCloud's login is the name before the @; its help says the whole
     # address where that doesn't work.
     tries = [address.split("@")[0], address] if host.lower() == "imap.mail.me.com" and new["user"] == address else [new["user"]]

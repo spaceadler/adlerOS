@@ -11,8 +11,9 @@ import html
 import re
 from html.parser import HTMLParser
 
-from features.mail import decoded, header_facts, to_text
+from features.mail import decoded, header_facts, people, to_text
 
+QUOTE = 60000  # letters of a message quoted in an answer
 INLINE_BYTES = 12 * 1024 * 1024  # pictures inside a message shown in it, all together
 PICTURES = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp")
 # Left out with everything in them.
@@ -104,6 +105,35 @@ class Clean(HTMLParser):
             self.out.append(html.escape(data, quote=False))
 
 
+class Words(HTMLParser):
+    """An HTML message's words alone, for quoting."""
+    LINES = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "blockquote", "hr", "pre"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.gone = [], ""
+
+    def handle_starttag(self, tag, attrs):
+        if not self.gone and tag in ("script", "style", "title"):
+            self.gone = tag
+        elif tag in self.LINES:
+            self.out.append("\n- " if tag == "li" else "\n")
+
+    def handle_endtag(self, tag):
+        if tag == self.gone:
+            self.gone = ""
+        elif tag in ("p", "table", "ul", "ol", "blockquote"):
+            self.out.append("\n")
+
+    def handle_data(self, data):
+        if not self.gone:
+            self.out.append(re.sub(r"[\s\u200b-\u200f\u034f\ufeff]+", " ", data))
+
+    def words(self):
+        lines = [line.strip() for line in "".join(self.out).split("\n")]
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 class Message:
     """raw: the message as the server has it."""
 
@@ -157,6 +187,21 @@ class Message:
     def text(self):
         return "\n\n".join(self.words(p) for p in self.body).replace("\r\n", "\n").strip("\n")
 
+    def quote(self):
+        """Its words as plain text, to quote: its own plain version, else the
+        HTML's."""
+        if not self.is_html:
+            return self.text()[:QUOTE]
+        plain = [p for p in self.leaves if p.get_content_type() == "text/plain" and not self.is_file(p)]
+        said = "\n\n".join(self.words(p) for p in plain).replace("\r\n", "\n").strip()
+        if not said:
+            words = Words()
+            for p in self.body:
+                words.feed(self.words(p))
+            words.close()
+            said = words.words()
+        return said[:QUOTE]
+
     @staticmethod
     def cid(part):
         return str(part.get("Content-ID") or "").strip().strip("<>")
@@ -183,7 +228,8 @@ class Message:
         """The message for the page: who, when, its files, and its text when
         that's all it is."""
         files = [{"n": n, "name": self.file_name(n, p), "type": p.get_content_type(), "size": len(self.content(p))} for n, p in self.files()]
-        said = {**header_facts(self.mail), "files": files, "html": self.is_html,
+        said = {**header_facts(self.mail), "files": files, "html": self.is_html, "quote": self.quote(),
+                "replyTo": people(self.mail.get_all("Reply-To")),
                 "encrypted": self.mail.get_content_type() == "multipart/encrypted"}
         if self.is_html:
             said["pictures"] = self.page(False)[1]

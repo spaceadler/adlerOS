@@ -942,7 +942,22 @@ and how many messages are unread. **Accounts** changes a login or removes one
   the sender you opened it. **Load pictures** gets them, for that message.
 - **Attachments** are at the top: a click downloads one.
 
-Writing, sending, moving and deleting aren't there yet.
+**Writing**: **New message**, or the arrows on a message to **reply**, reply
+to **all** or **forward** it (with its files; the × takes one out). It's
+plain text, with the message you answer quoted under yours.
+
+- Commas go between people. **Attach** adds files, or drop them on the page,
+  up to 25 MB together (iCloud takes about 20). **Send**, or Ctrl+Enter.
+- An answer goes from the address the message came to. For that to work with
+  aliases, list them in **Accounts** → **Change**, where your name for what
+  you send is too (without one, only the address shows).
+- One message at a time: look around in Mail and **Your message** brings you
+  back to it. It isn't saved as a draft, so reloading the page loses it (the
+  browser asks first).
+- A copy goes in the account's Sent folder. If something goes wrong you're
+  told whether it was sent, and what you wrote stays.
+
+Moving and deleting aren't there yet.
 
 ## Tasks
 

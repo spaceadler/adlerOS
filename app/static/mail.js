@@ -27,6 +27,10 @@ const ML_ICONS = {
   close: ["M18 6 6 18", "M6 6l12 12"],
   clip: ["m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7"],
   unread: ["M3 6h18v12H3z", "m3 7 9 6 9-6"],
+  write: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
+  reply: ["M9 7 4 12l5 5", "M4 12h10a6 6 0 0 1 6 6v1"],
+  replyAll: ["M7 7l-5 5 5 5", "M12 7l-5 5 5 5", "M7 12h8a6 6 0 0 1 6 6v1"],
+  forward: ["m15 7 5 5-5 5", "M20 12H10a6 6 0 0 0-6 6v1"],
 };
 // Where the usual ones are, and what login each wants.
 const ML_PROVIDERS = [
@@ -42,7 +46,7 @@ const ML_EVERY = 90 * 1000; // new mail is looked for this often while the windo
 
 const ml = {
   built: false, accounts: [], account: null, folders: [], folder: null, q: "", validity: "",
-  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null,
+  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null,
 };
 
 async function mlApi(path, options) {
@@ -79,7 +83,7 @@ function mlBuild() {
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close,
     el("div", { class: "mu-shell", id: "ml-shell" },
-      el("aside", { class: "mu-side", id: "ml-side" }, el("div", { id: "ml-accounts" }), el("label", { class: "mu-search-box" }, svg(ML_ICONS.search), search),
+      el("aside", { class: "mu-side", id: "ml-side" }, el("div", { id: "ml-write" }), el("div", { id: "ml-accounts" }), el("label", { class: "mu-search-box" }, svg(ML_ICONS.search), search),
         el("nav", { class: "mu-side-nav", id: "ml-folders", "aria-label": "Folders" })),
       el("main", { class: "mu-main ml-main", id: "ml-main", tabindex: "-1" })));
   document.body.insertBefore(section, $("modal"));
@@ -155,6 +159,9 @@ function mlSide() {
   setup.classList.add("ml-setup");
   setup.addEventListener("click", () => mlAccountsPage());
   box.replaceChildren(...parts, setup);
+  const write = el("button", { type: "button", class: `mu-button ${ml.page === "compose" ? "secondary" : "primary"} ml-write` }, svg(ML_ICONS.write), ml.draft ? "Your message" : "New message");
+  write.addEventListener("click", () => mlCompose());
+  $("ml-write").replaceChildren(...(ml.accounts.length ? [write] : []));
   $("ml-folders").replaceChildren(...ml.folders.map((f) => {
     const b = el("button", { type: "button", class: `mu-nav${ml.page === "mail" && f.id === ml.folder ? " on" : ""}`, title: f.path },
       svg(ML_ICONS[f.kind] || ML_ICONS.folder), el("span", {}, f.name), f.unread ? el("em", { class: "ml-count" }, String(f.unread)) : "");
@@ -341,11 +348,15 @@ function mlRender() {
   back.addEventListener("click", mlCloseMessage);
   if (!o.body) return box.replaceChildren(el("div", { class: "ml-bar" }, back), el("div", { class: "mu-empty" }, el("p", {}, o.error || "Opening…")));
   const b = o.body;
-  const unread = el("button", { type: "button", class: "mu-button secondary" }, svg(ML_ICONS.unread), "Mark unread");
-  unread.addEventListener("click", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); });
   const person = (p) => el("span", { class: "ml-person", dir: "auto" }, p.name && p.email ? `${p.name} <${p.email}>` : p.name || p.email);
   const line = (label, people) => (people.length ? el("p", { class: "ml-line" }, el("span", {}, label), ...people.slice(0, 12).map(person), people.length > 12 ? `and ${people.length - 12} more` : "") : "");
-  const parts = [el("div", { class: "ml-bar" }, back, unread),
+  const act = (icon, label, run) => {
+    const button = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label }, svg(ML_ICONS[icon]));
+    button.addEventListener("click", run);
+    return button;
+  };
+  const parts = [el("div", { class: "ml-bar" }, back, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
+    act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); })),
     el("header", { class: "ml-head" }, el("h1", { dir: "auto" }, b.subject || "(no subject)"), line("From", b.from), line("To", b.to), line("Cc", b.cc), el("p", { class: "ml-date" }, mlWhen(b.date || o.row.date, true)))];
   if (b.files.length) {
     parts.push(el("div", { class: "ml-files" }, ...b.files.map((f) => el("a", { class: "ml-file", href: `/api/mail/file?${mlAbout(o)}&n=${f.n}`, download: f.name, title: `Download ${f.name}` },
@@ -400,6 +411,157 @@ function mlLinked(text) {
   return parts;
 }
 
+// ------------------------------------------------------------- writing
+
+// One message at a time, kept while you look around in Mail (or close its
+// window) until it's sent or discarded.
+const mlFrom = () => ml.accounts.flatMap((a) => (a.addresses || [a.email]).map((email) => ({ account: a.id, email })));
+const mlPeople = (people) => people.map((p) => (p.name && p.email ? `"${p.name.replace(/["\\]/g, "")}" <${p.email}>` : p.email)).filter(Boolean).join(", ");
+const mlSame = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+function mlCompose(draft = null) {
+  if (draft && ml.draft) toast("Send or discard this message first.");
+  ml.draft ||= { kind: "new", account: ml.account || ml.accounts[0]?.id, from: "", to: "", cc: "", bcc: "", subject: "", text: "", files: [], keep: [], about: null, ...draft,
+    number: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("") };
+  const d = ml.draft;
+  d.from ||= ml.accounts.find((a) => a.id === d.account)?.email || "";
+  ml.page = "compose";
+  ml.listAsk++;
+  ml.busy = false;
+  mlSide();
+  mlComposePage();
+}
+
+// An answer to a message (reply, all) or the message passed on (forward).
+// It's written from the address the message came to, so an alias answers
+// as itself.
+function mlAnswer(o, how) {
+  const b = o.body;
+  const mine = (ml.accounts.find((a) => a.id === o.account)?.addresses) || [];
+  const isMine = (p) => mine.some((x) => mlSame(x, p.email));
+  const from = mine.find((x) => [...b.to, ...b.cc].some((p) => mlSame(x, p.email))) || mine.find((x) => b.from.some((p) => mlSame(x, p.email))) || mine[0] || "";
+  const date = mlWhen(b.date || o.row.date, true);
+  const about = { account: o.account, folder: o.folder, validity: o.validity, uid: o.uid };
+  const subject = (word) => (new RegExp(`^\\s*${word}:`, "i").test(b.subject) ? b.subject : `${word}: ${b.subject}`);
+  if (how === "forward") {
+    const lines = ["---------- Forwarded message ----------", `From: ${mlPeople(b.from)}`, `Date: ${date}`, `Subject: ${b.subject}`, `To: ${mlPeople(b.to)}`];
+    return mlCompose({ kind: "forward", account: o.account, from, about, subject: subject("Fwd"), text: `\n\n${lines.join("\n")}\n\n${b.quote}`, keep: b.files.map((f) => ({ ...f })) });
+  }
+  // Answering what you sent yourself goes to who you sent it to.
+  const own = b.from.some(isMine);
+  const to = own ? b.to : b.replyTo.length ? b.replyTo : b.from;
+  const cc = how === "all" ? [...(own ? [] : b.to), ...b.cc].filter((p) => p.email && !isMine(p) && !to.some((t) => mlSame(t.email, p.email))) : [];
+  const quote = b.quote.split("\n").map((l) => (l.startsWith(">") ? `>${l}` : `> ${l}`)).join("\n");
+  mlCompose({ kind: "reply", account: o.account, from, about, to: mlPeople(to), cc: mlPeople(cc), subject: subject("Re"), text: `\n\nOn ${date}, ${mlWho(b.from)} wrote:\n${quote}` });
+}
+
+function mlLeaveCompose() {
+  ml.page = "mail";
+  if (!ml.folder) return mlPickAccount(ml.account || ml.accounts[0].id);
+  mlSide();
+  mlShell();
+  mlFirstPage();
+}
+
+function mlComposePage() {
+  const d = ml.draft;
+  const typed = (input, key) => { input.addEventListener("input", () => { d[key] = input.value; d.touched = true; }); return input; };
+  const line = (label, key, attrs = {}) => {
+    const input = typed(el("input", { class: "field-input", type: "text", value: d[key], autocomplete: "off", spellcheck: "false", ...attrs }), key);
+    return { input, row: el("label", { class: "ml-to" }, el("span", {}, label), input) };
+  };
+  const people = { autocapitalize: "off", inputmode: "email" };
+  const to = line("To", "to", people);
+  const cc = line("Cc", "cc", people);
+  const bcc = line("Bcc", "bcc", people);
+  const subject = line("Subject", "subject", { spellcheck: "true", dir: "auto" });
+  const from = el("select", { class: "field-input" }, ...mlFrom().map((f) => el("option", { value: `${f.account} ${f.email}` }, f.email)));
+  from.value = `${d.account} ${d.from}`;
+  from.addEventListener("change", () => { const at = from.value.indexOf(" "); d.account = from.value.slice(0, at); d.from = from.value.slice(at + 1); });
+  const more = el("button", { type: "button", class: "mu-button secondary ml-more" }, "Cc, Bcc");
+  const showMore = (on) => { cc.row.hidden = bcc.row.hidden = !on; more.hidden = on; };
+  more.addEventListener("click", () => { showMore(true); cc.input.focus(); });
+  showMore(Boolean(d.cc || d.bcc));
+  const text = typed(el("textarea", { class: "field-input ml-writing", "aria-label": "Message", dir: "auto", spellcheck: "true" }), "text");
+  text.value = d.text;
+  const files = el("div", { class: "ml-files" });
+  const drawFiles = () => files.replaceChildren(...[...d.keep.map((f) => [f, d.keep]), ...d.files.map((f) => [f, d.files])].map(([f, list]) => {
+    const off = el("button", { type: "button", class: "ml-file-off", title: `Take ${f.name} out`, "aria-label": `Take ${f.name} out` }, svg(ML_ICONS.close));
+    off.addEventListener("click", () => { list.splice(list.indexOf(f), 1); drawFiles(); });
+    return el("span", { class: "ml-file" }, svg(ML_ICONS.clip), el("span", {}, f.name), el("small", {}, bytes(f.size)), off);
+  }));
+  drawFiles();
+  const addFiles = (list) => {
+    for (const f of list) d.files.push(f);
+    d.touched = true;
+    if ([...d.files, ...d.keep].reduce((n, f) => n + f.size, 0) > 25 * 1048576) toast("That's more than 25 MB together: mail servers refuse that.");
+    drawFiles();
+  };
+  const picker = el("input", { type: "file", multiple: "", hidden: "" });
+  picker.addEventListener("change", () => { addFiles(picker.files); picker.value = ""; });
+  const clip = el("button", { type: "button", class: "mu-button secondary" }, svg(ML_ICONS.clip), "Attach");
+  clip.addEventListener("click", () => picker.click());
+  const send = el("button", { type: "submit", class: "mu-button primary" }, svg(ML_ICONS.sent), "Send");
+  const discard = el("button", { type: "button", class: "mu-button secondary" }, "Discard");
+  discard.addEventListener("click", async () => {
+    if (d.touched && !(await confirmDialog({ title: "Discard this message?", body: "What you wrote isn't kept.", button: "Discard", destructive: true }))) return;
+    if (ml.draft === d) ml.draft = null;
+    mlLeaveCompose();
+  });
+  const said = el("p", { class: "ml-problem", role: "alert" }, d.problem || "");
+  const title = { reply: "Reply", forward: "Forward" }[d.kind] || "New message";
+  const form = el("form", { class: "ml-compose" }, el("header", { class: "ml-compose-head" }, el("h1", {}, title), discard, clip, send),
+    mlFrom().length > 1 ? el("label", { class: "ml-to" }, el("span", {}, "From"), from) : "", el("div", { class: "ml-to-line" }, to.row, more), cc.row, bcc.row, subject.row, files, picker, said, text);
+  const busy = (on) => { send.disabled = discard.disabled = on; send.lastChild.textContent = on ? "Sending…" : "Send"; };
+  busy(Boolean(d.sending));
+  form.addEventListener("submit", (e) => { e.preventDefault(); mlSend(d, busy, said); });
+  // Enter in a line isn't Send; Ctrl+Enter is, from anywhere.
+  form.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); if (!send.disabled) form.requestSubmit(); }
+    else if (e.target.matches("input")) e.preventDefault();
+  });
+  form.addEventListener("dragover", (e) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); form.classList.add("drop"); } });
+  form.addEventListener("dragleave", (e) => { if (!form.contains(e.relatedTarget)) form.classList.remove("drop"); });
+  form.addEventListener("drop", (e) => { form.classList.remove("drop"); if (e.dataTransfer?.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+  $("ml-main").replaceChildren(form);
+  if (!d.to) to.input.focus();
+  else { text.focus(); text.setSelectionRange(0, 0); text.scrollTop = 0; }
+}
+
+const mlBase64 = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1));
+  reader.onerror = () => reject(new Error(`${file.name} can't be read. Take it out, or add it again.`));
+  reader.readAsDataURL(file);
+});
+
+async function mlSend(d, busy, said) {
+  if (d.sending) return;
+  if (!`${d.to}${d.cc}${d.bcc}`.trim()) { said.textContent = "It needs someone to go to."; return; }
+  if (!d.subject.trim() && !(await confirmDialog({ title: "Send it without a subject?", button: "Send" }))) return;
+  if (d.sending || ml.draft !== d) return;
+  d.sending = true;
+  d.problem = said.textContent = "";
+  busy(true);
+  try {
+    const files = [];
+    for (const f of d.files) files.push({ name: f.name, type: f.type, data: f.size ? await mlBase64(f) : "" });
+    const got = await mlPost("send", { number: d.number, kind: d.kind, account: d.account, from: d.from, to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, text: d.text,
+      about: d.about, keep: d.keep.map((f) => f.n), files });
+    ml.draft = null;
+    toast(got.refused.length ? `Sent, but the server refused ${got.refused.join(", ")}.` : got.note ? `Sent. ${got.note}` : "Sent.");
+    if (ml.page === "compose") mlLeaveCompose();
+    else mlSide();
+  } catch (e) {
+    d.sending = false;
+    d.problem = e.message;
+    if (ml.page === "compose") mlComposePage(); // it may have been left and opened again meanwhile
+    else toast(e.message);
+  }
+}
+window.addEventListener("beforeunload", (e) => { if (ml.draft?.touched || ml.draft?.sending) e.preventDefault(); });
+
 // ------------------------------------------------------------- the accounts
 
 // fix: an account whose login was refused, to give its password again.
@@ -413,7 +575,7 @@ function mlAccountsPage(fix = null, problem = "") {
   const page = el("div", { class: "mu-page ml-setup-page" });
   if (ml.accounts.length) {
     page.append(el("header", { class: "mu-head" }, el("h1", {}, "Accounts")), ...ml.accounts.map((a) => {
-      const change = el("button", { type: "button", class: "mu-button secondary" }, "Change login");
+      const change = el("button", { type: "button", class: "mu-button secondary" }, "Change");
       change.addEventListener("click", () => mlAccountsPage(a));
       const off = el("button", { type: "button", class: "mu-button secondary" }, "Remove");
       off.addEventListener("click", async () => {
@@ -442,7 +604,11 @@ function mlAccountForm(fix, problem) {
   const host = field("IMAP server", { type: "text", placeholder: "imap.example.com" });
   const port = field("Port", { type: "text", inputmode: "numeric" });
   const user = field("User name, if it isn't the address", { type: "text", value: fix && fix.user !== fix.email ? fix.user : "" });
-  if (fix) address.input.readOnly = true;
+  const sender = field("Your name on what you send (optional)", { type: "text", value: fix?.sender || "", maxlength: "80", placeholder: "Nothing: only the address shows" });
+  const aliases = field("Other addresses you write from (optional)", { type: "text", value: (fix?.addresses || []).slice(1).join(", "), placeholder: "Aliases of this account, commas between" });
+  const smtp = field("Server for sending (SMTP)", { type: "text", placeholder: "smtp.example.com" });
+  const smtpPort = field("Its port", { type: "text", inputmode: "numeric", placeholder: "465" });
+  if (fix) { address.input.readOnly = true; password.input.placeholder = "Empty: the one it has"; }
   const help = el("p", { class: "vd-dim" });
   const said = el("p", { class: "ml-problem", role: "alert" }, problem);
   const chips = el("div", { class: "ml-providers", role: "group", "aria-label": "Where the account is" });
@@ -452,7 +618,9 @@ function mlAccountForm(fix, problem) {
     port.input.value = given.port;
     help.textContent = p.help;
     address.input.placeholder = p.login || "you@example.com";
-    host.row.hidden = port.row.hidden = p.id !== "other";
+    for (const f of [host, port, smtp, smtpPort]) f.row.hidden = p.id !== "other";
+    smtp.input.value = p.id === "other" && given.smtp || "";
+    smtpPort.input.value = p.id === "other" && given.smtpPort || "";
     chips.replaceChildren(...ML_PROVIDERS.map((x) => {
       const b = el("button", { type: "button", class: `mu-button ${x === provider ? "primary" : "secondary"}`, "aria-pressed": String(x === provider) }, x.name);
       b.addEventListener("click", () => pick(x));
@@ -461,8 +629,8 @@ function mlAccountForm(fix, problem) {
   };
   pick(provider, fix || provider);
   const go = el("button", { type: "submit", class: "mu-button primary" }, fix ? "Save" : "Add account");
-  const form = el("form", { class: "ml-form" }, chips, help, address.row, password.row, host.row, port.row, name.row, user.row, said, go,
-    el("p", { class: "vd-dim" }, "The login is kept on this machine, in adlerOS's own data folder, readable by you alone. It goes only to that mail server, over TLS."));
+  const form = el("form", { class: "ml-form" }, chips, help, address.row, password.row, host.row, port.row, smtp.row, smtpPort.row, name.row, sender.row, aliases.row, user.row, said, go,
+    el("p", { class: "vd-dim" }, "The login is kept on this machine, in adlerOS's own data folder, readable by you alone. It goes only to that account's mail servers, over TLS."));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     said.textContent = "";
@@ -470,7 +638,8 @@ function mlAccountForm(fix, problem) {
     go.textContent = "Logging in…";
     try {
       const { account } = await mlPost("connect", { email: address.input.value.trim(), password: password.input.value, name: name.input.value.trim(),
-        host: host.input.value.trim(), port: port.input.value.trim(), user: user.input.value.trim() });
+        host: host.input.value.trim(), port: port.input.value.trim(), user: user.input.value.trim(),
+        sender: sender.input.value.trim(), aliases: aliases.input.value.trim(), smtp: smtp.input.value.trim(), smtpPort: smtpPort.input.value.trim() });
       const at = ml.accounts.findIndex((a) => a.id === account.id);
       if (at < 0) ml.accounts.push(account);
       else ml.accounts[at] = account;
