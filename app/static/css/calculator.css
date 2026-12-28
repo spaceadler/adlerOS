@@ -115,10 +115,22 @@ body:not(.wm) .cu-tools { padding-right: 44px; }
 /* A short window (a laptop, a phone on its side): lower keys, more screen. */
 @container calc (max-height: 700px) { .sci .cu-key, .graph .cu-key { height: 35px; padding-bottom: 2px; } .sci .five .cu-key, .graph .five .cu-key { height: 37px; } .cu-key small { height: 11px; line-height: 11px; } }
 @container calc (max-height: 700px) { .cu { gap: 6px; } .cu-pad { gap: 5px; } }
-/* A wide one: the screen beside the keys. */
-@container calc (min-width: 800px) {
-  .padless .cu-canvas, .cu.graph .cu-canvas { height: 58cqh; }
-  .cu.sci, .cu.graph { flex-direction: row; gap: 20px; }
-  .cu.sci .cu-pad, .cu.graph .cu-pad { width: 430px; justify-content: flex-end; }
-  .cu.basic { max-width: 560px; margin: 0 auto; }
+/* A wide one: the keys in the middle, the screen above them. Graphs may be wider than the keys. */
+.cu.basic, .cu.sci { max-width: 560px; margin: 0 auto; }
+.cu.graph { max-width: 900px; margin: 0 auto; }
+.cu.graph .cu-pad { align-self: center; width: 100%; max-width: 532px; }
+@container calc (min-width: 800px) { .padless .cu-canvas { height: 58cqh; } }
+@container calc (min-width: 600px) and (min-height: 900px) {
+  .sci .cu-pad .six .cu-key { height: 46px; }
+  .sci .cu-pad .five .cu-key { height: 52px; font-size: 20px; }
+}
+/* A phone on its side: too low for both, so the screen goes beside the keys, which shrink until they all fit. */
+@container calc (max-height: 540px) and (min-width: 540px) {
+  .cu.basic, .cu.sci, .cu.graph { flex-direction: row; gap: 16px; max-width: none; padding-top: 8px; padding-bottom: 8px; }
+  .cu.graph.padless { flex-direction: column; }
+  .cu.sci .cu-pad, .cu.graph .cu-pad { align-self: flex-end; width: min(430px, 56%); }
+  .cu.basic .cu-keys { align-self: flex-end; width: min(400px, 52%); gap: 6px; }
+  .cu .cu-pad .cu-keys .cu-key { height: min(35px, (100cqh - 68px) / 9); padding-bottom: 0; }
+  .cu.basic .cu-keys .cu-key { height: min(52px, (100cqh - 44px) / 5); font-size: 22px; }
+  .cu.graph .cu-canvas { height: 56cqh; }
 }
