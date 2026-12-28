@@ -38,6 +38,13 @@ from features.search import search_indexer
 from web.network import ALLOWED_NETWORKS
 
 
+class Server(ThreadingHTTPServer):
+    # New connections that may wait to be accepted. Python's own is 5, and a
+    # reload asks for about 100 files at once: behind a proxy the rest were
+    # reset (502), and the home screen never started.
+    request_queue_size = 512
+
+
 def main():
     for folder in (ICONS, QUEUE, JOBS):
         folder.mkdir(parents=True, exist_ok=True)
@@ -48,7 +55,7 @@ def main():
     threading.Thread(target=Watcher().run, name="watcher", daemon=True).start()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()
     threading.Thread(target=maint_scheduler, name="maintenance", daemon=True).start()
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Request)
+    server = Server(("0.0.0.0", PORT), Request)
     server.daemon_threads = True
     print(f"adlerOS on :{PORT}, for {os.environ.get('ADLEROS_NETWORKS') or 'anyone'}" if ALLOWED_NETWORKS
           else f"adlerOS on :{PORT}", flush=True)
