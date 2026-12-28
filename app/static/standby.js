@@ -536,9 +536,19 @@ async function sbPhotosNext() {
   const node = document.querySelector(`#sb-photos .sb-photo-set[data-set="${sb.prefs.photos}"]`);
   const set = sb.photos.sets[sb.prefs.photos];
   if (!node || !set) return;
+  // Only a list with photos in it is kept: an empty one is asked for again
+  // next time, and says so for as long as it's in view.
   if (!set.list) {
-    set.list = await set.load().catch(() => []);
-    if (!set.list.length) { node.querySelector(".sb-ph-name").textContent = `${set.name}: nothing here`; return; }
+    const list = await set.load().catch(() => null);
+    if (list?.length) set.list = list;
+    // Swiped on, or drawn again (which starts its own), while it loaded.
+    if (!node.isConnected || !sbOn() || sb.prefs.page !== 1 || sb.photos.sets[sb.prefs.photos] !== set) return;
+    if (!set.list) {
+      node.querySelector(".sb-ph-name").textContent = list ? `${set.name}: nothing here` : `${set.name}: couldn't be read`;
+      node.classList.add("named");
+      return;
+    }
+    clearInterval(sb.photoTimer);
   }
   const show = () => {
     const pick = set.list[Math.floor(Math.random() * set.list.length)];
@@ -551,6 +561,7 @@ async function sbPhotosNext() {
   show();
   sb.photoTimer = setInterval(show, 20000);
   // Its name, a moment, then the photo alone.
+  node.querySelector(".sb-ph-name").textContent = set.name;
   node.classList.add("named");
   setTimeout(() => node.classList.remove("named"), 2500);
 }
