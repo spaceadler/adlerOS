@@ -1,0 +1,37 @@
+/* Voice Memos (voicememos.js): the list, the player in a row, the recorder. */
+.vm { position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 18px 16px 0; color: #fff; }
+body.wm .vm { inset: 40px 0 0; padding-top: 6px; }
+.vm h1 { flex-shrink: 0; margin: 0 4px 12px; font-size: 26px; font-weight: 700; }
+.vm-list { flex: 1; min-height: 0; overflow: hidden auto; }
+.vm-empty { margin: 0; padding: 40px 20px; color: rgb(255 255 255 / 0.55); font-size: 14px; text-align: center; }
+.vm-row { border-radius: 12px; }
+.vm-row + .vm-row { margin-top: 2px; }
+.vm-row:hover { background: rgb(255 255 255 / 0.05); }
+.vm-row.on, .vm-row.unsaved { background: rgb(255 255 255 / 0.1); }
+.vm-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.vm-head { cursor: pointer; }
+.vm-head b { grid-column: 1 / -1; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.vm-head span { color: rgb(255 255 255 / 0.55); font-size: 13px; font-variant-numeric: tabular-nums; }
+.vm-player { padding: 0 12px 12px; }
+.vm-wave { display: block; width: 100%; height: 54px; border-radius: 6px; outline: none; cursor: pointer; touch-action: none; }
+.vm-wave:focus-visible { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.4); }
+.vm-times { display: flex; justify-content: space-between; margin: 4px 0 6px; color: rgb(255 255 255 / 0.55); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vm-buttons { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vm-row.unsaved .vm-buttons { justify-content: flex-start; padding: 0 12px 12px; }
+.vm-button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.vm-button:hover { background: rgb(255 255 255 / 0.12); }
+.vm-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vm-play svg { width: 26px; height: 26px; fill: currentColor; stroke: none; }
+.vm-speed { min-width: 74px; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgb(255 255 255 / 0.12); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.vm-speed:hover { background: rgb(255 255 255 / 0.2); }
+.vm-player .vm-speed { min-width: 52px; }
+.vm-player .vm-button:last-child { margin-left: 14px; }
+.vm-recorder { display: flex; flex-direction: column; flex-shrink: 0; align-items: center; gap: 8px; padding: 14px 4px max(18px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / 0.08); }
+.vm-recorder .vm-buttons { width: 100%; max-width: 340px; }
+.vm-levels { display: block; width: 100%; height: 64px; }
+.vm-elapsed { font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.vm-record { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 3px solid rgb(255 255 255 / 0.85); border-radius: 50%; background: none; cursor: pointer; }
+.vm-record i { width: 50px; height: 50px; border-radius: 50%; background: #ff453a; transition: width 0.2s, height 0.2s, border-radius 0.2s; }
+.vm-record:active i { width: 46px; height: 46px; }
+.vm-record.going i { width: 26px; height: 26px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .vm-record i { transition: none; } }

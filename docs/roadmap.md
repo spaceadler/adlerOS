@@ -35,8 +35,6 @@ App Store, so another install can have the app too.
   the files alone. Not decided.
 - **Home**, over Home Assistant's API: your devices and rooms, once Home
   Assistant is installed.
-- **Voice Memos**: recorded in the browser, saved as files in your storage,
-  so they play back and sync like any other file.
 
 The order isn't settled.
 

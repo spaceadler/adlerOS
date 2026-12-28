@@ -124,6 +124,8 @@ one, each still shows the files themselves. More in
   keys and the 12 modes of a Casio fx-991EX, with exact results (fractions,
   roots, π). A third is a graphing one after the fx-CG50: graphs with roots,
   turning points and areas, conics, recursion, statistics tests, loans, 3D.
+- **Voice Memos**: recorded in the browser, saved as sound files in your
+  storage, with a waveform to jump about in.
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,
   and timers, several at once; they ring on the device, StandBy too.
 - **Five modes**, chosen on each device: the Home screen, Desktop, TV (for a

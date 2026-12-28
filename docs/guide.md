@@ -105,7 +105,8 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
-  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Calculator, Phone, Contacts) and
+  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Calculator, Voice Memos, Phone,
+  Contacts) and
   **Notes & Documents** (Luna, Notepad, Documents). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -1121,6 +1122,26 @@ and point at it (or use Left and Right) to read off a curve.
 Graphs use radians, whatever the Scientific one is set to, until you press
 **Rad**. Not there: programs (Casio Basic and Python), eActivity, Geometry,
 Picture Plot, and linking to another calculator.
+
+## Voice Memos
+
+Press the red button to record and again to stop. Each recording is a sound
+file in **User**, in the folder `Voice Memos`, so it syncs and is backed up
+like your other files. Sound files you put there yourself are listed too.
+
+- **Pause** and go on as you like. The screen stays on meanwhile, but a phone
+  you lock stops recording. Closing the window saves what you have.
+- Tap a recording to play it. Tap or drag on its waveform to jump, or go 15
+  seconds back or on. The button on the left is the speed.
+- **⋯** (or a right-click) renames, downloads or deletes it. Deleted ones go
+  to the Trash in Files.
+- If adlerOS can't be reached when you stop, the recording stays in the
+  window until you save it again or download it. Don't close the page before.
+
+Browsers give the microphone only to an https page, so recording needs
+adlerOS behind your reverse proxy ([HTTPS](standalone.md#https-behind-a-reverse-proxy)). Files are `.m4a`
+where the browser can make them, else `.ogg` (Firefox) or `.webm` (some
+Chromes), which an iPhone may not play.
 
 ## Clock
 
