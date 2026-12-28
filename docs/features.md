@@ -109,7 +109,7 @@ one, each still shows the files themselves. More in
   server (IMAP: Purelymail, iCloud, Gmail, Fastmail or any other): folders
   with what's unread, search, attachments. Pictures from the internet are
   blocked until you ask for them. Write, reply and forward from any of your
-  addresses, with files.
+  addresses, with files; move and delete.
 - **Live TV**: the channels in your M3U playlists (your provider's link, a
   .m3u in your storage, or iptv-org's free channels by country), by group,
   with favorites and search; Up and Down zap. In TV mode and in the car it's

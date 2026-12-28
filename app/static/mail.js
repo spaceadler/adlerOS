@@ -30,6 +30,7 @@ const ML_ICONS = {
   write: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
   reply: ["M9 7 4 12l5 5", "M4 12h10a6 6 0 0 1 6 6v1"],
   replyAll: ["M7 7l-5 5 5 5", "M12 7l-5 5 5 5", "M7 12h8a6 6 0 0 1 6 6v1"],
+  move: ["M3 6h6l2 2h10v11H3z", "M8 13.5h7", "m12.5 11 2.5 2.5-2.5 2.5"],
   forward: ["m15 7 5 5-5 5", "M20 12H10a6 6 0 0 0-6 6v1"],
 };
 // Where the usual ones are, and what login each wants.
@@ -46,7 +47,7 @@ const ML_EVERY = 90 * 1000; // new mail is looked for this often while the windo
 
 const ml = {
   built: false, accounts: [], account: null, folders: [], folder: null, q: "", validity: "",
-  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null,
+  list: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(),
 };
 
 async function mlApi(path, options) {
@@ -202,6 +203,16 @@ function mlShell() {
   mlRender();
 }
 
+// A page of the list as the server has it, without what's been moved or
+// deleted since it was asked.
+async function mlPage(after) {
+  const got = await mlApi(mlListUrl(after));
+  const at = { account: ml.account, folder: ml.folder, validity: got.validity };
+  const all = got.messages.length;
+  got.messages = got.messages.filter((m) => !ml.gone.has(mlAbout({ ...at, uid: m.uid })));
+  got.total -= all - got.messages.length;
+  return got;
+}
 const mlListUrl = (after = "") => `messages?${mlQuery({ account: ml.account, folder: ml.folder, q: ml.q, after })}`;
 
 async function mlFirstPage() {
@@ -210,7 +221,7 @@ async function mlFirstPage() {
   $("ml-rows").replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Searching…" : "Loading…"));
   $("ml-sub").textContent = "";
   try {
-    const got = await mlApi(mlListUrl());
+    const got = await mlPage();
     if (ask !== ml.listAsk) return;
     Object.assign(ml, { list: got.messages, last: got.last, more: got.more, validity: got.validity, busy: false });
     mlRows(got.total);
@@ -228,7 +239,7 @@ async function mlMore() {
   ml.busy = true;
   const ask = ml.listAsk;
   try {
-    const got = await mlApi(mlListUrl(ml.last));
+    const got = await mlPage(ml.last);
     if (ask !== ml.listAsk) return;
     if (got.validity !== ml.validity) return mlFirstPage();
     const have = new Set(ml.list.map((m) => m.uid));
@@ -248,7 +259,7 @@ async function mlRefresh(say = false) {
   if (!ml.folder || ml.busy || ml.page !== "mail") return;
   const ask = ml.listAsk;
   try {
-    const [, got] = await Promise.all([mlLoadFolders(), mlApi(mlListUrl())]);
+    const [, got] = await Promise.all([mlLoadFolders(), mlPage()]);
     if (ask !== ml.listAsk || ml.busy || ml.page !== "mail") return;
     if (got.validity !== ml.validity) return mlFirstPage();
     const fresh = new Set(got.messages.map((m) => m.uid));
@@ -275,6 +286,7 @@ const mlWho = (people) => people.map((p) => p.name || p.email).join(", ");
 function mlRows(total) {
   const box = $("ml-rows");
   if (!box) return;
+  if (total !== undefined) ml.total = total;
   if (total !== undefined) $("ml-sub").textContent = ml.q ? `${total} for “${ml.q}”` : `${total} ${total === 1 ? "message" : "messages"}`;
   if (!ml.list.length) return box.replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Nothing found in this folder." : "No messages here."));
   const kind = ml.folders.find((f) => f.id === ml.folder)?.kind;
@@ -286,6 +298,7 @@ function mlRows(total) {
       el("span", { class: "ml-row-sub" }, el("span", { dir: "auto" }, m.subject || "(no subject)"), m.flagged ? svg(ML_ICONS.flagged) : "", m.files ? svg(ML_ICONS.clip) : ""));
     if (!m.seen) row.setAttribute("aria-label", `Unread. ${who}. ${m.subject || "No subject"}. ${mlWhen(m.date)}`);
     row.addEventListener("click", () => mlOpen(m));
+    row.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, mlMenu(m)); });
     return row;
   }), ml.more ? el("p", { class: "ml-note" }, "Loading older messages…") : "");
   if (focused) box.querySelector(`[data-uid="${focused}"]`)?.focus({ preventScroll: true });
@@ -324,6 +337,74 @@ function mlCloseMessage() {
   $("ml-rows")?.querySelector(`[data-uid="${uid}"]`)?.focus({ preventScroll: true });
 }
 
+// ------------------------------------------------------------- moving, deleting
+
+const mlHere = () => ({ account: ml.account, folder: ml.folder, validity: ml.validity });
+
+function mlMenu(m) {
+  const at = mlHere();
+  return [
+    { label: "Open", run: () => mlOpen(m) },
+    { label: m.seen ? "Mark unread" : "Mark read", run: () => mlSeen(m, !m.seen, at) },
+    { label: "Move to", items: mlMoveItems(m, at) },
+    { label: mlForever(at.folder) ? "Delete forever" : "Delete", run: () => mlDelete(m, at), destructive: true },
+  ];
+}
+const mlMoveItems = (m, at) => ml.folders.filter((f) => f.id !== at.folder).map((f) => ({ label: f.kind ? f.name : f.path, run: () => mlMove(m, at, f.id) }));
+
+// Deleting moves to Trash; from Trash (or without one) it's for good.
+function mlForever(folder) {
+  const trash = ml.folders.find((f) => f.kind === "trash");
+  return !trash || trash.id === folder;
+}
+async function mlDelete(m, at) {
+  const forever = mlForever(at.folder);
+  if (forever && !(await confirmDialog({ title: "Delete this message forever?", body: m.subject || "(no subject)", button: "Delete forever", destructive: true }))) return;
+  const trash = ml.folders.find((f) => f.kind === "trash");
+  mlTake(m, at, "delete", { forever }, forever ? "Deleted." : `Moved to ${trash.name}.`, forever ? "" : trash.id);
+}
+function mlMove(m, at, to) {
+  const name = ml.folders.find((f) => f.id === to)?.name || "that folder";
+  mlTake(m, at, "move", { to }, `Moved to ${name}.`, to);
+}
+
+// Takes a message out of its folder. Its row goes once the server has done it.
+async function mlTake(m, at, what, args, done, to) {
+  const key = mlAbout({ ...at, uid: m.uid });
+  if (ml.gone.has(key)) return; // already on its way
+  ml.gone.add(key);
+  const row = document.querySelector(`#ml-rows [data-uid="${m.uid}"]`);
+  if (ml.account === at.account && ml.folder === at.folder) row?.classList.add("leaving");
+  try {
+    await mlPost(what, { ...at, uids: [m.uid], ...args });
+  } catch (e) {
+    ml.gone.delete(key);
+    row?.classList.remove("leaving");
+    toast(e.message);
+    return mlRefresh(); // it may have gone all the same, or a refresh left it out
+  }
+  toast(done);
+  if (ml.account !== at.account) return;
+  if (!m.seen) {
+    for (const [id, by] of [[at.folder, -1], [to, 1]]) {
+      const f = ml.folders.find((x) => x.id === id);
+      if (f) f.unread = Math.max(0, (f.unread || 0) + by);
+    }
+  }
+  mlSide();
+  if (ml.open?.uid === m.uid && ml.open.folder === at.folder) { ml.open = null; ml.readAsk++; mlRender(); }
+  if (ml.folder !== at.folder || ml.page !== "mail") return;
+  const i = ml.list.findIndex((x) => x.uid === m.uid);
+  if (i < 0) return;
+  ml.list.splice(i, 1);
+  if (ml.last === m.uid) ml.last = ml.list.at(-1)?.uid || "";
+  if (!ml.list.length && ml.more) return mlFirstPage();
+  const focused = document.activeElement?.dataset?.uid === m.uid || !document.activeElement || document.activeElement === document.body;
+  mlRows(Math.max(0, ml.total - 1));
+  // The keyboard goes on from the message that took its place.
+  if (focused) $("ml-rows")?.querySelectorAll(".ml-row")[Math.min(i, ml.list.length - 1)]?.focus({ preventScroll: true });
+}
+
 async function mlSeen(m, seen, at) {
   try {
     await mlPost("seen", { account: at.account, folder: at.folder, validity: at.validity, uids: [m.uid], seen });
@@ -350,13 +431,16 @@ function mlRender() {
   const b = o.body;
   const person = (p) => el("span", { class: "ml-person", dir: "auto" }, p.name && p.email ? `${p.name} <${p.email}>` : p.name || p.email);
   const line = (label, people) => (people.length ? el("p", { class: "ml-line" }, el("span", {}, label), ...people.slice(0, 12).map(person), people.length > 12 ? `and ${people.length - 12} more` : "") : "");
+  const at = { account: o.account, folder: o.folder, validity: o.validity };
   const act = (icon, label, run) => {
     const button = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label }, svg(ML_ICONS[icon]));
     button.addEventListener("click", run);
     return button;
   };
   const parts = [el("div", { class: "ml-bar" }, back, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
-    act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); })),
+    act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); }),
+    act("move", "Move to another folder", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, mlMoveItems(o.row, at)); }),
+    act("trash", mlForever(o.folder) ? "Delete forever" : "Delete", () => mlDelete(o.row, at))),
     el("header", { class: "ml-head" }, el("h1", { dir: "auto" }, b.subject || "(no subject)"), line("From", b.from), line("To", b.to), line("Cc", b.cc), el("p", { class: "ml-date" }, mlWhen(b.date || o.row.date, true)))];
   if (b.files.length) {
     parts.push(el("div", { class: "ml-files" }, ...b.files.map((f) => el("a", { class: "ml-file", href: `/api/mail/file?${mlAbout(o)}&n=${f.n}`, download: f.name, title: `Download ${f.name}` },

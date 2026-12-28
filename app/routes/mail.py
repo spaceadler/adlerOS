@@ -5,8 +5,8 @@ import urllib.parse
 
 from web.router import get, post
 
-from features.mail import (MailError, account_public, accounts, connect, disconnect, folders, messages,
-                           raw_message, set_seen)
+from features.mail import (MailError, account_public, accounts, connect, delete, disconnect, folders,
+                           messages, move, raw_message, set_seen)
 from features.mail_message import Message
 from features.mail_send import FILES_BYTES, send
 
@@ -28,6 +28,12 @@ def mail(answer):
 def opened(req):
     """The message a request is about."""
     return Message(raw_message(req.arg("account"), req.arg("folder"), req.arg("validity"), req.arg("uid")))
+
+
+def picked(req):
+    """The messages a change is about: (account, folder, validity, uids)."""
+    b = req.body
+    return (*(str(b.get(k) or "") for k in ("account", "folder", "validity")), b.get("uids"))
 
 
 @get("/api/mail/accounts")
@@ -84,10 +90,21 @@ def message_file(req):
 @post("/api/mail/seen", body=CHANGE)
 @mail
 def seen(req):
-    b = req.body
-    uids = b.get("uids")
-    set_seen(str(b.get("account") or ""), str(b.get("folder") or ""), str(b.get("validity") or ""),
-             uids if isinstance(uids, list) else [], b.get("seen") is True)
+    set_seen(*picked(req), req.body.get("seen") is True)
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/mail/move", body=CHANGE)
+@mail
+def move_messages(req):
+    move(*picked(req), str(req.body.get("to") or ""))
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/mail/delete", body=CHANGE)
+@mail
+def delete_messages(req):
+    delete(*picked(req), req.body.get("forever") is True)
     return req.send_json(200, {"ok": True})
 
 

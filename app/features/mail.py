@@ -463,15 +463,16 @@ def listed(text, literals):
 def searching(conn, query):
     """What to look for, as IMAP's words, and the part sent apart (imaplib
     takes one): every word somewhere in the message. Beyond ASCII it has to
-    be sent apart, so then it's the words together, as you typed them."""
+    be sent apart, so then it's the words together, as you typed them. Ones
+    marked deleted (by a mail app that leaves them there) aren't shown."""
     query = re.sub(r"[\x00-\x1f\x7f]+", " ", query).strip()[:300]
     if not query:
-        return ["ALL"], None
+        return ["UNDELETED"], None
     if "X-GM-EXT-1" in conn.capabilities:  # Gmail: its own search, as on its page
-        return ["X-GM-RAW"], query.encode()
+        return ["UNDELETED", "X-GM-RAW"], query.encode()
     if query.isascii():
-        return [part for word in query.split() for part in ("TEXT", quoted(word))], None
-    return ["TEXT"], query.encode()
+        return ["UNDELETED", *(part for word in query.split() for part in ("TEXT", quoted(word)))], None
+    return ["UNDELETED", "TEXT"], query.encode()
 
 
 def look(box, query):
@@ -541,11 +542,69 @@ def raw_message(account_id, folder, validity, uid):
     return raw
 
 
-def set_seen(account_id, folder, validity, uids, seen):
-    if not uids or len(uids) > 500 or not all(isinstance(u, str) and UID.fullmatch(u) for u in uids):
+def numbers(uids):
+    """Message numbers from the page, as IMAP takes them."""
+    if not isinstance(uids, list) or not uids or len(uids) > 500 or not all(isinstance(u, str) and UID.fullmatch(u) for u in uids):
         raise MailError("There's no such message.", 400)
+    return ",".join(uids)
+
+
+def set_seen(account_id, folder, validity, uids, seen):
+    uids = numbers(uids)
 
     def work(box):
         choose(box, folder, validity)
-        good(box.conn.uid("STORE", ",".join(uids), "+FLAGS.SILENT" if seen else "-FLAGS.SILENT", "(\\Seen)"), "change it")
+        good(box.conn.uid("STORE", uids, "+FLAGS.SILENT" if seen else "-FLAGS.SILENT", "(\\Seen)"), "change it")
+    with_box(account_id, work)
+
+
+def take_out(box, uids):
+    """Removes messages from the folder for good: these, and never others
+    that another mail app only marked deleted."""
+    good(box.conn.uid("STORE", uids, "+FLAGS.SILENT", "(\\Deleted)"), "delete it")
+    if "UIDPLUS" in box.conn.capabilities:
+        good(box.conn.uid("EXPUNGE", uids), "delete it")
+        return
+    marked = good(box.conn.uid("SEARCH", "DELETED"), "delete it")
+    if set((marked[0] or b"").decode().split()) <= set(uids.split(",")):
+        good(box.conn.expunge(), "delete it")
+    # Else they stay marked, which hides them here, until their app clears them.
+
+
+def put(box, uids, to):
+    """Moves messages from the open folder to another."""
+    if "MOVE" in box.conn.capabilities:
+        good(box.conn.uid("MOVE", uids, quoted(to)), "move it")
+    else:
+        good(box.conn.uid("COPY", uids, quoted(to)), "move it")
+        take_out(box, uids)
+    box.lists = {}
+
+
+def move(account_id, folder, validity, uids, to):
+    uids = numbers(uids)
+
+    def work(box):
+        if to == folder or to not in [f["id"] for f in folders_in(good(box.conn.list(), "list the folders"))]:
+            raise MailError("It can't be moved there.", 400)
+        choose(box, folder, validity)
+        put(box, uids, to)
+    with_box(account_id, work)
+
+
+def delete(account_id, folder, validity, uids, forever):
+    """To Trash. forever: from Trash itself (or an account without one),
+    gone, and only when the page asked for just that."""
+    uids = numbers(uids)
+
+    def work(box):
+        trash = next((f["id"] for f in folders_in(good(box.conn.list(), "list the folders")) if f["kind"] == "trash"), None)
+        if forever is not (trash in (None, folder)):
+            raise MailError("The folders changed meanwhile. Open the folder again.", 409)
+        choose(box, folder, validity)
+        if forever:
+            take_out(box, uids)
+            box.lists = {}
+        else:
+            put(box, uids, trash)
     with_box(account_id, work)

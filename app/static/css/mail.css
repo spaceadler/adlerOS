@@ -15,6 +15,7 @@
 .ml-row:hover { background: rgb(255 255 255 / 0.06); }
 .ml-row.on { background: rgb(255 255 255 / 0.14); }
 .ml-row.unread { color: #fff; }
+.ml-row.leaving { opacity: 0.4; }
 .ml-row.unread::before { position: absolute; top: 15px; left: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--mu-accent); content: ""; }
 .ml-row-top, .ml-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ml-row-top b { flex: 1; overflow: hidden; font-size: 14px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
