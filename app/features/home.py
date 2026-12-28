@@ -66,7 +66,7 @@ def app_order():
 # from the start, in this order, until you take them out.
 BUILTIN_PINS = ("adleros:app-store", "adleros:settings", "adleros:live-usage", "adleros:files", "adleros:terminal",
                 "adleros:notepad", "adleros:luna", "adleros:music", "adleros:gallery", "adleros:documents", "adleros:calendar", "adleros:tasks",
-                "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:contacts", "adleros:mail", "adleros:iptv", "adleros:clock", "adleros:phone")
+                "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:contacts", "adleros:mail", "adleros:calculator", "adleros:iptv", "adleros:clock", "adleros:phone")
 DOCK_FIRST = BUILTIN_PINS[:5]  # a new dock's (Notepad, Luna and Music: in All apps, for you to pin)
 DOCK_SEED = 2  # 1: My Computer and the Terminal pinned; 2: the App Store, Settings and Live Usage too
 

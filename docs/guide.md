@@ -105,7 +105,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
 - **Your apps**: adlerOS's own first, a page per topic: **adlerOS** (My
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
-  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Phone, Contacts) and
+  Gallery), **Your Day** (Mail, Calendar, Tasks, Clock, Calculator, Phone, Contacts) and
   **Notes & Documents** (Luna, Notepad, Documents). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -1058,6 +1058,44 @@ run at once, for as long as you like, printing as much as they like.
 
 Behind a reverse proxy, the proxy has to pass WebSockets on (in Nginx Proxy
 Manager: *Websockets Support* on adlerOS's host).
+
+## Calculator
+
+A plain calculator, and behind the button at its bottom left (as on an
+iPhone) the others. What you had is kept on this device: the letters, Ans,
+matrices, settings and the last 40 calculations (the round arrow at the top,
+or Up).
+
+The line you type on is an ordinary text box. A keyboard works, with `*`,
+`/`, `sqrt(`, `pi` and `sin(` as you'd type them, and Enter for **=**. The
+keys on the screen write where the caret is.
+
+### Basic
+
+`200 + 10%` is 220, as on a phone. **±** at the top changes the last number's
+sign.
+
+### Scientific, after the fx-991EX
+
+The keys are where Casio has them. **SHIFT** gives what's written in yellow,
+**ALPHA** what's in red. The calculation stands as in a textbook under the
+line you type, and the order of operations is Casio's: `-2²` is -4, and
+`1÷2π` is 1÷(2π).
+
+- Results are exact where they can be: `sin 45` is √2/2. **S⇔D** switches to
+  decimals and back, **ENG** to powers of 1000, **°′″** to degrees, minutes
+  and seconds, SHIFT **FACT** to prime factors.
+- **MENU** has the 12 modes: Calculate, Complex, Base-N, Matrix (to 4×4),
+  Vector, Statistics (seven regressions), Distribution, Spreadsheet (A to E,
+  45 rows), Table, Equation (to 4 unknowns, or degree 4), Inequality, Ratio.
+- **OPTN** has what belongs to the mode you're in: hyperbolic functions,
+  engineer symbols, Det, Arg, Σx and so on. Set a matrix or vector there too.
+- **CALC** asks for each letter in a calculation and works it out. SHIFT
+  **SOLVE** finds the letter that makes both sides equal, from a first guess.
+- SHIFT **7** has the physical constants (CODATA 2018, newer than the
+  calculator's), SHIFT **8** the unit conversions, SHIFT **MENU** the setup.
+
+Not there: the QR code, which only leads to Casio's own site.
 
 ## Clock
 

@@ -120,6 +120,9 @@ one, each still shows the files themselves. More in
   goes to the device's own phone (an iPhone asks to call). In the car it's
   drawn big, as CarPlay's: favorites as faces, recents, contacts by letter,
   and a keypad beside the number.
+- **Calculator**: a plain one, and behind a button a scientific one with the
+  keys and the 12 modes of a Casio fx-991EX, with exact results (fractions,
+  roots, π).
 - **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,
   and timers, several at once; they ring on the device, StandBy too.
 - **Five modes**, chosen on each device: the Home screen, Desktop, TV (for a
