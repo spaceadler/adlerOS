@@ -71,7 +71,6 @@ function cuBuild() {
 }
 
 function cuDraw() {
-  if (cu.view === "graph" && typeof cuGraphDraw !== "function") cu.view = "basic";
   const box = $("cu");
   box.className = `cu ${cu.view}`;
   Object.assign(cu, { shift: false, alpha: false, storing: false, done: false, value: null, how: {}, at: -1, panelGo: null, target: null });
@@ -91,7 +90,7 @@ function cuPick(view) {
   cuDraw();
   cuFocus();
 }
-const cuViewMenu = (e) => cuMenu(e, CU_VIEWS.filter(([id]) => id !== "graph" || typeof cuGraphDraw === "function").map(([id, label]) => ({ label, checked: cu.view === id, run: () => cuPick(id) })));
+const cuViewMenu = (e) => cuMenu(e, CU_VIEWS.map(([id, label]) => ({ label, checked: cu.view === id, run: () => cuPick(id) })));
 function cuMenu(e, items) {
   const r = e.currentTarget.getBoundingClientRect();
   openMenu(r.left, r.bottom + 4, items);
@@ -311,7 +310,7 @@ const CU_MODES = [["calc", "Calculate", "×÷"], ["complex", "Complex", "i"], ["
 // to write, or a function.
 const cuKeysTop = () => [
   ["SHIFT", "", "", () => cuLayer("shift"), null, null, "shift"], ["ALPHA", "", "", () => cuLayer("alpha"), null, null, "alpha"], ["◀", "", "", () => cuMove(-1)], ["▶", "", "", () => cuMove(1)],
-  ["MENU", "SETUP", "", cuModeMenu, cuSetupMenu], ["ON", "", "", () => { cuClear(); if (cu.mode !== "calc" && !$("cu-entry")) cuMode("calc"); }],
+  ["MENU", "SETUP", "", cuModeMenu, cuSetupMenu], ["ON", "", "", () => { cuClear(); if (cu.view === "sci" && cu.mode !== "calc" && !$("cu-entry")) cuMode("calc"); }],
   ["OPTN", "", "", cuOptions], ["CALC", "SOLVE", "=", cuCalcAsk, cuSolveAsk, "="], ["▲", "", "", () => cuStep(-1)], ["▼", "", "", () => cuStep(1)], ["∫", "d/dx", ":", "∫(", "d/dx(", ":"], ["x", "Σ", "Π", "x", "Σ(", "Π("],
   ["▫/▫", "▪▫/▫", "÷R", "⌟", "⌟", "÷R"], ["√", "∛", "", "√(", "∛("], ["x²", "x³", "", "²", "³"], ["xⁿ", "ⁿ√", "", "^(", "ˣ√("], ["log▫", "10ⁿ", "", "log(", "10^("], ["ln", "eⁿ", "", "ln(", "e^("],
   ["(−)", "log", "A", "−", "log(", "A"], ["°′″", "FACT", "B", () => cuResultWay((h) => (h.dms ? {} : { dms: true })) || cuInsert("°"), cuFactors, "B"], ["x⁻¹", "x!", "C", "⁻¹", "!", "C"],
@@ -366,7 +365,8 @@ function cuStatus() {
   const { k, n } = cu.setup.format;
   s.textContent = [CU_MODES.find(([id]) => id === cu.mode)?.[1], cu.setup.angle, ...(k === "fix" ? [`Fix ${n}`] : k === "sci" ? [`Sci ${n}`] : []), ...(cu.vars.M?.re.v ? ["M"] : []), ...(cu.storing ? ["STO: which letter?"] : [])].join("  ");
 }
-function cuModeMenu() {
+function cuModeMenu(e) {
+  if (cu.view === "graph") return cuGraphMenu(e);
   const grid = el("div", { class: "cu-modes" }, ...CU_MODES.map(([id, name, sign], i) => {
     const b = el("button", { type: "button", class: `cu-mode${id === cu.mode ? " on" : ""}` }, el("b", {}, sign), el("span", {}, `${"123456789ABC"[i]}: ${name}`));
     b.addEventListener("click", () => cuMode(id));

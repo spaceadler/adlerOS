@@ -1097,6 +1097,31 @@ line you type, and the order of operations is Casio's: `-2²` is -4, and
 
 Not there: the QR code, which only leads to Casio's own site.
 
+### Graphing, after the fx-CG50
+
+The name at the top is a menu of its apps, and **Keys** hides the keypad to
+give the graph more room. Drag a graph to move it, scroll or pinch to zoom,
+and point at it (or use Left and Right) to read off a curve.
+
+- **Graph**: up to 20 at once, as y =, r =, x(t) and y(t), x = or an
+  inequality. **G-Solv** finds roots, high and low points, crossings and the
+  area. It looks only at what's in sight. **Sketch** draws tangents and
+  normals. Any other letter in a function gets a slider, and ▶ moves it by
+  itself.
+- **Conic Graphs**, **Recursion**, **Statistics** (scatter, histogram, box,
+  normal curve), **Tests and intervals** (Z, t, F, χ², ANOVA, regression) and
+  the t, χ², F, geometric and hypergeometric **Distributions**.
+- **Financial**: compound and simple interest, loan payments, cash flow,
+  rates, margins, days between dates, depreciation. Bonds aren't there.
+- **3D Graph**: one z = f(x, y), which you turn by dragging.
+- Complex numbers, Matrix, Equation and Spreadsheet open the Scientific
+  calculator's, so matrices go to 4×4 and polynomials to degree 4 (6 on the
+  Casio).
+
+Graphs use radians, whatever the Scientific one is set to, until you press
+**Rad**. Not there: programs (Casio Basic and Python), eActivity, Geometry,
+Picture Plot, and linking to another calculator.
+
 ## Clock
 
 ![Clock](screenshots/apps/clock.webp)
