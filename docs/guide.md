@@ -571,6 +571,8 @@ if it's in one); with changes it asks whether to save them first.
 
 ## Luna
 
+![Luna](screenshots/apps/luna.png)
+
 Your notes, in **vaults**, Obsidian's way: a vault is a folder of Markdown
 notes and their attachments, and an Obsidian vault works here as it is (and
 back: Luna reads `.obsidian`'s settings and never writes them, so the
@@ -687,6 +689,8 @@ vault**.
 
 ## Music
 
+![Music](screenshots/apps/music.png)
+
 Your songs: `MUSIC_DIR` in your storage (`Media/Music` if it isn't set).
 Open it from All apps, the dock, or Alt+Space "music". The first time, it
 reads every song's tags (a few thousand take half a minute or so); after
@@ -768,6 +772,8 @@ that only what changed, so it opens straight away.
 
 ## Gallery
 
+![Gallery](screenshots/apps/gallery.png)
+
 Your photos and videos as Immich has them: open it from All apps, the dock,
 or Alt+Space "gallery". It needs a key from Immich (Immich → Account
 Settings → API Keys → New API Key) that may read: `asset.read`,
@@ -817,6 +823,8 @@ saying how to connect; a note above the photos says what connecting adds.
 
 ## Documents
 
+![Documents](screenshots/apps/documents.png)
+
 Your papers as Paperless-ngx has them: open it from All apps, the dock, or
 Alt+Space "documents". The files in your storage are only numbers
 (`0000001.pdf`); their titles, correspondents, types, tags, dates and the
@@ -848,6 +856,8 @@ inside them and adding documents are Paperless's, so they wait for it;
   or so. **Open Paperless** for the rest (editing, workflows).
 
 ## Calendar
+
+![Calendar](screenshots/apps/calendar.png)
 
 Your calendars as Radicale (or any CalDAV server) has them: open it from All
 apps, the dock, or Alt+Space "calendar". What you change here is changed on
@@ -903,6 +913,8 @@ Until then it's the calendar itself, empty, with how to connect it above.
   (on your phone, say); if they did, it says so and shows it as it is now.
 
 ## Tasks
+
+![Tasks](screenshots/apps/tasks.png)
 
 Your to-dos as Vikunja has them: open it from All apps, the dock, or
 Alt+Space "tasks". It needs a token from Vikunja (Settings → API Tokens →
@@ -988,6 +1000,8 @@ Manager: *Websockets Support* on adlerOS's host).
 
 ## Clock
 
+![Clock](screenshots/apps/clock.png)
+
 After the iPhone's and the Mac's: **World Clock**, **Alarms**, **Stopwatch**
 and **Timers**, down the side (along the top on a phone).
 
@@ -1013,6 +1027,8 @@ page after opening adlerOS lets it play them.
 
 ## Phone
 
+![Phone](screenshots/apps/phone.png)
+
 Calls the people in your contacts, or any number: **Favorites**, **Recents**,
 **Contacts** and **Keypad**, down the side. A call goes to the device's own
 phone (a `tel:` link): an iPhone asks *Call …?*; a computer offers its phone
@@ -1037,6 +1053,8 @@ playing steps aside on the keypad. Starring and changing people is left for
 Phone on the home screen, parked.
 
 ## StandBy
+
+![StandBy](screenshots/modes/standby-widgets.png)
 
 After the iPhone's: a bedside clock, a photo frame and a glance at your day,
 for a screen on its side (a phone on a stand, an old tablet). Pick it from

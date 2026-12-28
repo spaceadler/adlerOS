@@ -49,4 +49,35 @@ use them yet, so pick from them for posts and new pages.
 | `control-center.png` | The Control Center |
 | `search.png`, `all-apps.png` | Search and All apps |
 | `app-store.png`, `live-usage.png`, `settings.png` | adlerOS's own windows |
-| `files.png`, `gallery.png`, `documents.png`, `music.png`, `tasks.png`, `luna.png` | One app each |
+| `files.png`, `gallery.png`, `documents.png`, `music.png`, `tasks.png`, `luna.png`, `calendar.png`, `contacts.png`, `videos.png`, `books.png`, `podcasts.png`, `live-tv.png`, `clock.png`, `phone.png` | One app each |
+
+## Apps
+
+`apps/` has adlerOS's own apps, one each, opened from the home screen. The
+guide uses the ones for Luna, Music, Gallery, Documents, Calendar, Tasks,
+Clock and Phone.
+
+| File | What it shows |
+| --- | --- |
+| `gallery.png`, `documents.png`, `music.png`, `videos.png`, `books.png`, `podcasts.png`, `live-tv.png` | Photos, papers and media |
+| `calendar.png`, `tasks.png`, `contacts.png`, `phone.png`, `clock.png` | The week, what's due, people, calls and the world clock |
+| `luna.png`, `luna-graph.png` | A note, and the graph of how the notes link |
+
+## Modes
+
+`modes/` has the other ways to use the screen. The guide uses
+`standby-widgets.png`.
+
+| File | What it shows |
+| --- | --- |
+| `tv-home.png`, `tv-control-center.png` | TV mode's home and its Control Center |
+| `tv-videos.png`, `tv-live-tv.png`, `tv-music.png`, `tv-podcasts.png`, `tv-photos.png`, `tv-books.png`, `tv-calendar.png` | The apps on a TV |
+| `car-home.png`, `car-music.png`, `car-phone.png`, `car-calendar.png` | Car mode, on a phone held sideways |
+| `standby-widgets.png`, `standby-photos.png` | StandBy's widgets and photos |
+| `standby-clock.png`, `standby-analog.png`, `standby-world.png`, `standby-solar.png` | Four of StandBy's clocks |
+
+## On a phone
+
+`phone/` has eight apps on a phone held upright: `music.png`, `gallery.png`,
+`videos.png`, `podcasts.png`, `calendar.png`, `tasks.png`, `files.png` and
+`luna.png`.
