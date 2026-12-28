@@ -73,7 +73,7 @@ function mbBar(main) {
   const id = (name) => (main ? { id: name } : {});
   const bar = el("nav", { ...id("menubar"), class: "menubar", "aria-label": "Menu bar" },
     el("div", { class: "mb-left" },
-      mbButton("mb-logo", "adlerOS", [el("img", { src: "/static/mark.png", alt: "" })], (b) => mbMenu(b, mbLogoItems())),
+      mbButton("mb-logo", "adlerOS", [el("img", { src: "/static/mark.svg", alt: "" })], (b) => mbMenu(b, mbLogoItems())),
       mbButton("mb-app", "The window in front", [el("span", { ...id("mb-app-name"), class: "mb-app-name" }, "adlerOS")], (b) => mbMenu(b, mbAppItems())),
       mbButton("mb-text", "Window", ["Window"], (b) => mbMenu(b, mbWindowItems())),
       mbButton("mb-text", "Go", ["Go"], (b) => mbMenu(b, mbGoItems()))),
@@ -148,7 +148,7 @@ function landRail() {
     return b;
   };
   const top = el("div", { class: "land-bar top" },
-    button("land-logo", "adlerOS", [el("img", { src: "/static/mark.png", alt: "" })], (b) => landMenu(b, mbLogoItems())),
+    button("land-logo", "adlerOS", [el("img", { src: "/static/mark.svg", alt: "" })], (b) => landMenu(b, mbLogoItems())),
     button("land-clock", "Notification Center", [el("span", { class: "land-clock", id: "land-clock" }), el("span", { class: "mb-dot", id: "land-dot", hidden: "" })],
       () => { closeMenu(); ccClose(); ncToggle(); }));
   const bottom = el("div", { class: "land-bar bottom" },
