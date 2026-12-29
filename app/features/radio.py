@@ -1,9 +1,11 @@
 """Music's radio stations (data/radio-stations.json): added from a file
 (M3U, PLS, a list of addresses) or an address, opened (following playlists, and HLS handed
 to the browser), and what's on now from the stream's own titles."""
+import ipaddress
 import json
 import re
 import secrets
+import socket
 import threading
 import time
 import urllib.error
@@ -108,12 +110,41 @@ def radio_add(found):
     return added, len(found) - len(added)
 
 
+def _public(url):
+    """Whether an address is out on the internet: not this machine, its
+    network or the tailnet (a directory's entry could point anywhere)."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            return False
+        found = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except (OSError, ValueError, UnicodeError):
+        return False
+    return bool(found) and all(ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in found)
+
+
+def radio_may_lead(at, to):
+    """A station on your own network may lead anywhere. One on the internet
+    may not lead into your network. OSError if it does."""
+    if _public(at) and not _public(to):
+        raise urllib.error.URLError("the station leads to an address that isn't on the internet")
+
+
+class _StationRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        radio_may_lead(req.full_url, newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_station_web = urllib.request.build_opener(_StationRedirects)
+
+
 def radio_open(url, depth=0):
     """The station's stream, opened: (response, its address). A playlist
     address (.m3u, .pls) is read and its first station followed, three deep
     at most; an HLS one is said to be (the browser plays those itself)."""
     request = urllib.request.Request(url, headers={"User-Agent": "adlerOS radio", "Icy-MetaData": "1", "Accept": "*/*"})
-    r = urllib.request.urlopen(request, timeout=20)
+    r = _station_web.open(request, timeout=20)
     ctype = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
     path = urllib.parse.urlsplit(r.geturl()).path.lower()
     if ctype in RADIO_HLS_TYPES or path.endswith(".m3u8") and ctype not in ("audio/mpeg", "audio/aac", "audio/aacp", "audio/ogg"):
@@ -138,7 +169,9 @@ def radio_follow(text, at, depth):
         raise LookupError(at)
     if not found or depth >= 3:
         raise OSError("the station's playlist names no stream")
-    return radio_open(urllib.parse.urljoin(at, found[0][1]), depth + 1)
+    to = urllib.parse.urljoin(at, found[0][1])
+    radio_may_lead(at, to)
+    return radio_open(to, depth + 1)
 
 
 def radio_title(meta):

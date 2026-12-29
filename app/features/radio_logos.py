@@ -2,11 +2,9 @@
 headers and radio-browser.info, checked, kept, and looked for again now
 and then for those without one."""
 import http.client
-import ipaddress
 import json
 import re
 import secrets
-import socket
 import struct
 import sys
 import threading
@@ -19,7 +17,7 @@ import urllib.request
 from core.config import DATA
 from core.util import write_private
 from features.icons import SITE_ICON_KINDS, _IconLinks
-from features.radio import radio_open, radio_stations
+from features.radio import _public, radio_open, radio_stations
 
 
 
@@ -42,19 +40,6 @@ RADIO_BROWSER = ("all.api.radio-browser.info", "de1.api.radio-browser.info", "de
 RADIO_LOGO_AGENT = "Mozilla/5.0 (compatible; adlerOS station logos)"
 _radio_logo = {"busy": False}
 _radio_logo_lock = threading.Lock()
-
-
-def _public(url):
-    """Whether an address is out on the internet: not this machine, its
-    network or the tailnet (a directory's entry could point anywhere)."""
-    try:
-        parts = urllib.parse.urlsplit(url)
-        if parts.scheme not in ("http", "https") or not parts.hostname:
-            return False
-        found = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80), type=socket.SOCK_STREAM)
-    except (OSError, ValueError, UnicodeError):
-        return False
-    return bool(found) and all(ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in found)
 
 
 class _PublicRedirects(urllib.request.HTTPRedirectHandler):
