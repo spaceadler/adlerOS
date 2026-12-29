@@ -2,7 +2,7 @@
 
 ← [README](../README.md)
 
-Everything adlerOS does, in one list. The [guide](guide.md) walks through each part on screen.
+Everything adlerOS does today, part by part. The [guide](guide.md) shows how to use each one, and the [keyboard page](keyboard.md) has every key.
 
 ## On top, not instead
 
@@ -22,146 +22,582 @@ replace them or change them, and need them for the rich parts; without
 one, each still shows the files themselves. More in
 [the guide](guide.md#how-it-fits).
 
-## What you get
+## Contents
 
-- **A desktop.** Up to three widgets (system stats, storage,
-  apps up and down, the clock…), a web search bar, and your apps as icons:
-  adlerOS's own first, a page per topic (adlerOS, Listen & Watch, Your
-  Day, Notes & Documents), then one page per collection (Core's only in
-  admin mode). An app that stops answering turns dim and says
-  *Offline*.
-- **A dock** of the apps you pin, plus All apps, the App Store, Settings and
-  Live Usage. It magnifies like a Mac's.
-- **The App Store.** Every app with what its containers are doing (*Running*,
-  *Partly running (1 of 2)*, *Stopped*…) and buttons to start, stop, restart,
-  update, read logs and delete it; *Update available* when there's a newer
-  image. Under it, apps you can install.
-- **Import.** Already run apps adlerOS didn't find? Point it at a folder; go
-  through the compose files one by one, ticking which services are apps (one
-  file can hold several). Or **add a website**: any address becomes an app,
-  in a window like the rest; or, for a site you log in to, in a tab of its
-  own or Firefox (Opens in, on its menu or its App Store card).
-- **Live Usage.** CPU, memory, storage and temperature as they change, and
-  every app's share of the CPU and memory.
-- **Notifications.** An event about to start, a task that's due, new mail,
-  birthdays, new episodes and films, water or smoke at home, each switched on
-  or off. And an app that went offline (or came back), a backup or update that
-  finished or failed, a disk filling up, a machine running hot.
-- **All apps**, A to Z, and **search** (Alt+Space or `/`) across apps,
-  settings and every file in your homelab by name.
-- **A welcome** on the first login: what adlerOS is (and isn't), where your
-  containers are (it looks there while you watch) or in a homelab the apps
-  you can add, making your accounts in them, your storage, adlerOS's apps
-  that are ready as they are, and connecting the others to theirs (each
-  one's connection, live); then a short tour.
-- **Keyboard first.** Every part works with arrow keys, Enter and Escape: a
-  keyboard and a TV is enough. Press `?` for the keys.
-- **Admin mode.** Restart and shut down, deleting apps, and stopping core
-  apps (DNS, passwords) are off until you switch admin mode on, with your
-  password.
-- **Desktop mode**, for a computer with a mouse (each device chooses):
-  windows side by side that you drag, resize and snap to half the screen,
-  your apps in windows of their own, and your Desktop folder on the desktop.
-  Over two or three monitors, each is a screen of its own: its menu bar,
-  dock and wallpaper, maximize and tiling on it, and workspaces together
-  or each its own.
-- **My Computer**, named after you (*Sam's Computer*, from your name in
-  Settings): your Desktop, your storage folder and (read-only) your
-  homelab's own folder, in a window. Upload, download, cut, copy and paste
-  between them, rename, delete into a Trash you can restore from; photos,
-  videos, PDFs and songs open in windows of their own. Type a path into
-  its path bar (a click beside it, or Ctrl+L), and, in admin mode, **Open
-  in Terminal** starts a shell in the folder you're in.
-- **Notepad** for text files, and **Luna** for notes: Markdown in vaults,
-  Obsidian's way (an Obsidian vault works in both), with links, embeds,
-  callouts, backlinks, the graph and Bases.
-- **Music**: your songs by album, artist and playlist (your `.m3u8` files,
-  spotdl's included), a queue, shuffle and repeat, lyrics that follow the
-  song (on the TV, full screen in the cover's colour, as Spotify's), and
-  radio: stations from the internet and ones made from your own library,
-  on the TV and in the car too. Recently Played (albums, playlists and
-  stations) is the same on every device. With your Navidrome login,
-  what you play counts there too.
-- **Gallery**: your photos from Immich, by month and day, albums, people,
-  places and the map, favorites, On this day and search, each photo big
-  with its details. Without an Immich key, the photos in your storage.
-- **Documents**: your papers from Paperless, by tag, correspondent and
-  type, searched by what they say, each with its preview and details.
-  Without a Paperless token, the files in your storage.
-- **Tasks**: your to-dos from Vikunja: Today, Upcoming, your projects as
-  lists or kanban boards, due dates, priorities, labels, repeats. Without
-  Vikunja, kept in adlerOS, and moved to it once it's connected.
-- **Calendar**: your calendars from Radicale (or any CalDAV server), by day,
-  week or month, each in its color, every repeat worked out. Drag an event
-  to another time or day; edit it (repeats, travel time, its calendar); on
-  the server, so your phone has it too.
-- **Videos**: films, series and documentaries from Jellyfin (where you
-  stopped, what's next), its key pasted in Videos; without it, the video
-  files in your Media folders.
-- **Books** and **Podcasts**: your audiobooks, books and podcasts from
-  Audiobookshelf, with where you got to (one key for both); without it,
-  the files in your Media folder. A mini player as Music's: the cover, where
-  you are, back 15 and on 30 seconds, speed, the sleep timer and the volume.
-  Recently Played (the shows and books you listened to) is the same on
-  every device, on the TV and in the car, as Music's is.
-- **Contacts**: the people in Monica (a personal CRM, in the store): how
-  to reach them, birthdays, what you know and your notes, changed here and
-  in Monica alike. Its token is pasted once in Contacts.
-- **Mail**: your email accounts, as many as you have, each read from its own
-  server (IMAP: Purelymail, iCloud, Gmail, Fastmail or any other): folders
-  with what's unread, search, attachments. Pictures from the internet are
-  blocked until you ask for them. Write, reply and forward from any of your
-  addresses, with files; star, pin, move and delete.
-- **Live TV**: the channels in your M3U playlists (your provider's link, a
-  .m3u in your storage, or iptv-org's free channels by country), by group,
-  with favorites and search; Up and Down zap. In TV mode and in the car it's
-  drawn big like Videos: favorites, all channels and groups, a channel the
-  whole screen, Up and Down (or its buttons) to the next. ViniPlay is in the
-  store too, for a TV guide and recordings.
-- **Phone**: your contacts' numbers, favorites, recents and a keypad; a call
-  goes to the device's own phone (an iPhone asks to call). In the car it's
-  drawn big, as CarPlay's: favorites as faces, recents, contacts by letter,
-  and a keypad beside the number.
-- **Calculator**: a plain one, and behind a button a scientific one with the
-  keys and the 12 modes of a Casio fx-991EX, with exact results (fractions,
-  roots, π). A third is a graphing one after the fx-CG50: graphs with roots,
-  turning points and areas, conics, recursion, statistics tests, loans, 3D.
-- **Journal**: your dated notes (Diary, Dreams, whatever parts you keep) as a
-  journal, with a month to pick days from and the entry before and after a
-  key away. The entries are plain notes in your storage, or, in a part you
-  lock with a passphrase, encrypted in the browser before they're saved.
-- **News**: the sites you follow, from Miniflux. Feeds by category, unread and
-  starred, search, and a quiet page to read on, with the whole article fetched
-  for feeds that only carry a summary.
-- **Home**: your rooms and devices, from Home Assistant. Lights, heating,
-  blinds, locks, media, alarms, cameras and readings, each with the controls it
-  has. Adding devices, rooms, scenes, automations and the home's location are
-  in it too.
-- **Voice Memos**: recorded in the browser, saved as sound files in your
-  storage, with a waveform to jump about in.
-- **Clock**: world clock (on a map), alarms with snooze, a stopwatch with laps,
-  and timers, several at once; they ring on the device, StandBy too.
-- **Five modes**, chosen on each device: the Home screen, Desktop, TV (for a
-  remote), Car (a phone on the dashboard) and StandBy (a bedside clock and
-  photo frame, over whichever of the others you were in).
-- **Tailscale** in My Computer (admin mode): files sent to this machine land
-  in User/Tailscale, "Get Tailscale files here" takes them into any folder,
-  and "Send to a device" sends yours.
-- **Settings → Connections**: every app adlerOS's own apps sit on, whether
-  it's connected and how to connect it. With your Beszel login, the
-  machine's numbers are Beszel's.
-- **Firefox** in the store: a real browser running on the machine, in your
-  browser. With My Computer and the terminal, an old laptop is enough to work on
-  your homelab.
-- **A terminal**, if you want one: a real shell in a window (colours, emoji,
-  Nerd Font icons, `htop`, `vim`, the mouse), on one connection that picks up where it was
-  after a reload or on another device; off unless you switch it on on the
-  machine, and only there in admin mode. On a touch screen, a bar of the keys
-  a phone hasn't (Esc, Tab, Ctrl, Alt, Shift, the arrows, Home, End, PgUp,
-  PgDn).
-- **Maintenance on a schedule**: your homelab's backup, update and cleanup
-  scripts, each started by hand or every day, week, month or year at the
-  time you pick.
+- [Newest](#newest)
+- **Around the screen:** [Home screen](#home-screen), [Dock and All apps](#dock-and-all-apps), [Search](#search), [Desktop mode](#desktop-mode), [TV mode](#tv-mode), [Car mode](#car-mode), [StandBy](#standby), [On a phone](#on-a-phone), [Looks](#looks), [Keyboard, mouse and touch](#keyboard-mouse-and-touch)
+- **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
+- **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
+- **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
+- **Your day:** [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts)
+- **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
+
+## Newest
+
+New in 1.2.0, and since:
+
+- [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
+  [Journal](#journal), [News](#news) and [Home](#home), six new apps.
+- Parts of the Journal locked with a passphrase.
+- Setting up a whole home in Home: devices, rooms, scenes, automations,
+  favourites and history.
+- [Notifications](#notifications) from your apps, also while you're in another
+  tab or program.
+- [Birthdays](#calendar) from your contacts, in a calendar of their own.
+- A [welcome tour](#installing-and-running-it) that covers every app and shows
+  which ones are connected.
+
+## Home screen
+
+- A search bar for the web, through your own SearXNG or 4get when there is
+  one, else DuckDuckGo, or any address you set.
+- Up to three widgets, in the order you pick them.
+- Widgets for the machine: system stats, storage, memory, gauges, apps up,
+  apps not answering, the last backup and the clock.
+- Widgets for your apps: latest notes, Now Playing with its buttons, On This
+  Day, newest documents, coming up in Calendar, and tasks due.
+- Your apps on pages: adlerOS's own by topic (adlerOS, Listen & Watch, Your
+  Day, Notes & Documents), then a page for each collection.
+- Swiping between pages like an iPhone's, with dots and arrows too.
+- Apps that stop answering turn dim and say *Offline*.
+- Dragging apps into your own order, onto each other to make folders, and to
+  another collection's page.
+- Folders you can name, add to, take apps out of and dissolve.
+- Apps opening in a window over the home screen, growing out of their icon, or
+  in a tab if you prefer.
+- **Opens in**, for each app: a window here, a browser window of its own, a
+  tab, or the Firefox app.
+
+## Dock and All apps
+
+- Pin any app, drag pinned ones into order, or drag one in from All apps.
+- Icons magnify under the pointer.
+- Windows that are open but not pinned show in it as well.
+- It steps aside over a window and comes back at the bottom edge.
+- **All apps**, A to Z, with a box that narrows them as you type.
+- Your own icons for adlerOS's items.
+
+## Search
+
+- Alt+Space, `/` or the Search pill.
+- Finds apps, every setting, adlerOS's windows, and files and folders by name.
+- A file opens where it belongs: a song in Music, a picture in the Viewer, a
+  folder in My Computer.
+- The last result searches the web.
+
+## Desktop mode
+
+Windows side by side, on a computer.
+
+**The desktop**
+
+- Your Desktop folder as icons, each where you put it, remembered per
+  computer.
+- New folder, new text file, paste, upload, rename and delete from its menu.
+- Files dropped from your computer, or dragged between the desktop, folders
+  and windows.
+- Picking several with a box, Ctrl or Shift.
+- Apps and widgets on the desktop, the web search bar among them.
+- Your own folder, named after you.
+
+**Windows**
+
+- Move, resize, minimize, maximize, and snap to half the screen.
+- Each remembers where it was, and has a zoom of its own.
+- Several My Computers, Terminals and Notepads at once.
+- **Tiling**, after Hyprland: windows share the screen, swap when dragged onto
+  each other, and any of them can float.
+- **Ten workspaces**, with windows sliding over as you switch.
+- **Several monitors** under one browser window, each a screen with its own
+  menu bar, dock, wallpaper and tiling. Workspaces switch together, or each
+  screen has its own.
+- Hiding the dock, to give windows its room.
+
+**The menu bar**
+
+- adlerOS's menu, the menu of the window in front, Window and Go.
+- The line of the song being sung, for songs with timed lyrics.
+- **Control Center:** tiling, admin mode, desktop mode, Do Not Disturb, full
+  screen, wallpaper, window transparency, glass, sound, what's playing, and
+  the machine's load.
+- **Notification Center:** notifications stacked by app, to open or clear, and
+  up to four widgets.
+
+## TV mode
+
+After an Apple TV's, for a remote, arrow keys, a mouse or a finger.
+
+- adlerOS's own apps as big tiles, with a top shelf that shows what the
+  selected one has for you.
+- A feed under them: Continue Watching, Recently Played, Continue Listening,
+  On This Day, Continue Reading, Your Channels and Coming Up.
+- Videos, Live TV, Music, Podcasts, Photos, Books and Calendar drawn big, with
+  tabs along the top.
+- Now Playing across the whole screen, with the lyrics in the cover's colours,
+  a bar to seek with and the song's heart.
+- Back goes back one step at a time, to where you were.
+- Control Center under the time: what's playing, the modes and Settings.
+
+## Car mode
+
+For a phone on a mount, with nothing small to hit.
+
+- What's playing with large controls, a bar to seek with, and a full screen
+  player with lyrics.
+- The time, and your next event beside it.
+- **Navigate:** hands the route to Google Maps, to Home, Work, places you
+  named, recent ones or what you type. Your places are on every device.
+- **Phone:** favorites as faces, recents, contacts by letter and a keypad.
+- Music, Podcasts, Calendar, Photos, Videos and Live TV drawn big, after
+  CarPlay.
+- An event's place opens in Navigate.
+- Tiles that move a row at a time, upright or sideways.
+
+## StandBy
+
+A bedside clock and photo frame, over whichever mode you were in.
+
+- **Widgets:** two stacks to swipe through, with your next events, what's
+  playing, the machine, On This Day, what's due and the time.
+- **Photos:** a new one every 20 seconds, from On This Day, Favorites or an
+  album, with when and where it was taken.
+- **Clock:** Digital, Analog, World, Solar and Float, in colours you choose.
+- **Night Mode** in dim red, by the hour, always or never.
+- Keeps the screen on, on an https address.
+
+## On a phone
+
+- An iPhone's layout when it's upright: the date, square widgets, apps four
+  across and a dock of four.
+- The **App Library** past the last page, with a folder for each collection.
+- Pull down to search, long-press for menus, keep holding to move an app.
+- Windows as cards you pull down to close.
+- On its side, a desktop made for a short, wide screen, with two floating bars
+  in place of the menu bar. Or the full desktop, if you'd rather.
+- Turning it keeps the app you're in open.
+- *Add to Home Screen* opens it full screen, like an app.
+
+## Looks
+
+- Wallpapers from NASA, and any pictures you put in your wallpaper folder.
+- Liquid glass on the dock, menus, dialogs and widgets, from Max to Off.
+- Window transparency from solid to clear.
+- Motion on the curves of a Hyprland setup.
+- JetBrains Mono with Nerd Font icons in the terminal, with nothing to install.
+
+## Keyboard, mouse and touch
+
+- Every part works with the arrow keys, Enter and Escape alone.
+- A single letter opens each window, and `?` lists the keys.
+- Hyprland's keys with Alt: move, resize, float, fill, center and switch
+  windows and workspaces.
+- The mouse's side buttons go back and forward inside windows.
+- Ctrl and + or − zoom only the window you're in.
+- Right-click menus everywhere, by long-press on a phone and `m` on a keyboard.
+- Sidebars that can be put away, remembered for each app.
+
+## App Store
+
+- Every app with what its containers are doing, down to each container.
+- Open, start, stop, restart, update, read the logs and delete. Deleting keeps
+  the data, so installing again brings the app back as it was.
+- *Update available* when [Cup](https://github.com/sergi0g/cup) knows of a
+  newer image.
+- Changing the address an app opens at.
+- **23 apps to install:** Actual Budget, Audiobookshelf, Firefox, FreshRSS,
+  Home Assistant, IT Tools, Jellyfin, Kavita, linkding, Mealie, Memos,
+  Miniflux, Monica, n8n, Navidrome, PairDrop, qBittorrent, SearXNG,
+  Stirling-PDF, Syncthing, Uptime Kuma, Vikunja and ViniPlay. In
+  [spaceadler/homelab](https://github.com/spaceadler/homelab), the homelab's
+  own catalog instead.
+- Installing fills in passwords, a free port, your time zone and your storage
+  folder, and says what to do on the first login.
+- **Import apps** from any folder, one compose file at a time, choosing which
+  services are apps.
+- **Add a website** as an app, with its own icon.
+- Apps without a page, like monitoring agents, listed apart.
+- Adding your own apps to the store, a folder each.
+
+## Live Usage
+
+- CPU, memory, storage and temperature, each with a word for how it's doing.
+- Charts of the last minutes, or of the last hour with Beszel connected.
+- Every app's share of the CPU and memory, busiest first.
+
+## Notifications
+
+- **Calendar:** an event about to start, earlier if it has travel time, and
+  all-day ones in the morning.
+- **Tasks:** one that's due, and each morning what's late and what's due today.
+- **Mail:** new email.
+- **Contacts:** birthdays.
+- **Podcasts** and **Videos:** new episodes and films.
+- **News:** a site that stopped working.
+- **Home:** smoke, gas, water, an alarm going off and low batteries.
+- **The machine:** apps that stop answering or come back, jobs that finished or
+  failed, a disk filling up, heat, and image updates.
+- Each app switched on or off, and how long before an event.
+- Pop-ups, a bell that collects them, and a click that goes to what it's about.
+- Do Not Disturb.
+- Your browser's own notifications while adlerOS is in the background.
+
+## Settings
+
+- Searchable, by category, with a small picture of your screen in the mode
+  it's in.
+- Your name, password, wallpaper, web search, mode and window layout.
+- **Connections:** every app that adlerOS's own apps sit on, whether it's
+  connected, and how to connect it.
+- The machine: processor, system, uptime, load, memory, storage and
+  temperature, from Beszel if you connect it.
+- **Admin mode**, for what could break something.
+- Updating adlerOS, restarting it alone, and restarting or shutting down the
+  machine.
+- In a homelab: the domain, time zone, HTTPS, storage folder, backing up and
+  updating the homelab.
+
+## Maintenance
+
+- Your homelab's scripts, started from Settings: back up the containers, back
+  up the notes, update the system, clean it up, update the containers, clean
+  them up, or everything at once.
+- Progress and logs for each.
+- A schedule for each: every day, week, month or year, at a time you pick.
+- A time that was missed still runs within three hours.
+
+## Terminal
+
+- A real shell on the machine: colours, emoji, `htop`, `vim`, the mouse and
+  scrollback.
+- As many at once as you like.
+- The same session after a reload, in another tab or on another device.
+- Pasting a picture into it, for programs like Claude Code.
+- Copying from programs like nvim and tmux to your device's clipboard.
+- A bar of the keys a phone doesn't have.
+- **Open in Terminal** from any folder in My Computer.
+- Off until it's switched on on the machine, and only there in admin mode.
+
+## Firefox
+
+- A real Firefox on the machine, in a window of adlerOS, from any device.
+- Opens the web searches and the apps that won't be shown inside another page.
+- Closing its window quits the browser and frees its memory.
+
+## My Computer
+
+- Your Desktop, your storage and your homelab's own folder, in one window.
+- Upload with a button or by dropping, with no trouble from big files.
+- Copy, cut, paste, rename and drag, for one file or many.
+- Long copies show their progress and carry on in the background.
+- A Trash, with restore.
+- Sorting by name, type or size.
+- A path bar you can type in.
+- A folder as a zip that starts downloading at once.
+- **Share links** that let anyone on your tailnet download a file for a day, a
+  week or a month, and that you can stop sooner.
+- **Copy location**, for the terminal.
+- **Tailscale:** receive files sent to the machine, and send yours to your
+  other devices.
+- **Upload to Documents** for PDFs and pictures.
+- Hidden files, in admin mode.
+- The homelab's folder is read-only, unless you allow changes on the machine
+  and in admin mode.
+- A **Viewer** for pictures, videos and PDFs, each in its own window.
+
+## Notepad
+
+- Text files up to 2 MB, one per window, with New, Open, Save and Save as.
+- Word wrap.
+- Markdown files as they read, as text, or both side by side.
+- **Load vault** opens the file's vault in Luna.
+- Asks before writing over a file that changed somewhere else.
+
+## Luna
+
+Notes in vaults, Obsidian's way. An Obsidian vault works in both.
+
+**Writing**
+
+- Live editing, where the note looks finished while you type, or Source, Read
+  and Both.
+- Tables, tasks, callouts, code, footnotes, highlights, properties, comments
+  and safe HTML.
+- An **Insert** menu for all of it, so you don't need to know Markdown.
+- `[[` links that suggest notes, and make ones that aren't there yet.
+- Dropping files onto a note, and pasting pictures.
+- PDFs, pictures, video, songs and other notes shown inside a note.
+- Undo and redo, and a choice of versions if the note changed elsewhere.
+
+**Finding your way**
+
+- Tabs, back and forward, and the path to the note.
+- Search by words, tag or folder, and a quick switcher.
+- Backlinks, outgoing links, the outline and tags.
+- The graph, with your colour groups.
+- Going up from a note to its folder's own note.
+
+**Keeping order**
+
+- Several vaults: create one, open a folder as one, switch between them.
+- Links that follow when you rename or move something.
+- **New page** makes a page inside a page and links it.
+- Daily notes and templates.
+- **Bases** as tables and cards, with cells you can write in.
+- Focus mode, for only the note.
+
+## Documents
+
+Your papers, from Paperless-ngx.
+
+- By tag, correspondent and type, with an inbox.
+- As a grid of first pages or as rows, sorted how you like.
+- Search in what the documents say, with where it matched.
+- A preview beside the details, notes and the text that was read.
+- Adding documents with a button, by dropping, or from My Computer.
+- Downloading the original to your device, or into a folder in adlerOS.
+- Without Paperless, the files in your Documents folder, with search by name.
+
+## Journal
+
+- The dated notes in your vault as a journal, in parts such as Diary or Dreams.
+- Today's entry in one click, from your daily note template.
+- A month to pick days from, also for a day you missed.
+- The entry before and after, in one part or all of them.
+- Markdown editing that saves as you type.
+- Search through every entry.
+- **Locked parts**, encrypted in your browser with a passphrase, that lock
+  themselves after 10 minutes.
+- Changing the passphrase.
+
+## Music
+
+Your own files, with or without Navidrome.
+
+**Your library**
+
+- Songs, albums, artists, favorites, most played and search.
+- Recently Played, the same on every device.
+- Playlists as `.m3u8` files, which other players read too: make, reorder,
+  rename and delete them.
+- Favorites and play counts shared with Navidrome, both ways.
+
+**Playing**
+
+- A queue you can reorder, Play next, shuffle and repeat.
+- Lyrics that follow the song, where a click on a line jumps to it.
+- A mini player with the cover's colours moving behind it, or the window's
+  glass.
+- Media keys, and a phone's lock screen.
+- Keeps playing when its window is put away, and on a phone when it's closed.
+- Picks up the queue and the song where you left them.
+
+**Radio**
+
+- Internet stations from a file or an address, HLS streams included, with
+  what's on now.
+- Endless stations from a song, artist, album, playlist or genre.
+- **Your station**, from what you play most.
+
+## Podcasts
+
+Podcasts and audiobooks, from Audiobookshelf or your folders.
+
+- Listen Now: what you're in the middle of, new episodes, recently played and
+  recently added.
+- Finding podcasts, subscribing, and getting new and older episodes.
+- Chapters, episode notes, and marking episodes as played.
+- Speed from 0.5 to 3, back 15 and on 30 seconds.
+- A sleep timer, in minutes or to the end of the chapter.
+- A mini player, and a phone's lock screen.
+- Your place kept in Audiobookshelf, or in adlerOS without it.
+
+## Books
+
+PDFs and EPUBs, from your folder and Audiobookshelf.
+
+- **Book:** paper pages, two side by side where there's room, turned by the
+  corner or with the arrows.
+- **Text:** white on black, with the letters as big as you like.
+- Contents, and a slider to any page.
+- Right-to-left books, in Arabic or Hebrew for example.
+- Your place in each, on every device and in Audiobookshelf.
+
+## Videos
+
+Films, series and documentaries, from Jellyfin or your folders.
+
+- Continue watching, Next up, and what's new in each library.
+- Libraries, search, seasons and episodes.
+- Your place saved as you watch, so Jellyfin's own apps have it too.
+- The next episode by itself.
+- Marking as watched, playing from the start, and filling the screen.
+- Without Jellyfin, the video files in your Media folders.
+
+## Live TV
+
+- Channels from M3U playlists: your provider's address, a file in your
+  storage, or iptv-org's free channels by country.
+- Groups, favorites and search.
+- Up and Down to change the channel.
+- Streams come through adlerOS, so they play on an https page too.
+
+## Gallery
+
+Your photos, from Immich.
+
+- The whole timeline by month and day, light even with tens of thousands.
+- Albums, people, places, favorites and On This Day.
+- A map with your photos in clusters.
+- Search by what's in the picture.
+- Each photo in its own window, with camera details, place, albums and the
+  faces in it. On the TV and in the car it zooms to fill the screen.
+- Favorite, archive, add to an album, move to the Trash and download.
+- Albums as zip files.
+- Without Immich, the photos in your folder, by month.
+
+## Mail
+
+- Any number of accounts: Purelymail, iCloud, Gmail, Fastmail or any other IMAP
+  server.
+- Folders with what's unread, and search inside messages.
+- Writing, replying, replying to all and forwarding, with attachments up to
+  25 MB.
+- Answers sent from the address the message came to, aliases included.
+- Stars that your other mail apps show too, and pins that keep a message on
+  top.
+- Moving and deleting from the menu or by dragging.
+- Pictures from the internet blocked until you ask for them.
+- The mail stays on its own server.
+
+## News
+
+The sites you follow, from Miniflux.
+
+- Unread, starred, and feeds by category, with search.
+- Following a site by its address, and importing from another reader.
+- The whole article, for feeds that only carry a summary.
+- Keys for next, previous, star, unread and the original.
+- Renaming, moving and removing feeds.
+- Nothing in an article can run.
+
+## Home
+
+Your rooms and devices, from Home Assistant.
+
+**Using it**
+
+- Lights, switches, heating, blinds, locks, media, cameras, alarms and
+  readings, each with its own controls.
+- Favourites, and **On now** with one button to turn the lights off.
+- The last day of any reading.
+- Arming and disarming an alarm with its code.
+- Asks before opening a lock, garage door or gate.
+- Updates for your devices.
+
+**Setting it up**
+
+- Adding devices: those found on your network, any brand by name, and Zigbee.
+- Rooms, and each device's name and room.
+- Your home's location, time zone and units.
+- Scenes, saved from a room as it is now.
+- Automations: sunset, sunrise, a time, a device or a reading sets it off, on
+  the days and hours you choose.
+- Reloading and removing what's been added, and restarting Home Assistant.
+
+## Calendar
+
+Your calendars, from Radicale or any CalDAV server, so your phone has them too.
+
+- Day, week and month, with each calendar in its color to show or hide.
+- Making events by dragging across free hours.
+- Dragging an event to another time or day, or by its foot to change how long
+  it is.
+- Repeats of every kind, with changes to one, this and later, or all of them.
+- Travel time before an event, as Apple's Calendar keeps it.
+- Time zones, places, links and notes.
+- **Birthdays** from your contacts as all-day events, updated daily, with a
+  switch to turn them off.
+- Never writes over a change made on another device.
+
+## Tasks
+
+Your to-dos, from Vikunja.
+
+- Today, Upcoming and your projects.
+- Each project as a list or a board, with cards you drag between buckets.
+- Due dates, priorities, labels, repeats and notes.
+- Search, and a key for everything.
+- Without Vikunja, tasks are kept in adlerOS, and move there once it's
+  connected.
+
+## Clock
+
+- A world clock on a map with day and night.
+- Alarms with days, labels, sounds and snooze.
+- A stopwatch with laps, digital or analog.
+- Several timers at once, with your recent ones.
+- They ring over the whole screen, in every mode, while adlerOS is open.
+
+## Calculator
+
+- **Basic**, with percentages as on a phone.
+- **Scientific**, after the Casio fx-991EX: its keys, its 12 modes, exact
+  results, SOLVE, constants and unit conversions.
+- **Graphing**, after the fx-CG50: up to 20 graphs, roots, turning points,
+  crossings and areas, sliders, conics, recursion, statistics and tests, loans
+  and interest, and 3D.
+- Your last 40 calculations.
+
+## Voice Memos
+
+- Recording in the browser, with pause.
+- A waveform to jump about in, 15 seconds back or on, and speed.
+- Rename, download and delete.
+- Sound files in your storage, synced and backed up like the rest.
+
+## Phone
+
+- Your contacts' numbers, favorites, recents and a keypad.
+- Calls go to the device's own phone.
+- The keypad says whose number you're typing.
+- Favorites and recents are the same on every device.
+
+## Contacts
+
+Your address book, from Radicale or any CardDAV server, the one your phone
+keeps.
+
+- A to Z with search.
+- Names, numbers, emails, company, job, birthday, note and photo.
+- New, edit and delete, leaving the rest of a card as your phone wrote it.
+- Notes about people, kept in Monica.
+- Without an address book, the people in Monica alone.
+
+## Logging in and safety
+
+- One password, asked every time adlerOS is opened, with a pause and a lockout
+  for wrong ones.
+- Logins that end 15 minutes after the last page closes.
+- Answers only your tailnet, or the networks you choose.
+- Admin mode for each login, checked by the server, off after 12 hours.
+- The web app has no access to Docker and runs in a read-only container.
+- A helper on the machine that only runs actions from a fixed list.
+- Keys and tokens for your apps stay on the server.
+- More in [security](security.md).
+
+## Installing and running it
+
+- One script, on any Linux machine with systemd and Docker, or as part of
+  [spaceadler/homelab](https://github.com/spaceadler/homelab).
+- Finds the apps you already run, without moving or changing them.
+- Connects Music, Gallery and Documents for you, making the keys itself.
+- A **welcome tour** on the first login: where your apps are, making your
+  accounts, your storage, the apps that are ready, and connecting the others.
+- HTTPS behind a reverse proxy, reading your apps' names from Nginx Proxy
+  Manager.
+- Wallpapers, icons, widgets, settings, actions and store apps that you can add
+  to without touching the code ([customizing](customizing.md)).
+- Light enough for a Raspberry Pi 4.
 
 ## How it sorts your apps
 
