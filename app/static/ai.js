@@ -10,13 +10,23 @@ const AI_FILE = "https://raw.githubusercontent.com/spaceadler/adleros/main/mcp/a
 const aiPost = (path, body) => api(`/api/ai/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => ({ status: 0 }));
 const aiAddress = (app) => `${location.origin}/mcp${app ? `/${app}` : ""}`;
 
+// What's known, and the drawing of the row on the page now: Settings may put a
+// new row there while a key is being made.
+const ai = { got: null, draw: () => {} };
+
+function aiKnow(got) {
+  ai.got = got;
+  ai.draw();
+}
+
 function aiRow(textBlock, control) {
   const box = el("div", { class: "ai-box" });
   const add = el("button", { type: "button", class: "chip-button" }, "New key");
   textBlock.append(box);
   control.append(add);
-  let got = null;
-  const draw = () => {
+  const draw = ai.draw = () => {
+    const got = ai.got;
+    if (!got) return;
     const name = (id) => got.apps.find((a) => a.id === id)?.name || id;
     box.replaceChildren(...got.keys.map((k) => {
       const gone = el("button", { type: "button", class: "chip-button" }, "Remove");
@@ -24,22 +34,23 @@ function aiRow(textBlock, control) {
         if (!(await confirmDialog({ title: `Remove ${k.name}?`, body: "What uses this key can't see anything here from then on.", button: "Remove", destructive: true }))) return;
         const { status, body } = await aiPost("remove", { id: k.id });
         if (status !== 200) return toast("Couldn't remove it.");
-        got = body;
-        draw();
+        aiKnow(body);
       });
       return el("div", { class: "alert-row" }, el("div", { class: "alert-words" }, el("div", { dir: "auto" }, k.name),
         el("div", { class: "row-detail" }, `${k.change ? "Sees and changes" : "Only sees"} ${k.apps.length === got.apps.length ? "every app" : k.apps.map(name).join(", ")}. ${k.used ? `Last used ${new Date(k.used * 1000).toLocaleDateString()}` : "Not used yet"}.`)), gone);
     }), ...(got.log.length ? [el("details", { class: "ai-log" }, el("summary", {}, "What was changed with them"), ...got.log.map((l) => el("div", { class: "row-detail", dir: "auto" }, `${new Date(l.at * 1000).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}, ${l.by}: ${l.tool}${l.about ? `, ${l.about}` : ""}`)))] : []));
   };
-  api("/api/ai").then(({ status, body }) => { if (status === 200) { got = body; draw(); } }).catch(() => {});
+  draw();
+  const before = ai.got;
+  api("/api/ai").then(({ status, body }) => { if (status === 200 && ai.got === before) aiKnow(body); }).catch(() => {});
   add.addEventListener("click", () => {
-    if (!got) return;
+    if (!ai.got) return;
     if (!state.admin) { toast("A key opens your apps to whoever has it, so making one needs admin mode."); return adminDialog(); }
-    aiNew(got, (now) => { got = now; if (box.isConnected) draw(); });
+    aiNew(ai.got);
   });
 }
 
-function aiNew(got, made) {
+function aiNew(got) {
   const name = el("input", { class: "field-input", type: "text", maxlength: "60", placeholder: "What it's for, like LM Studio", "aria-label": "Name", required: "" });
   const change = el("input", { type: "checkbox" });
   const picks = got.apps.map((a) => [a, el("input", { type: "checkbox", ...(a.private ? {} : { checked: "" }) })]);
@@ -56,7 +67,7 @@ function aiNew(got, made) {
     const { status, body } = await aiPost("key", { name: name.value, apps: picks.filter(([, c]) => c.checked).map(([a]) => a.id), change: change.checked });
     ok.disabled = false;
     if (status !== 200) { error.textContent = body?.error || "That didn't work."; return; }
-    made(body);
+    aiKnow(body);
     aiShow(body.key, picks.filter(([, c]) => c.checked).map(([a]) => a));
   });
   openModal(el("div", { class: "dialog material ai-dialog", role: "dialog", "aria-modal": "true" }, el("h2", {}, "A key for an AI"), el("p", {}, "An AI that isn't on your own machine sends what it reads to whoever runs it. Give it only what you'd send them."), form));
