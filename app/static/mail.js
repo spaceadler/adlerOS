@@ -260,7 +260,7 @@ async function mlMore() {
   ml.busy = true;
   const ask = ml.listAsk;
   try {
-    const got = await mlPage(ml.last);
+    const got = await mlPage([ml.last, ...ml.list.slice(-20).reverse().map((m) => m.uid)].filter(Boolean).join(","));
     if (ask !== ml.listAsk) return;
     if (got.validity !== ml.validity) return mlFirstPage();
     const have = new Set(ml.list.map((m) => m.uid));

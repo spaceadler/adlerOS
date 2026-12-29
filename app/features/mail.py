@@ -518,7 +518,10 @@ def look(box, query):
 
 
 def messages(account_id, folder, query="", after=""):
-    """A page of a folder, newest first. after: the last one the page has."""
+    """A page of a folder, newest first. after: the last ones the page has,
+    the very last first, as some may be gone meanwhile."""
+    after = [u for u in after.split(",") if UID.fullmatch(u)]
+
     def work(box):
         choose(box, folder)
         key = (folder, box.validity, query)
@@ -526,8 +529,12 @@ def messages(account_id, folder, query="", after=""):
         if uids is None:
             uids = look(box, query)
             box.lists = {key: uids}
-        start = uids.index(after) + 1 if after in uids else 0
-        wanted = uids[start:start + PAGE] if start or not after else []
+        start = 0
+        if after:
+            start = next((uids.index(u) + 1 for u in after if u in uids), None)
+            if start is None:  # all gone: from the first that's older
+                start = next((i for i, u in enumerate(uids) if int(u) < int(after[0])), len(uids))
+        wanted = uids[start:start + PAGE]
         there = pins(account_id, folder, box.validity)
         on_top = []
         if there and not query and not after:  # the first page brings them all, however old
