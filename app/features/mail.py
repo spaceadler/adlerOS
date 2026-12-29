@@ -483,7 +483,7 @@ def listed(text, literals):
     facts = header_facts(email.message_from_bytes(head))
     if facts["date"] is None:
         arrived = re.search(rb'INTERNALDATE "([^"]+)"', text)
-        facts["date"] = when(arrived[1].decode("ascii", "replace").replace("-", " ").strip()) if arrived else None
+        facts["date"] = when(arrived[1].decode("ascii", "replace").strip().replace("-", " ", 2)) if arrived else None
     return {"uid": uid[1].decode(), **facts, "seen": b"\\seen" in flags, "flagged": b"\\flagged" in flags,
             "answered": b"\\answered" in flags, "files": b'("attachment"' in text.lower()}
 
