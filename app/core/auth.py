@@ -4,13 +4,16 @@ passwords slowed and locked out; and admin mode, on for one login only,
 for 12 hours at most."""
 import hashlib
 import hmac
+import json
 import secrets
+import sys
 import threading
 import time
 
-from core.config import (LOGIN_MAX_FAILS, LOGIN_WINDOW, PASSWORD, SESSION_IDLE, SESSION_SECONDS,
+from core.config import (DATA, LOGIN_MAX_FAILS, LOGIN_WINDOW, PASSWORD, SESSION_IDLE, SESSION_SECONDS,
                          SESSION_SECRET)
 from core.settings import load_settings
+from core.util import write_private
 
 
 
@@ -20,8 +23,9 @@ _admin = {}  # a login's id -> when its admin mode turns itself off (a time.time
 
 def _going(sid):
     """Whether this login hasn't been logged out or left idle (_auth_lock held)."""
-    last = _seen.get(sid)
-    return bool(last) and sid not in _revoked and time.monotonic() - last[0] <= SESSION_IDLE
+    last, expiry = _logins.get(sid, (0, 0))
+    now = time.time()
+    return expiry > now and now - last <= SESSION_IDLE
 
 
 def admin_until(sid):
@@ -90,10 +94,37 @@ def password_ok(password):
 # A login is a signed cookie: "<expiry>.<id>.<signature>". Its id stays the
 # same while the login lasts (signed again after a password change), and
 # its admin mode is kept under it.
-_revoked = {}  # login id -> expiry, so logging out ends that login for good
-_seen = {}  # login id -> (when a request last came with it: time.monotonic(), its expiry)
+# The logins still going are kept in data/logins.json, and one that isn't
+# there is over: logged out, idle too long, or never made here. Only its id
+# is kept, which is no use without the signature.
+LOGINS_FILE = DATA / "logins.json"
+LOGINS_SAVE = 60  # seconds between writes of when each login was last seen
+
+
+def _load_logins():
+    try:
+        saved = json.loads(LOGINS_FILE.read_text())
+        return {sid: (float(last), int(expiry)) for sid, (last, expiry) in saved.items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+_logins = _load_logins()  # login id -> (when a request last came with it, its expiry), as time.time()
+_logins_saved = 0.0
 _failures = {}  # client -> [times of wrong passwords]
 _auth_lock = threading.Lock()
+
+
+def _save_logins():
+    """The logins still going, written down (_auth_lock held)."""
+    global _logins_saved
+    for k in [k for k in _logins if not _going(k)]:
+        del _logins[k]
+    _logins_saved = time.time()
+    try:
+        write_private(LOGINS_FILE, json.dumps(_logins))
+    except OSError as e:
+        print(f"can't save who's logged in: {e}", file=sys.stderr, flush=True)
 
 
 def _sign(message):
@@ -107,19 +138,19 @@ def _sign(message):
 def new_session(sid=None):
     """A login cookie's value: a new login, or (sid) that one signed again."""
     now = time.time()
-    with _auth_lock:  # logins that expired can't come back: forget them
-        for k in [k for k, (_, exp) in _seen.items() if exp < now]:
-            del _seen[k]
-    message = f"{int(now) + SESSION_SECONDS}.{sid or secrets.token_urlsafe(16)}"
+    sid, expiry = sid or secrets.token_urlsafe(16), int(now) + SESSION_SECONDS
+    with _auth_lock:
+        _logins[sid] = (now, expiry)
+        _save_logins()
+    message = f"{expiry}.{sid}"
     return f"{message}.{_sign(message)}"
 
 
 def session_id(token, touch=False):
     """The login's id if the cookie is a live login, else "". One is over
     when it expires, when it's logged out, or when no request has come with
-    it for SESSION_IDLE. touch: this request counts as one. A login this
-    server hasn't seen yet (it was just made, or adlerOS restarted) starts
-    counting now."""
+    it for SESSION_IDLE, adlerOS restarted meanwhile or not. touch: this
+    request counts as one."""
     try:
         expiry, sid, signature = token.split(".")
         expiry = int(expiry)
@@ -127,13 +158,14 @@ def session_id(token, touch=False):
         return ""
     if not hmac.compare_digest(signature, _sign(f"{expiry}.{sid}")) or expiry < time.time():
         return ""
-    now = time.monotonic()
+    now = time.time()
     with _auth_lock:
-        last = _seen.get(sid)
-        if sid in _revoked or (last and now - last[0] > SESSION_IDLE):
+        if not _going(sid):
             return ""
-        if touch or not last:
-            _seen[sid] = (now, expiry)
+        if touch:
+            _logins[sid] = (now, _logins[sid][1])
+            if now - _logins_saved >= LOGINS_SAVE:
+                _save_logins()
     return sid
 
 
@@ -142,12 +174,10 @@ def revoke(token):
     sid = session_id(token)
     if not sid:
         return
-    now = time.time()
     with _auth_lock:
-        for k in [k for k, exp in _revoked.items() if exp < now]:
-            del _revoked[k]
-        _revoked[sid] = int(token.split(".")[0])
+        _logins.pop(sid, None)
         _admin.pop(sid, None)
+        _save_logins()
 
 
 def try_password(client, password):

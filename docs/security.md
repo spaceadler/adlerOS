@@ -36,7 +36,9 @@ do with it.
   request has come with for 15 minutes; an open page asks every 4 minutes,
   in the background too, so one in use never runs out. A new tab of a
   browser whose login is still going carries on with that login (tabs share
-  its cookie), so its admin mode stays.
+  its cookie), so its admin mode stays. Which logins are still going is kept
+  in `data/logins.json`, so one that was logged out or left idle stays over
+  when adlerOS restarts.
 - Wrong passwords are slowed down (a second each), and too many lock that
   address out for a while.
 - Changing the password logs out every other browser.
