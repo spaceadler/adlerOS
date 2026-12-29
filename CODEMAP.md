@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `2edfba2` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `2585d7e` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -21,8 +21,8 @@ flowchart LR
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_features_news_local_py["app/features/news_local.py · 64"]
-    n_app_static_mail_js["app/static/mail.js · 62"]
-    n_app_features_mail_py["app/features/mail.py · 60"]
+    n_app_static_mail_js["app/static/mail.js · 64"]
+    n_app_features_mail_py["app/features/mail.py · 62"]
     n_app_static_settings_js["app/static/settings.js · 56"]
     n_app_static_desk_js["app/static/desk.js · 55"]
     n_app_static_tasks_js["app/static/tasks.js · 53"]
@@ -752,7 +752,6 @@ flowchart LR
 - `field()` L105 → `MailError`
 - `disconnect()` L165 → `account()`, `write_private()`, `accounts()`, `all_pins()`, `forget()`
 - `Box` L178
-- `.__init__()` L181
 - `.drop()` L189 → `log_out()`
 - `forget()` L198
 - `log_in()` L210 → `MailError`, `log_out()`
@@ -763,44 +762,46 @@ flowchart LR
 - `good()` L305 → `MailError`
 - `choose()` L313 → `MailError`, `quoted()`
 - `folder_name()` L332
-- `letters()` L334
 - `folders_in()` L344 → `folder_name()`
 - `folders()` L377 → `with_box()`
 - `work()` L378 → `folders_in()`, `good()`, `quoted()`
 - `to_text()` L391
 - `decoded()` L400 → `to_text()`
-- `people()` L412 → `decoded()`
-- `when()` L420
-- `header_facts()` L428 → `decoded()`, `people()`, `when()`
-- `fetched()` L433
-- `listed()` L452 → `header_facts()`, `when()`
-- `searching()` L469 → `quoted()`
-- `look()` L484 → `searching()`, `good()`
-- `messages()` L498 → `with_box()`
-- `work()` L500 → `choose()`, `look()`, `pins()`, `keep_pins()`, `good()`, `fetched()`, `listed()`
-- `find()` L527 → `with_box()`
-- `work()` L529 → `folders_in()`, `good()`, `choose()`, `look()`, `fetched()`, `listed()`
-- `unread()` L543 → `with_box()`
-- `work()` L545 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
-- `arrived()` L560 → `with_box()`
-- `work()` L569 → `choose()`, `good()`, `fetched()`, `listed()`
-- `raw_message()` L588 → `MailError`, `with_box()`
-- `work()` L597 → `choose()`, `fetched()`, `good()`, `MailError`
-- `numbers()` L616 → `MailError`
-- `mark()` L626 → `numbers()`, `with_box()`
-- `work()` L629 → `choose()`, `good()`
-- `all_pins()` L639
-- `pins()` L647 → `all_pins()`
-- `keep_pins()` L653 → `change()`, `pins()`, `all_pins()`, `write_private()`
-- `pin()` L663 → `numbers()`, `with_box()`
-- `change()` L666 → `MailError`
-- `work()` L672 → `choose()`, `keep_pins()`
-- `take_out()` L678 → `good()`
-- `put()` L691 → `good()`, `quoted()`, `take_out()`
-- `move()` L701 → `numbers()`, `with_box()`
-- `work()` L704 → `folders_in()`, `good()`, `MailError`, `choose()`, `put()`
-- `delete()` L712 → `numbers()`, `with_box()`
-- `work()` L717 → `folders_in()`, `good()`, `MailError`, `choose()`, `take_out()`, `put()`
+- `named()` L412
+- `rejoined()` L435
+- `people()` L453 → `decoded()`, `named()`, `rejoined()`
+- `when()` L460
+- `header_facts()` L468 → `decoded()`, `people()`, `when()`
+- `fetched()` L473
+- `listed()` L492 → `header_facts()`, `when()`
+- `searching()` L509 → `quoted()`
+- `look()` L524 → `searching()`, `good()`
+- `messages()` L538 → `with_box()`
+- `work()` L543 → `choose()`, `look()`, `pins()`, `keep_pins()`, `good()`, `fetched()`, `listed()`
+- `find()` L574 → `with_box()`
+- `work()` L576 → `folders_in()`, `good()`, `choose()`, `look()`, `fetched()`, `listed()`
+- `unread()` L590 → `with_box()`
+- `work()` L592 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
+- `arrived()` L607 → `with_box()`
+- `work()` L616 → `choose()`, `good()`, `fetched()`, `listed()`
+- `raw_message()` L635 → `MailError`, `with_box()`
+- `work()` L644 → `choose()`, `fetched()`, `good()`, `MailError`
+- `numbers()` L663 → `MailError`
+- `mark()` L673 → `numbers()`, `with_box()`
+- `work()` L676 → `choose()`, `good()`
+- `all_pins()` L686
+- `pins()` L694 → `all_pins()`
+- `keep_pins()` L700 → `change()`, `pins()`, `all_pins()`, `write_private()`
+- `pin()` L710 → `numbers()`, `with_box()`
+- `change()` L713 → `MailError`
+- `work()` L719 → `choose()`, `keep_pins()`
+- `take_out()` L725 → `good()`
+- `put()` L738 → `good()`, `quoted()`, `take_out()`
+- `move()` L748 → `numbers()`, `with_box()`
+- `work()` L751 → `folders_in()`, `good()`, `MailError`, `choose()`, `put()`
+- `delete()` L759 → `numbers()`, `with_box()`
+- `work()` L764 → `folders_in()`, `good()`, `MailError`, `choose()`, `take_out()`, `put()`
+- … and 2 less-connected functions
 
 ### `app/features/mail_drafts.py`
 
@@ -808,57 +809,60 @@ flowchart LR
 - `where()` L33
 - `take_away()` L42 → `folders_in()`, `good()`, `choose()`, `take_out()`, `with_box()`
 - `work()` L44 → `folders_in()`, `good()`, `choose()`, `take_out()`
-- `save()` L57 → `place()`, `MailError`, `account()`, `original()`, `compose()`, `folders_in()`, `good()`, `quoted()`, `choose()`, `with_box()`, +6
-- `work()` L68 → `folders_in()`, `good()`, `MailError`, `quoted()`, `choose()`
-- `drop()` L94 → `take_away()`, `place()`, `where()`
+- `save()` L57 → `place()`, `MailError`, `account()`, `original()`, `compose()`, `folders_in()`, `good()`, `choose()`, `quoted()`, `with_box()`, +6
+- `work()` L70 → `folders_in()`, `good()`, `MailError`, `quoted()`
+- `there()` L75 → `choose()`, `good()`, `quoted()`
+- `drop()` L102 → `place()`, `where()`, `take_away()`
 
 ### `app/features/mail_message.py`
 
-- `Clean` L30
-- `.__init__()` L33
-- `.picture()` L39
-- `.handle_starttag()` L51 → `.picture()`
-- `.handle_startendtag()` L83 → `.handle_starttag()`
-- `.handle_endtag()` L87
-- `.handle_data()` L97
-- `Words` L108
-- `.__init__()` L112
-- `.handle_starttag()` L116
-- `.handle_endtag()` L122
-- `.handle_data()` L128
-- `.words()` L132
-- `Message` L137
-- `.__init__()` L140 → `.find_leaves()`, `.bodies()`
-- `.find_leaves()` L146
-- `.is_file()` L154
-- `.bodies()` L157 → `.is_file()`
-- `.words()` L173 → `to_text()`
-- `.content()` L177
-- `.is_html()` L184
-- `.text()` L187 → `.words()`
-- `.quote()` L190 → `.text()`, `.is_file()`, `.words()`, `Words`, `.words()`
-- `.cid()` L206
-- `.files()` L209 → `.words()`, `.cid()`, `.is_file()`
-- `.file_name()` L220 → `decoded()`
-- `.about()` L227 → `.content()`, `.file_name()`, `.files()`, `header_facts()`, `.quote()`, `people()`, `.page()`, `.text()`
-- `.page()` L241 → `.cid()`, `.content()`, `Clean`, `.words()`
+- `Clean` L31
+- `.__init__()` L34
+- `.picture()` L40
+- `.handle_starttag()` L52 → `.picture()`
+- `.handle_startendtag()` L84 → `.handle_starttag()`
+- `.handle_endtag()` L88
+- `.handle_data()` L98
+- `Words` L109
+- `.__init__()` L113
+- `.handle_starttag()` L117
+- `.handle_endtag()` L123
+- `.handle_data()` L129
+- `.words()` L133
+- `Message` L138
+- `.__init__()` L141 → `.find_leaves()`, `.bodies()`
+- `.find_leaves()` L147
+- `.is_file()` L155
+- `.bodies()` L158 → `.is_file()`
+- `.words()` L174 → `to_text()`
+- `.content()` L178
+- `.is_html()` L185
+- `.text()` L188 → `.words()`
+- `.quote()` L191 → `.plainly()`, `.text()`
+- `.plainly()` L195 → `.bodies()`, `.words()`, `Words`, `.words()`
+- `.cid()` L215
+- `.files()` L218 → `.words()`, `.cid()`, `.is_file()`
+- `.file_name()` L232 → `decoded()`
+- `.about()` L241 → `.content()`, `.file_name()`, `.files()`, `header_facts()`, `.quote()`, `people()`, `.page()`, `.text()`
+- `.page()` L257 → `.cid()`, `.content()`, `Clean`, `.words()`
 
 ### `app/features/mail_send.py`
 
-- `written()` L30
-- `recipients()` L35 → `MailError`
-- `original()` L57 → `Message`, `raw_message()`, `spot()`
-- `spot()` L65
-- `thread()` L69
-- `compose()` L82 → `thread()`, `attach()`, `addresses()`, `MailError`, `recipients()`, `written()`
-- `attach()` L112 → `written()`, `MailError`
-- `hand_over()` L131 → `smtp_of()`, `MailError`, `why()`, `plain()`
-- `plain()` L173
-- `keep_copy()` L177 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`, `with_box()`
-- `work()` L182 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`
-- `mark_answered()` L193 → `choose()`, `with_box()`
-- `work()` L194 → `choose()`
-- `send()` L200 → `MailError`, `account()`, `original()`, `compose()`, `hand_over()`, `keep_copy()`, `mark_answered()`, `spot()`
+- `written()` L31
+- `in_ascii()` L36
+- `recipients()` L46 → `named()`, `in_ascii()`, `MailError`
+- `original()` L63 → `Message`, `raw_message()`, `spot()`
+- `spot()` L71
+- `thread()` L75
+- `compose()` L88 → `thread()`, `attach()`, `addresses()`, `MailError`, `in_ascii()`, `written()`, `recipients()`
+- `attach()` L123 → `written()`, `MailError`
+- `hand_over()` L142 → `smtp_of()`, `MailError`, `why()`, `plain()`
+- `plain()` L184
+- `keep_copy()` L188 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`, `with_box()`
+- `work()` L193 → `folders_in()`, `good()`, `MailError`, `choose()`, `quoted()`
+- `mark_answered()` L204 → `choose()`, `with_box()`
+- `work()` L205 → `choose()`
+- `send()` L211 → `MailError`, `account()`, `original()`, `compose()`, `hand_over()`, `keep_copy()`, `mark_answered()`, `spot()`
 
 ### `app/features/maintenance.py`
 
@@ -3000,61 +3004,61 @@ flowchart LR
 - `mlAbout()` L63 → `mlQuery()`
 - `openMail()` L67 → `mlBuild()`, `mlLoad()`, `mlRefresh()`
 - `toggleMail()` L73 → `openMail()`
-- `mlGoTo()` L76 → `mlBuild()`, `mlApi()`, `mlLoadFolders()`, `mlSay()`, `mlPickFolder()`, `mlOpen()`
-- `mlBuild()` L92 → `mlCloseMessage()`, `mlRefresh()`, `mlSearch()`
-- `mlLoad()` L115 → `mlSay()`, `mlApi()`, `mlAccountsPage()`, `mlSide()`, `mlPickAccount()`
-- `mlSay()` L126
-- `mlPickAccount()` L136 → `mlSide()`, `mlSay()`, `mlLoadFolders()`, `mlAccountsPage()`, `mlPickFolder()`
-- `mlLoadFolders()` L156 → `mlApi()`, `mlQuery()`, `mlSide()`
-- `mlSide()` L166 → `mlDropOn()`
-- `mlPickFolder()` L196 → `mlSide()`, `mlShell()`, `mlFirstPage()`
-- `mlSearch()` L204 → `mlSide()`, `mlShell()`, `mlFirstPage()`
-- `mlShell()` L213 → `mlRefresh()`, `mlMore()`, `mlRender()`
-- `mlPage()` L227 → `mlApi()`, `mlListUrl()`, `mlAbout()`
-- `mlListUrl()` L237 → `mlQuery()`
-- `mlFirstPage()` L239 → `mlPage()`, `mlRows()`
-- `mlMore()` L258 → `mlPage()`, `mlFirstPage()`, `mlRows()`
-- `mlRefresh()` L279 → `mlLoadFolders()`, `mlPage()`, `mlFirstPage()`, `mlRows()`
-- `mlWhen()` L298
-- `mlWho()` L306
-- `mlRows()` L308 → `mlWho()`, `mlWhen()`, `mlToggle()`, `mlMenu()`
-- `mlOpen()` L341 → `mlRows()`, `mlRender()`, `mlAbout()`, `mlApi()`, `mlGoOn()`, `mlIsDraft()`, `mlSeen()`
-- `mlIsDraft()` L362
-- `mlCloseMessage()` L363 → `mlRows()`
-- `mlHere()` L374
-- `mlMenu()` L376 → `mlHere()`, `mlOpen()`, `mlSeen()`, `mlMark()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`
-- `mlMoveItems()` L387 → `mlMove()`
-- `mlForever()` L390
-- `mlDelete()` L394 → `mlForever()`, `mlTake()`
-- `mlMove()` L400 → `mlTake()`
-- `mlDraggable()` L407 → `mlHere()`, `mlAbout()`, `mlRows()`
-- `mlDropOn()` L423 → `mlMove()`
-- `mlTake()` L440 → `mlAbout()`, `mlPost()`, `mlRefresh()`, `mlSide()`, `mlRender()`, `mlFirstPage()`, `mlRows()`
-- `mlCopies()` L485
-- `mlMark()` L488 → `mlPost()`, `mlCopies()`, `mlRows()`, `mlShowMark()`
-- `mlShowMark()` L503
-- `mlToggle()` L512 → `mlShowMark()`, `mlHere()`, `mlMark()`
-- `mlSeen()` L519 → `mlPost()`, `mlCopies()`, `mlSide()`, `mlRows()`
-- `mlRender()` L531 → `mlMark()`, `mlShowMark()`, `mlAnswer()`, `mlSeen()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`, `mlWhen()`, `mlAbout()`, `mlIsDraft()`, +3
-- `mlFrame()` L587 → `mlAbout()`
-- `mlLinked()` L608
-- `mlFrom()` L629
-- `mlPeople()` L630
-- `mlSame()` L631
-- `mlCompose()` L633 → `mlPutAway()`, `mlSame()`, `mlSide()`, `mlComposePage()`
-- `mlAnswer()` L650 → `mlSame()`, `mlWhen()`, `mlPeople()`, `mlCompose()`, `mlWho()`
-- `mlGoOn()` L671 → `mlCompose()`, `mlPeople()`
-- `mlWritten()` L679 → `mlBase64()`
-- `mlKeepSoon()` L686 → `mlKeep()`
-- `mlKeep()` L697 → `mlKept()`, `mlPost()`, `mlWritten()`, `mlIsDraft()`, `mlRefresh()`
-- `mlKept()` L728
-- `mlPutAway()` L734 → `mlKeep()`
-- `mlLeaveCompose()` L743 → `mlPickAccount()`, `mlSide()`, `mlShell()`, `mlFirstPage()`
-- `mlComposePage()` L751 → `mlKeepSoon()`, `mlFrom()`, `mlPost()`, `mlLeaveCompose()`, `mlPutAway()`, `mlSend()`
-- `mlSend()` L831 → `mlPost()`, `mlWritten()`, `mlLeaveCompose()`, `mlSide()`, `mlKeepSoon()`
-- `mlAccountsPage()` L861 → `mlSide()`, `mlPost()`, `mlAccountForm()`
-- `mlAccountForm()` L888 → `mlPost()`, `mlPickAccount()`
-- … and 2 less-connected functions
+- `mlGoTo()` L76 → `mlBuild()`, `mlApi()`, `mlSide()`, `mlSay()`, `mlLoadFolders()`, `mlPickFolder()`, `mlOpen()`
+- `mlBuild()` L96 → `mlSearch()`, `mlCloseMessage()`, `mlRefresh()`
+- `mlLoad()` L119 → `mlSay()`, `mlApi()`, `mlAccountsPage()`, `mlSide()`, `mlPickAccount()`
+- `mlSay()` L130
+- `mlPickAccount()` L140 → `mlSide()`, `mlSay()`, `mlLoadFolders()`, `mlAccountsPage()`, `mlPickFolder()`
+- `mlLoadFolders()` L160 → `mlApi()`, `mlQuery()`, `mlSide()`
+- `mlSide()` L170 → `mlDropOn()`
+- `mlPickFolder()` L200 → `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlSearch()` L208 → `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlShell()` L217 → `mlRefresh()`, `mlMore()`, `mlRender()`
+- `mlPage()` L231 → `mlApi()`, `mlListUrl()`, `mlAbout()`
+- `mlListUrl()` L241 → `mlQuery()`
+- `mlFirstPage()` L243 → `mlPage()`, `mlRows()`
+- `mlMore()` L262 → `mlPage()`, `mlFirstPage()`, `mlRows()`
+- `mlRefresh()` L284 → `mlLoadFolders()`, `mlPage()`, `mlFirstPage()`, `mlRows()`
+- `mlWhen()` L304
+- `mlWho()` L312
+- `mlRows()` L314 → `mlWho()`, `mlWhen()`, `mlToggle()`, `mlMenu()`
+- `mlOlder()` L345 → `mlMore()`, `mlRows()`
+- `mlOpen()` L354 → `mlRows()`, `mlRender()`, `mlAbout()`, `mlApi()`, `mlGoOn()`, `mlIsDraft()`, `mlSeen()`
+- `mlIsDraft()` L375
+- `mlCloseMessage()` L376 → `mlRows()`
+- `mlHere()` L387
+- `mlMenu()` L389 → `mlHere()`, `mlOpen()`, `mlSeen()`, `mlMark()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`
+- `mlMoveItems()` L400 → `mlMove()`
+- `mlForever()` L403
+- `mlDelete()` L407 → `mlForever()`, `mlTake()`
+- `mlMove()` L413 → `mlTake()`
+- `mlDraggable()` L420 → `mlHere()`, `mlAbout()`, `mlRows()`
+- `mlDropOn()` L436 → `mlMove()`
+- `mlTake()` L453 → `mlAbout()`, `mlPost()`, `mlRefresh()`, `mlSide()`, `mlRender()`, `mlFirstPage()`, `mlRows()`
+- `mlCopies()` L498
+- `mlMark()` L501 → `mlPost()`, `mlCopies()`, `mlRows()`, `mlShowMark()`
+- `mlShowMark()` L516
+- `mlToggle()` L525 → `mlShowMark()`, `mlHere()`, `mlMark()`
+- `mlSeen()` L532 → `mlPost()`, `mlCopies()`, `mlSide()`, `mlRows()`
+- `mlRender()` L545 → `mlMark()`, `mlShowMark()`, `mlAnswer()`, `mlSeen()`, `mlMoveItems()`, `mlDelete()`, `mlForever()`, `mlWhen()`, `mlAbout()`, `mlIsDraft()`, +3
+- `mlFrame()` L601 → `mlAbout()`
+- `mlLinked()` L622
+- `mlPeople()` L645
+- `mlSame()` L646
+- `mlCompose()` L648 → `mlRehome()`, `mlPutAway()`, `mlSame()`, `mlSide()`, `mlComposePage()`
+- `mlRehome()` L667 → `mlKeepSoon()`
+- `mlAnswer()` L677 → `mlSame()`, `mlWhen()`, `mlPeople()`, `mlCompose()`, `mlWho()`
+- `mlGoOn()` L698 → `mlCompose()`, `mlPeople()`
+- `mlWritten()` L706 → `mlBase64()`
+- `mlKeepSoon()` L713 → `mlKeep()`
+- `mlKeep()` L724 → `mlKept()`, `mlPost()`, `mlWritten()`, `mlIsDraft()`, `mlRefresh()`
+- `mlPutAway()` L761 → `mlKeep()`
+- `mlLeaveCompose()` L770 → `mlPickAccount()`, `mlSide()`, `mlShell()`, `mlFirstPage()`
+- `mlComposePage()` L778 → `mlKeepSoon()`, `mlFrom()`, `mlPost()`, `mlLeaveCompose()`, `mlPutAway()`, `mlSend()`
+- `mlSend()` L858 → `mlPost()`, `mlWritten()`, `mlLeaveCompose()`, `mlSide()`, `mlKeepSoon()`
+- `mlAccountsPage()` L888 → `mlSide()`, `mlPost()`, `mlAccountForm()`
+- `mlAccountForm()` L915 → `mlPost()`, `mlPickAccount()`
+- … and 4 less-connected functions
 
 ### `app/static/markdown.js`
 
