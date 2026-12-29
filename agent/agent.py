@@ -33,7 +33,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
-from shared import settings_lines  # noqa: E402
+from shared import own_folder, settings_lines  # noqa: E402
 
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
@@ -322,8 +322,11 @@ def process(path, actions):
 def main():
     if os.geteuid() == 0:
         sys.exit("the adlerOS helper runs as your user, not root (see its systemd unit)")
-    QUEUE.mkdir(parents=True, exist_ok=True)
-    JOBS.mkdir(parents=True, exist_ok=True)
+    global QUEUE, JOBS
+    try:
+        QUEUE, JOBS = (own_folder(AGENT_DIR.parent, AGENT_DIR.name, f.name) for f in (QUEUE, JOBS))
+    except OSError as e:
+        sys.exit(f"{AGENT_DIR}, its queue and its jobs have to be folders, not links: {e}")
     actions = load_actions()
     # Keep going until the queue has been empty for LINGER seconds. Requests
     # come in runs (one click in Files asks two or three things), and one

@@ -43,7 +43,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
-from shared import read_env, terminal_on  # noqa: E402
+from shared import own_folder, read_env, terminal_on  # noqa: E402
 
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
@@ -412,6 +412,11 @@ def tidy():
 def main():
     if os.geteuid() == 0:
         sys.exit("the terminal host runs as your user, not root")
+    global TERM_DIR
+    try:
+        TERM_DIR = own_folder(DATA_DIR, "agent", "term")
+    except OSError as e:
+        sys.exit(f"{TERM_DIR} has to be a folder, not a link: {e}")
     if not terminal_on(CONFIG):
         # Refuse every request, so the page says so instead of waiting.
         for sid, folder, *_ in new_requests({}):

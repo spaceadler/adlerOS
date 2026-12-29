@@ -1,5 +1,25 @@
 """What the helper's scripts share: reading the settings file, one way for
-all of them."""
+all of them; and opening the folders adlerOS puts its requests in."""
+import os
+from pathlib import Path
+
+
+def own_folder(base, *names):
+    """The folder base/names..., each made if it isn't there, for as long as
+    this script runs. adlerOS can write in base, so one of names could be a
+    link to a folder of yours: that's an OSError. The path returned goes
+    through the open folder, so swapping it for a link later does nothing."""
+    base.mkdir(parents=True, exist_ok=True)
+    fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
+    for name in names:
+        try:
+            os.mkdir(name, dir_fd=fd)
+        except FileExistsError:
+            pass
+        inner = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+        os.close(fd)
+        fd = inner
+    return Path(f"/proc/self/fd/{fd}")
 
 
 def settings_lines(path):

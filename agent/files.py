@@ -22,13 +22,12 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
-from shared import read_env, terminal_on  # noqa: E402
+from shared import own_folder, read_env, terminal_on  # noqa: E402
 
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
 DATA_DIR = HOMELAB / "containers/core/os/data" if HOMELAB else ADLEROS / "data"
 CONFIG = HOMELAB / "homelab.env" if HOMELAB else ADLEROS / ".env"
-REQUESTS = DATA_DIR / "agent" / "files"
 TOKEN = re.compile(r"[a-f0-9]{32}")
 FRESH = 600  # seconds: an older request is stale
 TRASH = ".trash"
@@ -239,7 +238,7 @@ OPS = {"text": op_text, "mkdir": op_mkdir, "rename": op_rename, "delete": op_del
 def read_request(token):
     if not TOKEN.fullmatch(token):
         raise Refused("bad request name")
-    path = REQUESTS / f"{token}.json"
+    path = own_folder(DATA_DIR, "agent", "files") / f"{token}.json"  # data/agent/files
     try:
         info = os.lstat(path)
         if info.st_uid != os.getuid() or not stat.S_ISREG(info.st_mode) or info.st_size > 3 * TEXT_LIMIT:
