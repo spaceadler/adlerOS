@@ -1212,19 +1212,42 @@ sites unless Miniflux is set to fetch them.
 
 Your rooms and the devices in them, from
 [Home Assistant](https://www.home-assistant.io), which runs on your own
-machine and talks to the devices. You add and arrange them there, and they
-show up in Home.
+machine and talks to the devices. What you add and change in Home is kept in
+Home Assistant, so its own page and its phone app show the same.
 
 To connect it, install Home Assistant from the App Store (or give the address
 of one you have), open your profile in it, then **Security**, make a
 **long-lived access token** and paste it into Home. An administrator's token
 shows your rooms too. The token stays on adlerOS's server.
-`HOMEASSISTANT_URL` sets its address for good.
+`HOMEASSISTANT_URL` sets its address for good. Setting things up from Home
+takes an administrator's token.
 
+**Add a device** shows what Home Assistant found on your network, and searches
+every brand it knows. Pick one and follow its steps, which are Home
+Assistant's own, then choose the room each device is in. A few brands (Spotify
+for one) want an account with their maker's developer site first, and that
+part is on Home Assistant's own page.
+
+**Rooms and settings** has the rooms, each device's name and room, where your
+home is (for sunset and the weather), its time zone and units, and everything
+that's been added, to reload or remove. The button that fills in where you are
+needs adlerOS on an https address, because browsers only tell it there.
+
+**Scenes and automations** has what your home does by itself. **New
+automation** takes one thing that sets it off (sunset, a time, something
+turning on, a reading going above or below a number), the days and hours it
+counts, and what to do. Ones made in Home Assistant can be switched, run and
+removed here, and changed there. **Save as a scene**, in a room, keeps its
+lights and the rest as they are now.
+
+- The three dots on a card (or a right click) add it to **Favourites**, show a
+  reading's last day, or change an automation.
 - **On now** is everything that's on or open, and one button turns the lights
   off, for the whole house or a room.
 - Unlocking a lock and opening a garage door or gate ask first.
-- An alarm shows its state. Arming it is for Home Assistant's own page.
+- An alarm is armed and disarmed with its code. adlerOS doesn't keep the code.
+- Updates for your devices show up when there are any, with **Install** where
+  the device allows it.
 - What you hide in Home Assistant is hidden here as well.
 - It looks again every five seconds while it's open.
 

@@ -6,7 +6,9 @@ import re
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 from core.config import DATA, HOMELAB_MODE
 from core.settings import install_setting
@@ -14,6 +16,7 @@ from core.util import write_private
 from features.apps import installed_apps
 
 HASS_FILE = DATA / "home-assistant.json"
+FAVOURITES = DATA / "home-favourites.json"
 ANSWER_MAX = 30 * 1024 * 1024
 ENTITY = re.compile(r"[a-z_]{1,40}\.[a-z0-9_]{1,250}")
 
@@ -23,17 +26,17 @@ SHOWN = {
     "switch": (), "input_boolean": (), "siren": (), "fan": ("percentage", "percentage_step"),
     "humidifier": ("humidity", "current_humidity", "min_humidity", "max_humidity"),
     "cover": ("current_position", "device_class", "supported_features"), "valve": ("current_valve_position", "supported_features"), "lock": (),
-    "climate": ("temperature", "current_temperature", "min_temp", "max_temp", "target_temp_step", "hvac_modes", "hvac_action"),
+    "climate": ("temperature", "current_temperature", "min_temp", "max_temp", "target_temp_step", "hvac_modes", "hvac_action", "preset_modes", "preset_mode"),
     "water_heater": ("temperature", "current_temperature", "min_temp", "max_temp", "target_temp_step"),
-    "media_player": ("media_title", "media_artist", "app_name", "volume_level", "supported_features"),
+    "media_player": ("media_title", "media_artist", "app_name", "volume_level", "source_list", "source", "supported_features"),
     "vacuum": ("battery_level", "supported_features"), "lawn_mower": ("supported_features",),
     "number": ("min", "max", "step", "unit_of_measurement"), "input_number": ("min", "max", "step", "unit_of_measurement"),
-    "select": ("options",), "input_select": ("options",), "button": (), "input_button": (), "scene": (), "script": (),
-    "sensor": ("unit_of_measurement", "device_class"), "binary_sensor": ("device_class",), "camera": (), "alarm_control_panel": (),
+    "select": ("options",), "input_select": ("options",), "button": (), "input_button": (), "scene": ("id",), "script": (), "automation": ("id", "last_triggered"),
+    "update": ("installed_version", "latest_version", "in_progress", "supported_features"),
+    "sensor": ("unit_of_measurement", "device_class"), "binary_sensor": ("device_class",), "camera": (), "alarm_control_panel": ("code_format", "code_arm_required", "supported_features"),
     "person": (), "weather": ("temperature", "temperature_unit", "humidity"),
 }
-PRESSED = ("button", "input_button", "scene", "script")
-SWITCHED = ("light", "switch", "input_boolean", "siren", "fan", "humidifier", "media_player")
+SWITCHED = ("light", "switch", "input_boolean", "siren", "fan", "humidifier", "media_player", "automation")
 
 # (kind, what's done) -> (Home Assistant's service, the field its value goes in)
 DO = {**{(kind, do): (f"turn_{do}", None) for kind in SWITCHED for do in ("on", "off")},
@@ -49,8 +52,11 @@ DO = {**{(kind, do): (f"turn_{do}", None) for kind in SWITCHED for do in ("on", 
       ("lawn_mower", "start"): ("start_mowing", None), ("lawn_mower", "pause"): ("pause", None), ("lawn_mower", "dock"): ("dock", None),
       ("number", "set"): ("set_value", "value"), ("input_number", "set"): ("set_value", "value"),
       ("select", "choose"): ("select_option", "option"), ("input_select", "choose"): ("select_option", "option"),
-      ("button", "press"): ("press", None), ("input_button", "press"): ("press", None), ("scene", "press"): ("turn_on", None), ("script", "press"): ("turn_on", None)}
-WORDS = ("hvac_mode", "option")  # the fields that take a word; "rgb_color" takes three numbers, the rest one
+      ("button", "press"): ("press", None), ("input_button", "press"): ("press", None), ("scene", "press"): ("turn_on", None), ("script", "press"): ("turn_on", None), ("automation", "press"): ("trigger", None),
+      ("climate", "preset"): ("set_preset_mode", "preset_mode"), ("media_player", "source"): ("select_source", "source"), ("update", "install"): ("install", None),
+      ("alarm_control_panel", "home"): ("alarm_arm_home", "code"), ("alarm_control_panel", "away"): ("alarm_arm_away", "code"),
+      ("alarm_control_panel", "night"): ("alarm_arm_night", "code"), ("alarm_control_panel", "disarm"): ("alarm_disarm", "code")}
+WORDS = ("hvac_mode", "option", "preset_mode", "source")  # the fields that take a word; "code" may be left out, "rgb_color" takes three numbers, the rest one
 
 ROOMS = ('{"rooms": [{% for a in areas() %}{{ {"id": a, "name": area_name(a), "has": area_entities(a)} | tojson }}{% if not loop.last %},{% endif %}{% endfor %}],'
          ' "hidden": {{ states | map(attribute="entity_id") | select("is_hidden_entity") | list | tojson }}}')
@@ -101,7 +107,7 @@ def ask(method, path, body=None, timeout=20, conn=None):
 
 def hass_status():
     url, token = hass()
-    return {"connected": bool(url and token), "found": bool(url), "fixed": bool(install_setting("HOMEASSISTANT_URL"))}
+    return {"connected": bool(url and token), "url": url or "", "found": bool(url), "fixed": bool(install_setting("HOMEASSISTANT_URL"))}
 
 
 def hass_connect(token, url=""):
@@ -152,7 +158,7 @@ def rooms():
 def device(state, room):
     kind, a = state["entity_id"].split(".")[0], state.get("attributes") or {}
     return {"id": state["entity_id"], "kind": kind, "name": str(a.get("friendly_name") or state["entity_id"]), "state": state.get("state"), "room": room,
-            **{k: a[k] for k in SHOWN[kind] if a.get(k) is not None}}
+            **{"uid" if k == "id" else k: a[k] for k in SHOWN[kind] if a.get(k) is not None}}
 
 
 def hass_home():
@@ -163,11 +169,11 @@ def hass_home():
     hidden = set(got["hidden"])
     devices = [device(s, where.get(s["entity_id"])) for s in states if s["entity_id"].split(".")[0] in SHOWN and s["entity_id"] not in hidden]
     return {"rooms": sorted(({"id": r["id"], "name": r["name"]} for r in got["rooms"]), key=lambda r: r["name"].lower()),
-            "devices": sorted(devices, key=lambda d: d["name"].lower())}
+            "devices": sorted(devices, key=lambda d: d["name"].lower()), "favourites": favourites()}
 
 
-def hass_do(entity, do, value=None):
-    """One change, one Home Assistant service. ValueError for any other."""
+def service_for(entity, do, value=None):
+    """(kind, service, its fields) for one change. ValueError for any not in DO."""
     if not isinstance(entity, str) or not ENTITY.fullmatch(entity):
         raise ValueError("no such device")
     kind = entity.split(".")[0]
@@ -176,13 +182,46 @@ def hass_do(entity, do, value=None):
         raise ValueError("that can't be done with it")
     if field == "rgb_color":
         good = isinstance(value, list) and len(value) == 3 and all(type(v) is int and 0 <= v <= 255 for v in value)
+    elif field == "code":
+        good = value is None or isinstance(value, str) and re.fullmatch(r"[^\s]{1,32}", value)
     elif field in WORDS:
         good = isinstance(value, str) and 0 < len(value) <= 255
     else:
         good = value is None if field is None else type(value) in (int, float) and abs(value) < 1e9
     if not good:
         raise ValueError("that value can't be used")
-    ask("POST", f"services/{kind}/{service}", {"entity_id": entity, **({field: value} if field else {})}, timeout=30)
+    return kind, service, {field: value} if field and value is not None else {}
+
+
+def hass_do(entity, do, value=None):
+    """One change, one Home Assistant service."""
+    kind, service, fields = service_for(entity, do, value)
+    ask("POST", f"services/{kind}/{service}", {"entity_id": entity, **fields}, timeout=300 if kind == "update" else 30)
+
+
+def hass_history(entity):
+    """How something was over the last day: [[when, state]], at most 400."""
+    if not ENTITY.fullmatch(entity):
+        raise ValueError("no such device")
+    since = datetime.now(timezone.utc) - timedelta(days=1)
+    got = ask("GET", f"history/period/{since:%Y-%m-%dT%H:%M:%SZ}?" + urllib.parse.urlencode({"filter_entity_id": entity, "minimal_response": "", "no_attributes": ""}))
+    points = [[datetime.fromisoformat(p["last_changed"]).timestamp(), p["state"]] for p in (got[0] if got else []) if p.get("state") not in (None, "unknown", "unavailable")]
+    return points[::max(1, len(points) // 400 + (len(points) > 400))]
+
+
+def favourites():
+    try:
+        got = json.loads(FAVOURITES.read_text())
+    except (OSError, ValueError):
+        return []
+    return [e for e in got if isinstance(e, str)] if isinstance(got, list) else []
+
+
+def favourite(entity, on):
+    if not isinstance(entity, str) or not ENTITY.fullmatch(entity):
+        raise ValueError("no such device")
+    with _lock:
+        write_private(FAVOURITES, json.dumps([e for e in favourites() if e != entity] + ([entity] if on else [])))
 
 
 def hass_picture(entity):

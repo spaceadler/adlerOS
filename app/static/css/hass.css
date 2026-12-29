@@ -42,3 +42,52 @@
 .hass-app :is(button, input, select):focus-visible { outline: 2px solid var(--mu-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ha-card, .ha-switch, .ha-switch::after { transition: none; } }
 @container sheet (max-width: 640px) { #ha-side { padding-bottom: 0; } .ha-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); } }
+/* A card's ⋯ */
+.ha-dots { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; margin: 0 -6px 0 -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; opacity: 0.45; cursor: pointer; }
+.ha-dots:hover, .ha-dots:focus-visible { background: rgb(255 255 255 / 0.12); opacity: 1; }
+.ha-dots svg { width: 16px; height: 16px; stroke: currentColor; }
+/* Setting it up (hass-setup.js) */
+.ha-setup { max-width: 640px; font-size: 14px; line-height: 1.5; }
+.ha-setup h2 { margin: 26px 0 10px; font-size: 16px; font-weight: 650; }
+.ha-setup > h2:first-child, .ha-setup > div:first-child > h2:first-child { margin-top: 0; }
+.ha-setup > .mu-button { margin-top: 10px; }
+.ha-setup .ml-form { max-width: none; }
+.ha-setup small { display: block; color: rgb(255 255 255 / 0.55); font-size: 12.5px; line-height: 1.4; }
+.ha-setup small.ml-problem { color: #ff9b93; }
+.ha-brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 12px 0; }
+.ha-brands .ml-note { grid-column: 1 / -1; margin: 4px 0; }
+.ha-brand { display: grid; gap: 1px; align-content: center; min-height: 52px; padding: 9px 13px; border: 0; border-radius: 13px; background: rgb(255 255 255 / 0.07); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ha-brand:hover { background: rgb(255 255 255 / 0.13); }
+.ha-brand.found { background: rgb(47 168 224 / 0.24); }
+.ha-brand b { font-weight: 600; overflow-wrap: anywhere; }
+.ha-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
+.ha-row .ha-select { flex: 0 0 170px; width: 170px; }
+.ha-name { display: grid; flex: 1; min-width: 0; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+button.ha-name { cursor: pointer; }
+button.ha-name:hover b { text-decoration: underline; }
+.ha-name b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ha-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ha-setup .ml-field > span { display: block; }
+.ha-tick { display: flex; align-items: flex-start; gap: 10px; }
+.ha-tick input { flex-shrink: 0; margin-top: 4px; accent-color: var(--mu-accent); }
+.ha-many { display: grid; gap: 6px; max-height: 260px; margin: 0; padding: 0; border: 0; overflow-y: auto; }
+.ha-long { border-radius: 12px; resize: vertical; }
+.ha-section summary { padding: 4px 0; color: rgb(255 255 255 / 0.7); cursor: pointer; }
+.ha-section[open] { display: grid; gap: 12px; }
+.ha-detail, .ha-acts { display: grid; gap: 8px; }
+.ha-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.ha-day { position: relative; cursor: pointer; }
+.ha-day input { position: absolute; opacity: 0; }
+.ha-day span { display: block; padding: 5px 11px; border-radius: 14px; background: rgb(255 255 255 / 0.08); font-size: 13px; }
+.ha-day input:checked + span { background: var(--mu-accent); color: #fff; }
+.ha-day input:focus-visible + span { outline: 2px solid #fff; }
+.ha-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ha-act .ha-select { flex: 1 1 150px; width: auto; }
+.ha-act-value { display: inline-flex; align-items: center; gap: 5px; }
+.ha-act-value .field-input { width: 84px; }
+.ha-chart { width: 100%; height: 130px; overflow: visible; }
+.ha-chart path { fill: none; stroke: #6fcdf7; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ha-ends { display: flex; justify-content: space-between; margin: 0; font-size: 12px; opacity: 0.6; }
+.ha-changes { display: grid; gap: 6px; max-height: 300px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 14px; }
+.ha-changes time { display: inline-block; width: 64px; opacity: 0.6; }
+@container sheet (max-width: 640px) { .ha-row { flex-wrap: wrap; } .ha-row .ha-name { flex-basis: 100%; } .ha-row .ha-select { flex: 1; } }

@@ -336,7 +336,7 @@ const LAYERED = [
   },
   {
     id: "hass", name: "Home", over: "Home Assistant", apps: ["home-assistant"], icon: "hass", open: () => openHass(),
-    adds: "your rooms and devices: lights, heating, locks, media, cameras and readings",
+    adds: "your rooms and devices: lights, heating, locks, media, cameras and readings, with adding devices and automations in it",
     alone: "says how to connect it",
   },
 ];

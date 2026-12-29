@@ -1,5 +1,5 @@
-"""Home: your rooms and devices from Home Assistant, switching them, and a
-camera's picture."""
+"""Home: your rooms and devices from Home Assistant, switching them, a
+camera's picture, and setting the home up (adding devices, rooms, where it is)."""
 import functools
 import json
 import re
@@ -8,7 +8,8 @@ import urllib.error
 from web.router import get, post
 from web.upstream import content_type
 
-from features.hass import hass_connect, hass_do, hass_home, hass_picture, hass_status
+from features.hass import hass_connect, hass_do, hass_history, hass_home, hass_picture, hass_status
+from features.hass_setup import add_cancel, add_start, add_step, automation_open, brands, change, setup
 
 
 def home(answer):
@@ -25,6 +26,8 @@ def home(answer):
             if e.code == 401:
                 return req.send_json(409, {"error": "Home Assistant no longer takes the token", "refused": True})
             return req.send_json(502, {"error": {404: "Home Assistant doesn't have that any more", 400: "Home Assistant didn't take that", 500: "The device didn't do it"}.get(e.code, f"Home Assistant said {e.code}")})
+        except PermissionError:
+            return req.send_json(409, {"error": "Home Assistant no longer takes the token", "refused": True})
         except OSError:
             return req.send_json(502, {"error": "Home Assistant doesn't answer right now"})
         except ValueError as e:
@@ -66,3 +69,47 @@ def camera(req):
         if not kind.startswith("image/") or "svg" in kind:
             return req.send(404, b"")
         req.pass_on(r, kind, cache="no-store")
+
+
+@get("/api/hass/setup")
+@home
+def set_up(req):
+    return req.send_json(200, setup())
+
+
+@get("/api/hass/brands")
+@home
+def all_brands(req):
+    return req.send_json(200, {"brands": brands()})
+
+
+@post("/api/hass/add", body=256 * 1024)
+@home
+def add(req):
+    """{"start": brand}, {"flow": id} for the step it's at, with "answer" for
+    the next one, or with "cancel": true."""
+    b = req.body
+    if b.get("start"):
+        return req.send_json(200, add_start(b["start"]))
+    if b.get("cancel"):
+        add_cancel(b.get("flow"))
+        return req.send_json(200, {"ok": True})
+    return req.send_json(200, add_step(b.get("flow"), b.get("answer")))
+
+
+@post("/api/hass/change", body=16 * 1024)
+@home
+def changes(req):
+    return req.send_json(200, change(req.body.get("do"), req.body))
+
+
+@get("/api/hass/history")
+@home
+def history(req):
+    return req.send_json(200, {"points": hass_history(req.arg("id"))})
+
+
+@get("/api/hass/automation")
+@home
+def automation(req):
+    return req.send_json(200, {"automation": automation_open(req.arg("id"))})
