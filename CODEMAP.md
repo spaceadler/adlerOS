@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `27d9e12` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `b4b1bd2` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,15 +15,15 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_features_mail_py["app/features/mail.py · 65"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_features_news_local_py["app/features/news_local.py · 64"]
     n_app_static_mail_js["app/static/mail.js · 64"]
-    n_app_static_settings_js["app/static/settings.js · 56"]
+    n_app_static_settings_js["app/static/settings.js · 57"]
     n_app_static_desk_js["app/static/desk.js · 55"]
     n_app_static_tasks_js["app/static/tasks.js · 53"]
     n_app_static_news_js["app/static/news.js · 46"]
@@ -39,7 +39,7 @@ flowchart LR
     n_app_features_alerts_py -->|1| n_app_ical_py
 ```
 
-(188 smaller files not drawn.)
+(190 smaller files not drawn.)
 
 ## Hubs
 
@@ -48,13 +48,13 @@ The most connected functions: where a change reaches furthest.
 | Function | Where | Called by | Calls |
 |---|---|---|---|
 | `locate()` | `app/features/files.py:81` | 53 | 2 |
-| `write_private()` | `app/core/util.py:13` | 53 | 0 |
+| `write_private()` | `app/core/util.py:13` | 54 | 0 |
 | `get()` | `app/mcp/ask.py:66` | 41 | 1 |
 | `install_setting()` | `app/core/settings.py:50` | 35 | 1 |
 | `calendar_write()` | `app/features/calendar.py:177` | 1 | 30 |
 | `Failed` | `app/mcp/ask.py:13` | 30 | 0 |
-| `MailError` | `app/features/mail.py:49` | 28 | 0 |
-| `load_settings()` | `app/core/settings.py:18` | 28 | 0 |
+| `MailError` | `app/features/mail.py:49` | 29 | 0 |
+| `load_settings()` | `app/core/settings.py:18` | 29 | 0 |
 | `installed_apps()` | `app/features/apps.py:83` | 24 | 3 |
 | `tkShow()` | `app/static/tasks.js:197` | 19 | 7 |
 | `ask()` | `app/features/news_local.py:587` | 1 | 24 |
@@ -283,10 +283,11 @@ flowchart LR
 - `_save_logins()` L118 → `_going()`, `write_private()`
 - `_sign()` L130 → `load_settings()`
 - `new_session()` L138 → `_save_logins()`, `_sign()`
-- `session_id()` L149 → `_sign()`, `_going()`, `_save_logins()`
-- `revoke()` L172 → `session_id()`, `_save_logins()`
-- `try_password()` L183 → `password_ok()`
-- `forget_failures()` L202
+- `open_lately()` L149 → `_going()`
+- `session_id()` L156 → `_sign()`, `_going()`, `_save_logins()`
+- `revoke()` L179 → `session_id()`, `_save_logins()`
+- `try_password()` L190 → `password_ok()`
+- `forget_failures()` L209
 
 ### `app/core/jobs.py`
 
@@ -318,43 +319,43 @@ flowchart LR
 
 ### `app/features/alerts.py`
 
-- `alert_settings()` L46 → `load_settings()`
-- `valid_alerts()` L54
-- `zone()` L59 → `install_setting()`, `load_settings()`, `named_zone()`
-- `now()` L64 → `zone()`
-- `load()` L68
-- `keep()` L76 → `load()`, `change()`, `write_private()`
-- `once()` L87 → `keep()`
-- `change()` L89
-- `was_told()` L100 → `load()`
-- `new_ones()` L104 → `keep()`
-- `change()` L108
-- `daytime()` L115
-- `listed()` L119
-- `moment()` L125
-- `coming()` L132 → `zone()`, `read()`
-- `soon_events()` L141 → `calendar_events()`, `coming()`
-- `read()` L142 → `now()`, `zone()`, `calendar_events()`
-- `check_calendar()` L148 → `caldav()`, `alert_settings()`, `now()`, `once()`, `notify()`, `zone()`
-- `ready()` L154 → `load()`, `soon_events()`, `daytime()`, `moment()`
-- `check_leave()` L184 → `caldav()`, `leave_by()`, `now()`, `soon_events()`, `moment()`, `was_told()`, `leave()`, `once()`, `zone()`, `notify()`
-- `check_tasks()` L205 → `now()`, `tasks_read()`, `once()`, `notify()`, `daytime()`, `was_told()`, `coming()`, `moment()`, `zone()`, `listed()`
-- `read()` L209 → `zone()`, `tasks_read()`
-- `ready()` L212 → `load()`, `coming()`, `moment()`, `zone()`
-- `check_mail()` L234 → `accounts()`, `load()`, `arrived()`, `keep()`, `listed()`, `notify()`
-- `check_contacts()` L257 → `now()`, `carddav()`, `daytime()`, `was_told()`, `carddav_state()`, `once()`, `notify()`
-- `check_podcasts()` L272 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
-- `check_videos()` L288 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
-- `standing()` L303 → `keep()`
-- `change()` L305
-- `check_news()` L313 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
-- `check_home()` L320 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
-- `low()` L340
-- `check_documents()` L347 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
-- `check_week()` L361 → `now()`, `once()`, `notify()`
-- `check_year()` L368 → `now()`, `once()`, `notify()`
-- `watch()` L392 → `alert_settings()`
-- `start_alerts()` L407
+- `alert_settings()` L47 → `load_settings()`, `note_settings()`
+- `valid_alerts()` L56 → `valid_note_settings()`
+- `zone()` L61 → `install_setting()`, `load_settings()`, `named_zone()`
+- `now()` L66 → `zone()`
+- `load()` L70
+- `keep()` L78 → `load()`, `change()`, `write_private()`
+- `once()` L89 → `keep()`
+- `change()` L91
+- `was_told()` L102 → `load()`
+- `new_ones()` L106 → `keep()`
+- `change()` L110
+- `daytime()` L117
+- `listed()` L121
+- `moment()` L127
+- `coming()` L134 → `zone()`, `read()`
+- `soon_events()` L143 → `calendar_events()`, `coming()`
+- `read()` L144 → `now()`, `zone()`, `calendar_events()`
+- `check_calendar()` L150 → `caldav()`, `alert_settings()`, `now()`, `once()`, `notify()`, `zone()`
+- `ready()` L156 → `load()`, `soon_events()`, `daytime()`, `moment()`
+- `check_leave()` L186 → `caldav()`, `leave_by()`, `now()`, `soon_events()`, `moment()`, `was_told()`, `leave()`, `once()`, `zone()`, `notify()`
+- `check_tasks()` L207 → `now()`, `tasks_read()`, `once()`, `notify()`, `daytime()`, `was_told()`, `coming()`, `moment()`, `zone()`, `listed()`
+- `read()` L211 → `zone()`, `tasks_read()`
+- `ready()` L214 → `load()`, `coming()`, `moment()`, `zone()`
+- `check_mail()` L236 → `accounts()`, `load()`, `arrived()`, `keep()`, `ours()`, `listed()`, `notify()`
+- `check_contacts()` L259 → `now()`, `carddav()`, `daytime()`, `was_told()`, `carddav_state()`, `once()`, `notify()`
+- `check_podcasts()` L274 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
+- `check_videos()` L290 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
+- `standing()` L305 → `keep()`
+- `change()` L307
+- `check_news()` L315 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
+- `check_home()` L322 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
+- `low()` L342
+- `check_documents()` L349 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
+- `check_week()` L363 → `now()`, `once()`, `notify()`
+- `check_year()` L370 → `now()`, `once()`, `notify()`
+- `watch()` L394 → `alert_settings()`
+- `start_alerts()` L409
 
 ### `app/features/apps.py`
 
@@ -784,16 +785,17 @@ flowchart LR
 
 ### `app/features/links.py`
 
-- `load()` L19
-- `text()` L27
-- `thing()` L33 → `text()`
-- `same()` L44
-- `links_of()` L48 → `load()`, `same()`
-- `link_add()` L60 → `thing()`, `same()`, `load()`, `stamp()`, `write_private()`
-- `link_remove()` L78 → `load()`, `write_private()`
-- `links_with()` L87 → `load()`
-- `links_gone()` L91 → `load()`, `same()`, `write_private()`
-- `links_moved()` L101 → `load()`, `write_private()`
+- `load()` L20
+- `text()` L28
+- `thing()` L34 → `text()`
+- `same()` L45
+- `links_of()` L49 → `load()`, `same()`
+- `link_add()` L61 → `thing()`, `same()`, `load()`, `stamp()`, `write_private()`
+- `link_remove()` L79 → `load()`, `write_private()`
+- `links_with()` L88 → `load()`
+- `links_unmatch()` L92 → `load()`, `write_private()`
+- `links_gone()` L101 → `load()`, `same()`, `write_private()`
+- `links_moved()` L111 → `load()`, `write_private()`
 
 ### `app/features/local_media.py`
 
@@ -1140,18 +1142,31 @@ flowchart LR
 - `fix_md()` L393 → `link_target()`, `link_href()`, `moved()`
 - `fix_wiki()` L401 → `link_target()`, `moved()`
 
+### `app/features/notes_mail.py`
+
+- `note_settings()` L43 → `load_settings()`
+- `valid_note_settings()` L52 → `recipients()`
+- `note_state()` L66 → `accounts()`, `note_settings()`
+- `ours()` L71 → `accounts()`, `addresses()`
+- `tell()` L77 → `note_settings()`, `open_lately()`
+- `write()` L88
+- `send_notes()` L97 → `MailError`, `write()`, `compose()`, `hand_over()`, `note_settings()`, `accounts()`
+- `hold()` L111
+- `sender()` L124 → `hold()`, `note_settings()`, `send_notes()`
+- `start_notes_mail()` L148
+
 ### `app/features/notifications.py`
 
-- `load_notifications()` L33
-- `notify()` L41 → `load_notifications()`, `write_private()`
-- `update_notifications()` L52 → `load_notifications()`, `write_private()`
-- `Watcher` L64
-- `.__init__()` L68
-- `.apps()` L76 → `installed_apps()`, `app_status()`, `notify()`
-- `.jobs()` L92 → `available_apps()`, `installed_apps()`, `notify()`, `load_actions()`, `read_job()`
-- `.machine()` L122 → `device_info()`, `notify()`
-- `.updates()` L135 → `image_updates()`, `notify()`
-- `.run()` L147
+- `load_notifications()` L34
+- `notify()` L42 → `load_notifications()`, `write_private()`, `tell()`
+- `update_notifications()` L54 → `load_notifications()`, `write_private()`
+- `Watcher` L66
+- `.__init__()` L70
+- `.apps()` L78 → `installed_apps()`, `app_status()`, `notify()`
+- `.jobs()` L94 → `read_job()`, `available_apps()`, `installed_apps()`, `notify()`, `load_actions()`
+- `.machine()` L124 → `device_info()`, `notify()`
+- `.updates()` L137 → `image_updates()`, `notify()`
+- `.run()` L149
 
 ### `app/features/outside.py`
 
@@ -1868,9 +1883,10 @@ flowchart LR
 ### `app/routes/links.py`
 
 - `links()` L11 → `links_of()`
-- `change()` L19 → `link_add()`, `link_remove()`
-- `message_id()` L35 → `mail_id()`
-- `mail()` L44 → `mail_where()`
+- `every()` L19 → `load()`
+- `change()` L24 → `link_add()`, `link_remove()`, `links_unmatch()`
+- `message_id()` L43 → `mail_id()`
+- `mail()` L52 → `mail_where()`
 
 ### `app/routes/lookback.py`
 
@@ -2007,8 +2023,9 @@ flowchart LR
 
 ### `app/routes/settings.py`
 
-- `settings()` L26 → `read_env_file()`, `display_name()`, `search_url()`, `selected_wallpaper_id()`, `wallpaper_options()`, `birthdays_on()`, `leave_by()`, `alert_settings()`, `installed_apps()`, `device_info()`, +6
-- `update_settings()` L57 → `app_order()`, `widget_catalog()`, `valid_search_url()`, `valid_alerts()`, `alert_settings()`, `wallpaper_path()`, `placements()`, `save_settings()`, `birthdays_changed()`, `installed_apps()`, +2
+- `settings()` L29 → `read_env_file()`, `display_name()`, `search_url()`, `selected_wallpaper_id()`, `wallpaper_options()`, `birthdays_on()`, `leave_by()`, `alert_settings()`, `note_state()`, `installed_apps()`, +7
+- `update_settings()` L60 → `app_order()`, `widget_catalog()`, `valid_search_url()`, `valid_note_settings()`, `valid_alerts()`, `alert_settings()`, `wallpaper_path()`, `placements()`, `save_settings()`, `birthdays_changed()`, +3
+- `alert_mail()` L181 → `send_notes()`
 
 ### `app/routes/tasks.py`
 
@@ -2055,17 +2072,18 @@ flowchart LR
 
 ### `app/server.py`
 
-- `Server` L48
-- `main()` L55 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
+- `Server` L49
+- `main()` L56 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
 
 ### `app/static/ai.js`
 
 - `aiPost()` L10
 - `aiAddress()` L11
-- `aiRow()` L13 → `aiPost()`, `aiNew()`
-- `aiNew()` L42 → `aiPost()`, `aiShow()`
-- `aiCopy()` L66
-- `aiShow()` L73 → `aiAddress()`, `aiCopy()`
+- `aiKnow()` L17
+- `aiRow()` L22 → `aiPost()`, `aiKnow()`, `aiNew()`
+- `aiNew()` L53 → `aiPost()`, `aiKnow()`, `aiShow()`
+- `aiCopy()` L77
+- `aiShow()` L84 → `aiAddress()`, `aiCopy()`
 
 ### `app/static/bigui.js`
 
@@ -2665,10 +2683,10 @@ flowchart LR
 - `openDrawer()` L16 → `renderDrawer()`
 - `closeDrawer()` L30 → `drawerOpen()`
 - `drawerMatches()` L38
-- `builtIns()` L79
-- `builtInTile()` L81 → `closeDrawer()`
-- `renderLibrary()` L100 → `closeDrawer()`, `builtIns()`
-- `renderDrawer()` L132 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
+- `builtIns()` L80
+- `builtInTile()` L82 → `closeDrawer()`
+- `renderLibrary()` L101 → `closeDrawer()`, `builtIns()`
+- `renderDrawer()` L133 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
 
 ### `app/static/files.js`
 
@@ -2914,19 +2932,19 @@ flowchart LR
 - `appById()` L10
 - `computerName()` L25
 - `nameChanged()` L30 → `buildDock()`
-- `pinFor()` L66 → `appById()`
-- `phoneLayout()` L70
-- `bounce()` L72
-- `fixedDockItem()` L82 → `bounce()`
-- `builtinDockItem()` L97 → `bounce()`
-- `pinnedDockItem()` L113 → `builtinDockItem()`, `bounce()`
-- `dockKeyFor()` L131
-- `buildDock()` L132 → `phoneLayout()`, `dockKeyFor()`
-- `isPinned()` L179
-- `setPinned()` L182 → `buildDock()`
-- `dockDims()` L204 → `phoneLayout()`
-- `sizeDock()` L219 → `dockDims()`
-- `magnify()` L230 → `phoneLayout()`, `dockDims()`
+- `pinFor()` L67 → `appById()`
+- `phoneLayout()` L71
+- `bounce()` L73
+- `fixedDockItem()` L83 → `bounce()`
+- `builtinDockItem()` L98 → `bounce()`
+- `pinnedDockItem()` L114 → `builtinDockItem()`, `bounce()`
+- `dockKeyFor()` L132
+- `buildDock()` L133 → `phoneLayout()`, `dockKeyFor()`
+- `isPinned()` L181
+- `setPinned()` L184 → `buildDock()`
+- `dockDims()` L206 → `phoneLayout()`
+- `sizeDock()` L221 → `dockDims()`
+- `magnify()` L232 → `phoneLayout()`, `dockDims()`
 
 ### `app/static/home/grid.js`
 
@@ -3171,6 +3189,24 @@ flowchart LR
 - `keyRefused()` L153 → `keyShown()`
 - `keyboardHelp()` L161 → `keysSave()`, `keyWritten()`, `keyRefused()`, `keysOf()`, `keyShown()`, `keysShown()`, `keyWhat()`
 
+### `app/static/links-page.js`
+
+- `lpKey()` L16
+- `openLinks()` L18 → `lpBuild()`, `lpLoad()`
+- `toggleLinks()` L23
+- `closeLinks()` L24
+- `lpBuild()` L26
+- `lpLoad()` L39 → `lpDraw()`, `lpKey()`
+- `lpShown()` L51
+- `lpDraw()` L53 → `lpUnmatch()`
+- `lpChips()` L73 → `lpDraw()`
+- `lpMap()` L83 → `lpShown()`, `lpThing()`
+- `lpThing()` L95 → `lpLoad()`
+- `lpList()` L105 → `lpShown()`, `lpLoad()`
+- `lpNumbers()` L131 → `lpThing()`, `lpSoon()`
+- `lpSoon()` L147
+- `lpUnmatch()` L156 → `lpLoad()`
+
 ### `app/static/links.js`
 
 - `lkZone()` L14
@@ -3311,13 +3347,13 @@ flowchart LR
 
 ### `app/static/luna/graph.js`
 
-- `mdGraph()` L10 → `groupTest()`
-- `tick()` L48
-- `fit()` L84
-- `draw()` L100
-- `frame()` L144 → `tick()`, `fit()`, `draw()`
-- `nodeAt()` L154
-- `groupTest()` L216
+- `mdGraph()` L12 → `groupTest()`
+- `tick()` L51
+- `fit()` L87
+- `draw()` L103
+- `frame()` L147 → `tick()`, `fit()`, `draw()`
+- `nodeAt()` L157
+- `groupTest()` L219
 
 ### `app/static/luna/insert.js`
 
@@ -3955,62 +3991,63 @@ flowchart LR
 
 ### `app/static/settings.js`
 
-- `alertsRow()` L60
-- `connectionState()` L109
-- `connectionRow()` L122 → `closeSettings()`, `connectionState()`
-- `icon()` L152
-- `bytes()` L158
-- `duration()` L170
-- `lookup()` L180
-- `loadCatalog()` L185
-- `openSettings()` L195 → `loadCatalog()`, `loadSettings()`, `settingsFilter()`, `renderFilters()`, `renderRows()`, `refreshLive()`
-- `closeSettings()` L216
-- `markDockOpen()` L224 → `dockOpened()`
-- `dockOpened()` L234
-- `loadSettings()` L242 → `closeSettings()`, `renderSide()`
-- `refreshLive()` L261 → `loadSettings()`
-- `previewDesktop()` L272
-- `previewTv()` L292 → `icon()`
-- `previewCar()` L299 → `icon()`
-- `renderSide()` L306 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
-- `forMode()` L377
-- `categoryLabel()` L385
-- `renderFilters()` L389 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
-- `settingsFilter()` L404
-- `matches()` L419 → `forMode()`
-- `renderRows()` L427 → `matches()`, `categoryLabel()`, `updateApplyBar()`
-- `buildRow()` L442 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, +1
-- `wallpaperPicker()` L602 → `renderSide()`
-- `configInput()` L625 → `updateApplyBar()`
-- `configRows()` L652
-- `updateApplyBar()` L656 → `configRows()`
-- `discardPending()` L662 → `renderRows()`
-- `applyPending()` L667 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
-- `maintLoad()` L709
-- `maintWhen()` L720
-- `maintSetupRow()` L724 → `maintLoad()`
-- `maintTaskRow()` L749 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
-- `ordinal()` L788
-- `maintScheduleText()` L792 → `ordinal()`
-- `maintWhenThere()` L799
-- `maintScheduleDialog()` L808 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
-- `maintRun()` L876 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
-- `maintLogs()` L888 → `maintLoad()`, `openModal()`
-- `runAction()` L912 → `confirmDialog()`, `startAction()`
-- `startAction()` L922 → `jobDialog()`
-- `adminSwitch()` L940 → `adminDialog()`, `setAdmin()`
-- `setAdmin()` L947 → `showAdmin()`, `armAdmin()`
-- `showAdmin()` L964 → `renderRows()`, `renderSide()`
-- `armAdmin()` L984 → `noteAdmin()`
-- `noteAdmin()` L988 → `showAdmin()`
-- `adminDialog()` L996 → `setAdmin()`, `openModal()`
-- `openModal()` L1027 → `closeModal()`
-- `closeModal()` L1037
-- `confirmDialog()` L1048 → `closeModal()`, `openModal()`
-- `passwordDialog()` L1063 → `openModal()`
-- `jobDialog()` L1104 → `waitForRestart()`, `loadSettings()`, `openModal()`
-- `waitForRestart()` L1159
-- `settingsSearchResults()` L1178 → `forMode()`
+- `alertsRow()` L60 → `alertsMail()`
+- `alertsMail()` L84
+- `connectionState()` L151
+- `connectionRow()` L164 → `closeSettings()`, `connectionState()`
+- `icon()` L194
+- `bytes()` L200
+- `duration()` L212
+- `lookup()` L222
+- `loadCatalog()` L227
+- `openSettings()` L237 → `loadCatalog()`, `loadSettings()`, `settingsFilter()`, `renderFilters()`, `renderRows()`, `refreshLive()`
+- `closeSettings()` L258
+- `markDockOpen()` L266 → `dockOpened()`
+- `dockOpened()` L276
+- `loadSettings()` L284 → `closeSettings()`, `renderSide()`
+- `refreshLive()` L303 → `loadSettings()`
+- `previewDesktop()` L314
+- `previewTv()` L334 → `icon()`
+- `previewCar()` L341 → `icon()`
+- `renderSide()` L348 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
+- `forMode()` L419
+- `categoryLabel()` L427
+- `renderFilters()` L431 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
+- `settingsFilter()` L446
+- `matches()` L461 → `forMode()`
+- `renderRows()` L469 → `matches()`, `categoryLabel()`, `updateApplyBar()`
+- `buildRow()` L484 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, +1
+- `wallpaperPicker()` L644 → `renderSide()`
+- `configInput()` L667 → `updateApplyBar()`
+- `configRows()` L694
+- `updateApplyBar()` L698 → `configRows()`
+- `discardPending()` L704 → `renderRows()`
+- `applyPending()` L709 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
+- `maintLoad()` L751
+- `maintWhen()` L762
+- `maintSetupRow()` L766 → `maintLoad()`
+- `maintTaskRow()` L791 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
+- `ordinal()` L830
+- `maintScheduleText()` L834 → `ordinal()`
+- `maintWhenThere()` L841
+- `maintScheduleDialog()` L850 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
+- `maintRun()` L918 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
+- `maintLogs()` L930 → `maintLoad()`, `openModal()`
+- `runAction()` L954 → `confirmDialog()`, `startAction()`
+- `startAction()` L964 → `jobDialog()`
+- `adminSwitch()` L982 → `adminDialog()`, `setAdmin()`
+- `setAdmin()` L989 → `showAdmin()`, `armAdmin()`
+- `showAdmin()` L1006 → `renderRows()`, `renderSide()`
+- `armAdmin()` L1026 → `noteAdmin()`
+- `noteAdmin()` L1030 → `showAdmin()`
+- `adminDialog()` L1038 → `setAdmin()`, `openModal()`
+- `openModal()` L1069 → `closeModal()`
+- `closeModal()` L1079
+- `confirmDialog()` L1090 → `closeModal()`, `openModal()`
+- `passwordDialog()` L1105 → `openModal()`
+- `jobDialog()` L1146 → `waitForRestart()`, `loadSettings()`, `openModal()`
+- `waitForRestart()` L1201
+- `settingsSearchResults()` L1220 → `forMode()`
 
 ### `app/static/standby.js`
 
@@ -4445,11 +4482,11 @@ flowchart LR
 - `welcomeText()` L101
 - `welcomeKnown()` L148
 - `lookForApps()` L157 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
-- `welcomeLinks()` L346
-- `layeredState()` L366
-- `welcomeChip()` L407 → `welcomeLinks()`, `layeredState()`
-- `welcomeHow()` L439 → `welcomeMapKey()`
-- `welcomeMapKey()` L519
+- `welcomeLinks()` L347
+- `layeredState()` L367
+- `welcomeChip()` L408 → `welcomeLinks()`, `layeredState()`
+- `welcomeHow()` L440 → `welcomeMapKey()`
+- `welcomeMapKey()` L520
 
 ### `app/static/widgets.js`
 
