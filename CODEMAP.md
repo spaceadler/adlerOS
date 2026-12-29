@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `ee29d59` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `2edfba2` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,9 +15,9 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_features_news_local_py["app/features/news_local.py · 64"]
@@ -34,10 +34,10 @@ flowchart LR
     n_app_static_voicememos_js["app/static/voicememos.js · 40"]
     n_app_ical_py["app/ical.py · 38"]
     n_app_static_menubar_js["app/static/menubar.js · 38"]
-    n_app_static_tv_js["app/static/tv.js · 34"]
+    n_app_web_handler_py["app/web/handler.py · 34"]
 ```
 
-(149 smaller files not drawn.)
+(151 smaller files not drawn.)
 
 ## Hubs
 
@@ -46,7 +46,7 @@ The most connected functions: where a change reaches furthest.
 | Function | Where | Called by | Calls |
 |---|---|---|---|
 | `locate()` | `app/features/files.py:81` | 48 | 2 |
-| `write_private()` | `app/core/util.py:13` | 41 | 0 |
+| `write_private()` | `app/core/util.py:13` | 42 | 0 |
 | `install_setting()` | `app/core/settings.py:50` | 32 | 1 |
 | `calendar_write()` | `app/features/calendar.py:176` | 1 | 29 |
 | `installed_apps()` | `app/features/apps.py:83` | 23 | 3 |
@@ -85,194 +85,205 @@ flowchart LR
 
 ### `agent/agent.py`
 
-- `stamp()` L60
-- `log()` L64
-- `write_private()` L70
-- `rewrite()` L79
-- `save_job()` L89 → `write_private()`
-- `prune_jobs()` L93
-- `read_request()` L102
-- `load_actions()` L119
-- `validate_params()` L131
-- `set_config()` L159 → `rewrite()`
-- `expand()` L176
-- `run()` L192 → `save_job()`
-- `run_for_result()` L217
-- `process()` L236 → `read_request()`, `log()`, `stamp()`, `validate_params()`, `save_job()`, `set_config()`, `expand()`, `run_for_result()`, `run()`
-- `main()` L304 → `load_actions()`, `process()`, `prune_jobs()`
+- `stamp()` L63
+- `log()` L67
+- `write_private()` L73
+- `rewrite()` L82
+- `new_log()` L92
+- `save_job()` L100 → `write_private()`
+- `prune_jobs()` L104
+- `read_request()` L113
+- `load_actions()` L130
+- `validate_params()` L142
+- `set_config()` L170 → `settings_lines()`, `rewrite()`
+- `expand()` L187
+- `run()` L203 → `save_job()`
+- `run_for_result()` L228
+- `process()` L247 → `read_request()`, `log()`, `stamp()`, `validate_params()`, `save_job()`, `new_log()`, `set_config()`, `expand()`, `run_for_result()`, `run()`
+- `main()` L322 → `own_folder()`, `load_actions()`, `process()`, `prune_jobs()`
 
 ### `agent/apps.py`
 
-- `say()` L110
-- `read_env()` L114
-- `rewrite()` L132
-- `compose_file()` L153
-- `folder_compose_files()` L165 → `compose_file()`
-- `setting()` L182 → `read_env()`
-- `catalog()` L186
-- `registry_app()` L202
-- `registry_apps()` L220 → `registry_app()`
-- `catalog_app()` L246 → `folder_compose_files()`
-- `every_app()` L252 → `read_env()`, `catalog()`, `catalog_app()`, `registry_apps()`, `store_templates()`
-- `all_apps()` L273 → `every_app()`
-- `docker_env()` L280
-- `compose()` L286 → `untrusted()`, `say()`, `docker_env()`
-- `run_installer()` L297 → `say()`, `docker_env()`
-- `containers()` L305 → `docker_env()`
-- `app_status()` L336 → `containers()`, `summarize()`
-- `usage()` L363 → `docker_env()`, `app_status()`, `parse_bytes()`
-- `scoped()` L400
-- `pre_start()` L405 → `untrusted()`, `say()`, `docker_env()`, `read_env()`
-- `start()` L419 → `pre_start()`, `say()`, `compose()`, `first_failure()`, `scoped()`
-- `stop()` L430 → `compose()`, `first_failure()`, `scoped()`
-- `restart()` L434 → `app_status()`, `say()`, `start()`, `compose()`, `first_failure()`, `scoped()`
-- `update()` L441 → `compose()`, `first_failure()`, `scoped()`, `say()`, `start()`
-- `logs()` L450 → `scoped()`, `docker_env()`
-- `remove_containers()` L468 → `compose()`, `first_failure()`, `scoped()`
-- `set_chosen()` L475 → `read_env()`, `catalog()`, `rewrite()`
-- `set_setting()` L491 → `rewrite()`
-- `set_roots()` L506 → `untrusted()`, `set_setting()`, `say()`
-- `write_record()` L526 → `write_private()`
-- `set_registry_installed()` L533 → `write_record()`
-- `delete()` L537 → `remove_containers()`, `say()`, `forget()`, `set_registry_installed()`, `set_chosen()`, `run_installer()`
-- `install()` L555 → `set_registry_installed()`, `start()`, `store_install()`, `set_chosen()`, `say()`, `run_installer()`
-- `image_path()` L570
-- `known_apps()` L580
-- `classify()` L598 → `image_path()`, `known_apps()`
-- `host_address()` L626 → `setting()`
-- `new_app_id()` L648 → `slug()`, `catalog()`
-- `store_install()` L704 → `apps_dir()`, `registry_apps()`, `free_port()`, `setting()`, `render_env()`, `rewrite()`, `make_mount_dirs()`, `say()`, `host_address()`, `compose()`, +1
-- `plan_file()` L746 → `classify()`, `backing()`
-- `record_for()` L788 → `backing()`, `web_port()`, `image_path()`, `new_app_id()`, `host_address()`
-- `discover()` L814 → `setting()`, `say()`, `every_app()`, `known_apps()`, `web_writable()`, `find_compose_files()`, `services()`, `plan_file()`, `record_for()`, `write_record()`, +1
-- `proxy_hosts()` L859 → `host_address()`, `registry_apps()`
-- `use_proxy_addresses()` L886 → `proxy_hosts()`, `registry_apps()`, `host_address()`, `services()`, `write_record()`, `say()`
-- `first_failure()` L919
-- `web_writable()` L932 → `setting()`
-- `untrusted()` L944 → `web_writable()`
-- `importable()` L949 → `untrusted()`
-- `services()` L963 → `docker_env()`
-- `find_compose_files()` L997 → `compose_file()`
-- `scan()` L1016 → `every_app()`, `find_compose_files()`, `importable()`, `taken_services()`, `services()`
-- `import_app()` L1054 → `importable()`, `services()`, `every_app()`, `taken_services()`, `new_app_id()`, `classify()`, `write_record()`, `say()`
-- `add_site()` L1100 → `every_app()`, `new_app_id()`, `write_record()`, `say()`
-- `forget()` L1130 → `registry_app()`, `say()`
-- `set_url()` L1144 → `registry_app()`, `host_address()`, `say()`, `write_record()`
-- `firefox_container()` L1168 → `docker_env()`
-- `firefox_prefs()` L1204 → `rewrite()`
-- `firefox_quit()` L1224 → `registry_apps()`, `firefox_container()`, `firefox_prefs()`, `docker_env()`
-- `firefox_url()` L1238 → `registry_apps()`, `firefox_container()`, `firefox_prefs()`, `docker_env()`
-- `main()` L1281 → `firefox_url()`, `firefox_quit()`, `discover()`, `scan()`, `set_roots()`, `import_app()`, `add_site()`, `forget()`, `set_url()`, `all_apps()`, +4
+- `say()` L113
+- `rewrite()` L117
+- `compose_file()` L138
+- `folder_compose_files()` L150 → `compose_file()`
+- `setting()` L167 → `read_env()`
+- `catalog()` L171
+- `registry_app()` L187
+- `registry_apps()` L205 → `registry_app()`
+- `catalog_app()` L231 → `folder_compose_files()`
+- `every_app()` L237 → `read_env()`, `catalog()`, `catalog_app()`, `registry_apps()`, `store_templates()`
+- `all_apps()` L258 → `every_app()`
+- `docker_env()` L265
+- `compose()` L271 → `untrusted()`, `say()`, `docker_env()`
+- `run_installer()` L282 → `say()`, `docker_env()`
+- `containers()` L290 → `docker_env()`
+- `app_status()` L321 → `containers()`, `summarize()`
+- `usage()` L348 → `docker_env()`, `app_status()`, `parse_bytes()`
+- `scoped()` L385
+- `pre_start()` L390 → `untrusted()`, `say()`, `docker_env()`, `read_env()`
+- `start()` L404 → `pre_start()`, `say()`, `compose()`, `first_failure()`, `scoped()`
+- `stop()` L415 → `compose()`, `first_failure()`, `scoped()`
+- `restart()` L419 → `app_status()`, `say()`, `start()`, `compose()`, `first_failure()`, `scoped()`
+- `update()` L426 → `compose()`, `first_failure()`, `scoped()`, `say()`, `start()`
+- `logs()` L435 → `scoped()`, `docker_env()`
+- `remove_containers()` L453 → `compose()`, `first_failure()`, `scoped()`
+- `set_chosen()` L460 → `read_env()`, `catalog()`, `settings_lines()`, `rewrite()`
+- `set_setting()` L476 → `settings_lines()`, `rewrite()`
+- `set_roots()` L491 → `untrusted()`, `set_setting()`, `say()`
+- `write_record()` L511 → `write_private()`
+- `set_registry_installed()` L518 → `write_record()`
+- `delete()` L522 → `remove_containers()`, `say()`, `forget()`, `set_registry_installed()`, `set_chosen()`, `run_installer()`
+- `install()` L540 → `set_registry_installed()`, `start()`, `store_install()`, `set_chosen()`, `say()`, `run_installer()`
+- `image_path()` L555
+- `known_apps()` L565
+- `classify()` L583 → `image_path()`, `known_apps()`
+- `backing()` L595
+- `host_address()` L611 → `setting()`
+- `new_app_id()` L633 → `slug()`, `catalog()`
+- `store_install()` L689 → `apps_dir()`, `registry_apps()`, `free_port()`, `setting()`, `render_env()`, `rewrite()`, `make_mount_dirs()`, `say()`, `host_address()`, `compose()`, +1
+- `plan_file()` L731 → `classify()`, `backing()`
+- `record_for()` L773 → `backing()`, `web_port()`, `image_path()`, `new_app_id()`, `host_address()`
+- `discover()` L799 → `setting()`, `say()`, `every_app()`, `known_apps()`, `web_writable()`, `find_compose_files()`, `services()`, `plan_file()`, `record_for()`, `write_record()`, +1
+- `proxy_hosts()` L844 → `host_address()`, `registry_apps()`
+- `use_proxy_addresses()` L871 → `proxy_hosts()`, `registry_apps()`, `host_address()`, `services()`, `write_record()`, `say()`
+- `first_failure()` L904
+- `web_writable()` L928 → `mounted()`, `setting()`
+- `untrusted()` L940 → `web_writable()`
+- `importable()` L945 → `untrusted()`
+- `services()` L959 → `docker_env()`
+- `find_compose_files()` L993 → `compose_file()`
+- `scan()` L1012 → `every_app()`, `find_compose_files()`, `importable()`, `taken_services()`, `services()`
+- `import_app()` L1050 → `importable()`, `services()`, `every_app()`, `taken_services()`, `new_app_id()`, `classify()`, `write_record()`, `say()`
+- `add_site()` L1096 → `every_app()`, `new_app_id()`, `write_record()`, `say()`
+- `forget()` L1126 → `registry_app()`, `say()`
+- `set_url()` L1140 → `registry_app()`, `host_address()`, `say()`, `write_record()`
+- `firefox_container()` L1164 → `docker_env()`
+- `firefox_prefs()` L1200 → `rewrite()`
+- `firefox_quit()` L1220 → `registry_apps()`, `firefox_container()`, `firefox_prefs()`, `docker_env()`
+- `firefox_url()` L1234 → `registry_apps()`, `firefox_container()`, `firefox_prefs()`, `docker_env()`
+- `main()` L1277 → `firefox_url()`, `firefox_quit()`, `discover()`, `scan()`, `set_roots()`, `import_app()`, `add_site()`, `forget()`, `set_url()`, `all_apps()`, +4
 - … and 14 less-connected functions
 
 ### `agent/connect.py`
 
-- `say()` L39
-- `read_env()` L43
-- `set_setting()` L62
-- `Install` L85
-- `.__init__()` L89 → `.registry()`, `read_env()`
-- `.registry()` L118
-- `.env()` L128 → `read_env()`
-- `.url()` L131 → `.env()`
-- `.folder()` L138
-- `call()` L144
-- `said()` L161
-- `wait_for()` L172 → `say()`
-- `Terminal` L191
-- `.__init__()` L194
-- `.ask()` L202
-- `.yes()` L210 → `.ask()`
-- `.password()` L213
-- `.new_password()` L216 → `.password()`, `say()`
-- `paperless()` L229 → `read_env()`, `call()`, `wait_for()`, `set_setting()`, `said()`, `say()`
-- `immich()` L256 → `call()`, `wait_for()`, `said()`, `say()`, `set_setting()`
-- `subsonic_ok()` L300 → `call()`
-- `navidrome()` L308 → `call()`, `wait_for()`, `say()`, `said()`, `subsonic_ok()`, `set_setting()`
-- `main()` L350 → `Install`, `Terminal`, `say()`
+- `say()` L42
+- `set_setting()` L46 → `settings_lines()`
+- `Install` L69
+- `.__init__()` L73 → `read_env()`, `.registry()`
+- `.registry()` L102
+- `.env()` L112 → `read_env()`
+- `.url()` L115 → `.env()`
+- `.folder()` L122
+- `call()` L128
+- `said()` L145
+- `wait_for()` L156 → `say()`
+- `Terminal` L175
+- `.__init__()` L178
+- `.ask()` L186
+- `.yes()` L194 → `.ask()`
+- `.password()` L197
+- `.new_password()` L200 → `.password()`, `say()`
+- `paperless()` L213 → `read_env()`, `call()`, `wait_for()`, `set_setting()`, `said()`, `say()`
+- `immich()` L240 → `call()`, `wait_for()`, `said()`, `say()`, `set_setting()`
+- `subsonic_ok()` L284 → `call()`
+- `navidrome()` L292 → `call()`, `wait_for()`, `say()`, `said()`, `subsonic_ok()`, `set_setting()`
+- `main()` L334 → `Install`, `Terminal`, `say()`
 
 ### `agent/files.py`
 
-- `setting()` L35
-- `folder()` L48
-- `places()` L53 → `folder()`, `setting()`
-- `Refused` L64
-- `locate()` L68 → `Refused`
-- `files_path()` L96
-- `good_name()` L101
-- `changeable()` L106 → `Refused`
-- `unique_name()` L112
-- `move()` L121
-- `copy()` L134
-- `op_text()` L143 → `locate()`, `changeable()`, `Refused`, `files_path()`
-- `op_mkdir()` L165 → `locate()`, `good_name()`, `Refused`, `files_path()`
-- `op_rename()` L176 → `locate()`, `changeable()`, `good_name()`, `Refused`, `files_path()`
-- `op_delete()` L188 → `Refused`, `locate()`, `changeable()`, `files_path()`, `move()`
-- `op_restore()` L202 → `locate()`, `move()`, `unique_name()`
-- `op_transfer()` L225 → `locate()`, `Refused`, `changeable()`, `unique_name()`, `copy()`, `move()`, `files_path()`
-- `read_request()` L245 → `Refused`
-- `main()` L265 → `read_request()`, `setting()`, `Refused`, `places()`
+- `setting()` L37 → `read_env()`
+- `folder()` L41
+- `places()` L46 → `folder()`, `setting()`
+- `Refused` L57
+- `locate()` L61 → `Refused`
+- `files_path()` L89
+- `good_name()` L94
+- `changeable()` L99 → `Refused`
+- `unique_name()` L105
+- `move()` L114
+- `copy()` L127
+- `op_text()` L136 → `locate()`, `changeable()`, `Refused`, `files_path()`
+- `op_mkdir()` L158 → `locate()`, `good_name()`, `Refused`, `files_path()`
+- `op_rename()` L169 → `locate()`, `changeable()`, `good_name()`, `Refused`, `files_path()`
+- `op_delete()` L181 → `Refused`, `locate()`, `changeable()`, `files_path()`, `move()`
+- `op_restore()` L195 → `locate()`, `move()`, `unique_name()`
+- `op_transfer()` L218 → `locate()`, `Refused`, `changeable()`, `unique_name()`, `copy()`, `move()`, `files_path()`
+- `read_request()` L238 → `Refused`, `own_folder()`
+- `main()` L258 → `read_request()`, `terminal_on()`, `Refused`, `places()`
 
 ### `agent/maint`
 
 - `run()` L9
+
+### `agent/shared.py`
+
+- `own_folder()` L7
+- `settings_lines()` L25
+- `read_env()` L33 → `settings_lines()`
+- `terminal_on()` L54 → `read_env()`
 
 ### `agent/tailscale.py`
 
 - `ts()` L24
 - `status()` L28 → `ts()`
 - `host_path()` L46 → `places()`, `locate()`
-- `get()` L58 → `places()`, `host_path()`, `ts()`, `move()`, `unique_name()`
-- `send()` L91 → `host_path()`, `ts()`
+- `open_inbox()` L58
+- `get()` L73 → `places()`, `get_into()`, `open_inbox()`
+- `get_into()` L93 → `move()`, `unique_name()`, `host_path()`, `ts()`
+- `send()` L118 → `host_path()`, `ts()`
 
 ### `agent/terminal.py`
 
-- `log()` L63
-- `setting()` L67
-- `enabled()` L80 → `setting()`
-- `login_shell()` L84
-- `start_folder()` L97 → `setting()`
-- `ours()` L106
-- `write_ended()` L115
-- `read_small()` L122
-- `set_size()` L128
-- `message()` L134
-- `bind_here()` L138
-- `Window` L151
-- `.__init__()` L154
-- `.messages()` L159
-- `Session` L172
-- `.__init__()` L173 → `bind_here()`, `login_shell()`, `start_folder()`, `set_size()`, `log()`
-- `.read_shell()` L213 → `message()`, `.send()`
-- `.write_shell()` L235
-- `.send()` L244 → `log()`, `.drop()`
-- `.accept()` L250 → `Window`, `message()`, `.send()`, `.redraw()`
-- `.redraw()` L269
-- `.read_window()` L277 → `.drop()`, `.resize()`, `log()`
-- `.write_window()` L301 → `.drop()`
-- `.drop()` L310
-- `.resize()` L314 → `set_size()`
-- `.wanted_closed()` L324
-- `.end()` L327 → `write_ended()`, `message()`, `.drop()`, `log()`
-- `new_requests()` L371 → `ours()`, `read_small()`, `refuse()`
-- `refuse()` L397 → `log()`, `write_ended()`
-- `tidy()` L408 → `ours()`
-- `main()` L426 → `enabled()`, `new_requests()`, `refuse()`, `Session`, `tidy()`
+- `log()` L66
+- `login_shell()` L70
+- `start_folder()` L83 → `read_env()`
+- `ours()` L92
+- `write_ended()` L101
+- `read_small()` L108
+- `set_size()` L114
+- `message()` L120
+- `bind_here()` L124
+- `Window` L137
+- `.__init__()` L140
+- `.messages()` L145
+- `Session` L158
+- `.__init__()` L159 → `bind_here()`, `login_shell()`, `start_folder()`, `set_size()`, `log()`
+- `.read_shell()` L199 → `message()`, `.send()`
+- `.write_shell()` L221
+- `.send()` L230 → `log()`, `.drop()`
+- `.accept()` L236 → `Window`, `message()`, `.send()`, `.redraw()`
+- `.redraw()` L255
+- `.read_window()` L263 → `.drop()`, `.resize()`, `log()`
+- `.write_window()` L287 → `.drop()`
+- `.drop()` L296
+- `.resize()` L300 → `set_size()`
+- `.wanted_closed()` L310
+- `.end()` L313 → `write_ended()`, `message()`, `.drop()`, `log()`
+- `new_requests()` L357 → `ours()`, `read_small()`, `refuse()`
+- `refuse()` L383 → `log()`, `write_ended()`
+- `tidy()` L394 → `ours()`
+- `main()` L412 → `own_folder()`, `terminal_on()`, `new_requests()`, `refuse()`, `Session`, `tidy()`
 
 ### `app/core/auth.py`
 
-- `admin_until()` L21
-- `admin_left()` L28 → `admin_until()`
-- `admin_on()` L34 → `admin_until()`
-- `admin_switch()` L44
-- `hash_password()` L58
-- `password_ok()` L64 → `load_settings()`
-- `_sign()` L85 → `load_settings()`
-- `new_session()` L93 → `_sign()`
-- `session_id()` L103 → `_sign()`
-- `revoke()` L126 → `session_id()`
-- `lockout_remaining()` L139
-- `record_failure()` L150
+- `_going()` L24
+- `admin_until()` L31 → `_going()`
+- `admin_left()` L38 → `admin_until()`
+- `admin_on()` L44 → `admin_until()`
+- `admin_switch()` L54 → `_going()`
+- `admin_only_for()` L68
+- `hash_password()` L76
+- `password_ok()` L82 → `load_settings()`
+- `_load_logins()` L104
+- `_save_logins()` L118 → `_going()`, `write_private()`
+- `_sign()` L130 → `load_settings()`
+- `new_session()` L138 → `_save_logins()`, `_sign()`
+- `session_id()` L149 → `_sign()`, `_going()`, `_save_logins()`
+- `revoke()` L172 → `session_id()`, `_save_logins()`
+- `try_password()` L183 → `password_ok()`
+- `forget_failures()` L202
 
 ### `app/core/jobs.py`
 
@@ -689,16 +700,16 @@ flowchart LR
 
 ### `app/features/iptv.py`
 
-- `iptv_settings()` L31
-- `iptv_save()` L41 → `write_private()`
-- `iptv_sign()` L46
-- `iptv_via()` L50 → `iptv_sign()`
-- `iptv_fetch()` L54
-- `iptv_read_list()` L59 → `locate()`, `iptv_fetch()`
-- `iptv_parse()` L70
-- `iptv_channels()` L88 → `iptv_settings()`, `iptv_parse()`, `iptv_read_list()`
-- `iptv_rewrite()` L107
-- `via()` L109 → `iptv_via()`
+- `iptv_settings()` L32
+- `iptv_save()` L42 → `write_private()`
+- `iptv_sign()` L47
+- `iptv_via()` L51 → `iptv_sign()`
+- `iptv_fetch()` L55 → `open_outside()`
+- `iptv_read_list()` L61 → `locate()`, `iptv_fetch()`
+- `iptv_parse()` L74
+- `iptv_channels()` L92 → `iptv_read_list()`, `iptv_parse()`, `iptv_settings()`
+- `iptv_rewrite()` L112
+- `via()` L114 → `iptv_via()`
 
 ### `app/features/journal.py`
 
@@ -1045,6 +1056,22 @@ flowchart LR
 - `.updates()` L135 → `image_updates()`, `notify()`
 - `.run()` L147
 
+### `app/features/outside.py`
+
+- `_public()` L11
+- `_Trail` L24
+- `.__init__()` L27
+- `.arrived()` L30
+- `_checked()` L40
+- `connect()` L42
+- `_Http` L52
+- `.__init__()` L53
+- `.http_open()` L57 → `_checked()`
+- `_Https` L61
+- `.__init__()` L62
+- `.https_open()` L66 → `_checked()`
+- `open_outside()` L70 → `_Trail`, `_Http`, `_Https`
+
 ### `app/features/pasted.py`
 
 - `picture_type()` L16
@@ -1078,36 +1105,35 @@ flowchart LR
 - `radio_url()` L47
 - `radio_parse()` L57 → `radio_url()`
 - `radio_add()` L92 → `radio_save()`, `radio_stations()`
-- `radio_open()` L111
-- `radio_follow()` L133 → `radio_parse()`, `radio_open()`
-- `radio_title()` L144
+- `radio_open()` L111 → `open_outside()`
+- `radio_follow()` L135 → `radio_parse()`, `radio_open()`
+- `radio_title()` L146
 
 ### `app/features/radio_logos.py`
 
-- `_public()` L47
-- `_PublicRedirects` L60
-- `.redirect_request()` L63 → `_public()`
-- `_web_get()` L70 → `_public()`
-- `image_size()` L92
-- `_logo_words()` L135
-- `_logo_core()` L142
-- `_logo_named()` L148 → `_logo_words()`
-- `_logo_stream()` L164
-- `_logo_stem()` L173
-- `_logo_site()` L181
-- `_radio_browser()` L187 → `_web_get()`
-- `_StationPage` L202
-- `.__init__()` L205 → `.__init__()`
-- `.handle_starttag()` L209 → `.handle_starttag()`
-- `radio_logo_find()` L217 → `_logo_core()`, `_logo_words()`, `_logo_stream()`, `radio_open()`, `_radio_browser()`, `_logo_stem()`, `_logo_site()`, `_logo_named()`, `_web_get()`, `_StationPage`, +1
-- `_logo_key()` L347
-- `radio_logo_file()` L351 → `_logo_key()`
-- `radio_logo_due()` L360 → `radio_logo_file()`, `_logo_key()`
-- `radio_logo_look()` L370 → `radio_logo_find()`, `radio_stations()`, `_logo_key()`, `write_private()`
-- `_radio_logos_look()` L391 → `radio_logo_due()`, `radio_stations()`, `radio_logo_look()`
-- `radio_logos_soon()` L405 → `radio_logo_due()`, `radio_stations()`
-- `radio_logo_forget()` L415 → `_logo_key()`
-- `radio_listed()` L423 → `radio_stations()`, `_logo_key()`
+- `_PublicRedirects` L46
+- `.redirect_request()` L49 → `_public()`
+- `_web_get()` L56 → `_public()`
+- `image_size()` L78
+- `_logo_words()` L121
+- `_logo_core()` L128
+- `_logo_named()` L134 → `_logo_words()`
+- `_logo_stream()` L150
+- `_logo_stem()` L159
+- `_logo_site()` L167
+- `_radio_browser()` L173 → `_web_get()`
+- `_StationPage` L188
+- `.__init__()` L191 → `.__init__()`
+- `.handle_starttag()` L195 → `.handle_starttag()`
+- `radio_logo_find()` L203 → `_logo_core()`, `_logo_words()`, `_logo_stream()`, `radio_open()`, `_radio_browser()`, `_logo_stem()`, `_logo_site()`, `_logo_named()`, `_web_get()`, `_StationPage`, +1
+- `_logo_key()` L333
+- `radio_logo_file()` L337 → `_logo_key()`
+- `radio_logo_due()` L346 → `radio_logo_file()`, `_logo_key()`
+- `radio_logo_look()` L356 → `radio_logo_find()`, `radio_stations()`, `_logo_key()`, `write_private()`
+- `_radio_logos_look()` L377 → `radio_logo_due()`, `radio_stations()`, `radio_logo_look()`
+- `radio_logos_soon()` L391 → `radio_logo_due()`, `radio_stations()`
+- `radio_logo_forget()` L401 → `_logo_key()`
+- `radio_listed()` L409 → `radio_stations()`, `_logo_key()`
 
 ### `app/features/search.py`
 
@@ -1608,10 +1634,10 @@ flowchart LR
 ### `app/routes/session.py`
 
 - `session()` L12
-- `login()` L17 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `session_id()`, `new_session()`
-- `logout()` L40 → `revoke()`
-- `change_password()` L48 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `hash_password()`, `save_settings()`, `new_session()`
-- `set_admin()` L69 → `lockout_remaining()`, `password_ok()`, `record_failure()`, `admin_switch()`, `close_terminals()`, `admin_left()`
+- `login()` L17 → `try_password()`, `forget_failures()`, `session_id()`, `new_session()`
+- `logout()` L38 → `revoke()`
+- `change_password()` L46 → `try_password()`, `hash_password()`, `save_settings()`, `admin_only_for()`, `new_session()`
+- `set_admin()` L66 → `try_password()`, `admin_switch()`, `close_terminals()`, `admin_left()`
 
 ### `app/routes/settings.py`
 
@@ -4008,39 +4034,40 @@ flowchart LR
 
 ### `app/web/handler.py`
 
-- `Request` L33
-- `.do_GET()` L40 → `.dispatch()`
-- `.do_HEAD()` L43 → `.dispatch()`
-- `.do_POST()` L46 → `.dispatch()`
-- `.do_PUT()` L49 → `.dispatch()`
-- `.dispatch()` L52 → `find()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.send()`, `.read_json()`, `.admin()`, `places_on()`
-- `.arg()` L75
-- `._from_proxy()` L84
-- `.client()` L91 → `._from_proxy()`
-- `.https()` L96 → `._from_proxy()`
-- `.allowed()` L99 → `.client()`
-- `.parse_request()` L110 → `.allowed()`, `.client()`, `._from_proxy()`, `note_refused()`
-- `.cross_site()` L122
-- `.session_token()` L131
-- `.logged_in()` L139 → `session_id()`, `.session_token()`
-- `.admin()` L146 → `admin_on()`
-- `.cookie_header()` L150 → `.https()`
-- `.read_json()` L161
-- `.length()` L176
-- `.send()` L185
-- `.send_json()` L199 → `.send()`
-- `.send_gzipped()` L203 → `.takes_gzip()`, `.send()`
-- `.send_kept()` L211 → `.send_unchanged()`, `.takes_gzip()`, `.send()`
-- `.send_unchanged()` L222
-- `.takes_gzip()` L228
-- `.serve_page()` L231 → `.arg()`, `page()`, `.serve_static()`, `.send_kept()`
-- `.serve_static()` L239 → `joined()`, `.send()`, `.send_kept()`, `unhash()`, `.serve_file()`
-- `.serve_file()` L254 → `.send_unchanged()`, `.takes_gzip()`, `.send()`, `packed()`
-- `.pass_on()` L271
-- `.send_file_stream()` L294
-- `.send_zip()` L335 → `zip_members()`
-- `.websocket()` L375 → `.send_json()`, `WebSocket`
-- `.log_message()` L397 → `.client()`
+- `Request` L35
+- `.do_GET()` L44 → `.dispatch()`
+- `.do_HEAD()` L47 → `.dispatch()`
+- `.do_POST()` L50 → `.dispatch()`
+- `.do_PUT()` L53 → `.dispatch()`
+- `.dispatch()` L56 → `find()`, `.cross_site()`, `.send_json()`, `.logged_in()`, `.send()`, `.read_json()`, `.admin()`, `places_on()`
+- `.arg()` L79
+- `._from_proxy()` L88
+- `._visitor()` L95 → `._from_proxy()`
+- `.client()` L115 → `._visitor()`
+- `.https()` L118 → `._from_proxy()`
+- `.allowed()` L121 → `._visitor()`
+- `.parse_request()` L132 → `.allowed()`, `.client()`, `._from_proxy()`, `note_refused()`
+- `.cross_site()` L145
+- `.session_token()` L154
+- `.logged_in()` L162 → `session_id()`, `.session_token()`
+- `.admin()` L169 → `admin_on()`
+- `.cookie_header()` L173 → `.https()`
+- `.read_json()` L184
+- `.length()` L202
+- `.send()` L211
+- `.send_json()` L225 → `.send()`
+- `.send_gzipped()` L229 → `.takes_gzip()`, `.send()`
+- `.send_kept()` L237 → `.send_unchanged()`, `.takes_gzip()`, `.send()`
+- `.send_unchanged()` L248
+- `.takes_gzip()` L254
+- `.serve_page()` L257 → `.arg()`, `page()`, `.serve_static()`, `.send_kept()`
+- `.serve_static()` L265 → `joined()`, `.send()`, `.send_kept()`, `unhash()`, `.serve_file()`
+- `.serve_file()` L280 → `.send_unchanged()`, `.takes_gzip()`, `.send()`, `packed()`
+- `.pass_on()` L297
+- `.send_file_stream()` L320
+- `.send_zip()` L361 → `zip_members()`
+- `.websocket()` L401 → `.send_json()`, `WebSocket`
+- `.log_message()` L423 → `.client()`
 
 ### `app/web/joined.py`
 
@@ -4095,27 +4122,28 @@ flowchart LR
 - `warn()` L35
 - `die()` L36
 - `interactive()` L40
-- `env_get()` L43
-- `env_set()` L50
-- `ask()` L63 → `env_get()`, `interactive()`, `env_set()`
-- `guess_networks()` L73
-- `guess_host()` L77
-- `guess_roots()` L85
-- `guess_root()` L96
-- `guess_tz()` L104
-- `configure()` L108 → `step()`, `env_set()`, `ask()`, `warn()`, `info()`
-- `helper_possible()` L146 → `warn()`, `die()`
-- `install_power()` L162 → `die()`
-- `install_units()` L182
-- `install_agent()` L200 → `step()`, `helper_possible()`, `install_power()`, `install_units()`, `info()`, `install_terminal()`
-- `install_terminal()` L211 → `info()`, `install_units()`
-- `connect()` L232 → `step()`, `interactive()`, `warn()`
-- `discover()` L240 → `step()`, `warn()`
-- `start()` L249 → `step()`, `env_get()`, `say()`
-- `homelab_get()` L268
-- `copy_in_place()` L273
-- `use_docker()` L276
-- `homelab_configure()` L282 → `step()`, `die()`, `env_set()`, `ask()`, `copy_in_place()`, `env_get()`, `info()`
-- `homelab_helper()` L311 → `step()`, `helper_possible()`, `install_power()`, `install_units()`, `info()`, `install_terminal()`
-- `homelab_start()` L320 → `step()`, `use_docker()`, `warn()`, `info()`
-- `main()` L331 → `die()`, `connect()`, `homelab_configure()`, `homelab_helper()`, `homelab_start()`, `configure()`, `install_agent()`, `discover()`, `start()`
+- `env_value()` L45
+- `env_get()` L51 → `env_value()`
+- `env_set()` L58
+- `ask()` L71 → `env_get()`, `interactive()`, `env_set()`
+- `guess_networks()` L81
+- `guess_host()` L85
+- `guess_roots()` L93
+- `guess_root()` L104
+- `guess_tz()` L112
+- `configure()` L116 → `step()`, `env_set()`, `ask()`, `warn()`, `info()`
+- `helper_possible()` L154 → `warn()`, `die()`
+- `install_power()` L170 → `die()`
+- `install_units()` L190
+- `install_agent()` L208 → `step()`, `helper_possible()`, `install_power()`, `install_units()`, `info()`, `install_terminal()`
+- `install_terminal()` L219 → `info()`, `install_units()`
+- `connect()` L240 → `step()`, `interactive()`, `warn()`
+- `discover()` L248 → `step()`, `warn()`
+- `start()` L257 → `step()`, `env_get()`, `say()`
+- `homelab_get()` L276 → `env_value()`
+- `copy_in_place()` L281
+- `use_docker()` L284
+- `homelab_configure()` L290 → `step()`, `die()`, `env_set()`, `ask()`, `copy_in_place()`, `env_get()`, `info()`
+- `homelab_helper()` L319 → `step()`, `helper_possible()`, `install_power()`, `install_units()`, `info()`, `install_terminal()`
+- `homelab_start()` L328 → `step()`, `use_docker()`, `warn()`, `info()`
+- `main()` L339 → `die()`, `connect()`, `homelab_configure()`, `homelab_helper()`, `homelab_start()`, `configure()`, `install_agent()`, `discover()`, `start()`
