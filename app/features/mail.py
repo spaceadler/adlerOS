@@ -366,7 +366,7 @@ def folders_in(data):
         found.append({"id": raw, "name": "Inbox" if kind == "inbox" else folder_name(parts[-1]),
                       "path": folder_name(" / ".join(parts)), "kind": kind, "depth": len(parts) - 1})
     said = {f["kind"] for f in found}
-    for f in found:
+    for f in sorted(found, key=lambda f: f["depth"]):  # "Trash" before "Old/Trash"
         guess = KIND_NAMES.get(f["name"].casefold(), "")
         if guess and not f["kind"] and guess not in said:
             f["kind"] = guess
