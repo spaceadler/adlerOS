@@ -108,9 +108,6 @@ Windows side by side, on a computer.
 - **Tiling**, after Hyprland: windows share the screen, swap when dragged onto
   each other, and any of them can float.
 - **Ten workspaces**, with windows sliding over as you switch.
-- **Several monitors** under one browser window, each a screen with its own
-  menu bar, dock, wallpaper and tiling. Workspaces switch together, or each
-  screen has its own.
 - Hiding the dock, to give windows its room.
 
 **The menu bar**

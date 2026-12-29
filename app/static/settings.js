@@ -34,7 +34,7 @@ const ICONS = {
 // What an "open" row opens.
 // What turning a device-switch row on or off does, beyond keeping it.
 const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
-const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v), "adleros.screens": (v) => setScreens(v), "adleros.workspaces": (v) => setWorkspaces(v) };
+const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v) };
 const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); } };
 
 // Named read-only values for "info" rows.
@@ -262,12 +262,12 @@ async function refreshLive() {
 
 // --------------------------------------------------------- owner column
 
-// The preview in desktop mode: the menu bar, then the desktop as it is on
-// the first screen, scaled down: its icons and widgets and the windows
+// The preview in desktop mode: the menu bar, then the desktop as it is,
+// scaled down: its icons and widgets and the windows
 // open on it (but this one), where they are, the front one last; the dock
 // unless it hides.
 function previewDesktop(dock) {
-  const frame = screenRects()[0];
+  const frame = { x: 0, y: 0, w: innerWidth, h: innerHeight };
   const sx = 263 / frame.w, sy = 154 / frame.h; // css/settings.css .preview
   const box = (r, cls) => {
     const n = el("div", { class: cls });

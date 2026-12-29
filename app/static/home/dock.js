@@ -207,9 +207,7 @@ function dockDims() {
   const divider = $("dock").querySelector(".dock-divider") ? 5 + gap : 0;
   // (A phone on its side: beside the bars down the left, windows.js LAND.)
   const rail = typeof landOn === "function" && landOn() ? LAND.rail + LAND.gap * 2 : 0;
-  // Several screens (screens.js): a dock on each, fitting the narrowest.
-  const wide = typeof screenRects === "function" ? Math.min(...screenRects().map((s) => s.w)) : window.innerWidth;
-  const room = wide - rail - 16 - 24 - divider - gap * Math.max(0, items - 1);
+  const room = window.innerWidth - rail - 16 - 24 - divider - gap * Math.max(0, items - 1);
   const size = Math.max(24, Math.min(base.size, Math.floor(room / Math.max(1, items))));
   return { size, zoomed: size + (base.zoomed - base.size) * (size / base.size), pad: base.pad, gap };
 }
@@ -220,19 +218,15 @@ function sizeDock() {
   root.setProperty("--dock-h", `${d.size + d.pad * 2}px`);
   root.setProperty("--dock-pad", `${d.pad}px`);
   root.setProperty("--dock-base", `${d.size}px`);
-  for (const dock of document.querySelectorAll(".dock")) { // each screen's (screens.js)
-    dock.style.gap = `${d.gap}px`;
-    for (const item of dock.querySelectorAll(".dock-item")) item.style.setProperty("--size", `${d.size}px`);
-  }
+  $("dock").style.gap = `${d.gap}px`;
+  for (const item of $("dock").querySelectorAll(".dock-item")) item.style.setProperty("--size", `${d.size}px`);
 }
 
-// macOS-style magnification: each icon grows with the pointer's closeness
-// (in the dock it's over: each screen has one).
+// macOS-style magnification: each icon grows with the pointer's closeness.
 function magnify(event) {
   if (event.pointerType !== "mouse" || phoneLayout()) return;
   const d = dockDims();
-  const dock = event.currentTarget?.classList?.contains("dock") ? event.currentTarget : $("dock");
-  for (const item of dock.querySelectorAll(".dock-item")) {
+  for (const item of $("dock").querySelectorAll(".dock-item")) {
     const rect = item.getBoundingClientRect();
     const distance = Math.abs(event.clientX - (rect.left + rect.width / 2));
     const t = Math.max(0, 1 - distance / 150);

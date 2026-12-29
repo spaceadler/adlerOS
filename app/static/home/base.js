@@ -120,7 +120,6 @@ function fadeBackground(node, url, ms = 900) {
       return;
     }
     const old = node.cloneNode(false);
-    for (const part of node.querySelectorAll(":scope > .wp-screen")) old.append(part.cloneNode(false)); // the wallpaper's, a part per screen
     old.removeAttribute("id");
     old.setAttribute("aria-hidden", "true");
     old.style.backgroundImage = before;
