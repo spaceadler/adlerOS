@@ -49,7 +49,7 @@ const ML_EVERY = 90 * 1000; // new mail is looked for this often while the windo
 
 const ml = {
   built: false, accounts: [], account: null, folders: [], folder: null, q: "", validity: "",
-  list: [], pins: [], last: "", more: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(), drag: null,
+  list: [], pins: [], last: "", more: false, stuck: false, busy: false, open: null, page: "mail", listAsk: 0, readAsk: 0, folderAsk: 0, timer: null, draft: null, gone: new Set(), drag: null,
 };
 
 async function mlApi(path, options) {
@@ -238,7 +238,7 @@ const mlListUrl = (after = "") => `messages?${mlQuery({ account: ml.account, fol
 
 async function mlFirstPage() {
   const ask = ++ml.listAsk;
-  Object.assign(ml, { list: [], pins: [], more: false, last: "", busy: true });
+  Object.assign(ml, { list: [], pins: [], more: false, stuck: false, last: "", busy: true });
   $("ml-rows").replaceChildren(el("p", { class: "ml-note" }, ml.q ? "Searching…" : "Loading…"));
   $("ml-sub").textContent = "";
   try {
@@ -256,7 +256,7 @@ async function mlFirstPage() {
 }
 
 async function mlMore() {
-  if (ml.busy || !ml.more) return;
+  if (ml.busy || !ml.more || ml.stuck) return;
   ml.busy = true;
   const ask = ml.listAsk;
   try {
@@ -269,7 +269,8 @@ async function mlMore() {
     mlRows();
   } catch (e) {
     if (ask !== ml.listAsk) return;
-    Object.assign(ml, { busy: false, more: false }); // the refresh, or the folder again, tries once more
+    Object.assign(ml, { busy: false, stuck: true }); // until Try again, or the next refresh
+    mlRows();
     toast(e.message);
   }
 }
@@ -284,6 +285,7 @@ async function mlRefresh(say = false) {
     if (ask !== ml.listAsk || ml.busy || ml.page !== "mail") return;
     if (got.validity !== ml.validity) return mlFirstPage();
     ml.pins = got.pinned;
+    ml.stuck = false;
     const fresh = new Set(got.messages.map((m) => m.uid));
     const end = ml.list.findIndex((m) => m.uid === got.last);
     // Older pages only where the first one still joins up with them.
@@ -330,10 +332,17 @@ function mlRows(total) {
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, mlMenu(m)); });
     mlDraggable(row, m);
     return row;
-  }), ml.more ? el("p", { class: "ml-note" }, "Loading older messages…") : "");
+  }), ml.more ? mlOlder() : "");
   if (focused) box.querySelector(`[data-uid="${focused}"]`)?.focus({ preventScroll: true });
-  // A list shorter than the window never scrolls, so it asks by itself.
-  if (ml.more && box.clientHeight && box.scrollHeight <= box.clientHeight + 40) mlMore();
+  // At its end already (or too short to scroll), it asks by itself.
+  if (ml.more && box.clientHeight && box.scrollTop + box.clientHeight > box.scrollHeight - 500) mlMore();
+}
+// The list's last line, while there's more.
+function mlOlder() {
+  if (!ml.stuck) return el("p", { class: "ml-note" }, "Loading older messages…");
+  const again = el("button", { type: "button", class: "mu-button secondary" }, "Try again");
+  again.addEventListener("click", () => { ml.stuck = false; mlRows(); mlMore(); });
+  return el("p", { class: "ml-note" }, "Older messages didn't load. ", again);
 }
 
 // ------------------------------------------------------------- a message
