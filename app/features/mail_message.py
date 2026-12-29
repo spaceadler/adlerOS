@@ -20,6 +20,8 @@ GONE = {"script", "object", "applet", "iframe", "frameset", "svg", "math", "titl
 # Only the tag: what's in it stays.
 UNWRAPPED = {"meta", "link", "base", "form", "input", "button", "textarea", "embed", "frame", "source", "track", "param", "noscript", "plaintext",
              "xmp", "portal", "dialog", "label", "option", "bgsound"}
+# Versions of a message's own text: never listed as files.
+TEXTS = {"text/plain", "text/html", "text/enriched", "text/richtext", "text/x-amp-html", "text/watch-html"}
 VOID = {"area", "br", "col", "hr", "img", "wbr"}
 DROPPED = {"target", "ping", "srcset", "rel", "download", "action", "formaction", "autofocus", "contenteditable", "http-equiv", "is", "slot", "popover"}
 REMOTE = re.compile(r"\s*(https?:)?//", re.I)
@@ -223,7 +225,7 @@ class Message:
             if shown:
                 if inside:
                     found.append((n, part))
-            elif (self.is_file(part) or (part.get_content_maintype() != "text" and part not in self.body)):
+            elif self.is_file(part) or part.get_content_type() not in TEXTS:
                 found.append((n, part))
         return found
 
@@ -231,6 +233,8 @@ class Message:
         name = decoded(part.get_filename())
         if not name and part.get_content_type() == "message/rfc822" and part.is_multipart():
             name = (decoded(part.get_payload(0)["Subject"]) or "message") + ".eml"
+        if not name and part.get_content_type() == "text/calendar":
+            name = "invitation.ics"
         name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", name).strip(" .")
         return name[:200] or f"attachment-{n}"
 
