@@ -489,3 +489,17 @@ select.field-input option { background: #1e1e1e; color: #fff; }
 .alert-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .alert-words { min-width: 0; font-size: 14px; }
 .alert-words .field-input { margin-top: 8px; }
+
+/* AI keys (ai.js). */
+.ai-box { margin-top: 8px; }
+.ai-log { margin-top: 8px; font-size: 13px; }
+.ai-log summary { cursor: pointer; }
+.dialog.ai-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); overflow-y: auto; text-align: start; }
+.ai-form, .ai-texts { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.ai-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; }
+.ai-app { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; }
+.ai-app input { flex-shrink: 0; margin-top: 3px; }
+.ai-app b, .ai-app small { display: block; font-weight: 550; }
+.ai-app small { opacity: 0.65; font-size: 12.5px; font-weight: 400; line-height: 1.35; }
+.ai-text > div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+.ai-text pre { margin: 0; padding: 9px 11px; border-radius: 10px; background: rgb(0 0 0 / 0.3); font-size: 12px; line-height: 1.45; overflow-x: auto; user-select: all; }

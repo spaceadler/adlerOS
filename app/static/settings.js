@@ -524,6 +524,8 @@ function buildRow(row) {
       sw.setAttribute("aria-checked", String(on()));
     });
     control.append(sw);
+  } else if (c.type === "ai") {
+    aiRow(textBlock, control);
   } else if (c.type === "alerts") {
     alertsRow(textBlock);
   } else if (c.type === "liquid") {

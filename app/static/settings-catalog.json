@@ -894,6 +894,17 @@
       "keywords": "connect key token login api dawarich location places map history"
     },
     {
+      "id": "ai",
+      "category": "connections",
+      "icon": "key",
+      "title": "AI (MCP)",
+      "description": "Let an AI app use your calendar, notes, tasks, mail and the rest, like one with a model on your own computer. Each gets a key of its own, for what you pick.",
+      "control": {
+        "type": "ai"
+      },
+      "keywords": "ai mcp model context protocol llm local ollama lm studio claude assistant agent key token tools"
+    },
+    {
       "id": "conn-mail",
       "category": "connections",
       "icon": "user",

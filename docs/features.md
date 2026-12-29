@@ -29,13 +29,14 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links)
+- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
 New in 1.4.0:
 
+- **[AI](#ai):** an AI app of yours can use your calendar, notes, tasks and the rest over MCP.
 - **[Your Year](#today)** in November: your year as cards you tap through, from what you
   heard to what you finished.
 - **The house by your calendar:** lights off when an evening out starts, a scene when
@@ -688,6 +689,16 @@ What belongs together, linked across your apps.
 - Files and notes keep their links when they're renamed or moved in adlerOS, and
   mails when they go to another folder.
 - For an event that repeats, the link is on all of them.
+
+## AI
+
+- An AI app can use adlerOS over [MCP](mcp.md), above all one with a model on your own
+  computer: what's on, free time, tasks, notes, mail, papers, photos, music, the house,
+  this machine, and the links between them.
+- Each AI gets its own key in Settings, for the apps you pick, to look only or to change
+  things too. Every change is listed there, and a removed key stops working at once.
+- One address for everything, and one for each app, which suits a small model better.
+- It writes drafts and never sends a mail, deletes nothing, and can't open a lock.
 
 ## Logging in and safety
 

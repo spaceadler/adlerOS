@@ -215,6 +215,12 @@ otherwise clear what it isn't sent). Before it's connected, the same is
 kept in `data/tasks.json`, readable only by you; once it is, those move to
 Vikunja and the file is put aside.
 
+**AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
+admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
+its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read
+Root, hidden files, files named like a secret or locked journal parts. What was changed with
+your keys is in `data/mcp-log.json`. Twenty wrong keys in a minute shut a client out for a
+minute. Changing your password doesn't end the keys, so remove those yourself.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.

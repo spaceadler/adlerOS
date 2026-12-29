@@ -157,6 +157,7 @@ One compose file holding two apps becomes two apps, each starting and stopping o
 | **Manage** | The App Store (start, stop, restart, update, logs, delete, install), import of apps it didn't find, websites as apps, Live Usage |
 | **Work** | Desktop mode (windows you drag and snap), My Computer, Notepad, Luna (Obsidian-style notes), a terminal, Firefox from the store |
 | **Your data** | Music (Navidrome), Gallery (Immich), Documents (Paperless), Tasks (Vikunja), Calendar and Contacts (CalDAV, CardDAV), News (Miniflux): each works on your own files without its app |
+| **AI** | Your own AI app can use all of it over MCP, with a key for the apps you pick ([AI (MCP)](docs/mcp.md)) |
 | **Control** | Keyboard first, so a TV and a keyboard are enough (`?` for keys); admin mode, behind your password, for restart, shut down and deletes |
 
 The whole list, word for word: **[docs/features.md](docs/features.md)**. A tour of every screen: **[docs/guide.md](docs/guide.md)**.
@@ -174,6 +175,7 @@ The whole list, word for word: **[docs/features.md](docs/features.md)**. A tour 
 | [docs/standalone.md](docs/standalone.md) | Installing on any homelab, your compose folders, the store, updating, removing |
 | [docs/homelab.md](docs/homelab.md) | How spaceadler/homelab runs it |
 | [docs/customizing.md](docs/customizing.md) | Wallpapers, dock icons, widgets, settings, actions, known apps, store apps |
+| [docs/mcp.md](docs/mcp.md) | Letting an AI app use your calendar, notes, tasks and the rest, over MCP |
 | [docs/security.md](docs/security.md) | The trust model, in detail |
 | [docs/roadmap.md](docs/roadmap.md) | What each app is over, and what it does without it |
 | [docs/screenshots/README.md](docs/screenshots/README.md) | The screenshots these docs use, and how to take them |
@@ -189,10 +191,12 @@ adleros/
 ├── app/                  # the web app, Python's standard library only: server.py starts it ·
 │                         #   routes/ (each address, a file per window) · features/ (what it does) ·
 │                         #   core/ (settings, logins, the helper's jobs) · web/ (requests) ·
+│                         #   mcp/ (the tools an AI can use) ·
 │                         #   static/ (the page, a script per app, home/ music/ luna/ in parts, css/)
 ├── agent/                # agent.py (the helper) · actions.json (all it will do) · apps.py ·
 │                         #   terminal.py · files.py · power (root-owned, for sudo)
 ├── catalog/              # known-apps.tsv (image → app → collection) · store/<app>/
+├── mcp/                  # adleros-mcp.py, for AI apps that can't connect to an address
 └── docs/
 ```
 
