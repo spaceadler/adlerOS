@@ -9,7 +9,7 @@ from web.upstream import Upstream, asks
 
 import ical
 
-from features.calendar import calendar_events, calendar_status, calendar_write
+from features.calendar import calendar_events, calendar_find_uid, calendar_status, calendar_write
 
 CALDAV = Upstream("the calendar server", "caldav", "Calendar isn't set up", status=lambda: calendar_status(),
                   passed_on=(), unreachable=(OSError, ElementTree.ParseError))
@@ -25,6 +25,14 @@ def status(req):
 @asks(CALDAV)
 def events(req):
     return req.send_json(200, calendar_events(req.query))
+
+
+@get("/api/calendar/find")
+@asks(CALDAV)
+def find(req):
+    """?uid=, tz=: when that event is next (or was last)."""
+    found = calendar_find_uid(req.arg("uid")[:1000], req.arg("tz")[:64])
+    return req.send_json(200, found) if found else req.send_json(404, {"error": "That event isn't in your calendars any more."})
 
 
 @post("/api/calendar/event")

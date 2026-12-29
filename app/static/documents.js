@@ -521,6 +521,7 @@ async function docDocView(page, id) {
       row("Number", d.archive_serial_number ? `ASN ${d.archive_serial_number}` : ""),
       row("File", d.original_file_name || "", meta?.original_size ? el("small", {}, `${bytes(meta.original_size)}${meta.original_mime_type ? ` · ${meta.original_mime_type}` : ""}`) : ""),
       ...(notes.length ? [el("div", { class: "doc-irow" }, el("span", { class: "doc-ilabel" }, "Notes"), ...notes)] : []),
+      lkSection(lkDocument(d)),
       content)));
 }
 

@@ -6,7 +6,8 @@ import shutil
 import threading
 import time
 
-from features.files import unique_name
+from features.files import place_path, unique_name
+from features.links import links_moved
 
 
 
@@ -76,13 +77,20 @@ def remove_item(path):
         path.unlink(missing_ok=True)
 
 
-def transfer(sources, folder, copy):
+def transfer(sources, folder, copy, dest=None):
     """Copy or move [(place, path)] into folder; a task. A move inside one
-    place is a rename, done at once (None)."""
+    place is a rename, done at once (None). dest: the folder's place, so that
+    links to what's moved go along."""
+    def moved(place, src, target):
+        if dest:
+            links_moved(place_path(place, src), place_path(dest, target))
+
     if not copy:
         try:
-            for _, src in sources:
-                os.rename(src, unique_name(folder, src.name))
+            for place, src in sources:
+                target = unique_name(folder, src.name)
+                os.rename(src, target)
+                moved(place, src, target)
             return None
         except OSError:
             pass  # another disk: copy, then delete
@@ -92,7 +100,7 @@ def transfer(sources, folder, copy):
 
     def work(task):
         task["total"] = sum(tree_size(src) for _, src in sources if src.exists() or src.is_symlink())
-        for _, src in sources:
+        for place, src in sources:
             if not (src.exists() or src.is_symlink()):
                 continue  # moved already, by the rename above
             target = unique_name(folder, src.name)
@@ -104,4 +112,5 @@ def transfer(sources, folder, copy):
                 raise
             if not copy:
                 remove_item(src)
+                moved(place, src, target)
     return start_task(label, work)

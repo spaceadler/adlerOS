@@ -290,6 +290,7 @@ async function ctPersonPage(page, id) {
   page.replaceChildren(head,
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
     ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []),
+    el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
     el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes),
     ...(p.url ? [el("p", { class: "vd-dim ct-more" }, "The rest (relationships, reminders, gifts, activities) is in ", el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "Monica"), ".")] : []));
 }

@@ -517,6 +517,7 @@ function tkTaskMenu(t) {
     { label: t.done ? "Not done" : "Done", run: () => tkToggleDone(t, document.querySelector(`#tasks .tk-row[data-id="${CSS.escape(t.id)}"], #tasks .tk-card[data-id="${CSS.escape(t.id)}"]`)) },
     { label: "Due today", run: () => tkPatch(t, { due: tkEndOf(0) }) },
     { label: "Due tomorrow", run: () => tkPatch(t, { due: tkEndOf(1) }) },
+    { label: "Links…", run: () => lkDialog(lkTask(t)) },
     { label: "Delete", run: () => tkDelete(t), destructive: true },
   ];
 }
@@ -713,6 +714,7 @@ function tkOpen(t) {
     row("Project", project),
     row("Labels", labels),
     notes,
+    lkSection(lkTask(t)),
     el("div", { class: "tk-detail-foot" }, del, saved, ...(t.identifier ? [el("span", { class: "tk-ident" }, t.identifier)] : [])));
   box.hidden = false;
   if (fresh) box.scrollTop = 0; // another task starts at its name; the same one redrawn after a change stays put

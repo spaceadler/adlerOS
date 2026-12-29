@@ -49,6 +49,7 @@ function docDocMenu(d, open = false) {
     }) }] : []),
     ...one("From", m?.correspondents, "correspondent"),
     ...one("Type", m?.types, "document_type"),
+    { label: "Links…", run: () => lkDialog(lkDocument(d)) },
     { label: "Delete", destructive: true, run: () => docDelete(d) },
   ];
 }

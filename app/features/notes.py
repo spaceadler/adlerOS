@@ -15,6 +15,7 @@ from pathlib import Path
 from core.config import HOMELAB_MODE
 from core.settings import install_setting, load_settings
 from features.files import WRITABLE, locate
+from features.links import links_moved
 
 
 
@@ -377,6 +378,7 @@ def vault_rename(vault, old, new, links=True):
     after_of = lambda rel: new + rel[len(old):] if moved(rel) else rel  # noqa: E731
     names_before, names_after = set(before), {after_of(r) for r in before}
     os.rename(src, dst)
+    links_moved(f"{vault}/{old}", f"{vault}/{new}")
     updated = 0
     for rel in before if links else []:
         if not rel.lower().endswith(".md"):

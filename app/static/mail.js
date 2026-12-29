@@ -394,6 +394,7 @@ function mlMenu(m) {
     { label: m.flagged ? "Remove star" : "Star", run: () => mlMark(m, "star", at) },
     { label: m.pinned ? "Unpin" : "Pin to the top", run: () => mlMark(m, "pin", at) },
     { label: "Move to", items: mlMoveItems(m, at) },
+    { label: "Links…", run: async () => lkDialog(await lkMail({ ...at, uid: m.uid, subject: m.subject })) },
     { label: mlForever(at.folder) ? "Delete forever" : "Delete", run: () => mlDelete(m, at), destructive: true },
   ];
 }

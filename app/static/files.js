@@ -594,6 +594,7 @@ function entryMenu(entry, path, f = null) {
   if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
   if (tsSendable([entry])) items.push(...tsSendItem([path]));
   items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path));
+  if (placeOf(path) !== "root") items.push({ label: "Links…", run: () => lkDialog(lkFile(path, entry.dir ? "folder" : entry.kind)) });
   if (f ? f.writable : true) {
     items.push({ label: "Cut", run: () => clip(entry, path, false) });
     items.push({ label: "Rename…", run: () => renamePath(entry, path) });

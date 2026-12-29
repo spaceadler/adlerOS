@@ -868,6 +868,7 @@ function gaMenuItems(a, full = null) {
     { label: fav ? "Unfavorite" : "Favorite", run: () => gaFavorite(a, !fav) },
     { label: archived ? "Unarchive" : "Archive", run: () => gaArchive(a, !archived) },
     { label: "Add to an album…", run: () => gaAddToAlbum([a.id]) },
+    { label: "Links…", run: () => lkDialog(lkPhoto(a.id, full?.originalFileName)) },
     { label: "Move to Trash", destructive: true, run: () => gaTrash(a) },
   ];
 }

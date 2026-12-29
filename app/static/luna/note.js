@@ -237,7 +237,7 @@ function mdNoteMenu(tab) {
     const tpl = mdSetting("templates").folder;
     if (tpl) items.push({ label: "Insert a template…", run: () => mdInsertTemplate(tab) });
   }
-  items.push({ label: "This note's graph", run: () => mdOpenGraph(tab.path) },
+  items.push({ label: "Links to other apps…", run: () => lkDialog(lkNote(mdFull(tab.path))) }, { label: "This note's graph", run: () => mdOpenGraph(tab.path) },
     { label: "Copy a link to it", run: () => copyText(mdLinkTo(tab.path, tab.path, mdNoteName(tab.path))) },
     { label: "Open in Notepad", run: () => openNotepad(mdFull(tab.path), { markdown: false }) },
     { label: `Show in ${computerName()}`, run: () => openFiles(mdFull(mdFolderOf(tab.path)).replace(/\/$/, "")) });

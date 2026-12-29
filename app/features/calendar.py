@@ -477,3 +477,26 @@ def calendar_events(query):
         for o in ical.expand(evs, first, last, viewer):
             out.append({**o, "calendar": cal["id"]})
     return {"calendars": [{k: c[k] for k in ("id", "name", "color")} for c in calendars], "events": out}
+
+
+def calendar_find_uid(uid, zone):
+    """The next time of the event with this uid, else its last one: with its
+    calendar, as calendar_events has them. None: it's gone."""
+    viewer = ical.named_zone(zone) or datetime.timezone.utc
+    now = datetime.datetime.now(viewer)
+    calendars, there = calendar_state()
+    for cal in calendars:
+        evs = [e for item in there.get(cal["href"], (None, []))[1] for e in item["events"] if e["uid"] == uid]
+        if not evs:
+            continue
+        starts = [e["start"].date() if isinstance(e["start"], datetime.datetime) else e["start"] for e in evs]
+        first, last = min([*starts, now.date()]), max([*starts, now.date()]) + datetime.timedelta(days=366)
+        found = [{**o, "calendar": cal["id"]} for o in ical.expand(evs, max(first, now.date() - datetime.timedelta(days=3660)), last, viewer)]
+
+        def ends(o):
+            end = datetime.datetime.fromisoformat(o["end"])
+            return end if end.tzinfo else end.replace(tzinfo=viewer)
+        found.sort(key=ends)
+        if found:
+            return next((o for o in found if ends(o) > now), found[-1])
+    return None

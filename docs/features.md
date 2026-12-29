@@ -29,13 +29,15 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts)
+- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
 New in 1.4.0:
 
+- [Links](#links) between anything in your apps, a mail and a task or a note and
+  a lecture.
 - Your radio stations in [Music](#music), in your own order.
 
 New in 1.3.0 and 1.2.0:
@@ -609,6 +611,20 @@ server, the one your phone keeps.
 - New, edit and delete, leaving the rest of a card as your phone wrote it.
 - Notes about people, kept in Monica.
 - Without an address book, the people in Monica alone.
+
+## Links
+
+What belongs together, linked across your apps.
+
+- Contacts, events, tasks, notes, mails, documents, photos and files, each to
+  any other.
+- **Linked** on a contact, an event, a task and a document, and **Links…** in the
+  menu of the rest.
+- Picking the other end by searching all your apps at once.
+- A link shows at both its ends, and a click opens the other one in its app.
+- Files and notes keep their links when they're renamed or moved in adlerOS, and
+  mails when they go to another folder.
+- For an event that repeats, the link is on all of them.
 
 ## Logging in and safety
 

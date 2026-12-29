@@ -742,7 +742,7 @@ function calShowEvent(ev, anchor) {
     el("h3", { class: "cal-pop-title" }, ev.title || "(No title)"),
     ...(calendar ? [el("div", { class: "cal-pop-cal" }, dot, el("span", {}, calendar.name))] : []),
     ...(ev.status === "TENTATIVE" ? [el("div", { class: "cal-pop-cal cal-dim" }, "Tentative")] : []),
-    ...rows, ...notes);
+    ...rows, ...notes, ...(ev.uid ? [lkSection(lkEvent(ev))] : []));
   if (calCanEdit() && ev.href) {
     const edit = el("button", { type: "button", class: "chip-button" }, svg(CAL_ICONS.edit), "Edit");
     edit.addEventListener("click", () => calEdit(ev));

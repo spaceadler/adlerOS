@@ -16,6 +16,7 @@ from core.util import write_private
 from features.files import (PLACES, PLACE_LABELS, TEXT_LIMIT, TRASH, UPLOAD_LIMIT, WRITABLE, good_name,
                             is_kept, is_top, list_folder, locate, place_host, place_path, places_on,
                             root_request, root_writes, to_trash, trash_items, trash_slot, unique_name)
+from features.links import links_moved
 from features.search import _search_wake, search_files
 from features.shares import (SHARES, SHARE_DAYS, SHARE_MAX, SHARE_TOKEN, _shares_lock, share_file,
                              share_paths, shares)
@@ -249,7 +250,9 @@ def rename(req):
     target = real.parent / req.body["name"]
     if target.exists():
         return req.send_json(409, {"error": "there's already something called that"})
+    was = place_path(place, real)
     real.rename(target)
+    links_moved(was, place_path(place, target))
     return req.send_json(200, {"ok": True, "path": place_path(place, target)})
 
 
@@ -293,7 +296,7 @@ def move_or_copy(req, what):
         return req.send_json(200, {"ok": True, "task": None})  # already there
     if dest == "root" or (what == "move" and any(place == "root" for place, _ in sources)):
         return root_change(req, what, paths=[place_path(p, s) for p, s in sources], to=place_path(dest, folder))
-    task = transfer(sources, folder, copy=what == "copy")
+    task = transfer(sources, folder, copy=what == "copy", dest=dest)
     return req.send_json(200, {"ok": True, "task": task})
 
 
