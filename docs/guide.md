@@ -1,8 +1,7 @@
 # Using adlerOS
 
-A tour of everything on the screen, and adlerOS's own apps: My Computer,
-Notepad, Luna, Music, Gallery, Documents, Calendar, Tasks and the Terminal. Every part
-works with a mouse, a touch screen, or a keyboard alone
+A tour of everything on the screen, and each of adlerOS's own
+apps. Every part works with a mouse, a touch screen, or a keyboard alone
 ([docs/keyboard.md](keyboard.md)).
 
 ## How it fits
@@ -795,6 +794,71 @@ that only what changed, so it opens straight away.
   (the lock screen, or Music again, pauses it). The queue and where you were in the song are kept on this
   device, for next time.
 
+## Podcasts
+
+Podcasts and audiobooks in one app: open it from All apps, the dock, or
+Alt+Space "podcasts". It plays what's in your storage as it is, a folder a
+book or a show in `Media/Audiobooks` and `Media/Podcasts`.
+
+With **Audiobookshelf** it does more: your place is the same in
+Audiobookshelf's own phone app, and you can subscribe to podcasts. Press
+**Connect Audiobookshelf** at the bottom of the side and paste an API key
+made there. `ABS_URL` in the settings file says where it runs, if adlerOS
+doesn't find it.
+
+- **Listen Now** has what you're in the middle of, new episodes, and what you
+  played or added lately.
+- **Find a podcast** by name to subscribe. Audiobookshelf gets its new
+  episodes from then on, and the older ones you pick.
+- The player goes back 15 seconds and on 30, plays from 0.5 to 3 times the
+  speed, and shows the chapters. The **sleep timer** stops after some minutes
+  or at the end of the chapter. Space plays and pauses.
+- It's in the menu bar's Control Center and on your phone's lock screen. When
+  it starts, Music stops, and the other way round.
+
+## Books
+
+The PDFs and EPUBs in `Media/Books`, and the ebooks in Audiobookshelf once
+it's connected. `BOOKS_DIR` in the settings file is another folder.
+
+- **Book** shows paper pages, two side by side where there's room. Turn one by
+  its corner, by dragging it, or with the arrow keys. Home and End go to the
+  first and last page.
+- **Text** is the words alone, white on black, laid out for your screen, with
+  letters as big as you like. For a PDF, adlerOS takes the words out once.
+- The contents and the slider go anywhere in the book. Books in Arabic or
+  Hebrew open and turn from right to left.
+- Your place is kept on the server, so you go on from it on any device.
+
+## Videos
+
+Your films, series and documentaries. Without anything connected it plays the
+video files in `Media/Documentaries`, `Media/Movies`, `Media/Shows` and
+`Media/Videos`, where a folder of episodes is a series.
+
+With **Jellyfin** it has the covers, the descriptions and your place in each,
+the same as on your TV. Press **Connect Jellyfin** in the side. It wants an API
+key from Jellyfin's Dashboard → API Keys.
+
+- **Continue watching**, **Next up**, and what's new in each library.
+- The next episode starts by itself. Right-click one to mark it watched or
+  play it from the start.
+- A file in a format your browser can't read needs Jellyfin, which converts
+  it.
+
+## Live TV
+
+TV channels over the internet, from M3U playlists. The first time, it opens
+on **Playlists**, where you add some: the address your provider gave you, an
+`.m3u` file in your storage, or iptv-org's free channels, by country.
+
+- Pick a group down the side, or search. The star keeps a channel under
+  **Favorites**.
+- Up and Down (or Page Up and Page Down) change the channel within the list
+  you're in. Escape stops it.
+- The stream comes through adlerOS, so it plays on an https page too. Many
+  free channels are only on some of the time, or only in their own country.
+
 ## Gallery
 
 ![Gallery](screenshots/apps/gallery.webp)
@@ -1066,6 +1130,27 @@ missing, labels too), and the file's put aside as `tasks-moved-…json`.
   for done, due today or tomorrow, delete.
 - On a phone, the side is a row along the top, and a task opens over the
   list.
+
+## Contacts
+
+Your address book, the same one your phone keeps. It uses Calendar's login, so
+once Calendar works, Contacts does too. If your contacts are on another
+server, set `CARDDAV_URL`, `CARDDAV_USER` and `CARDDAV_PASSWORD` in the
+settings file.
+
+- Everyone is down the side from A to Z, with a search.
+- A person's page has how to reach them, their company, birthday and note.
+  Call a number with the green button (see [Phone](#phone)).
+- **New contact**, **Edit** and **Delete** change the address book itself, so
+  your phone has it too. What adlerOS doesn't show stays as your phone wrote
+  it.
+- **Notes about people** are kept in Monica, a personal CRM. Connect it in
+  Contacts with a token from Monica's Settings → API. Someone is added to
+  Monica with your first note about them.
+- Birthdays turn up in [Calendar](#calendar), in [Today](#today) and as a
+  notification that morning.
+
+Without an address book, Contacts shows the people in Monica alone.
 
 ## Terminal
 
