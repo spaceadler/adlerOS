@@ -65,15 +65,23 @@ def save(given):
         mail, _, _ = compose(a, given, first, draft=True)
         data = mail.as_bytes()
 
+        tries = []
+
         def work(box):
             drafts = next((f["id"] for f in folders_in(good(box.conn.list(), "list the folders")) if f["kind"] == "drafts"), None)
             if not drafts:
                 raise MailError("This account has no Drafts folder, so it isn't saved.", 404)
-            good(box.conn.append(quoted(drafts), "(\\Draft \\Seen)", imaplib.Time2Internaldate(datetime.now(timezone.utc)), data), "save the draft")
-            choose(box, drafts)
+
+            def there():
+                choose(box, drafts)
+                found = good(box.conn.uid("SEARCH", "HEADER", "Message-ID", quoted(str(mail["Message-ID"]))), "find the draft")
+                return (found[0] or b"").decode().split()
+            uids = there() if tries else []  # with_box runs this again when the connection broke: the first may have arrived
+            tries.append(True)
             box.lists = {}
-            found = good(box.conn.uid("SEARCH", "HEADER", "Message-ID", quoted(str(mail["Message-ID"]))), "find the draft")
-            uids = (found[0] or b"").decode().split()
+            if not uids:
+                good(box.conn.append(quoted(drafts), "(\\Draft \\Seen)", imaplib.Time2Internaldate(datetime.now(timezone.utc)), data), "save the draft")
+                uids = there()
             if not uids:
                 raise MailError("The mail server took the draft, but doesn't show it.")
             return (a["id"], drafts, box.validity, uids[-1])
