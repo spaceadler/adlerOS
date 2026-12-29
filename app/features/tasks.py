@@ -238,13 +238,13 @@ def tasks_read(what, query):
     raise KeyError("not found")
 
 
-def tasks_done(start, end):
+def tasks_done(start, end, pages=10):
     """The ones ticked off between two moments, in that order: {id, project,
     title, doneAt}."""
     if tasks_connected():
         # A day more on either side: its zone is Vikunja's own.
         near = [(d + datetime.timedelta(days=n)).date().isoformat() for d, n in ((start, -1), (end, 1))]
-        got = vk_all("/tasks", {"filter": f"done = true && done_at > {near[0]} && done_at < {near[1]}", "sort_by": "done_at", "order_by": "asc"}, limit=10)
+        got = vk_all("/tasks", {"filter": f"done = true && done_at > {near[0]} && done_at < {near[1]}", "sort_by": "done_at", "order_by": "asc"}, limit=pages)
         tasks = [vk_task(t) for t in got]
     else:
         tasks = [t for t in tasks_local()["tasks"] if t.get("done")]

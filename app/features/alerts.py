@@ -365,6 +365,13 @@ def check_week():
         notify("week", "Your week", "What it was, and what's coming", "app:week")
 
 
+def check_year():
+    """At the start of November: the year, to look back on."""
+    at = now()
+    if at.month == 11 and at.day <= 14 and 10 <= at.hour < 22 and once(f"year|{at.year}"):
+        notify("year", f"Your {at.year} is ready", "What you heard, where you were and what you got done", "app:year")
+
+
 # app: (its check, every so many seconds, its name, what it tells)
 ALERTS = {
     "calendar": (check_calendar, 20, "Calendar", "Events about to start, and the day's all-day ones in the morning"),
@@ -377,6 +384,7 @@ ALERTS = {
     "news": (check_news, 3600, "News", "A site you follow that stopped working"),
     "documents": (check_documents, 600, "Documents", "A new paper with a day to pay, cancel or answer by"),
     "week": (check_week, 300, "Your Week", "Sunday evening: the week that was, and the one that's coming"),
+    "year": (check_year, 600, "Your Year", "In November: the year, to look back on"),
     "home": (check_home, 20, "Home", "Smoke, gas, water, an alarm going off, and batteries running low"),
 }
 

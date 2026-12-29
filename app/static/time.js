@@ -185,7 +185,7 @@ function ytDraw() {
   const perDay = days.map((d) => ytSum(week.filter((r) => r[0] === d))), counted = days.filter((d) => since && d >= since && d <= ytDay()).length || 1;
   const nav = (label, icon, off, run) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label, ...(off ? { disabled: "" } : {}) }, svg(icon)); b.addEventListener("click", run); return b; };
   const turn = (n) => () => { yt.week += n; yt.day = null; ytLoad(); };
-  const menu = nav("More", YT_ICONS.more, false, (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [{ label: yt.on ? "Stop counting" : "Start counting", run: ytSwitch }, { label: "Clear everything counted…", destructive: true, run: ytForget }]); });
+  const menu = nav("More", YT_ICONS.more, false, (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [{ label: "Your Year", run: () => openYear() }, { label: yt.on ? "Stop counting" : "Start counting", run: ytSwitch }, { label: "Clear everything counted…", destructive: true, run: ytForget }]); });
   const d = (ymd, how) => new Date(`${ymd}T00:00`).toLocaleDateString([], how);
   const total = ytSum(mine), avg = ytSum(week) / counted, was = ytSum(then) / 7, change = was && since <= before[0] ? Math.round((avg / was - 1) * 100) : null;
   const head = el("header", { class: "td-head" }, el("div", {}, el("p", {}, yt.day ? d(yt.day, { weekday: "long", day: "numeric", month: "long" }) : yt.week ? `${d(days[0], { day: "numeric", month: "short" })} – ${d(days[6], { day: "numeric", month: "short" })}` : "The last seven days"),

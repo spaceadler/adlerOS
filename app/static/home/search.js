@@ -7,6 +7,8 @@
 const ACTIONS = [
   { id: "drawer", name: "All apps", keywords: "all apps drawer launchpad list every app alphabetical", run: () => openDrawer() },
   { id: "desktop-mode", name: "Desktop mode or home screen", keywords: "desktop mode windows window manager floating side by side home screen switch", run: () => setDesktopMode(!desktopMode()) },
+  { id: "week", name: "Your Week", keywords: "your week weekly review look back sunday plan", run: () => openWeek() },
+  { id: "year", name: "Your Year", keywords: "your year wrapped yearly review look back statistics top songs artists", run: () => openYear() },
   { id: "welcome", name: "Welcome tour", keywords: "welcome tour intro introduction start first help guide find apps compose folders", run: () => openWelcome() },
   { id: "logout", name: "Log out", keywords: "log out sign out lock exit", run: () => confirmLogout() },
 ];

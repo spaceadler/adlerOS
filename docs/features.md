@@ -36,6 +36,8 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **[Your Year](#today)** in November: your year as cards you tap through, from what you
+  heard to what you finished.
 - **The house by your calendar:** lights off when an evening out starts, a scene when
   your alarm rings, set in [Home](#home). Your first alarm of the day opens Today.
 - **When to leave** for an event in the [Calendar](#calendar), from where you are.
@@ -512,6 +514,11 @@ Your day on one page, gathered from your apps.
 - **Your Week:** what it was (photos, places, events, what you finished and listened
   to) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
+- **Your Year:** the same for a year, a card at a time: where your time went, your artist
+  and song, podcasts, books and films, photos, places, who you met, tasks you finished and
+  days you wrote. Make a playlist of what you played most, or save the last card as a
+  picture. A notification offers it in November, and search opens it (and any year
+  before) at any time. It's put together on your machine and isn't kept.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
 

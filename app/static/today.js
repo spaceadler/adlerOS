@@ -29,11 +29,14 @@ function tdBuild() {
   again.addEventListener("click", () => tdLoad());
   const week = el("button", { type: "button", class: "chip-button" }, "Your week");
   week.addEventListener("click", () => openWeek());
+  // Your year has its button from November until the end of January.
+  const year = el("button", { type: "button", class: "chip-button", ...([10, 11, 0].includes(new Date().getMonth()) ? {} : { hidden: "" }) }, "Your year");
+  year.addEventListener("click", () => openYear());
   const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Today", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close,
     el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
-      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, again),
+      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), year, week, again),
       el("div", { class: "td-parts", id: "td-parts" })));
   document.body.insertBefore(section, $("modal"));
   registerWindow("today", { title: "Today", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
