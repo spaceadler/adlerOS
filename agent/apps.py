@@ -929,16 +929,27 @@ COMMANDS = {"start": start, "stop": stop, "restart": restart, "update": update, 
 
 # ---------------------------------------------------------------- import
 
+def mounted(value):
+    """The folders a path in the settings file may mean to docker compose: ~
+    and $HOME filled in, and a relative one from the folder of adlerOS's
+    compose file. One that can't be worked out counts as the whole disk, so
+    nothing is trusted by mistake."""
+    path = os.path.expanduser(os.path.expandvars(value))
+    if "$" in path or path.startswith("~"):
+        return [Path("/")]
+    return [base / path for base in ([OS_DATA.parent, HOMELAB] if HOMELAB else [ADLEROS])]
+
+
 def web_writable():
     """Folders adlerOS's web app can write: its own data, and Files' Desktop
     and User. A compose file in one might be the web app's own doing, so none
     is ever imported, found or started (starting containers is as good as
     root)."""
     if HOMELAB:
-        folders = [OS_DATA, HOMELAB / "mailbox", Path(setting("STORAGE_DIR") or HOMELAB / "storage")]
+        folders = [OS_DATA, HOMELAB / "mailbox", *mounted(setting("STORAGE_DIR") or str(HOMELAB / "storage"))]
     else:
-        folders = [OS_DATA] + [Path(os.path.expanduser(v)) for v in (setting("STORAGE_DIR"), setting("DESKTOP_DIR")) if v]
-    return [f.resolve() for f in folders if str(f).startswith("/")]
+        folders = [OS_DATA] + [f for v in (setting("STORAGE_DIR"), setting("DESKTOP_DIR")) if v for f in mounted(v)]
+    return [f.resolve() for f in folders]
 
 
 def untrusted(path):
