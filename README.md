@@ -87,7 +87,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v1.2.0-brightgreen)
+![Status](https://img.shields.io/badge/Status-v1.3.0-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)
@@ -175,7 +175,7 @@ The whole list, word for word: **[docs/features.md](docs/features.md)**. A tour 
 | [docs/homelab.md](docs/homelab.md) | How spaceadler/homelab runs it |
 | [docs/customizing.md](docs/customizing.md) | Wallpapers, dock icons, widgets, settings, actions, known apps, store apps |
 | [docs/security.md](docs/security.md) | The trust model, in detail |
-| [docs/roadmap.md](docs/roadmap.md) | The apps planned next |
+| [docs/roadmap.md](docs/roadmap.md) | What each app is over, and what it does without it |
 | [docs/screenshots/README.md](docs/screenshots/README.md) | The screenshots these docs use, and how to take them |
 | [CODEMAP.md](CODEMAP.md) | Files, hub functions and the call graph, generated from the code |
 

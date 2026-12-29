@@ -34,7 +34,7 @@ one, each still shows the files themselves. More in
 
 ## Newest
 
-New in 1.2.0, and since:
+New in 1.3.0 and 1.2.0:
 
 - [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
   [Journal](#journal), [News](#news) and [Home](#home), six new apps.
