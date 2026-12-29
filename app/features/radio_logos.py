@@ -17,7 +17,8 @@ import urllib.request
 from core.config import DATA
 from core.util import write_private
 from features.icons import SITE_ICON_KINDS, _IconLinks
-from features.radio import _public, radio_open, radio_stations
+from features.outside import _public
+from features.radio import radio_open, radio_stations
 
 
 

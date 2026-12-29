@@ -6,13 +6,13 @@ import json
 import re
 import threading
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 
 from core.config import DATA, SESSION_SECRET
 from core.util import write_private
 from features.files import locate
+from features.outside import open_outside
 
 
 
@@ -21,7 +21,8 @@ from features.files import locate
 # through here (IPTV streams are rarely HTTPS and never allow another
 # page): a playlist's addresses are rewritten to /api/iptv/via, each signed,
 # so this relays only what your playlists name, never an address of the
-# page's choosing.
+# page's choosing. What came from the internet is signed as such (o=1), and
+# then can't be on your own network (features/outside.py).
 IPTV_FILE = DATA / "iptv.json"
 IPTV_CACHE_SECONDS = 600
 _iptv = {"at": 0.0, "key": None, "channels": [], "errors": [], "lock": threading.Lock()}
@@ -43,28 +44,31 @@ def iptv_save(settings):
     _iptv["at"] = 0.0
 
 
-def iptv_sign(url):
-    return hmac.new(SESSION_SECRET, b"iptv:" + url.encode(), hashlib.sha256).hexdigest()[:32]
+def iptv_sign(url, outside=False):
+    return hmac.new(SESSION_SECRET, (b"iptv:outside:" if outside else b"iptv:") + url.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def iptv_via(url, kind="s"):
-    return f"/api/iptv/via?k={kind}&u={urllib.parse.quote(url, safe='')}&s={iptv_sign(url)}"
+def iptv_via(url, kind="s", outside=False):
+    return f"/api/iptv/via?k={kind}{'&o=1' if outside else ''}&u={urllib.parse.quote(url, safe='')}&s={iptv_sign(url, outside)}"
 
 
-def iptv_fetch(url, timeout=20):
+def iptv_fetch(url, timeout=20, outside=False):
+    """(response, whether it came from the internet)"""
     req = urllib.request.Request(url, headers={"User-Agent": IPTV_UA, "Accept": "*/*"})
-    return urllib.request.urlopen(req, timeout=timeout)
+    return open_outside(req, timeout, outside)
 
 
 def iptv_read_list(source):
-    """A playlist's text: from the internet, or a .m3u in your storage."""
+    """A playlist's text, from an address or a .m3u in your storage, and
+    whether it came from the internet."""
     if source.startswith("/user/"):
         _, real = locate(source)
         if not real or not real.is_file():
             raise OSError(f"{source}: no such file")
-        return real.read_text(errors="replace")[:20_000_000]
-    with iptv_fetch(source, timeout=30) as r:
-        return r.read(20_000_000).decode("utf-8", "replace")
+        return real.read_text(errors="replace")[:20_000_000], False
+    r, outside = iptv_fetch(source, timeout=30)
+    with r:
+        return r.read(20_000_000).decode("utf-8", "replace"), outside
 
 
 def iptv_parse(text, list_name):
@@ -94,20 +98,21 @@ def iptv_channels(again=False):
         channels, errors, seen = [], [], set()
         for pl in settings["playlists"]:
             try:
-                for c in iptv_parse(iptv_read_list(pl["url"]), pl.get("name") or "Channels"):
+                text, outside = iptv_read_list(pl["url"])
+                for c in iptv_parse(text, pl.get("name") or "Channels"):
                     if c["id"] not in seen:
                         seen.add(c["id"])
-                        channels.append(c)
+                        channels.append({**c, "outside": outside})
             except (OSError, ValueError) as e:
                 errors.append(f"{pl.get('name') or pl['url']}: {str(e)[:120]}")
         _iptv.update(at=time.monotonic(), key=key, channels=channels, errors=errors)
         return channels, errors
 
 
-def iptv_rewrite(text, base):
+def iptv_rewrite(text, base, outside):
     """An HLS playlist with every address in it through /api/iptv/via."""
     def via(uri):
-        return iptv_via(urllib.parse.urljoin(base, uri.strip()))
+        return iptv_via(urllib.parse.urljoin(base, uri.strip()), outside=outside)
     out = []
     for line in text.splitlines():
         s = line.strip()

@@ -22,19 +22,19 @@ def settings(req):
 def channels(req):
     found, errors = iptv_channels(again=req.arg("again") == "1")
     return req.send_json(200, {"channels": [{**{k: c[k] for k in ("id", "name", "group")},
-                                             "logo": iptv_via(c["logo"], "i") if re.match(r"https?://", c["logo"]) else "",
-                                             "play": iptv_via(c["url"])} for c in found], "errors": errors})
+                                             "logo": iptv_via(c["logo"], "i", c["outside"]) if re.match(r"https?://", c["logo"]) else "",
+                                             "play": iptv_via(c["url"], outside=c["outside"])} for c in found], "errors": errors})
 
 
 @get("/api/iptv/via")
 def via(req):
     """One of a channel's addresses: an HLS playlist (its addresses
     rewritten), a segment, a stream or a logo, as it comes."""
-    url, image = req.arg("u"), req.arg("k") == "i"
-    if not re.match(r"https?://", url) or not hmac.compare_digest(req.arg("s"), iptv_sign(url)):
+    url, image, outside = req.arg("u"), req.arg("k") == "i", req.arg("o") == "1"
+    if not re.match(r"https?://", url) or not hmac.compare_digest(req.arg("s"), iptv_sign(url, outside)):
         return req.send(403, b"")
     try:
-        r = iptv_fetch(url, timeout=20)
+        r, outside = iptv_fetch(url, 20, outside)
     except urllib.error.HTTPError as e:
         return req.send(e.code if e.code in (403, 404, 410) else 502, b"")
     except (OSError, ValueError):
@@ -56,7 +56,7 @@ def via(req):
         head = r.read(8)
         if head.startswith(b"#EXTM3U") or "mpegurl" in ctype:
             text = (head + r.read(4 * 1024 * 1024)).decode("utf-8", "replace")
-            data = iptv_rewrite(text, r.geturl()).encode()
+            data = iptv_rewrite(text, r.geturl(), outside).encode()
             req.send_response(200)
             req.send_header("Content-Type", "application/vnd.apple.mpegurl")
             req.send_header("Content-Length", str(len(data)))

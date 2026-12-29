@@ -53,7 +53,7 @@ def check(req, st):
         return req.send_json(200, {"ok": True, "at": at})
     except LookupError as e:
         # Through Live TV's relay, signed: the page plays sound only from here.
-        return req.send_json(200, {"ok": False, "hls": iptv_via(str(e))})
+        return req.send_json(200, {"ok": False, "hls": iptv_via(e.args[0], outside=e.args[1])})
     except urllib.error.HTTPError as e:
         return req.send_json(200, {"ok": False, "error": f"the station said {e.code}"})
     except (OSError, ValueError) as e:
@@ -65,7 +65,7 @@ def stream(req, sid, st):
         r, _ = radio_open(st["url"])
     except LookupError as e:
         # An HLS stream: the browser plays it itself, if it can.
-        return req.send_json(415, {"error": "an HLS stream", "hls": iptv_via(str(e))})
+        return req.send_json(415, {"error": "an HLS stream", "hls": iptv_via(e.args[0], outside=e.args[1])})
     except urllib.error.HTTPError as e:
         return req.send_json(502, {"error": f"the station said {e.code}"})
     except (OSError, ValueError) as e:
