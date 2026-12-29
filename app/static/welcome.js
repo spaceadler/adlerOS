@@ -257,6 +257,7 @@ const welcomeStorage = {
 const READY = [
   ["today", "Your day on one page: what's on, what's due, new mail, and where you left off"],
   ["time", "Where your time in adlerOS goes, with a limit for any app"],
+  ["links", "Everything you've linked across your apps, as a map or a list"],
   ["luna", "Your notes, linked to each other, as Markdown files in your storage"],
   ["journal", "Your dated notes, a day at a time. A part of it can be locked with a passphrase"],
   ["notepad", "Text and code files, to read and edit"],
