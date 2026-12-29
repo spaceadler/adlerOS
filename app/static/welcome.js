@@ -256,6 +256,7 @@ const welcomeStorage = {
 // of each here.
 const READY = [
   ["today", "Your day on one page: what's on, what's due, new mail, and where you left off"],
+  ["time", "Where your time in adlerOS goes, with a limit for any app"],
   ["luna", "Your notes, linked to each other, as Markdown files in your storage"],
   ["journal", "Your dated notes, a day at a time. A part of it can be locked with a passphrase"],
   ["notepad", "Text and code files, to read and edit"],
@@ -552,6 +553,7 @@ const TOUR = [
           el("li", {}, el("strong", {}, "Car"), " is for a phone on the dashboard, with music and the road."),
           el("li", {}, el("strong", {}, "StandBy"), " turns a screen on its side into a bedside clock, a photo frame and a glance at your day.")),
         welcomeText("Press ? for every key. It all works without a mouse."),
+        welcomeText("If you use an AI app, Settings → AI (MCP) can give it a key for the apps you pick. Without one, none gets in."),
         welcomeText("This tour is in Settings, if you want it again.")],
     }),
   },
