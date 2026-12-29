@@ -623,6 +623,7 @@ function mlLinked(text) {
 // close its window). It's saved in its account's Drafts folder a moment after
 // you stop typing (mlKeep), so it's there after a reload and on your phone,
 // and opened from Drafts you go on with it.
+const ML_QUOTE = 60000; // letters of a message quoted in an answer
 const ML_KEEP = 2500; // after you stop typing
 const ML_KEEP_FILES = 15000; // with big files, which go up again with each save
 const ML_KEEP_MOST = 30000; // typing without a stop
@@ -663,7 +664,7 @@ function mlAnswer(o, how) {
   const own = b.from.some(isMine);
   const to = own ? b.to : b.replyTo.length ? b.replyTo : b.from;
   const cc = how === "all" ? [...(own ? [] : b.to), ...b.cc].filter((p) => p.email && !isMine(p) && !to.some((t) => mlSame(t.email, p.email))) : [];
-  const quote = b.quote.split("\n").map((l) => (l.startsWith(">") ? `>${l}` : `> ${l}`)).join("\n");
+  const quote = b.quote.slice(0, ML_QUOTE).split("\n").map((l) => (l.startsWith(">") ? `>${l}` : `> ${l}`)).join("\n");
   mlCompose({ kind: "reply", account: o.account, from, about, to: mlPeople(to), cc: mlPeople(cc), subject: subject("Re"), text: `\n\nOn ${date}, ${mlWho(b.from)} wrote:\n${quote}` });
 }
 

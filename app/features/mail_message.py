@@ -13,7 +13,6 @@ from html.parser import HTMLParser
 
 from features.mail import decoded, header_facts, people, to_text
 
-QUOTE = 60000  # letters of a message quoted in an answer
 INLINE_BYTES = 12 * 1024 * 1024  # pictures inside a message shown in it, all together
 PICTURES = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp")
 # Left out with everything in them.
@@ -189,7 +188,7 @@ class Message:
 
     def quote(self):
         """Its words as plain text, to quote."""
-        return (self.plainly(self.mail) if self.is_html else self.text())[:QUOTE]
+        return self.plainly(self.mail) if self.is_html else self.text()
 
     def plainly(self, part):
         """A part's words: where there's a choice its plain version, else the
