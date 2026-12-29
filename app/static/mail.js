@@ -11,6 +11,7 @@
 "use strict";
 
 const ML_ICONS = {
+  make: ["M12 5v14", "M5 12h14"],
   inbox: ["M4 13h4l1.5 3h5L16 13h4", "M4 13 6.5 5h11L20 13v6H4z"],
   sent: ["m21 3-9.5 18-2.5-8-8-2.5z", "M21 3 9 13"],
   drafts: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
@@ -394,6 +395,7 @@ function mlMenu(m) {
     { label: m.flagged ? "Remove star" : "Star", run: () => mlMark(m, "star", at) },
     { label: m.pinned ? "Unpin" : "Pin to the top", run: () => mlMark(m, "pin", at) },
     { label: "Move to", items: mlMoveItems(m, at) },
+    ...mlMakeItems(mlRef(m, at)),
     { label: "Links…", run: async () => lkDialog(await lkMail({ ...at, uid: m.uid, subject: m.subject })) },
     { label: mlForever(at.folder) ? "Delete forever" : "Delete", run: () => mlDelete(m, at), destructive: true },
   ];
@@ -571,11 +573,17 @@ function mlRender() {
   const parts = [el("div", { class: "ml-bar" }, back, star, pin, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
     act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); }),
     act("move", "Move to another folder", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, mlMoveItems(o.row, at)); }),
+    act("make", "Make a task or an event of it", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [...mlMakeItems(mlRef(o.row, o)), { label: "Links…", run: async () => lkDialog(await lkMail(mlRef(o.row, o))) }]); }),
     act("trash", mlForever(o.folder) ? "Delete forever" : "Delete", () => mlDelete(o.row, at))),
     el("header", { class: "ml-head" }, el("h1", { dir: "auto" }, b.subject || "(no subject)"), line("From", b.from), line("To", b.to), line("Cc", b.cc), el("p", { class: "ml-date" }, mlWhen(b.date || o.row.date, true)))];
   if (b.files.length) {
-    parts.push(el("div", { class: "ml-files" }, ...b.files.map((f) => el("a", { class: "ml-file", href: `/api/mail/file?${mlAbout(o)}&n=${f.n}`, download: f.name, title: `Download ${f.name}` },
-      svg(ML_ICONS.clip), el("span", {}, f.name), el("small", {}, bytes(f.size))))));
+    parts.push(el("div", { class: "ml-files" }, ...b.files.map((f) => {
+      const file = el("a", { class: "ml-file", href: `/api/mail/file?${mlAbout(o)}&n=${f.n}`, download: f.name, title: `Download ${f.name}` }, svg(ML_ICONS.clip), el("span", {}, f.name), el("small", {}, bytes(f.size)));
+      file.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, mlFileMenu(o, f)); });
+      const keep = el("button", { type: "button", class: "mu-icon ml-file-keep", title: `Save ${f.name} to Documents`, "aria-label": `Save ${f.name} to Documents` }, svg(["M6 3h8l4 4v5", "M6 3v18h6", "M17 14v7", "m14 18 3 3 3-3"]));
+      keep.addEventListener("click", () => mlToDocuments(mlRef(o.row, o), f, keep));
+      return el("span", { class: "ml-file-box" }, file, ...(docSendable([f.name]) ? [keep] : []));
+    })));
   }
   // Another app's draft with formatting: opened as it looks, and gone on with once you say so.
   if (b.html && mlIsDraft(o)) {

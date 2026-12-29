@@ -1,13 +1,17 @@
 """Mail: your accounts' folders and messages, from their own servers (IMAP).
 What you write goes out through the same account's server (SMTP)."""
+import datetime
 import functools
 import urllib.parse
 
 from web.router import get, post
 
+import ical
+
 from features.mail import (MailError, account_public, accounts, connect, delete, disconnect, folders,
                            mark, messages, move, pin, raw_message)
 from features.mail_drafts import drop, save
+from features.mail_make import file_to_documents, mail_about
 from features.mail_message import Message
 from features.mail_send import FILES_BYTES, send
 
@@ -86,6 +90,21 @@ def message_file(req):
     return req.send(200, found.content(part), "application/octet-stream",
                     [("Content-Disposition", f"attachment; filename*=UTF-8''{name}"), ("Cache-Control", "private, no-store")],
                     csp="default-src 'none'; sandbox")
+
+
+@get("/api/mail/about")
+@mail
+def about(req):
+    """Its words and when it's about, to make a task or an event of it."""
+    return req.send_json(200, mail_about(opened(req), ical.named_zone(req.arg("tz")[:64]) or datetime.timezone.utc))
+
+
+@post("/api/mail/to-documents", body=CHANGE)
+@mail
+def to_documents(req):
+    """{account, folder, validity, uid, n}: its file n into Documents."""
+    b = {k: str(req.body.get(k) or "") for k in ("account", "folder", "validity", "uid", "n")}
+    return req.send_json(*file_to_documents(Message(raw_message(b["account"], b["folder"], b["validity"], b["uid"])), b["n"]))
 
 
 @post("/api/mail/seen", body=CHANGE)

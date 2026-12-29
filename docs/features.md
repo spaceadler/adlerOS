@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- [Mail](#mail) becomes a task, an event or a document.
 - Time for your tasks in the [Calendar](#calendar): drag what's due onto free hours.
 - [Links](#links) between anything in your apps, a mail and a task or a note and
   a lecture.
@@ -508,6 +509,9 @@ Your day on one page, gathered from your apps.
 - Stars that your other mail apps show too, and pins that keep a message on
   top.
 - Moving and deleting from the menu or by dragging.
+- **A mail into a task or an event:** its words come along as notes, and the
+  date it names (or its invitation) is filled in for you to check. An
+  attachment goes to Documents with one click.
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
 

@@ -45,6 +45,9 @@ body:not(.wm) .ml-bar { padding-right: 44px; } /* the window's own close button 
 .ml-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .ml-file { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.09); color: #fff; font-size: 13px; text-decoration: none; }
 .ml-file:hover { background: rgb(255 255 255 / 0.15); }
+.ml-file-box { display: flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; }
+.ml-file-box .ml-file { min-width: 0; }
+.ml-found { margin: 10px 0 0; color: rgb(255 255 255 / 0.6); font-size: 13px; }
 .ml-file span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ml-file small { flex-shrink: 0; color: rgb(255 255 255 / 0.5); }
 .ml-file svg { flex-shrink: 0; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

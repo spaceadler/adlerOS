@@ -1053,12 +1053,13 @@ async function calDelete(ev) {
 }
 
 // A new event: at a time (from a drag, a double click), on a day (all
-// day), or at the next hour.
-function calNew({ start = null, end = null, allDay = false, day = null, onClose = null } = {}) {
+// day), or at the next hour. fill: its name, place and notes to start with;
+// made: told the new event's uid.
+function calNew({ start = null, end = null, allDay = false, day = null, onClose = null, fill = {}, made = null } = {}) {
   if (!calCanEdit()) return toast(cal.status?.ok ? "There's no calendar to put it in." : "Connect your calendar first (the note at the top says how).");
   if (allDay) {
     const d = calMidnight(day || cal.selected || cal.day);
-    return calEditor(null, { allDay: true, s: d, e: calAdd(d, 1) }, onClose);
+    return calEditor(null, { allDay: true, s: d, e: end || calAdd(d, 1), fill }, onClose, made);
   }
   if (!start) {
     const base = cal.selected && !calSameDay(cal.selected, new Date()) ? new Date(cal.selected.getFullYear(), cal.selected.getMonth(), cal.selected.getDate(), 9) : new Date();
@@ -1067,7 +1068,7 @@ function calNew({ start = null, end = null, allDay = false, day = null, onClose 
     start = base;
     end = new Date(+base + 3600000);
   }
-  calEditor(null, { allDay: false, s: start, e: end || new Date(+start + 3600000) }, onClose);
+  calEditor(null, { allDay: false, s: start, e: end || new Date(+start + 3600000), fill }, onClose, made);
 }
 
 function calEdit(ev) {
@@ -1144,11 +1145,11 @@ function calRuleSentence(r, start) {
 
 // ------------------------------------------------------------- the editor
 
-function calEditor(ev, { allDay, s, e }, onClose = null) {
+function calEditor(ev, { allDay, s, e, fill = {} }, onClose = null, made = null) {
   const calendars = cal.status?.calendars || [];
   const field = (attrs) => el("input", { class: "field-input", ...attrs });
-  const title = field({ type: "text", placeholder: "Name", maxlength: "500", value: ev?.title || "" });
-  const place = field({ type: "text", placeholder: "Location", maxlength: "500", value: ev?.location || "" });
+  const title = field({ type: "text", placeholder: "Name", maxlength: "500", value: ev?.title || fill.title || "" });
+  const place = field({ type: "text", placeholder: "Location", maxlength: "500", value: ev?.location || fill.location || "" });
   const whole = el("input", { type: "checkbox", class: "cal-switch", role: "switch" });
   whole.checked = allDay;
   const lastDay = allDay ? calAdd(e, -1) : e;
@@ -1164,7 +1165,7 @@ function calEditor(ev, { allDay, s, e }, onClose = null) {
   repeat.value = calRulePreset(rule0, s);
   const which = el("select", { class: "field-input", "aria-label": "Calendar" }, ...calendars.map((c) => el("option", { value: c.id }, c.name)));
   which.value = ev?.calendar || cal.prefs.lastCalendar && calendars.some((c) => c.id === cal.prefs.lastCalendar) && cal.prefs.lastCalendar || calendars[0]?.id || "";
-  const notes = el("textarea", { class: "field-input cal-notes", placeholder: "Notes", rows: "3", maxlength: "20000" }, ev?.description || "");
+  const notes = el("textarea", { class: "field-input cal-notes", placeholder: "Notes", rows: "3", maxlength: "20000" }, ev?.description || fill.notes || "");
   const error = el("p", { class: "error", role: "alert" });
 
   // Custom: how often, and on which days, days of the month, months.
@@ -1354,7 +1355,8 @@ function calEditor(ev, { allDay, s, e }, onClose = null) {
     save.disabled = false;
     if (!got) return;
     closeModal();
-    if (!ev) {
+    if (!ev) made?.(got.uid, fields.title);
+    if (!ev && isOpen("calendar")) {
       // Where it is, if it isn't on screen.
       const [a, b] = calRange();
       if (t.s < a || t.s >= calAdd(b, 1)) calGo(calMidnight(t.s));
