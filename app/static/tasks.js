@@ -79,6 +79,13 @@ async function openTasks() {
 
 function toggleTasks() { toggleWindow("tasks", () => openTasks()); }
 
+// A task from elsewhere (search, Today): open, in its project.
+async function tkGoTo(t) {
+  await openTasks();
+  if (tkProject(t.project)) await tkShow({ kind: "project", id: t.project });
+  tkOpen(tk.tasks.find((x) => x.id === t.id) || t);
+}
+
 function closeTasks() { closeWindow("tasks"); }
 
 function tkBuild() {

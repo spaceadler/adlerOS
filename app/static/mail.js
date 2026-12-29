@@ -72,6 +72,22 @@ async function openMail() {
 }
 function toggleMail() { toggleWindow("mail", () => openMail()); }
 function closeMail() { closeWindow("mail"); }
+// A message from elsewhere (search, Today): its account, its folder, and it open.
+async function mlGoTo(m) {
+  mlBuild();
+  openWindow("mail");
+  try {
+    if (!ml.accounts.length) ml.accounts = (await mlApi("accounts")).accounts;
+    if (m.account !== ml.account || !ml.folders.length) {
+      Object.assign(ml, { account: m.account, folders: [] });
+      winSave("adleros.mailAccount", m.account);
+      if (!(await mlLoadFolders())) return;
+    }
+  } catch (e) { return mlSay(e.message, true); }
+  mlPickFolder(m.folder);
+  ml.validity = m.validity;
+  mlOpen(m);
+}
 
 function mlBuild() {
   if (ml.built) return;

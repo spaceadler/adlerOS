@@ -95,6 +95,16 @@ function calKeepFocus(draw) {
 
 function toggleCalendar() { toggleWindow("calendar", () => openCalendar()); }
 
+// An event from elsewhere (search, Today): its day, and its details.
+async function calGoTo({ id, start }) {
+  await openCalendar();
+  if (!cal.status?.ok) return;
+  calGo(start.length === 10 ? calFromYmd(start) : new Date(start));
+  await calLoad();
+  const ev = cal.shown.events.find((e) => e.id === id);
+  if (ev) calShowEvent(ev, $("cal-main"));
+}
+
 function closeCalendar() {
   closeWindow("calendar");
   calPopClose();

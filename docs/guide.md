@@ -295,13 +295,24 @@ image](https://docs.linuxserver.io/images/docker-firefox/), so:
 ![Search](screenshots/search.webp)
 
 **Alt+Space** (or `/`, or the Search pill) opens a search across your apps
-(all of them, the list scrolls), every setting ("timezone", "back up"),
-adlerOS's windows, and every file and folder in your places by name: type
+(adlerOS's own and the installed ones, the list scrolls), every setting
+("timezone", "back up"), what's inside your apps, and every file and
+folder in your places by name: type
 *never snitch* and the song in `Media/Music` is there, and opens in Music
 (a folder in My Computer, a picture in the Viewer). Hidden files are left
 out, and the list of files is made again every half hour and soon after
 you change something in My Computer, so a file that just arrived some other
-way (Syncthing) may take a while. The last result searches the web: in the
+way (Syncthing) may take a while.
+
+From two letters on it looks inside Contacts (names, numbers, addresses),
+Calendar (what's coming up first, then the past) and Tasks, and from three
+in your notes' text and your mail (Inbox, Sent and Archive of every
+account). Picking one opens that person, event, task, note or email. Mail
+answers a moment later than the rest, since your mail servers do the
+looking. An app that isn't set up is left out, and one that doesn't answer
+says so.
+
+The last result searches the web: in the
 App Store's Firefox, in a window here, when you have it (a new tab of it);
 otherwise a tab of your browser. The search bar and the desktop's search
 widget do the same. Arrow keys pick, Enter opens.

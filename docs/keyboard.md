@@ -53,7 +53,7 @@ These work anywhere except while you're typing in a text box.
 
 | Key | Opens |
 | --- | --- |
-| `/` (or Alt+Space) | Search: apps, settings, adlerOS's windows, files |
+| `/` (or Alt+Space) | Search: apps, settings, files, and what's inside your apps |
 | `a` | All apps |
 | `g` | The App Store ("get apps") |
 | `,` | Settings |
@@ -77,7 +77,7 @@ mode.
 
 | Key | Does |
 | --- | --- |
-| Alt+Space | Search: apps, files, settings (the launcher) |
+| Alt+Space | Search: apps, files, settings, what's inside your apps (the launcher) |
 | Alt+Enter, Alt+T | Terminal (another one, with one open) |
 | Alt+E | My Computer (another one, with one open) |
 | Alt+Shift+P | Wallpaper (in Settings) |

@@ -524,6 +524,22 @@ def messages(account_id, folder, query="", after=""):
     return with_box(account_id, work)
 
 
+def find(account_id, query, most):
+    """The newest messages with these words, in the Inbox, Sent and Archive."""
+    def work(box):
+        found = []
+        for f in folders_in(good(box.conn.list(), "list the folders")):
+            if f["kind"] not in ("inbox", "sent", "archive"):
+                continue
+            choose(box, f["id"])
+            uids = look(box, query)[:most]
+            if uids:
+                data = good(box.conn.uid("FETCH", ",".join(uids), "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT FROM TO CC DATE)])"), "read the list")
+                found += [{**m, "account": account_id, "folder": f["id"], "validity": box.validity, "kind": f["kind"]} for m in (listed(*m) for m in fetched(data)) if m]
+        return found
+    return with_box(account_id, work)
+
+
 NEWEST = 10  # new messages told apart; more are only counted
 
 

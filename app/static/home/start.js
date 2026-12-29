@@ -66,8 +66,8 @@ document.addEventListener("keydown", (e) => {
     $("confirm").hidden = true;
   }
   if (!$("search").hidden) {
-    if (e.key === "ArrowDown") { e.preventDefault(); select(Math.min(selected + 1, results.length - 1)); }
-    if (e.key === "ArrowUp") { e.preventDefault(); select(Math.max(selected - 1, 0)); }
+    if (e.key === "ArrowDown") { e.preventDefault(); select(Math.min(selected + 1, results.length - 1), true); }
+    if (e.key === "ArrowUp") { e.preventDefault(); select(Math.max(selected - 1, 0), true); }
     if (e.key === "Enter") { e.preventDefault(); runResult(selected); }
   }
 });
@@ -85,9 +85,7 @@ for (const area of [$("desktop"), $("dock"), $("drawer"), $("folder")]) {
   area.addEventListener("click", onPressClick, true);
 }
 $("search").addEventListener("pointerdown", (e) => { if (e.target === $("search")) closeSearch(); });
-// (Not renderResults itself: it would take the event for keepSelection,
-// and typing would never look for files.)
-$("search-input").addEventListener("input", () => renderResults());
+$("search-input").addEventListener("input", () => renderResults(true)); // true: what's typed changed, so look again
 $("search-open").addEventListener("click", openSearch);
 $("confirm-cancel").addEventListener("click", () => { $("confirm").hidden = true; });
 $("confirm-ok").addEventListener("click", logout);

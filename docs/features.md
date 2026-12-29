@@ -38,6 +38,8 @@ New in 1.2.0, and since:
 
 - [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
   [Journal](#journal), [News](#news) and [Home](#home), six new apps.
+- [Search](#search) that looks inside your mail, calendar, contacts, tasks and
+  notes, and finds adlerOS's own apps.
 - Parts of the Journal locked with a passphrase.
 - Setting up a whole home in Home: devices, rooms, scenes, automations,
   favourites and history.
@@ -80,7 +82,10 @@ New in 1.2.0, and since:
 ## Search
 
 - Alt+Space, `/` or the Search pill.
-- Finds apps, every setting, adlerOS's windows, and files and folders by name.
+- Finds every app, adlerOS's own and the installed ones, every setting, and
+  files and folders by name.
+- Looks inside your apps: contacts, events, tasks, the text of your notes, and
+  the mail of every account. Picking one opens it in its app.
 - A file opens where it belongs: a song in Music, a picture in the Viewer, a
   folder in My Computer.
 - The last result searches the web.
