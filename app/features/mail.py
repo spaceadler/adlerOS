@@ -409,12 +409,34 @@ def decoded(value):
     return re.sub(r"[\s\x00-\x1f\x7f]+", " ", text).strip()
 
 
+def named(line):
+    """[(name, address)] of a line of addresses. Python gives up on the whole
+    line when one entry is off, so then each is read alone. One that can't be
+    read is (what it says, "")."""
+    found = getaddresses([line])
+    if found and all(address for _, address in found):
+        return found
+    found = []
+    for one in re.findall(r'(?:"(?:\\.|[^"\\])*"|[^,])+', line):
+        one = one.strip()
+        alone = [pair for pair in getaddresses([one]) if pair[1]]
+        angled = re.fullmatch(r"([^<>]*)<\s*([^<>\s]+@[^<>\s]+)\s*>", one)
+        if alone:
+            found += alone
+        elif angled:  # "info@x.org <info@x.org>", without the quotes it needs
+            found.append((angled[1].strip(' "'), angled[2]))
+        elif re.fullmatch(r"[^\s<>()\"]+@[^\s<>()\"]+(\s+[^\s<>()\"]+@[^\s<>()\"]+)+", one):
+            found += [("", address) for address in one.split()]  # only spaces between them
+        elif one:
+            found.append((one, ""))
+    return found
+
+
 def people(values):
     """[{name, email}] of From, To or Cc."""
     # A Header: letters beyond ASCII sent without saying which, read as best they can.
     values = [decoded(v) if isinstance(v, Header) else v for v in values or []]
-    found = [{"name": decoded(name), "email": decoded(address)} for name, address in getaddresses(values) if address]
-    return found or [{"name": decoded(v), "email": ""} for v in values if v.strip()]
+    return [{"name": decoded(name), "email": decoded(address)} for v in values for name, address in named(v)]
 
 
 def when(value):
