@@ -12,6 +12,7 @@ import threading
 from collections import OrderedDict
 from datetime import datetime, timezone
 from email import policy
+from email.errors import HeaderParseError
 from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import format_datetime, make_msgid
@@ -32,6 +33,16 @@ def written(value, limit):
     return re.sub(r"[\s\x00-\x1f\x7f]+", " ", str(value or "")).strip()[:limit]
 
 
+def in_ascii(address):
+    """An address as servers take it: "ann@müller.ch" -> "ann@xn--mller-kva.ch".
+    ValueError when it isn't one."""
+    user, _, domain = address.rpartition("@")
+    domain = domain.encode("idna").decode()
+    if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", user) or not re.fullmatch(r"[A-Za-z0-9.-]+", domain):
+        raise ValueError("not an email address")
+    return f"{user}@{domain}"
+
+
 def recipients(value, draft=False):
     """"Ann <ann@x.org>, bob@y.org" as addresses, or an error naming the one
     that's wrong. A draft leaves out one that's only half typed."""
@@ -41,16 +52,11 @@ def recipients(value, draft=False):
     if not typed:
         return found
     for name, address in named(typed):
-        user, at, domain = address.rpartition("@")
         try:
-            domain = domain.encode("idna").decode()
-        except UnicodeError:
-            at = ""
-        if not at or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", user) or not re.fullmatch(r"[A-Za-z0-9.-]+", domain):
-            if draft:
-                continue
-            raise MailError(f"“{address or name[:80]}” doesn't look like an email address.", 400)
-        found.append(Address(name.strip(), addr_spec=f"{user}@{domain}"))
+            found.append(Address(name.strip(), addr_spec=in_ascii(address)))
+        except (ValueError, HeaderParseError) as e:
+            if not draft:
+                raise MailError(f"“{address or name[:80]}” doesn't look like an email address.", 400) from e
     return found
 
 
