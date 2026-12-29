@@ -3,7 +3,7 @@
 // does there. Tiling is dwindle's: a new window takes half of the one in
 // front, split along its longer side. The animations are in css/windows.css, on
 // the same curves.
-// Uses $, el, wm, desktopMode, plateFor, winLoad, winSave, winArea, winApply,
+// Uses $, el, wm, desktopMode, mbUpdate, winLoad, winSave, winArea, winApply,
 // winRemember, winSnap, winCycle, isOpen, raiseWindow, minimizeWindow,
 // toggleMaximize, winActivateTop, toast, openMenu, toggleDrawer,
 // openTerminal, toggleFiles, openSettings, confirmLogout, loadCatalog,
@@ -15,7 +15,7 @@ const TILE_GAP_OUT = 10;
 const TILE_GAP_IN = 5;
 const WS_COUNT = 10;
 const WS_SLIDE = { duration: 500, easing: "cubic-bezier(0.05, 0.9, 0.1, 1.05)" }; // workspaces, 1, 5, wind
-const tiles = { trees: {}, boxes: {}, floating: new Set(), ws: {}, current: 1, previous: 1, osdTimer: null, mapOver: false };
+const tiles = { trees: {}, boxes: {}, floating: new Set(), ws: {}, current: 1, previous: 1 };
 
 function tilingOn() { return desktopMode() && !landOn() && winLoad(TILING_KEY, false) === true; } // not on a phone on its side
 // Floating or tiling (kept as false or true; "panorama", from a layout
@@ -68,7 +68,7 @@ function switchWorkspace(n, focus) {
   winLayout();
   if (focus && isOpen(focus)) raiseWindow(focus, true);
   else winActivateTop();
-  wsOsd();
+  mbUpdate(); // its dot in the menu bar
 }
 
 // Hyprland's movetoworkspace: the window goes, and you go with it.
@@ -77,63 +77,6 @@ function moveToWorkspace(n) {
   if (!id || n === tiles.current) return;
   tiles.ws[id] = n;
   switchWorkspace(n, id);
-}
-
-// A moment's look at all ten, in the bottom right as you change workspace:
-// each a small screen with its windows on it (a box, its app's icon in the
-// middle), yours outlined in white. Click one to go there; the pointer on
-// it keeps it up.
-const WS_MAP_W = 420;
-const WS_MAP_GAP = 4;
-function wsBox(id, area) {
-  const g = wm.geometry[id];
-  const tiled = tilingOn() && !tiles.floating.has(id) && !wm.windows.get(id)?.floats && tiles.boxes[id];
-  if (tiled) return tiles.boxes[id];
-  if (!g) return null;
-  const half = Math.round(area.w / 2);
-  if (g.mode === "max") return { x: 0, y: 0, w: area.w, h: area.h };
-  if (g.mode === "left") return { x: 0, y: 0, w: half, h: area.h };
-  if (g.mode === "right") return { x: half, y: 0, w: area.w - half, h: area.h };
-  return g;
-}
-
-function wsOsd() {
-  let map = $("ws-map");
-  if (!map) {
-    map = el("div", { id: "ws-map", class: "ws-map material", role: "group", "aria-label": "Workspaces" });
-    map.addEventListener("pointerenter", () => { tiles.mapOver = true; clearTimeout(tiles.osdTimer); });
-    map.addEventListener("pointerleave", () => { tiles.mapOver = false; wsMapAway(); });
-    document.body.append(map);
-  }
-  const area = winArea();
-  const cellW = (WS_MAP_W - WS_MAP_GAP * (WS_COUNT - 1)) / WS_COUNT;
-  const scale = cellW / area.w;
-  const px = (v) => `${Math.round(v * scale)}px`;
-  const order = [...wm.stack, ...wm.windows.keys()];
-  map.replaceChildren(...Array.from({ length: WS_COUNT }, (_, i) => {
-    const n = i + 1;
-    const cell = el("button", { type: "button", class: `ws-cell${n === tiles.current ? " current" : ""}`, "aria-label": `Workspace ${n}`,
-      style: `width: ${Math.round(cellW)}px; height: ${Math.round(area.h * scale)}px` }, el("span", { class: "ws-num" }, String(n % 10)));
-    cell.addEventListener("click", () => switchWorkspace(n));
-    const here = wsWindows(n).filter((id) => !$(id).classList.contains("minimized") && !$(id).classList.contains("closing"))
-      .sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    for (const id of here) {
-      const b = wsBox(id, area);
-      if (!b) continue;
-      const w = wm.windows.get(id);
-      const icon = w?.app ? plateFor(w.app) : el("img", { src: `/static/dock/${w?.icon || w?.dock || id}.svg`, alt: "", draggable: "false" });
-      cell.append(el("span", { class: `ws-win${wm.active === id ? " active" : ""}`,
-        style: `left: ${px(b.x)}; top: ${px(b.y)}; width: ${px(b.w)}; height: ${px(b.h)}` }, icon));
-    }
-    return cell;
-  }));
-  map.classList.add("shown");
-  wsMapAway();
-}
-
-function wsMapAway() {
-  clearTimeout(tiles.osdTimer);
-  tiles.osdTimer = setTimeout(() => { if (!tiles.mapOver) $("ws-map")?.classList.remove("shown"); }, 1200);
 }
 
 // --------------------------------------------------------------- tiling

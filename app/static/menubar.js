@@ -1,7 +1,7 @@
 // Desktop mode's menu bar, Control Center and Notification Center, after a
 // Mac's. The bar runs along the top (windows.js keeps them under it,
 // MENUBAR_H): on the left adlerOS's menu, the window in front's (its name,
-// in bold), Window and Go; on the right Search, Control Center and the
+// in bold), Window and Help; on the right the workspaces' dots, Search, Control Center and the
 // date and time. One menu open, the pointer over another opens that one.
 // Control Center drops down under its icon: tiles for what adlerOS can
 // change from here (tiling, admin mode, Do Not Disturb, full screen…), the
@@ -13,7 +13,7 @@
 // Uses $, el, svg, api, wm, tiles, desktopMode, setDesktopMode, openMenu,
 // closeMenu, winMenu, minimizeWindow, toggleMaximize, winSnap, centerWindow,
 // toggleFloating, tilingOn, windowLayout, setWindowLayout, switchWorkspace,
-// WS_COUNT, glassLevel, setGlass, liquidLevel, setLiquid, toggleSearch, openSettings, openStore,
+// WS_COUNT, wsWindows, openWelcome, glassLevel, setGlass, liquidLevel, setLiquid, toggleSearch, openSettings, openStore,
 // openUsage, confirmLogout, powerMenu, settings, state, adminDialog,
 // setAdmin, loadSettings, notes, loadNotes, openTarget, NOTE_APPS, noteApp, noteIcon, ago,
 // widgets, widgetDef, widgetNode, editWidgets, music, muCurrent, muSong,
@@ -62,9 +62,10 @@ function mbBuild() {
       mbButton("mb-logo", "adlerOS", [el("img", { src: "/static/mark.svg", alt: "" })], (b) => mbMenu(b, mbLogoItems())),
       mbButton("mb-app", "The window in front", [el("span", { id: "mb-app-name", class: "mb-app-name" }, "adlerOS")], (b) => mbMenu(b, mbAppItems())),
       mbButton("mb-text", "Window", ["Window"], (b) => mbMenu(b, mbWindowItems())),
-      mbButton("mb-text", "Go", ["Go"], (b) => mbMenu(b, mbGoItems()))),
+      mbButton("mb-text", "Help", ["Help"], (b) => mbMenu(b, mbHelpItems()))),
     mbLyricsBox(),
     el("div", { class: "mb-right" },
+      mbSpaces(),
       mbButton("mb-icon", "Search (Alt+Space)", [svg(MB_ICONS.search)], () => { mbCloseAll(); toggleSearch(); }),
       mbButton("mb-icon mb-cc-button", "Control Center", [svg(MB_ICONS.control)], () => ccToggle()),
       mbButton("mb-clock", "Notification Center (Alt+N)", [el("span", { id: "mb-clock" }), el("span", { class: "mb-dot", id: "mb-dot", hidden: "" })], () => ncToggle())));
@@ -99,6 +100,7 @@ function mbUpdate() {
   if (!name) return;
   const w = wm.active && wm.windows.get(wm.active);
   name.textContent = w?.title || "adlerOS";
+  mbSpacesShow();
   const unread = notes.items.some((n) => !n.read);
   $("mb-dot").hidden = !unread || ncOpen();
   if ($("land-dot")) $("land-dot").hidden = !unread || ncOpen();
@@ -253,12 +255,32 @@ function mbWindowItems() {
     tilingOn() ? [{ label: "Float or tile (Alt+V)", run: () => toggleFloating(id) }] : [{ label: "Center (Alt+C)", run: () => centerWindow(id) }]);
 }
 
-function mbGoItems() {
-  const items = Array.from({ length: WS_COUNT }, (_, i) => ({
-    label: `${i + 1 === tiles.current ? "✓ " : ""}Workspace ${i + 1} (Alt+${(i + 1) % 10})`, run: () => switchWorkspace(i + 1),
+const MB_DOCS = "https://github.com/spaceadler/adleros/blob/main/docs";
+function mbHelpItems() {
+  const page = (label, file) => ({ label, run: () => window.open(`${MB_DOCS}/${file}`, "_blank", "noopener,noreferrer") });
+  return [{ label: "Welcome tour", run: () => openWelcome() }, page("Keyboard shortcuts", "keyboard.md"), page("The guide", "guide.md"), page("Everything adlerOS does", "features.md")];
+}
+
+// ---------------------------------------------------------- workspaces
+
+// A dot for each workspace: grey with nothing on it, white with a window,
+// and the one you're on is longer. Click one to go there.
+function mbSpaces() {
+  return el("div", { class: "mb-spaces", id: "mb-spaces", role: "group", "aria-label": "Workspaces" }, ...Array.from({ length: WS_COUNT }, (_, i) => {
+    const dot = el("button", { type: "button", class: "mb-space" }, el("span"));
+    dot.addEventListener("click", () => { mbCloseAll(); switchWorkspace(i + 1); });
+    return dot;
   }));
-  items.push({ label: "Back to the last one (Alt+D)", run: () => switchWorkspace(tiles.previous) });
-  return items;
+}
+function mbSpacesShow() {
+  [...$("mb-spaces").children].forEach((dot, i) => {
+    const n = i + 1, count = wsWindows(n).length, here = n === tiles.current;
+    dot.classList.toggle("full", count > 0);
+    dot.classList.toggle("current", here);
+    if (here) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current");
+    dot.title = `Workspace ${n} (Alt+${n % 10})${count ? `, ${count} window${count === 1 ? "" : "s"}` : ""}`;
+    dot.setAttribute("aria-label", dot.title);
+  });
 }
 
 // ------------------------------------------------------ Control Center

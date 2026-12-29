@@ -247,8 +247,9 @@ made phone-narrow leaves it until it's wide again.
   back), Alt+U/P/I/O move the line it shares with its neighbour. Floating is
   the default.
 - **Workspaces:** ten, Alt+1 to Alt+0; Alt+Shift and a number takes the
-  window in front there. The windows slide over as you go, and a dot row
-  says where you are. The desktop and its icons are the same on all of them.
+  window in front there. The windows slide over as you go. The dots in
+  the menu bar are the ten of them: grey with nothing open, white with
+  windows, the long one is where you are. Click one to go there. The desktop and its icons are the same on all of them.
 - **Moving** is on the curves of a Hyprland config: windows glide to where
   they go, pop in and fade. Every Alt key is in [keyboard](keyboard.md#alt-keys).
 - **More than one My Computer, Terminal or Notepad:** right-click it (in the dock,

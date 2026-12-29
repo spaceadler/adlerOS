@@ -117,7 +117,10 @@ Windows side by side, on a computer.
 
 **The menu bar**
 
-- adlerOS's menu, the menu of the window in front, Window and Go.
+- adlerOS's menu, the menu of the window in front, Window and Help (the welcome tour, the
+  shortcuts, the guide).
+- A dot for each workspace: grey when empty, white with windows, the long one
+  where you are. Click one to go there.
 - The line of the song being sung, for songs with timed lyrics.
 - **Control Center:** tiling, admin mode, desktop mode, Do Not Disturb, full
   screen, wallpaper, window transparency, glass, sound, what's playing, and

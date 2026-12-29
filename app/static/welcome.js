@@ -545,7 +545,7 @@ const TOUR = [
       body: [welcomeText("Each device picks its own mode. Right-click an empty spot, or go to Settings → Mode."),
         el("ul", { class: "welcome-modes" },
           el("li", {}, el("strong", {}, "Home screen"), " is this one."),
-          el("li", {}, el("strong", {}, "Desktop"), " is for a computer, with a menu bar and windows you drag, snap and tile, across workspaces and screens."),
+          el("li", {}, el("strong", {}, "Desktop"), " is for a computer, with a menu bar and windows you drag, snap and tile, across ten workspaces."),
           el("li", {}, el("strong", {}, "TV"), " is big, and made for a remote or the arrow keys."),
           el("li", {}, el("strong", {}, "Car"), " is for a phone on the dashboard, with music and the road."),
           el("li", {}, el("strong", {}, "StandBy"), " turns a screen on its side into a bedside clock, a photo frame and a glance at your day.")),
