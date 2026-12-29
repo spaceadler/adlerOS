@@ -482,6 +482,11 @@ that browser only (another device turns it on for itself) until you switch
 it off or log out, or for 12 hours: then it switches itself off, and a
 terminal you had keeps running for when it's back on.
 
+**AI (MCP)**, under Connections, makes a key that lets an AI app use your
+calendar, notes, tasks and the rest, like one with a model on your own
+computer. You pick the apps and whether it may change things. How to connect
+one, and what it can never do, is in [AI (MCP)](mcp.md).
+
 ## My Computer
 
 <!-- screenshot: My Computer, a folder of documents, the places down the side -->
@@ -1022,6 +1027,12 @@ that calendar are left alone.
   them moves the whole series (its skipped and changed ones with it).
 - A change goes to the server only if nobody changed that event meanwhile
   (on your phone, say); if they did, it says so and shows it as it is now.
+- **Time for tasks**: what's due is listed beside the calendar. Drag a task onto
+  free hours to give it a time. Ticking it off in either place does both.
+- **Get ready**, on an event's details, puts its notes, files, tasks and your
+  last voice memo about it on one page.
+- **When to leave**, for an event with an address, once you choose car, bike or
+  foot in Settings.
 
 ## Today
 
@@ -1043,6 +1054,18 @@ an app you haven't connected isn't there.
 
 Click a line to open that very thing, or a part's name for its app. It looks
 again every five minutes while it's open, or with the round arrow.
+
+**Your Week** opens from here too: what the week was, what's coming, and the
+tasks that have no time yet. A notification offers it on Sunday evening.
+**Your Year** is the same for a whole year, as cards you tap through. It's
+offered in November, and searching for "your year" opens it at any time.
+
+## Your Time
+
+How long each app is in front of you, by day and by hour, on all your devices
+together. It says what stands out and offers one button for it, and an app can
+have a daily limit. What it counts stays on your machine, and its menu stops the
+counting or clears it.
 
 ## Mail
 
@@ -1171,7 +1194,17 @@ What you can do with it:
 - Birthdays turn up in [Calendar](#calendar), in [Today](#today) and as a
   notification that morning.
 
+- **You and them**, on a person's page, has the mails between you, the events
+  with them and the photos they're in.
+
 Without an address book, Contacts shows the people in Monica alone.
+
+## Links
+
+Anything in your apps can be linked to anything else: a mail to the task it's
+about, a note to its lecture. Use **Linked** on a contact, event, task or
+document, or **Links…** in the menu of anything else, then search for the other
+end. The link shows at both, and a click opens the other one in its app.
 
 ## Terminal
 
