@@ -26,7 +26,7 @@ function applyPhone() {
 function tickPhoneClock() {
   const now = new Date();
   const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  $("today").textContent = date;
+  $("home-date").textContent = date;
   $("lock-time").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   $("lock-date").textContent = date;
 }
