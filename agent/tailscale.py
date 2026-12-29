@@ -55,6 +55,21 @@ def host_path(path, allowed, want):
     return real if want(real) else None
 
 
+def open_inbox(path):
+    """User/Tailscale, made the first time, as an open folder. OSError if it's
+    a link or not ours: storage can be written by adlerOS and other apps, and
+    a link there would have files moved out of any folder of yours."""
+    try:
+        path.mkdir()
+    except FileExistsError:
+        pass
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    if os.fstat(fd).st_uid != os.getuid():
+        os.close(fd)
+        raise PermissionError("not your folder")
+    return fd
+
+
 def get(into):
     """Files sent to this machine, into a folder of User or the Desktop: what
     Taildrop holds (`tailscale file get`), and what's waiting in
@@ -63,16 +78,28 @@ def get(into):
     is made the first time."""
     user = places().get("user")
     inbox = user / INBOX if user else None
-    if inbox:
-        inbox.mkdir(exist_ok=True)
+    if not inbox:
+        return get_into(into, None, None)
+    try:
+        fd = open_inbox(inbox)
+    except OSError:
+        return {"ok": False, "why": "User/Tailscale has to be a folder of yours, not a link or a file"}
+    try:
+        return get_into(into, inbox, fd)
+    finally:
+        os.close(fd)
+
+
+def get_into(into, inbox, fd):
     folder = host_path(into, ("user", "desktop"), Path.is_dir)
     if not folder:
         return {"ok": False, "why": "files can only be got into a folder of User or the Desktop"}
     before = set(os.listdir(folder))
     done = ts("file", "get", "--conflict=rename", str(folder))
     stuck = []
-    if inbox and not folder.is_relative_to(inbox.resolve()):
-        for entry in sorted(inbox.iterdir()):
+    if inbox and not folder.is_relative_to(inbox):
+        # Through the open folder, so swapping it for a link now changes nothing.
+        for entry in sorted(Path(f"/proc/self/fd/{fd}").iterdir()):
             if entry.name.startswith("."):
                 continue
             try:
