@@ -350,6 +350,7 @@ async function mlOpen(m) {
     const body = await mlApi(`message?${mlAbout(at)}`);
     if (ask !== ml.readAsk) return;
     ml.open.body = body;
+    if (mlIsDraft(ml.open) && !body.html && !body.encrypted) { const o = ml.open; ml.open = null; return mlGoOn(o); }
     mlRender();
     if (!m.seen) mlSeen(m, true, at);
   } catch (e) {
@@ -358,6 +359,7 @@ async function mlOpen(m) {
     mlRender();
   }
 }
+const mlIsDraft = (o) => ml.folders.some((f) => f.id === o.folder && f.kind === "drafts");
 function mlCloseMessage() {
   const uid = ml.open?.uid;
   ml.open = null;
@@ -560,6 +562,12 @@ function mlRender() {
     parts.push(el("div", { class: "ml-files" }, ...b.files.map((f) => el("a", { class: "ml-file", href: `/api/mail/file?${mlAbout(o)}&n=${f.n}`, download: f.name, title: `Download ${f.name}` },
       svg(ML_ICONS.clip), el("span", {}, f.name), el("small", {}, bytes(f.size))))));
   }
+  // Another app's draft with formatting: opened as it looks, and gone on with once you say so.
+  if (b.html && mlIsDraft(o)) {
+    const go = el("button", { type: "button", class: "mu-button primary" }, "Go on writing");
+    go.addEventListener("click", () => mlGoOn(o));
+    parts.push(el("div", { class: "ml-blocked" }, el("span", {}, "This draft has formatting. Going on with it here keeps the words, not the formatting."), go));
+  }
   if (b.encrypted) parts.push(el("p", { class: "ml-note" }, "This message is encrypted. Mail can't open those yet: download its parts for your PGP app."));
   if (b.html) {
     if (b.pictures && !o.pictures) {
@@ -611,17 +619,23 @@ function mlLinked(text) {
 
 // ------------------------------------------------------------- writing
 
-// One message at a time, kept while you look around in Mail (or close its
-// window) until it's sent or discarded.
+// One message at a time on the page, kept while you look around in Mail (or
+// close its window). It's saved in its account's Drafts folder a moment after
+// you stop typing (mlKeep), so it's there after a reload and on your phone,
+// and opened from Drafts you go on with it.
+const ML_KEEP = 2500; // after you stop typing
+const ML_KEEP_FILES = 15000; // with big files, which go up again with each save
+const ML_KEEP_MOST = 30000; // typing without a stop
 const mlFrom = () => ml.accounts.flatMap((a) => (a.addresses || [a.email]).map((email) => ({ account: a.id, email })));
 const mlPeople = (people) => people.map((p) => (p.name && p.email ? `"${p.name.replace(/["\\]/g, "")}" <${p.email}>` : p.email)).filter(Boolean).join(", ");
 const mlSame = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-function mlCompose(draft = null) {
-  if (draft && ml.draft) toast("Send or discard this message first.");
+async function mlCompose(draft = null) {
+  if (draft && ml.draft && !(await mlPutAway())) return mlCompose(); // it couldn't be saved: here it is
   ml.draft ||= { kind: "new", account: ml.account || ml.accounts[0]?.id, from: "", to: "", cc: "", bcc: "", subject: "", text: "", files: [], keep: [], about: null, ...draft,
     number: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("") };
   const d = ml.draft;
+  if (!ml.accounts.some((a) => a.id === d.account && (a.addresses || [a.email]).some((x) => mlSame(x, d.from)))) d.from = ""; // a draft from an address you've taken off
   d.from ||= ml.accounts.find((a) => a.id === d.account)?.email || "";
   ml.page = "compose";
   ml.listAsk++;
@@ -653,6 +667,79 @@ function mlAnswer(o, how) {
   mlCompose({ kind: "reply", account: o.account, from, about, to: mlPeople(to), cc: mlPeople(cc), subject: subject("Re"), text: `\n\nOn ${date}, ${mlWho(b.from)} wrote:\n${quote}` });
 }
 
+// A draft from the Drafts folder, to go on writing.
+function mlGoOn(o) {
+  const b = o.body, at = { account: o.account, folder: o.folder, validity: o.validity, uid: o.uid };
+  if (ml.draft?.at?.uid === at.uid && ml.draft.at.folder === at.folder && ml.draft.account === at.account) return mlCompose(); // the one you have open
+  return mlCompose({ kind: b.thread.reply ? "reply" : "new", account: o.account, from: b.from[0]?.email || "", to: mlPeople(b.to), cc: mlPeople(b.cc), bcc: mlPeople(b.bcc),
+    subject: b.subject, text: (b.html ? b.quote : b.text).replace(/\n$/, ""), keep: b.files.map((f) => ({ ...f })), about: at, at, thread: b.thread });
+}
+
+// What the server needs of it, for a save or to send it.
+async function mlWritten(d) {
+  const files = [];
+  for (const f of d.files) files.push({ name: f.name, type: f.type, data: f.size ? await mlBase64(f) : "" });
+  return { number: d.number, kind: d.kind, account: d.account, from: d.from, to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, text: d.text,
+    about: d.about, answers: d.answers, thread: d.thread, draft: d.at, keep: d.keep.map((f) => f.n), files };
+}
+
+function mlKeepSoon(d) {
+  d.touched = true;
+  d.since ||= Date.now();
+  clearTimeout(d.timer);
+  const size = [...d.files, ...d.keep].reduce((n, f) => n + f.size, 0);
+  const wait = size > 2 * 1048576 ? ML_KEEP_FILES : ML_KEEP;
+  d.timer = setTimeout(() => mlKeep(d), Math.max(0, Math.min(wait, d.since + Math.max(wait, ML_KEEP_MOST) - Date.now())));
+}
+
+// Saves it, once at a time: what's typed meanwhile is saved after. True once
+// everything written is in Drafts.
+async function mlKeep(d) {
+  clearTimeout(d.timer);
+  while (d.saving) await d.saving;
+  if (!d.touched || d.sending || d.over) return !d.touched;
+  if (![d.to, d.cc, d.bcc, d.subject, d.text].some((x) => x.trim()) && !d.files.length && !d.keep.length && !d.at) { d.touched = false; return true; }
+  let done;
+  d.saving = new Promise((resolve) => { done = resolve; });
+  d.touched = false;
+  d.since = 0;
+  mlKept(d, "Saving…");
+  try {
+    const sent = [...d.files, ...d.keep]; // the server gives them back in this order, numbered as in the draft
+    const got = await mlPost("draft", await mlWritten(d));
+    if (d.kind === "reply" && !d.thread) d.answers = d.about; // marked answered once it's sent
+    const now = new Map(sent.map((f, i) => [f, got.files[i]]));
+    const kept = [...d.files, ...d.keep].filter((f) => now.get(f)).map((f) => now.get(f)); // less those taken out meanwhile
+    const added = d.files.filter((f) => !now.has(f));
+    d.files.splice(0, d.files.length, ...added);
+    d.keep.splice(0, d.keep.length, ...kept);
+    Object.assign(d, { at: got.draft, about: got.draft, thread: got.thread });
+    d.drawFiles?.();
+    mlKept(d, `Saved in Drafts, ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+  } catch (e) {
+    d.touched = true;
+    mlKept(d, `Not saved. ${e.message}`);
+  }
+  d.saving = null;
+  done();
+  if (ml.page === "mail" && mlIsDraft(ml)) mlRefresh(); // you went to look: the list has the new one
+  return !d.touched;
+}
+function mlKept(d, text) {
+  d.kept = text;
+  if (ml.draft === d && $("ml-kept")) $("ml-kept").textContent = text;
+}
+
+// Off the page, and in Drafts for later.
+async function mlPutAway() {
+  const d = ml.draft;
+  if (!d) return true;
+  if (d.sending) { toast("The last one is still being sent."); return false; }
+  if (!(await mlKeep(d))) { toast(d.kept || "It couldn't be saved."); return false; }
+  if (ml.draft === d) ml.draft = null;
+  return true;
+}
+
 function mlLeaveCompose() {
   ml.page = "mail";
   if (!ml.folder) return mlPickAccount(ml.account || ml.accounts[0].id);
@@ -663,7 +750,7 @@ function mlLeaveCompose() {
 
 function mlComposePage() {
   const d = ml.draft;
-  const typed = (input, key) => { input.addEventListener("input", () => { d[key] = input.value; d.touched = true; }); return input; };
+  const typed = (input, key) => { input.addEventListener("input", () => { d[key] = input.value; mlKeepSoon(d); }); return input; };
   const line = (label, key, attrs = {}) => {
     const input = typed(el("input", { class: "field-input", type: "text", value: d[key], autocomplete: "off", spellcheck: "false", ...attrs }), key);
     return { input, row: el("label", { class: "ml-to" }, el("span", {}, label), input) };
@@ -675,7 +762,7 @@ function mlComposePage() {
   const subject = line("Subject", "subject", { spellcheck: "true", dir: "auto" });
   const from = el("select", { class: "field-input" }, ...mlFrom().map((f) => el("option", { value: `${f.account} ${f.email}` }, f.email)));
   from.value = `${d.account} ${d.from}`;
-  from.addEventListener("change", () => { const at = from.value.indexOf(" "); d.account = from.value.slice(0, at); d.from = from.value.slice(at + 1); });
+  from.addEventListener("change", () => { const at = from.value.indexOf(" "); d.account = from.value.slice(0, at); d.from = from.value.slice(at + 1); if (d.at || d.touched) mlKeepSoon(d); });
   const more = el("button", { type: "button", class: "mu-button secondary ml-more" }, "Cc, Bcc");
   const showMore = (on) => { cc.row.hidden = bcc.row.hidden = !on; more.hidden = on; };
   more.addEventListener("click", () => { showMore(true); cc.input.focus(); });
@@ -685,13 +772,14 @@ function mlComposePage() {
   const files = el("div", { class: "ml-files" });
   const drawFiles = () => files.replaceChildren(...[...d.keep.map((f) => [f, d.keep]), ...d.files.map((f) => [f, d.files])].map(([f, list]) => {
     const off = el("button", { type: "button", class: "ml-file-off", title: `Take ${f.name} out`, "aria-label": `Take ${f.name} out` }, svg(ML_ICONS.close));
-    off.addEventListener("click", () => { list.splice(list.indexOf(f), 1); drawFiles(); });
+    off.addEventListener("click", () => { list.splice(list.indexOf(f), 1); drawFiles(); mlKeepSoon(d); });
     return el("span", { class: "ml-file" }, svg(ML_ICONS.clip), el("span", {}, f.name), el("small", {}, bytes(f.size)), off);
   }));
   drawFiles();
+  d.drawFiles = drawFiles;
   const addFiles = (list) => {
     for (const f of list) d.files.push(f);
-    d.touched = true;
+    mlKeepSoon(d);
     if ([...d.files, ...d.keep].reduce((n, f) => n + f.size, 0) > 25 * 1048576) toast("That's more than 25 MB together: mail servers refuse that.");
     drawFiles();
   };
@@ -702,15 +790,21 @@ function mlComposePage() {
   const send = el("button", { type: "submit", class: "mu-button primary" }, svg(ML_ICONS.sent), "Send");
   const discard = el("button", { type: "button", class: "mu-button secondary" }, "Discard");
   discard.addEventListener("click", async () => {
-    if (d.touched && !(await confirmDialog({ title: "Discard this message?", body: "What you wrote isn't kept.", button: "Discard", destructive: true }))) return;
+    if ((d.touched || d.at || d.saving) && !(await confirmDialog({ title: "Discard this message?", body: "It's taken out of Drafts too, for good.", button: "Discard", destructive: true }))) return;
+    d.over = true;
+    clearTimeout(d.timer);
     if (ml.draft === d) ml.draft = null;
-    mlLeaveCompose();
+    while (d.saving) await d.saving;
+    if (d.at) await mlPost("undraft", { number: d.number, draft: d.at }).catch((e) => toast(`Its draft is still there. ${e.message}`));
+    if (ml.page === "compose" && !ml.draft) mlLeaveCompose();
   });
+  const later = el("button", { type: "button", class: "mu-button secondary", title: "Close it and keep it in Drafts" }, "Later");
+  later.addEventListener("click", async () => { later.disabled = true; if (await mlPutAway()) mlLeaveCompose(); else later.disabled = false; });
   const said = el("p", { class: "ml-problem", role: "alert" }, d.problem || "");
   const title = { reply: "Reply", forward: "Forward" }[d.kind] || "New message";
-  const form = el("form", { class: "ml-compose" }, el("header", { class: "ml-compose-head" }, el("h1", {}, title), discard, clip, send),
+  const form = el("form", { class: "ml-compose" }, el("header", { class: "ml-compose-head" }, el("h1", {}, title), el("span", { class: "ml-kept", id: "ml-kept", role: "status" }, d.kept || ""), discard, later, clip, send),
     mlFrom().length > 1 ? el("label", { class: "ml-to" }, el("span", {}, "From"), from) : "", el("div", { class: "ml-to-line" }, to.row, more), cc.row, bcc.row, subject.row, files, picker, said, text);
-  const busy = (on) => { send.disabled = discard.disabled = on; send.lastChild.textContent = on ? "Sending…" : "Send"; };
+  const busy = (on) => { send.disabled = discard.disabled = later.disabled = on; send.lastChild.textContent = on ? "Sending…" : "Send"; };
   busy(Boolean(d.sending));
   form.addEventListener("submit", (e) => { e.preventDefault(); mlSend(d, busy, said); });
   // Enter in a line isn't Send; Ctrl+Enter is, from anywhere.
@@ -740,13 +834,12 @@ async function mlSend(d, busy, said) {
   if (!d.subject.trim() && !(await confirmDialog({ title: "Send it without a subject?", button: "Send" }))) return;
   if (d.sending || ml.draft !== d) return;
   d.sending = true;
+  clearTimeout(d.timer);
   d.problem = said.textContent = "";
   busy(true);
   try {
-    const files = [];
-    for (const f of d.files) files.push({ name: f.name, type: f.type, data: f.size ? await mlBase64(f) : "" });
-    const got = await mlPost("send", { number: d.number, kind: d.kind, account: d.account, from: d.from, to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, text: d.text,
-      about: d.about, keep: d.keep.map((f) => f.n), files });
+    while (d.saving) await d.saving;
+    const got = await mlPost("send", await mlWritten(d));
     ml.draft = null;
     toast(got.refused.length ? `Sent, but the server refused ${got.refused.join(", ")}.` : got.note ? `Sent. ${got.note}` : "Sent.");
     if (ml.page === "compose") mlLeaveCompose();
@@ -754,10 +847,12 @@ async function mlSend(d, busy, said) {
   } catch (e) {
     d.sending = false;
     d.problem = e.message;
+    mlKeepSoon(d);
     if (ml.page === "compose") mlComposePage(); // it may have been left and opened again meanwhile
     else toast(e.message);
   }
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && ml.draft?.touched) mlKeep(ml.draft); });
 window.addEventListener("beforeunload", (e) => { if (ml.draft?.touched || ml.draft?.sending) e.preventDefault(); });
 
 // ------------------------------------------------------------- the accounts

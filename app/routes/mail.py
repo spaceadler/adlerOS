@@ -7,6 +7,7 @@ from web.router import get, post
 
 from features.mail import (MailError, account_public, accounts, connect, delete, disconnect, folders,
                            mark, messages, move, pin, raw_message)
+from features.mail_drafts import drop, save
 from features.mail_message import Message
 from features.mail_send import FILES_BYTES, send
 
@@ -125,7 +126,25 @@ def delete_messages(req):
 @post("/api/mail/send", body=LETTER)
 @mail
 def send_message(req):
-    return req.send_json(200, send(req.body))
+    answer = send(req.body)
+    try:
+        drop(req.body)  # its draft
+    except MailError:
+        answer = {**answer, "note": answer["note"] or "Its draft is still in Drafts, though."}
+    return req.send_json(200, answer)
+
+
+@post("/api/mail/draft", body=LETTER)
+@mail
+def save_draft(req):
+    return req.send_json(200, save(req.body))
+
+
+@post("/api/mail/undraft", body=CHANGE)
+@mail
+def drop_draft(req):
+    drop(req.body)
+    return req.send_json(200, {"ok": True})
 
 
 @post("/api/mail/connect", body=CHANGE)

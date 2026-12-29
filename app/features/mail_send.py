@@ -32,8 +32,9 @@ def written(value, limit):
     return re.sub(r"[\s\x00-\x1f\x7f]+", " ", str(value or "")).strip()[:limit]
 
 
-def recipients(value):
-    """"Ann <ann@x.org>, bob@y.org" as addresses, or an error naming the one that's wrong."""
+def recipients(value, draft=False):
+    """"Ann <ann@x.org>, bob@y.org" as addresses, or an error naming the one
+    that's wrong. A draft leaves out one that's only half typed."""
     found = []
     typed = re.sub(r"[;\n]+", ",", str(value or "")[:20000])
     typed = re.sub(r"[\x00-\x1f\x7f]+", " ", typed).strip(" ,")
@@ -46,6 +47,8 @@ def recipients(value):
         except UnicodeError:
             at = ""
         if not at or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", user) or not re.fullmatch(r"[A-Za-z0-9.-]+", domain):
+            if draft:
+                continue
             raise MailError(f"“{address or typed[:80]}” doesn't look like an email address.", 400)
         found.append(Address(name.strip(), addr_spec=f"{user}@{domain}"))
     return found
@@ -54,37 +57,52 @@ def recipients(value):
 def original(a, given):
     """The message this one answers or forwards."""
     about = given.get("about")
-    if not isinstance(about, dict):
-        return None, None
-    at = [str(about.get(k) or "") for k in ("account", "folder", "validity", "uid")]
-    return Message(raw_message(*at)), at
+    if not isinstance(about, dict) or (isinstance(given.get("thread"), dict) and not given.get("keep")):
+        return None  # a draft knows what it answers by itself: only its files are asked for
+    return Message(raw_message(*spot(about)))
 
 
-def compose(a, given, first):
-    """(the message, everyone it goes to). first: the one it's about."""
+def spot(about):
+    return [str(about.get(k) or "") for k in ("account", "folder", "validity", "uid")]
+
+
+def thread(given, first):
+    """The conversation it belongs to: (what it answers, all that came before)."""
+    if isinstance(given.get("thread"), dict):  # a draft's, from when it was first saved
+        said = given["thread"]
+        its, before = MESSAGE_ID.findall(str(said.get("reply") or ""))[:1], MESSAGE_ID.findall(str(said.get("references") or ""))
+    elif first and given.get("kind") == "reply":
+        its = MESSAGE_ID.findall(str(first.mail.get("Message-ID") or ""))[:1]
+        before = MESSAGE_ID.findall(str(first.mail.get("References") or first.mail.get("In-Reply-To") or ""))
+    else:
+        return "", ""
+    return (its[0], " ".join([r for r in before if r != its[0]][-20:] + its)) if its else ("", "")
+
+
+def compose(a, given, first, draft=False):
+    """(the message, everyone it goes to). first: the one it's about, or the
+    draft it was. draft: it isn't finished, so nobody has to be on it yet."""
     sender = str(given.get("from") or a["email"])
     if sender.casefold() not in [x.casefold() for x in addresses(a)]:
         raise MailError("That isn't one of this account's addresses.", 400)
-    lines = {name: recipients(given.get(name.lower())) for name in ("To", "Cc", "Bcc")}
+    lines = {name: recipients(given.get(name.lower()), draft) for name in ("To", "Cc", "Bcc")}
     everyone = list(dict.fromkeys(p.addr_spec for people in lines.values() for p in people))
-    if not everyone:
+    if not everyone and not draft:
         raise MailError("It needs someone to go to.", 400)
     if len(everyone) > MOST_PEOPLE:
         raise MailError(f"That's more than {MOST_PEOPLE} people.", 400)
     mail = EmailMessage(policy=policy.SMTP)
     mail["From"] = Address(written(a.get("sender"), 80), addr_spec=sender)
-    for name in ("To", "Cc"):  # Bcc is only told to the server
+    for name in ("To", "Cc", "Bcc") if draft else ("To", "Cc"):  # sent, Bcc is only told to the server
         if lines[name]:
             mail[name] = lines[name]
     mail["Subject"] = written(given.get("subject"), 900)
     mail["Date"] = format_datetime(datetime.now(timezone.utc))
     mail["Message-ID"] = make_msgid(domain=sender.rpartition("@")[2])
-    if first and given.get("kind") == "reply":
-        its = MESSAGE_ID.findall(str(first.mail.get("Message-ID") or ""))[:1]
-        before = MESSAGE_ID.findall(str(first.mail.get("References") or first.mail.get("In-Reply-To") or ""))
-        if its:
-            mail["In-Reply-To"] = its[0]
-            mail["References"] = " ".join([r for r in before if r != its[0]][-20:] + its)
+    its, before = thread(given, first)
+    if its:
+        mail["In-Reply-To"] = its
+        mail["References"] = before
     text = str(given.get("text") or "").replace("\r\n", "\n").replace("\r", "\n")
     mail.set_content(text if text.endswith("\n") else text + "\n", charset="utf-8", cte="quoted-printable")
     attach(mail, given, first)
@@ -196,7 +214,7 @@ def send(given):
     answer = None
     try:
         a = account(str(given.get("account") or ""))
-        first, at = original(a, given)
+        first = original(a, given)
         mail, sender, everyone = compose(a, given, first)
         data = mail.as_bytes()
         answer = {"ok": True, "refused": hand_over(a, sender, everyone, data), "note": ""}
@@ -211,9 +229,10 @@ def send(given):
         keep_copy(a, mail, data)
     except MailError as e:
         answer["note"] = f"There's no copy in Sent, though. {e}"
-    if at and given.get("kind") == "reply":
+    answers = given.get("answers") or given.get("about")
+    if isinstance(answers, dict) and given.get("kind") == "reply":
         try:
-            mark_answered(at)
+            mark_answered(spot(answers))
         except MailError:
             pass
     return answer

@@ -984,9 +984,14 @@ plain text, with the message you answer quoted under yours.
 - An answer goes from the address the message came to. For that to work with
   aliases, list them in **Accounts** → **Change**, where your name for what
   you send is too (without one, only the address shows).
-- One message at a time: look around in Mail and **Your message** brings you
-  back to it. It isn't saved as a draft, so reloading the page loses it (the
-  browser asks first).
+- **Drafts**: what you write is saved in the account's own Drafts folder two
+  or three seconds after you stop typing (a little later with big files), so
+  it's there after a reload and in your other mail apps. The page says when
+  it was last saved. **Later** closes the message and keeps it; open it from
+  Drafts to go on. Sending it takes the draft away, and so does **Discard**.
+- One message is open at a time: look around in Mail and **Your message**
+  brings you back to it. Starting another puts the first in Drafts.
+- An address that's only half typed isn't in the draft until it's whole.
 - A copy goes in the account's Sent folder. If something goes wrong you're
   told whether it was sent, and what you wrote stays.
 

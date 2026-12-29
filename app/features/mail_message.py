@@ -229,7 +229,8 @@ class Message:
         that's all it is."""
         files = [{"n": n, "name": self.file_name(n, p), "type": p.get_content_type(), "size": len(self.content(p))} for n, p in self.files()]
         said = {**header_facts(self.mail), "files": files, "html": self.is_html, "quote": self.quote(),
-                "replyTo": people(self.mail.get_all("Reply-To")),
+                "replyTo": people(self.mail.get_all("Reply-To")), "bcc": people(self.mail.get_all("Bcc")),  # a draft's, to go on with it
+                "thread": {"reply": str(self.mail["In-Reply-To"] or ""), "references": str(self.mail["References"] or "")},
                 "encrypted": self.mail.get_content_type() == "multipart/encrypted"}
         if self.is_html:
             said["pictures"] = self.page(False)[1]

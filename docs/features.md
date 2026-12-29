@@ -40,6 +40,7 @@ New in 1.2.0, and since:
   [Journal](#journal), [News](#news) and [Home](#home), six new apps.
 - [Search](#search) that looks inside your mail, calendar, contacts, tasks and
   notes, and finds adlerOS's own apps.
+- [Mail](#mail) that saves what you're writing to Drafts as you go.
 - Parts of the Journal locked with a passphrase.
 - Setting up a whole home in Home: devices, rooms, scenes, automations,
   favourites and history.
@@ -467,6 +468,8 @@ Your photos, from Immich.
 - Folders with what's unread, and search inside messages.
 - Writing, replying, replying to all and forwarding, with attachments up to
   25 MB.
+- Drafts saved by themselves a moment after you stop typing, in the account's
+  own Drafts folder, so you can go on with them on your phone too.
 - Answers sent from the address the message came to, aliases included.
 - Stars that your other mail apps show too, and pins that keep a message on
   top.
