@@ -16,6 +16,7 @@ import shutil
 import sys
 import urllib.parse
 import zipfile
+from email.message import Message
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler
 
@@ -28,12 +29,15 @@ from web.network import ALLOWED_NETWORKS, TRUSTED_PROXIES, note_refused
 
 # What a file passed on from elsewhere may do when opened: nothing.
 SANDBOX = "default-src 'none'; sandbox"
+SILENCE = 30  # seconds a request's headers, or its JSON, may stop coming before it's given up on
 
 
 class Request(BaseHTTPRequestHandler):
     server_version = "homelab"
     sys_version = ""
     login_id = ""  # this request's login, once logged_in() has looked
+    timeout = SILENCE  # until the headers are in (parse_request)
+    headers = Message()  # none yet: a connection that times out before them is still logged
 
     # ------------------------------------------------------------ answering
 
@@ -110,6 +114,7 @@ class Request(BaseHTTPRequestHandler):
     def parse_request(self):
         if not super().parse_request():
             return False
+        self.connection.settimeout(None)  # an upload, a paused film or a terminal may be quiet for long
         if self.allowed():
             return True
         note_refused(self.client(), self._from_proxy())
@@ -167,10 +172,13 @@ class Request(BaseHTTPRequestHandler):
             return None
         if not 0 < length <= limit:
             return None
+        self.connection.settimeout(SILENCE)
         try:
             body = json.loads(self.rfile.read(length))
-        except ValueError:
+        except (TimeoutError, ValueError):
             return None
+        finally:
+            self.connection.settimeout(None)
         return body if isinstance(body, dict) else None
 
     def length(self):

@@ -136,17 +136,25 @@ def revoke(token):
         _admin.pop(sid, None)
 
 
-def lockout_remaining(client):
-    """Seconds until this client may try again, or 0."""
+def try_password(client, password):
+    """(whether it's the password, seconds until this client may try again).
+    A try counts as a wrong one from before it's checked until it turns out
+    right, so many sent at once can't all get in ahead of the count."""
     now = time.time()
     with _auth_lock:
         recent = [t for t in _failures.get(client, []) if now - t < LOGIN_WINDOW]
         _failures[client] = recent
-        if len(recent) < LOGIN_MAX_FAILS:
-            return 0
-        return int(LOGIN_WINDOW - (now - recent[0])) + 1
-
-
-def record_failure(client):
+        if len(recent) >= LOGIN_MAX_FAILS:
+            return False, int(LOGIN_WINDOW - (now - recent[0])) + 1
+        recent.append(now)
+    if not isinstance(password, str) or len(password) > 200 or not password_ok(password):
+        return False, 0
     with _auth_lock:
-        _failures.setdefault(client, []).append(time.time())
+        if now in _failures.get(client, []):
+            _failures[client].remove(now)
+    return True, 0
+
+
+def forget_failures(client):
+    with _auth_lock:
+        _failures.pop(client, None)

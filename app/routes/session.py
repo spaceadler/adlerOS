@@ -1,8 +1,8 @@
 """Logging in and out, the password, admin mode."""
 import time
 
-from core.auth import (_auth_lock, _failures, admin_left, admin_switch, hash_password, lockout_remaining, 
-                       new_session, password_ok, record_failure, revoke, session_id)
+from core.auth import (admin_left, admin_switch, forget_failures, hash_password, new_session, revoke,
+                       session_id, try_password)
 from core.settings import save_settings
 from features.terminal import close_terminals
 from web.router import get, post
@@ -16,19 +16,17 @@ def session(req):
 @post("/api/login", public=True, body=0)
 def login(req):
     client = req.client()
-    wait = lockout_remaining(client)
-    if wait:
-        return req.send_json(429, {"error": "too many attempts", "retryAfter": wait})
     body = req.read_json()
     password = body.get("password") if body else None
     if not isinstance(password, str) or len(password) > 200:
         return req.send_json(400, {"error": "expected {\"password\": ...}"})
-    if not password_ok(password):
-        record_failure(client)
+    right, wait = try_password(client, password)
+    if wait:
+        return req.send_json(429, {"error": "too many attempts", "retryAfter": wait})
+    if not right:
         time.sleep(1)  # slows guessing; each request has its own thread
         return req.send_json(401, {"error": "wrong password"})
-    with _auth_lock:
-        _failures.pop(client, None)
+    forget_failures(client)
     # This browser's login, if it's still going (another tab of it is
     # open, or you're back within SESSION_IDLE), carries on with its
     # admin mode: every tab shares the cookie. Else a new one.
@@ -46,15 +44,13 @@ def logout(req):
 
 @post("/api/password")
 def change_password(req):
-    client = req.client()
-    wait = lockout_remaining(client)
-    if wait:
-        return req.send_json(429, {"error": "too many attempts", "retryAfter": wait})
     current, new = req.body.get("current"), req.body.get("new")
     if not isinstance(current, str) or not isinstance(new, str):
         return req.send_json(400, {"error": "expected current and new"})
-    if not password_ok(current):
-        record_failure(client)
+    right, wait = try_password(req.client(), current)
+    if wait:
+        return req.send_json(429, {"error": "too many attempts", "retryAfter": wait})
+    if not right:
         time.sleep(1)
         return req.send_json(401, {"error": "wrong password"})
     if not 8 <= len(new) <= 200:
@@ -72,13 +68,10 @@ def set_admin(req):
     if not isinstance(on, bool):
         return req.send_json(400, {"error": "expected {\"on\": true|false}"})
     if on:
-        client = req.client()
-        wait = lockout_remaining(client)
+        right, wait = try_password(req.client(), req.body.get("password"))
         if wait:
             return req.send_json(429, {"error": "too many attempts", "retryAfter": wait})
-        password = req.body.get("password")
-        if not isinstance(password, str) or len(password) > 200 or not password_ok(password):
-            record_failure(client)
+        if not right:
             time.sleep(1)
             return req.send_json(401, {"error": "wrong password"})
     still_on = admin_switch(req.login_id, on)
