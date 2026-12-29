@@ -71,16 +71,19 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
    doesn't sign in to your apps or change what's in them.
 4. **Your storage, as a desktop**: what My Computer makes of the storage
    folder, with a button to open it.
-5. **Apps on top of your apps**: Music, Gallery and Documents, each with
-   whether it's connected to Navidrome, Immich or Paperless, asked as you
-   look.
-6. **Connecting them**: for each one that isn't, the steps from where it is
+5. **Ready as they are**: adlerOS's apps that need nothing else (Luna,
+   Journal, Notepad, Calculator, Voice Memos, Clock, Live TV), each with a
+   button to open it.
+6. **Apps on top of your apps**: the ones over another app, like Music on
+   Navidrome, News on Miniflux and Home on Home Assistant, each with whether
+   it's connected, asked as you look.
+7. **Connecting them**: for each one that isn't, the steps from where it is
    (install the app, make your account, make the login or key, put it in the
-   settings file), and what it shows meanwhile. **Check again** asks again.
+   settings file or paste it in the app), and what it shows meanwhile. **Check again** asks again.
    Or let the installer do it, in a terminal: `./install.sh --connect` in
    adlerOS's folder (in a homelab, `./install.sh` in the homelab's), which
    makes each key with your login, and the admin where an app has none yet.
-7. A short look around: your apps, the dock, search, the bell, and where the
+8. A short look around: your apps, the dock, search, the bell, and where the
    rest is.
 
 **Skip the tour** (or Escape) ends it; it doesn't come back by itself, but

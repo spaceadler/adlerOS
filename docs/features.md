@@ -49,9 +49,9 @@ one, each still shows the files themselves. More in
   settings and every file in your homelab by name.
 - **A welcome** on the first login: what adlerOS is (and isn't), where your
   containers are (it looks there while you watch) or in a homelab the apps
-  you can add, making your accounts in them, your storage, and connecting
-  Music, Gallery and Documents to their apps (each one's connection, live);
-  then a short tour.
+  you can add, making your accounts in them, your storage, adlerOS's apps
+  that are ready as they are, and connecting the others to theirs (each
+  one's connection, live); then a short tour.
 - **Keyboard first.** Every part works with arrow keys, Enter and Escape: a
   keyboard and a TV is enough. Press `?` for the keys.
 - **Admin mode.** Restart and shut down, deleting apps, and stopping core

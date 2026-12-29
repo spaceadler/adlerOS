@@ -3,14 +3,17 @@
 // for any of it); your apps (standalone: where your containers are, looked
 // for while you watch; a homelab: the catalog's apps you can still add);
 // making your accounts in them; your storage, as a desktop; and adlerOS's
-// apps over Navidrome, Immich, Paperless, Radicale, Vikunja, Jellyfin and
-// Audiobookshelf (Contacts on Radicale too, with Monica), each one's
-// connection asked live, with how to connect it. Then a short look around:
+// apps: the ones that work as they are (READY), and the ones over Navidrome,
+// Immich, Paperless, Radicale, Vikunja, Jellyfin, Audiobookshelf, Miniflux,
+// Home Assistant and your mail server (LAYERED; Contacts on Radicale too,
+// with Monica), each one's connection asked live, with how to connect it.
+// A new app of adlerOS's goes in one of the two. Then a short look around:
 // the pages, the dock, search, the bell, the five modes, and the keys. Seen
 // once, it's remembered on the server.
 // Uses $, el, api, toast, state, refresh, postAction, waitForJob, plateFor,
 // openStore, renderStore, store, openFiles, openMusic, openGallery,
-// openDocuments, openCalendar, openTasks, openVideos, openBooks,
+// openDocuments, openCalendar, openTasks, openVideos, openBooks, openMail,
+// openNews, openHass, BUILT_IN (drawer.js) for the ones in READY,
 // settingsFile, settingsThen.
 "use strict";
 
@@ -27,7 +30,7 @@ async function openWelcome() {
     welcome.roots = (body?.config?.COMPOSE_ROOTS || "").split(":").filter(Boolean).join("\n");
   }
   welcome.steps = [welcomeHello, state.mode === "standalone" ? welcomeFolders : welcomeCatalog, welcomeAccounts,
-    welcomeStorage, welcomeLayered, welcomeConnect, ...TOUR]
+    welcomeStorage, welcomeReady, welcomeLayered, welcomeConnect, ...TOUR]
     .filter((step) => !step.spot || document.querySelector(step.spot)?.getClientRects().length);
   welcome.at = 0;
   welcome.found = false;
@@ -247,6 +250,35 @@ const welcomeStorage = {
   },
 };
 
+// ------------------------------------------- adlerOS's apps, as they are
+
+// The ones with nothing to connect, by their id in BUILT_IN, and what to say
+// of each here.
+const READY = [
+  ["luna", "Your notes, linked to each other, as Markdown files in your storage"],
+  ["journal", "Your dated notes, a day at a time. A part of it can be locked with a passphrase"],
+  ["notepad", "Text and code files, to read and edit"],
+  ["calculator", "A plain one, a scientific one and a graphing one"],
+  ["voice-memos", "Recorded in the browser, kept as sound files in your storage"],
+  ["clock", "World clocks, alarms, a stopwatch and timers"],
+  ["iptv", "TV channels, from a playlist you give it"],
+];
+const welcomeReady = {
+  view() {
+    const rows = READY.map(([id, about]) => [BUILT_IN.find((b) => b.id === id), about]).filter(([b]) => b).map(([b, about]) => {
+      const open = el("button", { type: "button", class: "chip-button", "aria-label": `Open ${b.name}` }, "Open");
+      open.addEventListener("click", () => welcomeTo(b.open));
+      return el("div", { class: "welcome-app" }, el("img", { class: "welcome-icon", src: `/static/dock/${b.id}.svg`, alt: "" }),
+        el("span", { class: "welcome-app-text" }, el("strong", {}, b.name), el("span", { class: "welcome-wrap" }, about)), open);
+    });
+    return {
+      title: "Ready as they are",
+      body: [welcomeText("adlerOS has apps of its own. These need nothing else, and what you make in them is plain files in your storage wherever it can be, so other apps and your sync have it too."),
+        el("div", { class: "welcome-apps" }, ...rows)],
+    };
+  },
+};
+
 // ------------------------------------------- adlerOS's apps over your apps
 
 // Each one: the app it sits on, what it does without it, what it adds with
@@ -292,15 +324,38 @@ const LAYERED = [
     adds: "your audiobooks, books and podcasts with their covers and chapters, and where you got to, the same as on your phone",
     alone: "reads and plays the books and podcasts in your storage's Media folder",
   },
+  {
+    id: "mail", name: "Mail", over: "your mail server", apps: [], icon: "mail", open: () => openMail(),
+    adds: "all your addresses in one place, to read, write, move and star, the same as on your phone",
+    alone: "asks for your first account",
+  },
+  {
+    id: "news", name: "News", over: "Miniflux", apps: ["miniflux"], icon: "news", open: () => openNews(),
+    adds: "the sites you follow, with what's unread and starred, and the whole article to read quietly",
+    alone: "says how to connect it",
+  },
+  {
+    id: "hass", name: "Home", over: "Home Assistant", apps: ["home-assistant"], icon: "hass", open: () => openHass(),
+    adds: "your rooms and devices: lights, heating, locks, media, cameras and readings",
+    alone: "says how to connect it",
+  },
 ];
 
 // Their connections, asked once a tour (and again on "Check again").
 function welcomeLinks(again = false) {
   if (welcome.links && !again) return welcome.links;
   const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? body : { error: "noanswer" }), () => ({ error: "noanswer" }));
+  // News and Home say whether they have a key; whether it still works is the app's to say.
+  const works = async (status, use) => {
+    const st = await ask(status);
+    if (!st.connected) return st;
+    return api(use).then(({ status: code, body }) => (code === 200 ? { ok: true } : { error: body?.refused ? "refused" : "unreachable" }), () => ({ error: "unreachable" }));
+  };
+  const mail = ask("/api/mail/accounts").then((st) => (st.error ? st : { ok: Boolean(st.accounts?.length) }));
   welcome.links = Promise.all([ask("/api/music/navidrome"), ask("/api/gallery/status"), ask("/api/paperless/status"), ask("/api/calendar/status"),
-    ask("/api/contacts/cards-status"), ask("/api/tasks/status"), ask("/api/videos/status"), ask("/api/books/status")])
-    .then(([music, gallery, documents, calendar, contacts, tasks, videos, books]) => ({ music, gallery, documents, calendar, contacts, tasks, videos, books }));
+    ask("/api/contacts/cards-status"), ask("/api/tasks/status"), ask("/api/videos/status"), ask("/api/books/status"),
+    mail, works("/api/news/status", "/api/news/feeds"), works("/api/hass/status", "/api/hass/home")])
+    .then(([music, gallery, documents, calendar, contacts, tasks, videos, books, mail, news, hass]) => ({ music, gallery, documents, calendar, contacts, tasks, videos, books, mail, news, hass }));
   return welcome.links;
 }
 
@@ -309,6 +364,12 @@ function welcomeLinks(again = false) {
 function layeredState(l, st) {
   const installed = state.apps.some((a) => l.apps.includes(a.id));
   if (st.ok) return { ok: true, label: "Connected" };
+  if (l.id === "mail") return st.error ? { at: 3, label: "Not answering" } : { at: 1, label: "Needs an account" };
+  if (l.id === "news" || l.id === "hass") {
+    const what = l.id === "news" ? "key" : "token";
+    if (st.error) return st.error === "refused" ? { at: 2, label: `${what === "key" ? "Key" : "Token"} refused` } : { at: 3, label: "Not answering" };
+    return st.found ? { at: 1, label: `Needs a ${what}` } : { at: 0, label: `No ${l.over}` };
+  }
   if (l.id === "music") {
     if (st.configured) return { at: 3, label: "Not answering" };
     return installed ? { at: 1, label: "Needs your login" } : { at: 0, label: `No ${l.over}` };
@@ -364,9 +425,9 @@ const welcomeLayered = {
     return {
       title: "Apps on top of your apps",
       body: [
-        welcomeText("Music, Gallery, Documents, Calendar, Contacts, Tasks, Videos, Books and Podcasts sit on top of Navidrome, Immich, Paperless, Radicale, Vikunja, Jellyfin and Audiobookshelf. They read what those apps already know, through the apps' own APIs, and show it the same way, all in one place."),
+        welcomeText("The rest of adlerOS's apps sit on top of ones made by others, like Music on Navidrome and Gallery on Immich. They read what those already know, through the apps' own APIs, and show it the same way, all in one place."),
         el("div", { class: "welcome-apps" }, ...rows),
-        welcomeText("They don't replace those apps or change how your homelab is set up. The photos stay Immich's and the documents Paperless's, and what you do here (a play, an upload) goes to the app, as if you'd done it there. The good parts need those apps. Without them, most still show the files themselves, and each says what connecting adds."),
+        welcomeText("They don't replace those apps or change how your homelab is set up. The photos stay Immich's and the documents Paperless's, and what you do here (a play, an upload) goes to the app, as if you'd done it there. The good parts need those apps. Without them, many still show the files themselves, and each says what connecting adds."),
       ],
     };
   },
@@ -376,7 +437,8 @@ const welcomeLayered = {
 function welcomeHow(l, s, st) {
   const perms = (st.permissions || []).map((p) => el("code", {}, p));
   const file = settingsFile();
-  const install = `Install ${l.over} (the App Store has it), or if it runs elsewhere, put its address in ${file} as ${{ music: "NAVIDROME_URL", gallery: "IMMICH_URL", documents: "PAPERLESS_URL", calendar: "CALDAV_URL", contacts: "CARDDAV_URL", tasks: "VIKUNJA_URL", videos: "JELLYFIN_URL", books: "ABS_URL" }[l.id]}=…${l.id === "calendar" ? " (any CalDAV server's)" : l.id === "contacts" ? " (any CardDAV server's)" : ""}`;
+  const own = ["news", "hass"].includes(l.id); // the address can go in the app's own window
+  const install = own ? `Install ${l.over} from the App Store. If it runs elsewhere, give its address in ${l.name}, with the ${l.id === "news" ? "key" : "token"}.` : `Install ${l.over} (the App Store has it), or if it runs elsewhere, put its address in ${file} as ${{ music: "NAVIDROME_URL", gallery: "IMMICH_URL", documents: "PAPERLESS_URL", calendar: "CALDAV_URL", contacts: "CARDDAV_URL", tasks: "VIKUNJA_URL", videos: "JELLYFIN_URL", books: "ABS_URL" }[l.id]}=…${l.id === "calendar" ? " (any CalDAV server's)" : l.id === "contacts" ? " (any CardDAV server's)" : ""}`;
   // A homelab's install.sh makes Paperless's admin itself.
   const account = state.mode !== "standalone" && l.id === "documents"
     ? "Log in to Paperless as admin: install.sh made the account, with the password PAPERLESS_ADMIN_PASSWORD in containers/productivity/paperless-ngx/.env."
@@ -384,7 +446,9 @@ function welcomeHow(l, s, st) {
       : l.id === "contacts" ? `Have a login for ${l.over}, and an address book in it (your phone's contacts app can make one).`
       : l.id === "videos" ? "Open Jellyfin and finish its wizard (that's your admin account), with a library on your videos' folder."
         : l.id === "books" ? "Open Audiobookshelf, make your account, and give it a library on each folder: audiobooks, podcasts (a podcast library), books."
-          : `Open ${l.over} and make your account.`;
+          : l.id === "mail" ? "Have your address and its password at hand. iCloud and Gmail want an app password, made on their site."
+            : l.id === "news" ? "Log in to Miniflux. From the App Store it's admin, with the password ADMIN_PASSWORD in its .env."
+              : `Open ${l.over} and make your account.`;
   const key = {
     music: [`Your Navidrome login is all it takes. Put it in ${file} as NAVIDROME_USER=… and NAVIDROME_PASSWORD=…${settingsThen()}.`],
     gallery: ["In Immich: Account Settings → API Keys → New API Key, with these permissions (they only read):", el("span", { class: "welcome-perms" }, ...perms),
@@ -396,13 +460,17 @@ function welcomeHow(l, s, st) {
     tasks: ["In Vikunja: Settings → API Tokens → Create a token, with tasks, projects and labels (or all of them).", `Put it in ${file} as VIKUNJA_TOKEN=…${settingsThen()}. (Or your login, as VIKUNJA_USER and VIKUNJA_PASSWORD.)`],
     videos: ["In Jellyfin: Dashboard → API Keys → +, and call it adlerOS.", "Paste it in Videos: Connect Jellyfin, at the bottom of its sidebar."],
     books: ["In Audiobookshelf: Settings → API Keys → Add API Key (any name, your user, no expiry).", "Paste it in Books or Podcasts (Connect Audiobookshelf): one key does both."],
+    mail: ["Add the account in Mail, which knows the servers of iCloud, Gmail, Fastmail and Purelymail. For another, give its IMAP server too. Add as many as you like."],
+    news: ["In Miniflux: Settings → API Keys → Create a new API key.", "Paste it in News: Connect Miniflux."],
+    hass: ["In Home Assistant: your name at the bottom left → Security → Create token. An administrator's shows your rooms too.", "Paste it in Home: Connect Home Assistant."],
   }[l.id];
   const steps = s.at === 0 ? [install, account, ...key]
     : s.at === 1 ? [account, ...key]
-      : s.at === 2 ? [`${l.over} doesn't know the ${["music", "calendar", "contacts"].includes(l.id) ? "login" : ["gallery", "videos", "books"].includes(l.id) ? "key" : "token"}${["videos", "books"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
+      : s.at === 2 ? [`${l.over} doesn't know the ${["music", "calendar", "contacts"].includes(l.id) ? "login" : ["gallery", "videos", "books", "news"].includes(l.id) ? "key" : "token"}${["videos", "books", "news", "hass"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
         : st.error === "nobook" ? [`${l.over} answered, but has no address book for that login. Make one (your phone's contacts app can), or set CARDDAV_URL.`]
         : st.error === "nocalendars" ? [`${l.over} answered at ${st.url}, but has no calendars for that login. Make one (your phone's calendar app can), or check CALDAV_URL.`]
-          : [`${l.over} isn't answering${st.url ? ` at ${st.url}` : ""}. Is it running? The App Store starts it.`];
+          : l.id === "mail" ? ["Mail couldn't look at your accounts just now. Try Check again."]
+            : [`${l.over} isn't answering${st.url ? ` at ${st.url}` : ""}. Is it running? The App Store starts it.`];
   const items = [];
   for (const step of steps) {
     if (typeof step === "string") items.push(el("li", {}, step));
@@ -434,9 +502,9 @@ const welcomeConnect = {
     return {
       title: "Connecting them",
       body: [
-        welcomeText(`Each takes one login or key, made in that app. It goes in ${settingsFile()}, or for Videos, Books, Podcasts and Contacts' Monica, it's pasted in the app itself. It stays on this server, and your browser never sees it.`),
+        welcomeText(`Each takes one login or key, made in that app. It goes in ${settingsFile()}, or for Mail, News, Home, Videos, Books, Podcasts and Contacts' Monica, in the app itself. It stays on this server, and your browser never sees it.`),
         welcomeText(state.mode === "standalone"
-          ? "Or let adlerOS's installer do it: ./install.sh --connect in adlerOS's folder, in a terminal, makes each one's key with your login (and the admin, where an app has none yet)."
+          ? "Or let adlerOS's installer do it: ./install.sh --connect in adlerOS's folder, in a terminal, connects Music, Gallery and Documents with your login (and makes the admin, where one has none yet)."
           : "Or let the installer do it: ./install.sh again in your homelab's folder, in a terminal, connects Documents by itself, and Gallery and Music with your login (making their admin, where they have none yet)."),
         box,
       ],
