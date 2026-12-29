@@ -135,7 +135,7 @@ function musicRadioView() {
   const add = musicButton("Add stations…", "plus", musicStationDialog);
   return el("div", { class: "mu-page" }, musicHead("Radio", "Your stations from the internet, and ones made from your library.", add),
     el("h2", { class: "mu-section" }, "Your stations"),
-    music.stations.length ? el("div", { class: "mu-wrap" }, ...music.stations.map(musicNetCard))
+    music.stations.length ? musicStationOrder(el("div", { class: "mu-wrap mu-net-order" }, ...music.stations.map(musicNetCard)))
       : el("p", { class: "mu-empty-line mu-net-none" }, "Add a station from its playlist file (.m3u, .m3u8, .pls, or Kodi's .strm) or its web address: Add stations…"),
     el("h2", { class: "mu-section" }, "Made from your library"),
     el("p", { class: "mu-head-sub mu-net-sub" }, "Songs that go together in your playlists, the same artists, genres and years. They don't run out."),

@@ -97,9 +97,62 @@ function musicNetCard(x) {
   });
 }
 
+// Your stations in the order you like: dragged on the Radio page, or moved
+// from their menu (a touch screen, a keyboard). Next and previous follow it.
+async function musicStationMove(id, to) {
+  const order = music.stations.map((s) => s.id), from = order.indexOf(id);
+  to = Math.max(0, Math.min(order.length - 1, to));
+  if (from < 0 || from === to) return;
+  order.splice(to, 0, ...order.splice(from, 1));
+  const got = await musicStationsPost({ order });
+  if (got?.status !== 200) return toast(got?.body?.error || "The order couldn't be saved.");
+  if (music.queue.length && music.queue.every(muIsStation)) {
+    const now = muCurrent(), ids = muStationIds();
+    music.queue.sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
+    music.at = music.queue.indexOf(now);
+    musicSaveSoon();
+  }
+  document.querySelector(`#mu-main .mu-net-order [data-station="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+
+function musicStationOrder(box) {
+  let from = null;
+  const clear = () => box.querySelectorAll(".dragging, .drop-before, .drop-after").forEach((n) => n.classList.remove("dragging", "drop-before", "drop-after"));
+  const after = (card, e) => { const r = card.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; };
+  [...box.children].forEach((card, i) => { card.draggable = true; card.dataset.station = music.stations[i].id; });
+  box.addEventListener("dragstart", (e) => {
+    from = e.target.closest("[data-station]");
+    if (!from) return;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", from.title);
+    from.classList.add("dragging");
+  });
+  box.addEventListener("dragover", (e) => {
+    const card = e.target.closest("[data-station]");
+    if (!from || !card) return;
+    e.preventDefault();
+    box.querySelectorAll(".drop-before, .drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after"));
+    if (card !== from) card.classList.add(after(card, e) ? "drop-after" : "drop-before");
+  });
+  box.addEventListener("drop", (e) => {
+    const card = e.target.closest("[data-station]");
+    if (!from || !card) return;
+    e.preventDefault();
+    const cards = [...box.children], was = cards.indexOf(from);
+    let to = cards.indexOf(card) + (after(card, e) ? 1 : 0);
+    if (to > was) to--;
+    musicStationMove(from.dataset.station, to);
+  });
+  box.addEventListener("dragend", () => { from = null; clear(); });
+  return box;
+}
+
 function musicNetMenu(x) {
+  const at = music.stations.findIndex((s) => s.id === x.id), last = music.stations.length - 1;
+  const move = (label, to) => ({ label, run: () => musicStationMove(x.id, to) });
   return [
     { label: "Play", run: () => musicPlayStation(x) },
+    ...(last > 0 ? [{ label: "Move", items: [...(at > 0 ? [move("To the start", 0), move("One earlier", at - 1)] : []), ...(at < last ? [move("One later", at + 1), move("To the end", last)] : [])] }] : []),
     { label: "Rename…", run: () => musicStationRename(x) },
     { label: "Copy its address", run: () => copyText(x.url) },
     { label: "Remove", run: () => musicStationRemove(x), destructive: true },

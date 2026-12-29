@@ -143,7 +143,9 @@ body:not(.wm) .mu-side { padding-top: 22px; }
 .mu-fav.on svg path, .mu-bar-fav.on svg path { fill: currentColor; }
 @media (pointer: coarse) { .mu-fav:not(.on) { opacity: 0.5; } }
 .mu-bar-fav { flex-shrink: 0; }
-.mu-row.dragging { opacity: 0.4; }
+.mu-row.dragging, .mu-card.dragging { opacity: 0.4; }
+.mu-card.drop-before { box-shadow: -3px 0 0 var(--mu-accent); }
+.mu-card.drop-after { box-shadow: 3px 0 0 var(--mu-accent); }
 .mu-row.drop-above { box-shadow: inset 0 2px 0 var(--mu-accent); }
 .mu-row.drop-below { box-shadow: inset 0 -2px 0 var(--mu-accent); }
 .mu-disc { margin: 20px 0 6px 10px; font-size: 13px; color: rgb(255 255 255 / 0.5); }

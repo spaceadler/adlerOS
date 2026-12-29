@@ -144,7 +144,7 @@ function musicRender() {
   const main = $("mu-main");
   if (!main || !music.loaded) return;
   music.vdraw = null;
-  if (!music.found) {
+  if (!music.found && music.view.kind !== "radio") { // stations need no folder
     return main.replaceChildren(el("div", { class: "mu-empty" }, el("h2", {}, "No music folder"),
       el("p", {}, `adlerOS looks for your music in ${music.dir} (MUSIC_DIR in the settings file, in your storage).`)));
   }

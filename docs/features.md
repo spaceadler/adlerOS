@@ -34,6 +34,10 @@ one, each still shows the files themselves. More in
 
 ## Newest
 
+New in 1.4.0:
+
+- Your radio stations in [Music](#music), in your own order.
+
 New in 1.3.0 and 1.2.0:
 
 - [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
@@ -411,6 +415,7 @@ Your own files, with or without Navidrome.
   what's on now.
 - Endless stations from a song, artist, album, playlist or genre.
 - **Your station**, from what you play most.
+- Your stations in your own order, by dragging or from their menu.
 
 ## Podcasts
 
