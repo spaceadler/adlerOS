@@ -658,7 +658,7 @@ function mlAnswer(o, how) {
   const subject = (word) => (new RegExp(`^\\s*${word}:`, "i").test(b.subject) ? b.subject : `${word}: ${b.subject}`);
   if (how === "forward") {
     const lines = ["---------- Forwarded message ----------", `From: ${mlPeople(b.from)}`, `Date: ${date}`, `Subject: ${b.subject}`, `To: ${mlPeople(b.to)}`];
-    return mlCompose({ kind: "forward", account: o.account, from, about, subject: subject("Fwd"), text: `\n\n${lines.join("\n")}\n\n${b.quote}`, keep: b.files.map((f) => ({ ...f })) });
+    return mlCompose({ kind: "forward", account: o.account, from, about, subject: subject("Fwd"), text: `\n\n${lines.join("\n")}\n\n${b.quote}`, keep: b.keep.map((f) => ({ ...f })) });
   }
   // Answering what you sent yourself goes to who you sent it to.
   const own = b.from.some(isMine);
@@ -673,7 +673,7 @@ function mlGoOn(o) {
   const b = o.body, at = { account: o.account, folder: o.folder, validity: o.validity, uid: o.uid };
   if (ml.draft?.at?.uid === at.uid && ml.draft.at.folder === at.folder && ml.draft.account === at.account) return mlCompose(); // the one you have open
   return mlCompose({ kind: b.thread.reply ? "reply" : "new", account: o.account, from: b.from[0]?.email || "", to: mlPeople(b.to), cc: mlPeople(b.cc), bcc: mlPeople(b.bcc),
-    subject: b.subject, text: (b.html ? b.quote : b.text).replace(/\n$/, ""), keep: b.files.map((f) => ({ ...f })), about: at, at, thread: b.thread });
+    subject: b.subject, text: (b.html ? b.quote : b.text).replace(/\n$/, ""), keep: b.keep.map((f) => ({ ...f })), about: at, at, thread: b.thread });
 }
 
 // What the server needs of it, for a save or to send it.

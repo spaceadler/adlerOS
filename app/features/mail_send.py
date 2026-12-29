@@ -130,7 +130,7 @@ def attach(mail, given, first):
             raise MailError("One of the files didn't arrive whole. Add it again.", 400) from e
     kept = given.get("keep") or []
     if first and isinstance(kept, list):
-        files += [(first.file_name(n, p), p.get_content_type(), first.content(p)) for n, p in first.files() if n in kept]
+        files += [(first.file_name(n, p), p.get_content_type(), first.content(p)) for n, p in first.files(inside=True) if n in kept]
     if sum(len(data) for _, _, data in files) > FILES_BYTES:
         raise MailError(f"The files are more than {FILES_BYTES // 1048576} MB together, which mail servers refuse.", 413)
     for name, kind, data in files:

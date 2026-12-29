@@ -213,14 +213,17 @@ class Message:
     def cid(part):
         return str(part.get("Content-ID") or "").strip().strip("<>")
 
-    def files(self):
-        """[(number, part)]: what's attached, without the pictures its HTML
-        shows itself."""
+    def files(self, inside=False):
+        """[(number, part)]: what's attached. The pictures its HTML shows
+        itself are only among them when asked for (inside)."""
         source = "".join(self.words(p) for p in self.body if p.get_content_type() == "text/html")
         found = []
         for n, part in enumerate(self.leaves):
             shown = part.get_content_type() in PICTURES and self.cid(part) and f"cid:{self.cid(part)}" in source
-            if not shown and (self.is_file(part) or (part.get_content_maintype() != "text" and part not in self.body)):
+            if shown:
+                if inside:
+                    found.append((n, part))
+            elif (self.is_file(part) or (part.get_content_maintype() != "text" and part not in self.body)):
                 found.append((n, part))
         return found
 
@@ -234,8 +237,10 @@ class Message:
     def about(self):
         """The message for the page: who, when, its files, and its text when
         that's all it is."""
-        files = [{"n": n, "name": self.file_name(n, p), "type": p.get_content_type(), "size": len(self.content(p))} for n, p in self.files()]
-        said = {**header_facts(self.mail), "files": files, "html": self.is_html, "quote": self.quote(),
+        every = [{"n": n, "name": self.file_name(n, p), "type": p.get_content_type(), "size": len(self.content(p))} for n, p in self.files(inside=True)]
+        listed = {n for n, _ in self.files()}
+        said = {**header_facts(self.mail), "files": [f for f in every if f["n"] in listed], "keep": every,
+                "html": self.is_html, "quote": self.quote(),
                 "replyTo": people(self.mail.get_all("Reply-To")), "bcc": people(self.mail.get_all("Bcc")),  # a draft's, to go on with it
                 "thread": {"reply": str(self.mail["In-Reply-To"] or ""), "references": str(self.mail["References"] or "")},
                 "encrypted": self.mail.get_content_type() == "multipart/encrypted"}
