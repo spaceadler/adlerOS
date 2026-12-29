@@ -414,12 +414,12 @@ def named(line):
     line when one entry is off, so then each is read alone. One that can't be
     read is (what it says, "")."""
     found = getaddresses([line])
-    if found and all(address for _, address in found):
+    if found and all("@" in address for _, address in found):
         return found
     found = []
     for one in re.findall(r'(?:"(?:\\.|[^"\\])*"|[^,])+', line):
         one = one.strip()
-        alone = [pair for pair in getaddresses([one]) if pair[1]]
+        alone = [pair for pair in getaddresses([one]) if "@" in pair[1]]
         angled = re.fullmatch(r"([^<>]*)<\s*([^<>\s]+@[^<>\s]+)\s*>", one)
         if alone:
             found += alone
@@ -427,16 +427,34 @@ def named(line):
             found.append((angled[1].strip(' "'), angled[2]))
         elif re.fullmatch(r"[^\s<>()\"]+@[^\s<>()\"]+(\s+[^\s<>()\"]+@[^\s<>()\"]+)+", one):
             found += [("", address) for address in one.split()]  # only spaces between them
-        elif one:
-            found.append((one, ""))
+        elif one:  # a user of the server itself ("root"), or only words
+            found.append(("", one) if re.fullmatch(r"[\w.+-]+", one) else (one, ""))
     return found
+
+
+def rejoined(found):
+    """A name with a comma but no quotes ("Foo, Inc. <a@x.org>") reads as two
+    people, the first without an address: put back together. Only for mail
+    that came in: in what you type, the first may be one you haven't finished."""
+    whole, before = [], []
+    for name, address in found:
+        if "@" not in address and (name or address):
+            before.append((name, address))
+            continue
+        if before and name:
+            name = ", ".join([n or a for n, a in before] + [name])
+        else:
+            whole += before
+        whole.append((name, address))
+        before = []
+    return whole + before
 
 
 def people(values):
     """[{name, email}] of From, To or Cc."""
     # A Header: letters beyond ASCII sent without saying which, read as best they can.
     values = [decoded(v) if isinstance(v, Header) else v for v in values or []]
-    return [{"name": decoded(name), "email": decoded(address)} for v in values for name, address in named(v)]
+    return [{"name": decoded(name), "email": decoded(address)} for v in values for name, address in rejoined(named(v))]
 
 
 def when(value):
