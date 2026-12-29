@@ -86,6 +86,14 @@ def rewrite(path, text):
         f.truncate()
 
 
+def new_log(path):
+    """A job's log, always a new file. adlerOS can write to this folder, so
+    whatever is there already (a link to one of your files) is removed, not
+    written through."""
+    path.unlink(missing_ok=True)
+    return os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), "w")
+
+
 def save_job(job):
     write_private(JOBS / f"{job['id']}.json", json.dumps(job))
 
@@ -272,7 +280,14 @@ def process(path, actions):
         # Restart and shut down take this machine with them: report first.
         job.update(status="done", finished=stamp())
     save_job(job)
-    with open(JOBS / f"{job_id}.log", "w") as logfile:
+    try:
+        logfile = new_log(JOBS / f"{job_id}.log")
+    except OSError as e:
+        job.update(status="failed", error=f"can't write its log: {e}", finished=stamp())
+        save_job(job)
+        log(f"{job_id}: failed: {e}")
+        return
+    with logfile:
         for step in spec.get("steps", []):
             try:
                 if "set-config" in step:
