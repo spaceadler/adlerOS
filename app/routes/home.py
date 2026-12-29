@@ -70,6 +70,7 @@ def apps(req):
                                "folders": app_folders({a["id"] for a in apps}),
                                "admin": req.admin(), "adminLeft": admin_left(req.login_id), "mode": MODE,
                                "welcomed": bool(load_settings().get("welcomed")),
+                               "keys": load_settings().get("keys") or {},
                                "collections": collections(apps), "order": app_order(),
                                "choices": collection_choices(),
                                "host": {"tsIp": env.get("TS_IP", ""), "domain": env.get("DOMAIN", "")},

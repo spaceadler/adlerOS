@@ -3,6 +3,21 @@
 adlerOS works without a mouse: a keyboard and a TV is enough (or a TV remote
 that acts like a keyboard). Press `?` on the desktop for this list on screen.
 
+## Your own keys
+
+Every shortcut below can be put on another key: press `?` (or Settings →
+Keyboard shortcuts), click its key and press the new one. **Backspace** leaves
+it without a key, **Escape** as it was, and **Reset** brings back the one listed
+here. If another shortcut in the same app had that key, it loses it, and the
+list says so. Your keys are kept on the server, so all your devices have them.
+
+- An app's own keys come first while its window is in front. A key you take away
+  from an app does there what it does everywhere else.
+- Shortcuts that also work while you type need Ctrl, Alt or an F key.
+- The arrow keys, Enter, Escape and Tab stay as they are, so you can always get
+  around. Copy, paste and undo in text are your browser's, which also keeps a
+  few for itself (Ctrl+T, Ctrl+N, Ctrl+W).
+
 <!-- screenshot: the ? keyboard list -->
 ![The keyboard list](screenshots/keyboard-help.webp)
 

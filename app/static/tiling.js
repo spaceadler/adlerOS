@@ -26,7 +26,7 @@ function setWindowLayout(mode) {
   winSave(TILING_KEY, mode === "tiling");
   tiles.trees = {};
   winLayout();
-  toast(mode === "tiling" ? "Tiling: windows share the screen; Alt+V floats one." : "Floating windows.");
+  toast(mode === "tiling" ? `Tiling: windows share the screen${keysShown("all.float") ? `; ${keysShown("all.float")} floats one` : ""}.` : "Floating windows.");
 }
 
 function tilesReset() {

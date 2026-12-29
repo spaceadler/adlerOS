@@ -38,6 +38,7 @@ New in 1.4.0:
 
 - [Links](#links) between anything in your apps, a mail and a task or a note and
   a lecture.
+- Every [keyboard shortcut](#keyboard-mouse-and-touch) can be put on another key.
 - Your radio stations in [Music](#music), in your own order.
 
 New in 1.3.0 and 1.2.0:
@@ -206,6 +207,8 @@ A bedside clock and photo frame, over whichever mode you were in.
 
 - Every part works with the arrow keys, Enter and Escape alone.
 - A single letter opens each window, and `?` lists the keys.
+- **Your own keys:** every shortcut, in each app too, on another key or on none.
+  The same on all your devices.
 - Hyprland's keys with Alt: move, resize, float, fill, center and switch
   windows and workspaces.
 - The mouse's side buttons go back and forward inside windows.

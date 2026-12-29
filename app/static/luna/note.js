@@ -11,7 +11,7 @@ function mdRenderMain() {
   adler.shown = tab;
   if (!tab) {
     const make = el("button", { type: "button", class: "button-primary" }, "New note");
-    const find = el("button", { type: "button", class: "button-secondary" }, "Find a note (Ctrl+O)");
+    const find = el("button", { type: "button", class: "button-secondary" }, keyHint("Find a note", "luna.find"));
     make.addEventListener("click", () => mdNewNote());
     find.addEventListener("click", () => mdSwitcher());
     return main.replaceChildren(el("div", { class: "md-empty" }, el("p", {}, `${adler.notes.size} notes in ${adler.index.name}.`), el("div", { class: "md-welcome-actions" }, make, find)));

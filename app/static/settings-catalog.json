@@ -226,6 +226,19 @@
       }
     },
     {
+      "id": "keyboard",
+      "category": "account",
+      "icon": "keyboard",
+      "title": "Keyboard shortcuts",
+      "description": "Every shortcut, and a click to put it on another key or take its key away. The same on every device.",
+      "keywords": "keyboard shortcut shortcuts key keys keybind keybinds hotkey hotkeys remap change bind",
+      "control": {
+        "type": "open",
+        "target": "keyboard",
+        "label": "Change"
+      }
+    },
+    {
       "id": "welcome",
       "category": "account",
       "icon": "compass",

@@ -66,9 +66,9 @@ function mbBuild() {
     mbLyricsBox(),
     el("div", { class: "mb-right" },
       mbSpaces(),
-      mbButton("mb-icon", "Search (Alt+Space)", [svg(MB_ICONS.search)], () => { mbCloseAll(); toggleSearch(); }),
+      keyTitle(mbButton("mb-icon", "Search", [svg(MB_ICONS.search)], () => { mbCloseAll(); toggleSearch(); }), "Search", "all.alt-search"),
       mbButton("mb-icon mb-cc-button", "Control Center", [svg(MB_ICONS.control)], () => ccToggle()),
-      mbButton("mb-clock", "Notification Center (Alt+N)", [el("span", { id: "mb-clock" }), el("span", { class: "mb-dot", id: "mb-dot", hidden: "" })], () => ncToggle())));
+      keyTitle(mbButton("mb-clock", "Notification Center", [el("span", { id: "mb-clock" }), el("span", { class: "mb-dot", id: "mb-dot", hidden: "" })], () => ncToggle()), "Notification Center", "all.notifications")));
   for (const b of bar.querySelectorAll(".mb-left .mb-item")) b.dataset.menu = "1";
   document.body.append(bar);
   mbTick();
@@ -252,7 +252,7 @@ function mbWindowItems() {
   // The window's own menu (its title bar's), less what the app menu has.
   return winMenu(id).filter((i) => !/^(Close|Minimize)$/.test(i.label)).concat(
     [{ label: "Minimize", run: () => minimizeWindow(id) }],
-    tilingOn() ? [{ label: "Float or tile (Alt+V)", run: () => toggleFloating(id) }] : [{ label: "Center (Alt+C)", run: () => centerWindow(id) }]);
+    tilingOn() ? [{ label: keyHint("Float or tile", "all.float"), run: () => toggleFloating(id) }] : [{ label: keyHint("Center", "all.center"), run: () => centerWindow(id) }]);
 }
 
 const MB_DOCS = "https://github.com/spaceadler/adleros/blob/main/docs";

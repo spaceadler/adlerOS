@@ -376,7 +376,7 @@ function nwFrame(e) {
       note.remove();
       fit();
       for (const img of doc.images) if (!img.complete) { img.addEventListener("load", fit); img.addEventListener("error", fit); }
-      doc.addEventListener("keydown", (k) => { if (/^[jksmv]$/.test(k.key) && !k.ctrlKey && !k.metaKey && !k.altKey) $("nw-reader")?.dispatchEvent(new KeyboardEvent("keydown", { key: k.key, bubbles: true })); });
+      doc.addEventListener("keydown", (k) => { if ((/^[jksmv]$/.test(k.key) || KEY_ALL.some((a) => a.scope === "news" && keysOf(a).includes(keyWritten(k)))) && !k.ctrlKey && !k.metaKey && !k.altKey) $("nw-reader")?.dispatchEvent(new KeyboardEvent("keydown", { key: k.key, bubbles: true })); });
     });
     new ResizeObserver(() => { if (frame.clientWidth !== width) { width = frame.clientWidth; fit(); } }).observe(frame);
     holder.append(frame);

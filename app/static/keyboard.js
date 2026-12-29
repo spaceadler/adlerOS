@@ -3,7 +3,8 @@
 // within whatever is on top (a dialog, a menu, a window, or the desktop and
 // dock); past the edge of a page of apps they turn the page. Enter opens,
 // Escape closes, the Menu key or Shift+F10 opens an item's menu, and a few
-// single keys open things (press ? for the list). Typing in a text field is
+// single keys open things (press ? for the list; keys.js, where you can change
+// them all: what's here is each shortcut's own key). Typing in a text field is
 // never taken over: only Up and Down leave a one-line field.
 // Uses $, state, isOpen, drawerOpen, goToPage, openMenu, menuFor, openModal,
 // and the open* functions from the other scripts.
@@ -14,27 +15,17 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
 const kb = { last: null }; // the last thing focused on the desktop or dock
 
 const SHORTCUTS = [
-  { keys: ["/"], label: "Search apps and settings", run: () => openSearch() },
-  { keys: ["a"], label: "All apps", run: () => toggleDrawer() },
-  { keys: ["g"], label: "App Store", run: () => toggleStore() },
-  { keys: [","], label: "Settings", run: () => toggleWindow("settings", () => openSettings()) },
-  { keys: ["u"], label: "Live Usage", run: () => toggleUsage() },
-  { keys: ["w"], label: "Edit widgets", run: () => editWidgets() },
-  { keys: ["t"], label: "Terminal", run: () => toggleTerminal() },
-  { keys: ["f"], get label() { return computerName(); }, run: () => toggleFiles() },
-  { keys: ["[", "PageUp"], label: "Previous page", run: () => turnPage(-1) },
-  { keys: ["]", "PageDown"], label: "Next page", run: () => turnPage(1) },
-  { keys: ["?"], label: "This list", run: () => keyboardHelp() },
-];
-const HELP_ONLY = [
-  ["Arrow keys", "Move between apps, widgets, the dock and buttons"],
-  ["Enter", "Open"],
-  ["Escape", "Close, or go back"],
-  ["Menu key, Shift+F10 or m", "The menu for what's selected (Keep in Dock, Rearrange…)"],
-  ["Tab", "Next control in the open window"],
-  ["Rearrange mode: arrows", "Move the selected app; Enter or Escape when done"],
-  ["Desktop mode: Ctrl+`", "The next window (Shift: the one before), then the desktop"],
-  ["Desktop mode: m on a title bar", "The window's menu: halves, maximize, move or resize with the arrows"],
+  { keys: ["/"], run: () => openSearch() },
+  { keys: ["a"], run: () => toggleDrawer() },
+  { keys: ["g"], run: () => toggleStore() },
+  { keys: [","], run: () => toggleWindow("settings", () => openSettings()) },
+  { keys: ["u"], run: () => toggleUsage() },
+  { keys: ["w"], run: () => editWidgets() },
+  { keys: ["t"], run: () => toggleTerminal() },
+  { keys: ["f"], run: () => toggleFiles() },
+  { keys: ["[", "PageUp"], run: () => turnPage(-1) },
+  { keys: ["]", "PageDown"], run: () => turnPage(1) },
+  { keys: ["?"], run: () => keyboardHelp() },
 ];
 
 // ------------------------------------------------------------- layers
@@ -183,20 +174,6 @@ function menuForFocused() {
   if (!items) return;
   const r = (node || document.querySelector("#desktop .header")).getBoundingClientRect();
   openMenu(r.left + r.width / 2, r.bottom + 6, items);
-}
-
-// --------------------------------------------------------------- the list
-
-function keyboardHelp() {
-  const rows = [
-    ...SHORTCUTS.filter((s) => !s.keys.includes("t") || state.admin).map((s) => [s.keys.join(" or "), s.label]),
-    ...HELP_ONLY,
-  ].map(([keys, what]) => el("div", { class: "kb-row" }, el("kbd", {}, keys), el("span", {}, what)));
-  const close = el("button", { type: "button", class: "button-primary wide" }, "Done");
-  close.addEventListener("click", closeModal);
-  openModal(el("div", { class: "dialog material kb-help", role: "dialog", "aria-modal": "true", "aria-label": "Keyboard" },
-    el("h2", {}, "Keyboard"), el("div", { class: "kb-rows" }, ...rows), el("div", { class: "dialog-actions" }, close)));
-  close.focus();
 }
 
 // ---------------------------------------------------------------- wiring

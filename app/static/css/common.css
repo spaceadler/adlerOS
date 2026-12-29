@@ -83,6 +83,16 @@ body.drawer-open .desktop { opacity: 0.25; transition: opacity 0.15s; }
   font-weight: 600;
 }
 .kb-row span { color: rgb(255 255 255 / 0.75); }
+.kb-rows { max-height: min(56vh, 560px); margin: 12px 0; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; }
+.kb-rows h3 { margin: 14px 0 2px; color: rgb(255 255 255 / 0.55); font-size: 12px; font-weight: 600; }
+.kb-rows h3:first-child { margin-top: 0; }
+.kb-row:has(.kb-back) { grid-template-columns: minmax(130px, 40%) 1fr auto; }
+.kb-key, .kb-back { justify-self: start; min-height: 28px; padding: 3px 9px; border: 0; border-radius: 7px; background: rgb(255 255 255 / 0.14); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; text-align: start; cursor: pointer; }
+:is(.kb-key, .kb-back):hover { background: rgb(255 255 255 / 0.24); }
+.kb-key.none { color: rgb(255 255 255 / 0.5); font-weight: 400; }
+.kb-key.asking { background: #fff; color: #111; }
+.kb-back { background: none; color: rgb(255 255 255 / 0.6); font-weight: 400; }
+.kb-say { min-height: 20px; margin: 0 0 12px; color: rgb(255 255 255 / 0.75); font-size: 13px; }
 
 /* ------------------------------------------------------------ rearrange */
 

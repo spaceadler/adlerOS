@@ -802,14 +802,14 @@ function refreshFiles() {
 
 function clip(entry, path, copy) {
   files.clip = { paths: [path], label: entry.name, copy };
-  toast(`${copy ? "Copied" : "Cut"} ${entry.name}. Go to a folder and paste it there (Ctrl+V).`);
+  toast(`${copy ? "Copied" : "Cut"} ${entry.name}. ${keyHint("Go to a folder and paste it there", "files.paste")}.`);
   for (const f of fileWins.values()) renderTools(f);
 }
 
 function clipPaths(paths, copy) {
   if (paths.length === 1) return clip({ name: paths[0].split("/").pop() }, paths[0], copy);
   files.clip = { paths, label: `${paths.length} items`, copy };
-  toast(`${copy ? "Copied" : "Cut"} ${paths.length} items. Go to a folder and paste them there (Ctrl+V).`);
+  toast(`${copy ? "Copied" : "Cut"} ${paths.length} items. ${keyHint("Go to a folder and paste them there", "files.paste")}.`);
   for (const f of fileWins.values()) renderTools(f);
 }
 

@@ -156,7 +156,7 @@ function padViewMenu(pad) {
     ...(pad.markdown ? [
       { label: tick(pad.mode === "live", "Live: edit it as it reads"), run: () => setPadMode(pad, "live") },
       { label: tick(pad.mode === "edit", "Source"), run: () => setPadMode(pad, "edit") },
-      { label: tick(pad.mode === "read", "Read (Ctrl+E)"), run: () => setPadMode(pad, "read") },
+      { label: tick(pad.mode === "read", keyHint("Read", "notepad.edit")), run: () => setPadMode(pad, "read") },
       { label: tick(pad.mode === "split", "Edit and read, side by side"), run: () => setPadMode(pad, "split") },
     ] : []),
   ];

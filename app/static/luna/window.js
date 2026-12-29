@@ -6,10 +6,10 @@
 function mdBuild() {
   if (adler.built) return;
   adler.built = true;
-  const ribbonButton = (label, paths, run) => {
+  const ribbonButton = (label, paths, run, keys = "") => {
     const b = el("button", { type: "button", class: "md-ribbon-button", title: label, "aria-label": label }, svg(paths));
     b.addEventListener("click", run);
-    return b;
+    return keys ? keyTitle(b, label, keys) : b;
   };
   const close = el("button", { class: "sheet-close md-close", type: "button", "aria-label": "Close Luna" }, svg(["M18 6 6 18", "m6 6 12 12"]));
   close.addEventListener("click", closeLuna);
@@ -19,10 +19,10 @@ function mdBuild() {
     el("div", { class: "md-shell" },
       el("nav", { class: "md-ribbon", "aria-label": "Luna" },
         ribbonButton("Files", ["M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"], () => mdPane("files")),
-        ribbonButton("Search (Ctrl+Shift+F)", ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3"], () => mdPane("search")),
+        ribbonButton("Search", ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3"], () => mdPane("search"), "luna.search"),
         ribbonButton("Tags", ["M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z", "M7 7h.01"], () => mdPane("tags")),
-        ribbonButton("Graph (Ctrl+G)", ["M5 6a2 2 0 1 0 0-.01", "M19 6a2 2 0 1 0 0-.01", "M12 19a2 2 0 1 0 0-.01", "M7 6h10", "m6 8 5 9", "m18 8-5 9"], () => mdOpenGraph()),
-        ribbonButton("Quick switcher (Ctrl+O)", ["M4 7h16", "M4 12h16", "M4 17h10"], () => mdSwitcher()),
+        ribbonButton("Graph", ["M5 6a2 2 0 1 0 0-.01", "M19 6a2 2 0 1 0 0-.01", "M12 19a2 2 0 1 0 0-.01", "M7 6h10", "m6 8 5 9", "m18 8-5 9"], () => mdOpenGraph(), "luna.graph"),
+        ribbonButton("Quick switcher", ["M4 7h16", "M4 12h16", "M4 17h10"], () => mdSwitcher(), "luna.find"),
         ribbonButton("New note", ["M12 5v14", "M5 12h14"], () => mdNewNote()),
         ribbonButton("Today's daily note", ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"], () => mdDailyNote()),
         el("span", { class: "md-ribbon-gap" }),

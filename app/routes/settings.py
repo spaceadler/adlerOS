@@ -51,7 +51,7 @@ def settings(req):
     })
 
 
-@post("/api/settings")
+@post("/api/settings", body=32 * 1024)
 def update_settings(req):
     body = req.body
     changes = {}
@@ -115,6 +115,14 @@ def update_settings(req):
         if not isinstance(body["birthdays"], bool):
             return req.send_json(400, {"error": "birthdays: true or false"})
         changes["birthdays"] = body["birthdays"]
+    if "keys" in body:
+        # Shortcuts moved to other keys (static/keys.js): {shortcut: [keys]}.
+        keys = body["keys"]
+        if not isinstance(keys, dict) or len(keys) > 300 or not all(
+                re.fullmatch(r"[a-z-]{1,20}\.[a-z0-9-]{1,30}", k) and isinstance(v, list) and len(v) <= 4
+                and all(isinstance(x, str) and 0 < len(x) <= 40 for x in v) for k, v in keys.items()):
+            return req.send_json(400, {"error": "keys: {shortcut: [keys]}"})
+        changes["keys"] = keys
     if "alerts" in body:
         if not valid_alerts(body["alerts"]):
             return req.send_json(400, {"error": "alerts: {off: [apps], lead: minutes before an event}"})
