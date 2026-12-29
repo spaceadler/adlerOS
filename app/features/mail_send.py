@@ -91,6 +91,11 @@ def compose(a, given, first, draft=False):
     sender = str(given.get("from") or a["email"])
     if sender.casefold() not in [x.casefold() for x in addresses(a)]:
         raise MailError("That isn't one of this account's addresses.", 400)
+    try:
+        sender = in_ascii(sender)
+        author = Address(written(a.get("sender"), 80), addr_spec=sender)
+    except (ValueError, HeaderParseError) as e:
+        raise MailError(f"Mail can't send from “{sender[:80]}”.", 400) from e
     lines = {name: recipients(given.get(name.lower()), draft) for name in ("To", "Cc", "Bcc")}
     everyone = list(dict.fromkeys(p.addr_spec for people in lines.values() for p in people))
     if not everyone and not draft:
@@ -98,7 +103,7 @@ def compose(a, given, first, draft=False):
     if len(everyone) > MOST_PEOPLE:
         raise MailError(f"That's more than {MOST_PEOPLE} people.", 400)
     mail = EmailMessage(policy=policy.SMTP)
-    mail["From"] = Address(written(a.get("sender"), 80), addr_spec=sender)
+    mail["From"] = author
     for name in ("To", "Cc", "Bcc") if draft else ("To", "Cc"):  # sent, Bcc is only told to the server
         if lines[name]:
             mail[name] = lines[name]
