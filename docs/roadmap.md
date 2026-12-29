@@ -34,9 +34,20 @@ Nothing new for now: every app on the list is there.
 
 ## For every app: offline mode
 
-Not an app of its own but a feature of all of them. Each app works without
-its service too, on plain files in your storage. Gallery shows a folder of
-pictures when there's no Immich, Tasks keeps its own list when there's no
-Vikunja, and so on. With the service there, the app uses it as now.
+Each app works without its service too, on plain files in your storage.
+With the service there, the app uses it.
 
-It comes later, app by app.
+| App | Without its service |
+|---|---|
+| Calendar | `.ics` files in `Calendars` |
+| Contacts | `.vcf` files in `Contacts` |
+| News | fetches the feeds itself, the list in `News/feeds.opml` |
+| Tasks | a list of its own, kept in adlerOS |
+| Gallery, Music, Videos | your folders of pictures, music and videos |
+| Books, Podcasts | the ones in your `Media` folder |
+| Documents | the files in your `Documents` folder |
+| Journal | always files |
+
+What needs its service stays with it, such as the faces Immich finds or a
+video Jellyfin converts for your browser. Two apps can't do without: Mail is
+your mail server's, and Home needs Home Assistant to reach your devices.

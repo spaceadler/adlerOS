@@ -126,7 +126,8 @@ const TD_PARTS = [
       ...(lights ? [tdLine({ title: `${tdCount(lights, "light")} on`, run: () => openHass() })] : []), ...(open.length || lights ? [] : [tdSay("All quiet.")])];
   } },
   { id: "news", title: "News", open: () => openNews(), async load() {
-    if (!(await tdGet("/api/news/status"))?.connected) return null;
+    const is = await tdGet("/api/news/status");
+    if (!is?.connected || is.empty) return null;
     const got = await tdGet("/api/news/entries?view=unread");
     if (!got) return null;
     if (!got.entries.length) return [tdSay("You've read it all.")];

@@ -156,7 +156,7 @@ One compose file holding two apps becomes two apps, each starting and stopping o
 | **Home** | Desktop with widgets, a magnifying dock, All apps, search (Alt+Space or `/`), notifications, a first-login welcome and tour |
 | **Manage** | The App Store (start, stop, restart, update, logs, delete, install), import of apps it didn't find, websites as apps, Live Usage |
 | **Work** | Desktop mode (windows you drag and snap), My Computer, Notepad, Luna (Obsidian-style notes), a terminal, Firefox from the store |
-| **Your data** | Music (Navidrome), Gallery (Immich), Documents (Paperless), Tasks (Vikunja), Calendar (CalDAV): each falls back to your own files without its app |
+| **Your data** | Music (Navidrome), Gallery (Immich), Documents (Paperless), Tasks (Vikunja), Calendar and Contacts (CalDAV, CardDAV), News (Miniflux): each works on your own files without its app |
 | **Control** | Keyboard first, so a TV and a keyboard are enough (`?` for keys); admin mode, behind your password, for restart, shut down and deletes |
 
 The whole list, word for word: **[docs/features.md](docs/features.md)**. A tour of every screen: **[docs/guide.md](docs/guide.md)**.

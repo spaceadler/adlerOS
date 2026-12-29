@@ -333,7 +333,7 @@ const LAYERED = [
   {
     id: "news", name: "News", over: "Miniflux", apps: ["miniflux"], icon: "news", open: () => openNews(),
     adds: "the sites you follow, with what's unread and starred, and the whole article to read quietly",
-    alone: "says how to connect it",
+    alone: "fetches the sites you follow itself, and keeps the list as a file in your storage",
   },
   {
     id: "hass", name: "Home", over: "Home Assistant", apps: ["home-assistant"], icon: "hass", open: () => openHass(),
@@ -350,7 +350,7 @@ function welcomeLinks(again = false) {
   // News and Home say whether they have a key; whether it still works is the app's to say.
   const works = async (status, use) => {
     const st = await ask(status);
-    if (!st.connected) return st;
+    if (!st.connected || st.local) return { ...st, connected: false };
     return api(use).then(({ status: code, body }) => (code === 200 ? { ok: true } : { error: body?.refused ? "refused" : "unreachable" }), () => ({ error: "unreachable" }));
   };
   const mail = ask("/api/mail/accounts").then((st) => (st.error ? st : { ok: Boolean(st.accounts?.length) }));

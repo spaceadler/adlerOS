@@ -1340,13 +1340,23 @@ so your storage, sync and backups only have unreadable files.
 
 ## News
 
-The sites you follow, from [Miniflux](https://miniflux.app), a feed reader
-that runs on your own machine. It fetches the feeds and remembers what you've
-read, so its own page and a reader on your phone have the same.
+The sites you follow, their newest articles first. It works on its own, or
+over [Miniflux](https://miniflux.app), a feed reader that runs on your own
+machine.
 
-To connect it, install Miniflux from the App Store (or use one you have), log
-in to it, make a key in **Settings, API Keys**, and paste it into News. The
-key stays on adlerOS's server. `MINIFLUX_URL` sets its address for good.
+- **On its own**, adlerOS fetches the feeds every half hour. The list of sites
+  is `News/feeds.opml` in your storage, a file any feed reader can import.
+  Which articles you've read and starred is kept in adlerOS. `NEWS_DIR` in the
+  settings file is another folder. Articles you've read go 60 days after they
+  leave their feed, unread ones after 180, and starred ones stay.
+- **With Miniflux**, its own page and a reader on your phone have the same
+  articles read and starred. Install it from the App Store (or use one you
+  have), log in to it, make a key in **Settings, API Keys**, and paste it into
+  **Connect Miniflux** in News. The key stays on adlerOS's server.
+  `MINIFLUX_URL` sets its address for good. News then shows Miniflux's sites.
+  To take yours along, import `News/feeds.opml` with **Follow a site**.
+
+What you can do in it:
 
 - **Follow a site** takes a site's address and finds its feed. It also imports
   the OPML file another reader exports.

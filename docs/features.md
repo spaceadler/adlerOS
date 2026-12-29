@@ -47,8 +47,8 @@ New in 1.2.0, and since:
   favourites and history.
 - [Notifications](#notifications) from your apps, also while you're in another
   tab or program.
-- [Calendar](#calendar) and [Contacts](#contacts) without a server, on plain
-  files in your storage.
+- [Calendar](#calendar), [Contacts](#contacts) and [News](#news) without a
+  server, on plain files in your storage.
 - [Birthdays](#calendar) from your contacts, in a calendar of their own.
 - A [welcome tour](#installing-and-running-it) that covers every app and shows
   which ones are connected.
@@ -497,7 +497,7 @@ Your day on one page, gathered from your apps.
 
 ## News
 
-The sites you follow, from Miniflux.
+The sites you follow, fetched by adlerOS itself or from Miniflux.
 
 - Unread, starred, and feeds by category, with search.
 - Following a site by its address, and importing from another reader.

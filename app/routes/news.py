@@ -1,4 +1,4 @@
-"""News: your feeds from Miniflux, the articles, an article's own page, and
+"""News: your feeds (from Miniflux, or fetched here), the articles, an article's own page, and
 what you do with them (read, star, follow, stop following)."""
 import functools
 import re
@@ -9,6 +9,7 @@ from web.upstream import content_type
 
 from features.news import (ask, news_add, news_connect, news_entries, news_feeds, news_icon, news_page, news_picture, news_read_all, news_star,
                            news_status, said)
+from features.news_local import NewsError
 
 OPML = 8 * 1024 * 1024
 
@@ -19,6 +20,8 @@ def news(answer):
     def asking(req):
         try:
             return answer(req)
+        except NewsError as e:  # without Miniflux
+            return req.send_json(e.code, {"error": str(e)})
         except LookupError as e:
             if isinstance(e, (KeyError, IndexError)):
                 return req.send_json(502, {"error": "Miniflux's answer wasn't what News expects"})

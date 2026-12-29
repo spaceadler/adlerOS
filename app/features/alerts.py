@@ -22,7 +22,7 @@ from features.carddav import carddav, carddav_state
 from features.hass import ask as hass_ask
 from features.hass import hass
 from features.mail import MailError, accounts, arrived
-from features.news import miniflux, news_feeds
+from features.news import news_feeds, news_on
 from features.notifications import notify
 from features.tasks import tasks_read
 from features.videos import jf_conn, jf_json, jf_user
@@ -288,7 +288,7 @@ def standing(source, now_on):
 
 
 def check_news():
-    if not all(miniflux()):
+    if not news_on():
         return
     standing("news", {str(f["id"]): lambda f=f: notify("news", f"{f['title']} stopped working", f["problem"], "app:news")
                       for g in news_feeds()["categories"] for f in g["feeds"] if f["problem"]})

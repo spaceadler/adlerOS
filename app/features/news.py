@@ -1,6 +1,7 @@
 """News with Miniflux: its key, your feeds and categories, the articles,
 and an article as a page of its own. Miniflux fetches the feeds and keeps
-what's read and starred; adlerOS shows it and tells it what you did."""
+what's read and starred; adlerOS shows it and tells it what you did. Without
+Miniflux, news_local.py answers the same questions."""
 import base64
 import binascii
 import json
@@ -12,6 +13,7 @@ import urllib.request
 from core.config import DATA, HOMELAB_MODE
 from core.settings import install_setting
 from core.util import write_private
+from features import news_local
 from features.apps import installed_apps
 from features.mail_message import Clean
 
@@ -51,7 +53,9 @@ def found_miniflux():
 
 
 def ask(method, path, body=None, query=None, timeout=30, conn=None):
-    """Miniflux's answer. LookupError when it isn't connected."""
+    """Miniflux's answer, or News' own without it. LookupError with neither."""
+    if not conn and news_alone():
+        return news_local.ask(method, path, body, query)
     url, saved = conn or miniflux()
     if not url or not saved:
         raise LookupError("not set up")
@@ -64,6 +68,15 @@ def ask(method, path, body=None, query=None, timeout=30, conn=None):
     return json.loads(raw) if raw.strip() else None
 
 
+def news_alone():
+    """Whether News fetches the feeds itself: no Miniflux, but a storage."""
+    return not all(miniflux()) and news_local.local_on()
+
+
+def news_on():
+    return all(miniflux()) or news_local.local_on()
+
+
 def said(e):
     """What Miniflux gave as the reason, in one line."""
     try:
@@ -74,7 +87,9 @@ def said(e):
 
 def news_status():
     url, saved = miniflux()
-    return {"connected": bool(url and saved), "user": (saved or {}).get("user"), "found": bool(url), "fixed": bool(install_setting("MINIFLUX_URL"))}
+    alone = news_alone()
+    return {"connected": bool(url and saved) or alone, "local": f"{news_local.folder_shown()}/feeds.opml" if alone else None, "empty": alone and not news_local.opml_file().exists(),
+            "user": (saved or {}).get("user"), "found": bool(url), "fixed": bool(install_setting("MINIFLUX_URL"))}
 
 
 def news_connect(token, url=""):
@@ -155,14 +170,17 @@ class Article(Clean):
     Its pictures load, through Miniflux where it fetches them itself; what
     was a player in a frame becomes a link to it."""
 
-    def __init__(self):
+    def __init__(self, base=None):
         super().__init__({}, True)
+        self.base = base  # its own address, where the links in it may leave that out
 
     def picture(self, address):
         m = PROXIED.search(address.strip())
         return f"/api/news/picture/{m[1]}/{m[2]}" if m else super().picture(address)
 
     def handle_starttag(self, tag, attrs):
+        if self.base:
+            attrs = [(k, joined(self.base, v) if k in ("src", "href") and v else v) for k, v in attrs]
         if tag in ("iframe", "video", "audio", "source") and not self.gone:
             src = (dict(attrs).get("src") or "").strip()
             src = f"https:{src}" if src.startswith("//") else src
@@ -175,6 +193,13 @@ class Article(Clean):
         super().handle_starttag(tag, attrs)
 
 
+def joined(base, address):
+    try:
+        return urllib.parse.urljoin(base, address.strip())
+    except ValueError:
+        return ""
+
+
 STYLE = ("<style>:root{color-scheme:dark}body{margin:0;background:#1c1c1f;color:#e6e6ea;font:17px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:break-word;padding:22px 24px}"
          "a{color:#7fb8ff}img,video{max-width:100%;height:auto;border-radius:8px}pre{overflow:auto;padding:12px;border-radius:8px;background:#0004;font-size:14px}figure{margin:1em 0}"
          "figcaption{color:#9a9aa2;font-size:14px}blockquote{margin:1em 0;padding-left:16px;border-left:3px solid #fff3}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:5px 9px;border:1px solid #fff2}h1,h2,h3{line-height:1.3}</style>")
@@ -183,9 +208,9 @@ STYLE = ("<style>:root{color-scheme:dark}body{margin:0;background:#1c1c1f;color:
 def news_page(number, full=False):
     """An article as a page: as the feed has it, or (full) as its site does,
     which Miniflux fetches and cuts down to the words."""
-    content = (ask("GET", f"/entries/{number}/fetch-content", timeout=60) if full else ask("GET", f"/entries/{number}")).get("content") or ""
-    clean = Article()
-    clean.feed(content)
+    got = ask("GET", f"/entries/{number}/fetch-content", timeout=60) if full else ask("GET", f"/entries/{number}")
+    clean = Article(got.get("base"))
+    clean.feed(got.get("content") or "")
     clean.close()
     words = "".join(clean.out) or "<p>This article has no text of its own here.</p>"
     return f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base target="_blank">{STYLE}</head><body dir="auto">{words}</body></html>'

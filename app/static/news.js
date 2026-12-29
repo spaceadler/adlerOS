@@ -9,6 +9,7 @@
 // registerWindow, registerNav, toggleWindow, sideToggle, confirmDialog,
 // nameDialog, openModal, closeModal, openMenu, isOpen, winLoad, winSave, and
 // Mail's list styles (ml-).
+// Without Miniflux, adlerOS's server fetches the feeds (status.local).
 "use strict";
 
 const NW_ICONS = {
@@ -89,7 +90,16 @@ async function nwLoad() {
     await nwFeeds();
   } catch (e) { return e.status === 409 ? nwConnectPage(e.refused ? "Miniflux no longer takes the key you gave. Paste a new one." : "") : nwSay(`${e.message}.`, nwLoad); }
   if (!nwKnown(nw.view)) nw.view = "unread";
+  if (nw.status.local && !nwAllFeeds().length) return nwNoneYet();
   nwPick(nw.view);
+}
+// Nothing followed yet.
+function nwNoneYet() {
+  nw.page = "news";
+  nwSay("The sites you follow show up here, their newest articles first.");
+  const b = el("button", { type: "button", class: "mu-button primary" }, "Follow a site");
+  b.addEventListener("click", nwAddDialog);
+  $("nw-main").querySelector(".mu-empty").append(b);
 }
 async function nwFeeds() {
   const { categories, unread } = await nwApi("feeds");
@@ -136,7 +146,7 @@ function nwSide() {
   });
   const add = el("button", { type: "button", class: "mu-nav mu-nav-new nw-add" }, svg(NW_ICONS.plus), el("span", {}, "Follow a site"));
   add.addEventListener("click", nwAddDialog);
-  const src = el("button", { type: "button", class: `mu-nav mu-nav-new${nw.page === "connect" ? " on" : ""}` }, svg(NW_ICONS.link), el("span", {}, nw.status?.connected ? `Miniflux: ${nw.status.user}` : "Connect Miniflux"));
+  const src = el("button", { type: "button", class: `mu-nav mu-nav-new${nw.page === "connect" ? " on" : ""}` }, svg(NW_ICONS.link), el("span", {}, nw.status?.connected && !nw.status.local ? `Miniflux: ${nw.status.user}` : "Connect Miniflux"));
   src.addEventListener("click", () => nwConnectPage());
   $("nw-side").replaceChildren(...(nw.status?.connected ? [row("unread", svg(NW_ICONS.unread), "Unread", nw.unread), row("starred", svg(NW_ICONS.star), "Starred"), row("all", svg(NW_ICONS.all), "All articles"), add, el("p", { class: "mu-side-title" }, "Feeds"), ...groups] : []), src);
 }
@@ -150,7 +160,7 @@ function nwFeedMenu(f) {
   ];
 }
 async function nwRemove(f) {
-  if (!(await confirmDialog({ title: `Stop following “${f.title}”?`, body: "Its articles go from Miniflux too, the starred ones as well.", button: "Stop following", destructive: true }))) return;
+  if (!(await confirmDialog({ title: `Stop following “${f.title}”?`, body: nw.status?.local ? "Its articles go too, the starred ones as well." : "Its articles go from Miniflux too, the starred ones as well.", button: "Stop following", destructive: true }))) return;
   if (!(await nwTry(() => nwDo("remove", { feed: f.id })))) return;
   if (nw.view === `feed-${f.id}`) nw.view = "unread";
   nwLoad();
@@ -402,7 +412,7 @@ function nwAddDialog() {
   file.addEventListener("change", async () => {
     if (!file.files[0]) return;
     choices.replaceChildren(el("p", { class: "ml-note" }, "Importing…"));
-    try { await nwPost("import", { opml: await file.files[0].text() }); closeModal(); toast("Imported. The articles come in as Miniflux fetches them."); nwLoad(); } catch (e) { choices.replaceChildren(); said.textContent = `${e.message}.`; }
+    try { await nwPost("import", { opml: await file.files[0].text() }); closeModal(); toast("Imported. The articles come in over the next minutes."); nwLoad(); } catch (e) { choices.replaceChildren(); said.textContent = `${e.message}.`; }
   });
   const form = el("form", {}, url, where, group, said, choices, pick, file, el("div", { class: "dialog-actions" }, cancel, ok));
   form.addEventListener("submit", (e) => { e.preventDefault(); if (!ok.disabled) go(url.value.trim()); });
@@ -421,7 +431,7 @@ function nwConnectPage(why = "") {
   $("nw-main").replaceChildren(page);
   const form = el("form", { class: "ml-form" });
   page.append(form);
-  if (s.connected && !why) {
+  if (s.connected && !s.local && !why) {
     const off = el("button", { type: "button", class: "mu-button secondary" }, "Disconnect"), back = el("button", { type: "button", class: "mu-button primary" }, "Back to the news");
     off.addEventListener("click", async () => { if (await nwTry(() => nwPost("connect", { token: "" }))) { Object.assign(nw, { groups: [], list: [], status: null }); nwLoad(); } });
     back.addEventListener("click", () => nwPick(nw.view));
@@ -440,6 +450,11 @@ function nwConnectPage(why = "") {
     toast(`Connected as ${got.user}.`);
     nwLoad();
   });
-  form.append(el("p", {}, why || (s.found ? "News shows the sites you follow, from Miniflux, a feed reader that runs on your own machine." : "News shows the sites you follow, from Miniflux, a feed reader that runs on your own machine. It isn't among your apps here: install it from the App Store, or give the address of one you have.")),
-    el("p", {}, "In Miniflux, open Settings, API Keys, make one for adlerOS, and paste it here."), ...(s.fixed ? [] : [el("label", { class: "ml-field" }, s.found ? "Address (only if it isn't the one among your apps)" : "Address", url)]), el("label", { class: "ml-field" }, "API key", token), said, go);
+  if (s.local && !why) {
+    const back = el("button", { type: "button", class: "mu-button secondary" }, "Back to the news"), file = s.local.replace("/user/", "");
+    back.addEventListener("click", () => nwPick(nw.view));
+    form.append(el("p", {}, `News works without it: it fetches the sites you follow itself, and keeps the list in ${file}, in your storage.`),
+      el("p", {}, `With Miniflux, a feed reader that runs on your own machine, your phone's reader can have the same news, with the same articles read and starred.${s.found ? "" : " It isn't among your apps here: install it from the App Store, or give the address of one you have."} News then shows Miniflux's sites. To take yours along, import ${file} with Follow a site afterwards.`), el("div", { class: "mu-head-actions" }, back));
+  } else form.append(el("p", {}, why || (s.found ? "News shows the sites you follow, from Miniflux, a feed reader that runs on your own machine." : "News shows the sites you follow, from Miniflux, a feed reader that runs on your own machine. It isn't among your apps here: install it from the App Store, or give the address of one you have.")));
+  form.append(el("p", {}, "In Miniflux, open Settings, API Keys, make one for adlerOS, and paste it here."), ...(s.fixed ? [] : [el("label", { class: "ml-field" }, s.found ? "Address (only if it isn't the one among your apps)" : "Address", url)]), el("label", { class: "ml-field" }, "API key", token), said, go);
 }
