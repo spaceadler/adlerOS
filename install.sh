@@ -39,10 +39,18 @@ die() {
 }
 interactive() { [ "$ASSUME_YES" = 0 ] && [ -t 0 ] && [ -r /dev/tty ]; }
 
-# env_get KEY: its value in .env (quotes stripped), or nothing.
+# env_value FILE KEY: KEY's last value there, spaces and a pair of quotes
+# around it removed. The same rules as agent/shared.py's read_env and
+# app/core/util.py's read_env_file: change all three together.
+env_value() {
+    sed -nE "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" | tail -n1 |
+        sed -E "s/[[:space:]]+\$//; t q; :q; s/^\"(.*)\"\$/\1/; t; s/^'(.*)'\$/\1/"
+}
+
+# env_get KEY: its value in .env, or nothing.
 env_get() {
     [ -f "$ENV_FILE" ] || return 0
-    sed -n "s/^$1=//p" "$ENV_FILE" | tail -n1 | sed -E 's/^"(.*)"$/\1/'
+    env_value "$ENV_FILE" "$1"
 }
 
 # env_set KEY VALUE: replace KEY's line in .env, or add it. In place, so a
@@ -264,8 +272,8 @@ start() {
 
 # ------------------------------------------------------------- in a homelab
 
-# A setting of the homelab's (homelab.env), quotes stripped.
-homelab_get() { sed -n "s/^$1=//p" "$HOMELAB/homelab.env" | tail -n1 | sed -E 's/^"(.*)"$/\1/'; }
+# A setting of the homelab's (homelab.env).
+homelab_get() { env_value "$HOMELAB/homelab.env" "$1"; }
 
 # copy_in_place FROM TO: TO gets FROM's contents, staying the same file when
 # it's there (a container that mounts one file alone would go on seeing a

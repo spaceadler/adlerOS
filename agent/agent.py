@@ -32,6 +32,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
+from shared import settings_lines  # noqa: E402
+
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
 if HOMELAB:
@@ -167,7 +170,7 @@ def validate_params(spec, params):
 def set_config(keys, params):
     """Write params into the settings file (homelab.env, or .env when
     standalone), replacing a key's line or appending it."""
-    lines = CONFIG.read_text().splitlines() if CONFIG.exists() else []
+    lines = settings_lines(CONFIG) if CONFIG.exists() else []
     for key in keys:
         if key not in params:
             continue

@@ -64,6 +64,9 @@ import time
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
+from shared import read_env, settings_lines  # noqa: E402
+
 ADLEROS = Path(__file__).resolve().parents[1]
 CATALOG_DIR = ADLEROS / "catalog"
 KNOWN_APPS = CATALOG_DIR / "known-apps.tsv"
@@ -109,24 +112,6 @@ HELPERS = {"caddy", "traefik", "watchtower", "cloudflared", "tailscale", "webdav
 
 def say(message):
     print(message, flush=True)
-
-
-def read_env(path):
-    values = {}
-    try:
-        lines = path.read_text().splitlines()
-    except OSError:
-        return values
-    for line in lines:
-        key, sep, value = line.partition("=")
-        key = key.strip()
-        if not sep or not key or key.startswith("#"):
-            continue
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        values[key] = value
-    return values
 
 
 def rewrite(path, text):
@@ -478,7 +463,7 @@ def set_chosen(app_id, chosen):
     current = current | {app_id} if chosen else current - {app_id}
     ordered = [a for _, a, _, _ in catalog() if a in current]
     line = f'APPS="{" ".join(ordered)}"'
-    lines = CONFIG.read_text().splitlines() if CONFIG.exists() else []
+    lines = settings_lines(CONFIG) if CONFIG.exists() else []
     for i, existing in enumerate(lines):
         if existing.startswith("APPS="):
             lines[i] = line
@@ -490,7 +475,7 @@ def set_chosen(app_id, chosen):
 
 def set_setting(key, value):
     """KEY=value in the settings file, in place (see rewrite)."""
-    lines = CONFIG.read_text().splitlines() if CONFIG.exists() else []
+    lines = settings_lines(CONFIG) if CONFIG.exists() else []
     for i, existing in enumerate(lines):
         if existing.startswith(f"{key}="):
             lines[i] = f"{key}={value}"

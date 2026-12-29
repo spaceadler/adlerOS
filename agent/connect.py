@@ -30,6 +30,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
+from shared import read_env, settings_lines  # noqa: E402
+
 # What Gallery's key may do: the same as app/features/gallery.py's GALLERY_PERMISSIONS.
 GALLERY_PERMISSIONS = ["asset.read", "asset.view", "asset.download", "album.read",
                        "person.read", "memory.read", "face.read", "map.read"]
@@ -40,25 +43,6 @@ def say(text):
     print(f"    {text}", flush=True)
 
 
-def read_env(path):
-    """KEY=VALUE lines, with surrounding quotes removed (as app/core/util.py reads them)."""
-    values = {}
-    try:
-        lines = path.read_text().splitlines()
-    except OSError:
-        return values
-    for line in lines:
-        key, sep, value = line.partition("=")
-        key = key.strip()
-        if not sep or not key or key.startswith("#"):
-            continue
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        values[key] = value
-    return values
-
-
 def set_setting(path, key, value):
     """KEY=value in the settings file, rewritten in place: adlerOS sees it
     through a bind mount of that one file, which would go on showing the
@@ -67,7 +51,7 @@ def set_setting(path, key, value):
     it as it is."""
     if not re.fullmatch(r"[A-Za-z0-9._@+-]*", value):
         value = f"'{value}'"
-    lines = path.read_text().splitlines() if path.exists() else []
+    lines = settings_lines(path) if path.exists() else []
     for i, line in enumerate(lines):
         if line.startswith(f"{key}="):
             lines[i] = f"{key}={value}"

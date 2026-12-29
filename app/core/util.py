@@ -19,13 +19,17 @@ def write_private(path, text):
 
 
 def read_env_file(path):
-    """KEY=VALUE lines of a .env-style file, with surrounding quotes removed."""
+    """KEY=VALUE lines of a .env-style file, the last one of a KEY, with a
+    pair of quotes around the value removed. Only a newline ends a line. The
+    helper's agent/shared.py and install.sh's env_value read them the same
+    way: change all three together."""
     values = {}
     try:
-        text = path.read_text()
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
     except OSError:
         return values
-    for line in text.splitlines():
+    for line in text.split("\n"):
         key, sep, value = line.partition("=")
         key = key.strip()
         if not sep or not key or key.startswith("#"):

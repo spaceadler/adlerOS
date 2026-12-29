@@ -21,6 +21,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
+from shared import read_env, terminal_on  # noqa: E402
+
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
 DATA_DIR = HOMELAB / "containers/core/os/data" if HOMELAB else ADLEROS / "data"
@@ -33,16 +36,7 @@ TEXT_LIMIT = 2 * 1024 * 1024
 
 
 def setting(key):
-    """KEY's value in the settings file (the last one), or ''."""
-    found = ""
-    try:
-        for line in CONFIG.read_text().splitlines():
-            name, _, value = line.partition("=")
-            if name.strip() == key:
-                found = value.strip().strip("\"'")
-    except OSError:
-        pass
-    return found
+    return read_env(CONFIG).get(key, "")
 
 
 def folder(value):
@@ -267,7 +261,7 @@ def main():
         sys.exit(__doc__)
     try:
         request = read_request(sys.argv[1])
-        if setting("ADLEROS_TERMINAL").lower() not in ("on", "yes", "true", "1"):
+        if not terminal_on(CONFIG):
             raise Refused("Root is read-only on this machine: changing it needs ADLEROS_TERMINAL=on")
         op = OPS.get(request.get("op"))
         if not op:

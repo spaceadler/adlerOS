@@ -42,6 +42,9 @@ import termios
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # shared.py, beside this one
+from shared import read_env, terminal_on  # noqa: E402
+
 ADLEROS = Path(__file__).resolve().parents[1]
 HOMELAB = Path(os.environ["HOMELAB_DIR"]).resolve() if os.environ.get("HOMELAB_DIR") else None
 DATA_DIR = HOMELAB / "containers/core/os/data" if HOMELAB else ADLEROS / "data"
@@ -64,23 +67,6 @@ def log(message):
     print(message, flush=True)  # the journal: journalctl -u adleros-terminal
 
 
-def setting(key):
-    """KEY's value in the settings file (the last one, like install.sh), or ''."""
-    found = ""
-    try:
-        for line in CONFIG.read_text().splitlines():
-            name, _, value = line.partition("=")
-            if name.strip() == key:
-                found = value.strip().strip("\"'")
-    except OSError:
-        pass
-    return found
-
-
-def enabled():
-    return setting("ADLEROS_TERMINAL").lower() in ("on", "yes", "true", "1")
-
-
 def login_shell():
     """Your account's shell, as in /etc/passwd: not $SHELL, which is whatever
     started this."""
@@ -98,7 +84,7 @@ def start_folder():
     """ADLEROS_TERMINAL_DIR (~/ or relative to your home folder), else the
     homelab's folder in a homelab, else your home folder."""
     home = os.path.expanduser("~")
-    wanted = setting("ADLEROS_TERMINAL_DIR")
+    wanted = read_env(CONFIG).get("ADLEROS_TERMINAL_DIR")
     folder = os.path.join(home, os.path.expanduser(wanted)) if wanted else str(HOMELAB or home)
     return folder if os.path.isdir(folder) else home
 
@@ -426,7 +412,7 @@ def tidy():
 def main():
     if os.geteuid() == 0:
         sys.exit("the terminal host runs as your user, not root")
-    if not enabled():
+    if not terminal_on(CONFIG):
         # Refuse every request, so the page says so instead of waiting.
         for sid, folder, *_ in new_requests({}):
             refuse(folder, "the terminal is off (ADLEROS_TERMINAL)")
