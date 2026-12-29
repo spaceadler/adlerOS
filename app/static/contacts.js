@@ -332,7 +332,8 @@ function ctConnectPage(page) {
   // The address book first: where it is, or why there's none.
   const d = ct.dav || {};
   page.append(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Address book"))),
-    el("div", { class: "vd-connect" }, el("p", {}, ctDav() ? `${d.book}: ${d.count} ${d.count === 1 ? "contact" : "contacts"}, the ones your phone has (CardDAV, on the same server as Calendar). What you change here, your phone has too.`
+    el("div", { class: "vd-connect" }, el("p", {}, d.local ? `${d.count} ${d.count === 1 ? "contact" : "contacts"}, kept as .vcf files in ${d.local.replace("/user/", "")}, in your storage. For your phone to have them too, connect a CardDAV server: CALDAV_USER and CALDAV_PASSWORD in ${settingsFile()} for Radicale, as Calendar does, or CARDDAV_URL, CARDDAV_USER and CARDDAV_PASSWORD for another.`
+      : ctDav() ? `${d.book}: ${d.count} ${d.count === 1 ? "contact" : "contacts"}, the ones your phone has (CardDAV, on the same server as Calendar). What you change here, your phone has too.`
       : d.error === "nologin" ? "No address book yet: Contacts uses your CalDAV login (CALDAV_USER and CALDAV_PASSWORD in the settings file, as Calendar does), or CARDDAV_URL, CARDDAV_USER and CARDDAV_PASSWORD for another server."
         : d.error === "nobook" ? "Your CalDAV server has no address book. Make one there (your phone's Contacts can, with a CardDAV account), or set CARDDAV_URL."
           : d.error === "refused" ? "The address book's server refused the login." : "No address book: Contacts shows Monica's people instead.")));

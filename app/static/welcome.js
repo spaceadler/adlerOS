@@ -303,12 +303,12 @@ const LAYERED = [
   {
     id: "calendar", name: "Calendar", over: "Radicale", apps: ["radicale"], icon: "calendar", open: () => openCalendar(),
     adds: "your calendars in their colors, by day, week or month; events dragged, made and edited there, so your phone has them too",
-    alone: "is an empty calendar, with how to connect it at the top",
+    alone: "keeps your calendars as files in your storage's Calendars folder",
   },
   {
     id: "contacts", name: "Contacts", over: "Radicale", apps: ["radicale"], icon: "contacts", open: () => openContacts(),
     adds: "your phone's address book, to look through and edit, the same as on your phone, and with Monica, your notes about people",
-    alone: "shows Monica's people if Monica is connected, and nothing without either",
+    alone: "keeps people as files in your storage's Contacts folder, or shows Monica's if Monica is connected",
   },
   {
     id: "tasks", name: "Tasks", over: "Vikunja", apps: ["vikunja"], icon: "tasks", open: () => openTasks(),
@@ -345,7 +345,8 @@ const LAYERED = [
 // Their connections, asked once a tour (and again on "Check again").
 function welcomeLinks(again = false) {
   if (welcome.links && !again) return welcome.links;
-  const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? body : { error: "noanswer" }), () => ({ error: "noanswer" }));
+  // (local: on files in your storage, so it works, with nothing connected.)
+  const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? { ...body, ok: body.ok && !body.local } : { error: "noanswer" }), () => ({ error: "noanswer" }));
   // News and Home say whether they have a key; whether it still works is the app's to say.
   const works = async (status, use) => {
     const st = await ask(status);

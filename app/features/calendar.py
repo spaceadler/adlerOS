@@ -12,7 +12,8 @@ import xml.etree.ElementTree as ElementTree
 
 import ical
 
-from features.caldav import CALDAV_MAX_DAYS, _caldav, caldav, calendar_state, dav_raw
+from features import dav_folder
+from features.caldav import CALDAV_MAX_DAYS, _caldav, caldav, caldav_server, calendar_state, dav_raw
 
 
 def calendar_fields(f, viewer):
@@ -443,6 +444,9 @@ def calendar_status():
         return {**out, "error": "noserver"}
     if not login:
         return {**out, "error": "nologin"}
+    if dav_folder.is_folder(url):  # in your storage, and what a server would take; empty: never used
+        out.update(url=caldav_server()[0], local=dav_folder.shown(dav_folder.CALENDARS), empty=not dav_folder.there(dav_folder.CALENDARS))
+        out["error"] = "nologin" if out["url"] else "noserver"
     try:
         calendars, _ = calendar_state()
         out.update(ok=True, calendars=[{k: c[k] for k in ("id", "name", "color")} for c in calendars])

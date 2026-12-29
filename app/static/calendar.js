@@ -416,6 +416,10 @@ function calListsBox() {
     });
     box.append(b);
   }
+  const s = cal.status;
+  if (s?.local) {
+    box.append(el("p", { class: "cal-dim cal-lists-none" }, `Kept as files in ${s.local.replace("/user/", "")}, in your storage. For your phone to have them too, connect ${s.error === "nologin" ? "Radicale" : "a CalDAV server"}: CALDAV_USER and CALDAV_PASSWORD${s.error === "nologin" ? "" : ", and CALDAV_URL,"} in ${settingsFile()}.`));
+  }
   const app = typeof appById === "function" ? appById("radicale") : null;
   if (app) {
     const out = el("button", { type: "button", class: "cal-list cal-out" }, svg(CAL_ICONS.open), el("span", { class: "cal-list-name" }, "Open Radicale"));

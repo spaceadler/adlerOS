@@ -948,15 +948,19 @@ inside them and adding documents are Paperless's, so they wait for it;
 
 ![Calendar](screenshots/apps/calendar.webp)
 
-Your calendars as Radicale (or any CalDAV server) has them: open it from All
-apps, the dock, or Alt+Space "calendar". What you change here is changed on
-the server, so your phone's calendar (and Fantastical, and the rest) has it
-too, and what they change shows up here within a minute. It needs
-your login there in the settings file, `CALDAV_USER` and `CALDAV_PASSWORD`;
-`CALDAV_URL` if it isn't Radicale at this machine's address (any CalDAV
-server's address: Calendar finds your calendars in it).
+Open it from All apps, the dock, or Alt+Space "calendar". It works on its own,
+or over Radicale or any other CalDAV server, which your phone can use too.
 
-Until then it's the calendar itself, empty, with how to connect it above.
+- **On its own**, your calendars are files in the `Calendars` folder of your
+  storage. Each folder in it is a calendar and each event an `.ics` file. An
+  `.ics` file you exported from another calendar and put there shows up as a
+  calendar too. `CALENDARS_DIR` in the settings file is another folder.
+- **With a server**, what you change here is changed there, so your phone's
+  calendar has it too, and what your phone changes shows up here within a
+  minute. Put your login in the settings file as `CALDAV_USER` and
+  `CALDAV_PASSWORD`, and `CALDAV_URL` if it isn't Radicale at this machine's
+  address. Calendar then shows the server's calendars and leaves the files in
+  `Calendars` as they are. It doesn't copy them over.
 
 - **Day**, **Week** (a computer's first) and **Month** (a phone's): all-day
   events and anything a day long or more as bars across their days, the
@@ -1133,16 +1137,23 @@ missing, labels too), and the file's put aside as `tasks-moved-…json`.
 
 ## Contacts
 
-Your address book, the same one your phone keeps. It uses Calendar's login, so
-once Calendar works, Contacts does too. If your contacts are on another
-server, set `CARDDAV_URL`, `CARDDAV_USER` and `CARDDAV_PASSWORD` in the
-settings file.
+Your address book, on its own or the same one your phone keeps.
+
+- **On its own**, people are `.vcf` files in the `Contacts` folder of your
+  storage. The one file a phone exports with everybody in it works there too.
+  `CONTACTS_DIR` in the settings file is another folder.
+- **With a server**, it uses Calendar's login, so once Calendar is connected,
+  Contacts is as well. If your contacts are on another server, set
+  `CARDDAV_URL`, `CARDDAV_USER` and `CARDDAV_PASSWORD` in the settings file.
+  The files in `Contacts` stay as they are and aren't copied over.
+
+What you can do with it:
 
 - Everyone is down the side from A to Z, with a search.
 - A person's page has how to reach them, their company, birthday and note.
   Call a number with the green button (see [Phone](#phone)).
 - **New contact**, **Edit** and **Delete** change the address book itself, so
-  your phone has it too. What adlerOS doesn't show stays as your phone wrote
+  with a server your phone has it too. What adlerOS doesn't show stays as your phone wrote
   it.
 - **Notes about people** are kept in Monica, a personal CRM. Connect it in
   Contacts with a token from Monica's Settings → API. Someone is added to

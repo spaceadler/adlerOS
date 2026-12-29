@@ -14,6 +14,7 @@ import ical
 
 from core.config import HOMELAB_MODE
 from core.settings import install_setting
+from features import dav_folder
 from features.apps import installed_apps
 
 
@@ -27,6 +28,7 @@ from features.apps import installed_apps
 # repeat worked out (ical.py). A change (calendar_write) is made to the
 # item as the server has it now, sent only if nobody changed it meanwhile
 # (If-Match), everything in it you didn't change kept as it was.
+# Without a server, the calendars are a folder's (dav_folder.py).
 DAV = {"d": "DAV:", "c": "urn:ietf:params:xml:ns:caldav", "cs": "http://calendarserver.org/ns/", "i": "http://apple.com/ns/ical/"}
 CALDAV_FRESH = 30
 BIRTHDAYS = "adleros-birthdays"  # the calendar birthdays.py keeps, by its address
@@ -36,6 +38,15 @@ _caldav_lock = threading.Lock()
 
 
 def caldav():
+    """(url, (user, password)): the server, or the folder that stands in for
+    one; (url or None, None) with neither."""
+    url, login = caldav_server()
+    if not (url and login) and dav_folder.root(dav_folder.CALENDARS):
+        return dav_folder.HOST, dav_folder.LOGIN
+    return url, login
+
+
+def caldav_server():
     """(url, (user, password)), or (url or None, None) without a login."""
     url = install_setting("CALDAV_URL").rstrip("/")
     if not url:
@@ -92,6 +103,8 @@ def dav_href(element):
 def caldav_home(url, login):
     """Its calendar home: the principal's, found from the address (or from
     /.well-known/caldav, if the address isn't the server's DAV root)."""
+    if dav_folder.is_folder(url):
+        return f"{dav_folder.HOST}/{dav_folder.CALENDARS}/"
     ask = ('<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>'
            '<d:current-user-principal/><c:calendar-home-set/></d:prop></d:propfind>')
     for start in (url + "/", urllib.parse.urljoin(url + "/", "/.well-known/caldav")):
@@ -116,6 +129,8 @@ def caldav_home(url, login):
 
 def caldav_calendars(home, login):
     """The calendars in a home that hold events: [{id, href, name, color, tag}]."""
+    if dav_folder.is_folder(home):
+        return dav_folder.calendars(BIRTHDAYS)
     ask = ('<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:cs="http://calendarserver.org/ns/" '
            'xmlns:i="http://apple.com/ns/ical/"><d:prop><d:resourcetype/><d:displayname/><i:calendar-color/><i:calendar-order/>'
            '<c:supported-calendar-component-set/><cs:getctag/><d:sync-token/></d:prop></d:propfind>')
@@ -145,21 +160,31 @@ def caldav_calendars(home, login):
 def caldav_events(cal, login):
     """A calendar's items, from one REPORT: [{path, etag, events}], each
     event read (ical.events) and knowing its item's path."""
+    items = []
+    if dav_folder.is_folder(cal["href"]):
+        for path, _, text in dav_folder.items(cal["href"]):
+            try:
+                items.append(caldav_item(path, text))
+            except (ValueError, IndexError, KeyError, TypeError):
+                continue
+        return items
     ask = ('<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/>'
            '</d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"/></c:comp-filter></c:filter></c:calendar-query>')
     at, data = dav("REPORT", cal["href"], login, ask, "1", timeout=60)
-    items = []
     for href, found in dav_responses(data):
         item = found.get(f"{{{DAV['c']}}}calendar-data")
         if item is None or not item.text:
             continue
-        path = urllib.parse.urlsplit(urllib.parse.urljoin(at, href)).path
-        events = []
-        for vcal in ical.parse(item.text):
-            if vcal["name"] == "VCALENDAR":
-                events += [{**e, "href": path} for e in ical.events(vcal)]
-        items.append({"path": path, "events": events})
+        items.append(caldav_item(urllib.parse.urlsplit(urllib.parse.urljoin(at, href)).path, item.text))
     return items
+
+
+def caldav_item(path, text):
+    events = []
+    for vcal in ical.parse(text):
+        if vcal["name"] == "VCALENDAR":
+            events += [{**e, "href": path} for e in ical.events(vcal)]
+    return {"path": path, "events": events}
 
 
 def calendar_state():
@@ -188,6 +213,8 @@ def calendar_state():
 # fetched as it is now, changed, and put back if it hasn't changed since.
 def dav_raw(method, url, login, body=None, headers=None, timeout=30):
     """(status, headers, body) of one request; an HTTPError as it comes."""
+    if dav_folder.is_folder(url):
+        return dav_folder.ask(method, url, body, headers)
     h = {"Authorization": "Basic " + base64.b64encode(f"{login[0]}:{login[1]}".encode()).decode(), **(headers or {})}
     request = urllib.request.Request(url, data=body.encode() if isinstance(body, str) else body, method=method, headers=h)
     with urllib.request.urlopen(request, timeout=timeout) as r:

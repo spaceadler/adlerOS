@@ -12,6 +12,7 @@ and maintained by the people who make it:
 | adlerOS app | Over |
 |---|---|
 | Tasks | Vikunja |
+| Calendar | CalDAV |
 | Contacts | CardDAV, Monica |
 | Gallery | Immich |
 | Music | Navidrome |

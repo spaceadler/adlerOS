@@ -75,7 +75,7 @@ const tdSay = (text) => el("p", { class: "td-none" }, text);
 const TD_PARTS = [
   { id: "calendar", title: "Calendar", open: () => openCalendar(), async load() {
     const is = await tdGet("/api/calendar/status");
-    if (!is?.configured || is.error === "nocalendars") return null;
+    if (!is?.configured || is.error === "nocalendars" || is.empty) return null;
     if (!is.ok) throw new Error("no answer");
     const events = (await bigEvents(1)).filter((e) => !(e.href || "").includes("/adleros-birthdays/")), today = tdYmd(new Date());
     const day = (e) => (tdYmd(e.at) <= today ? "today" : "tomorrow"); // one that began earlier and goes on is today's

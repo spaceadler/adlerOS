@@ -16,7 +16,8 @@ import xml.etree.ElementTree as ElementTree
 from core.config import DATA
 from core.settings import install_setting
 from core.util import write_private
-from features.caldav import DAV, caldav, dav, dav_href, dav_raw, dav_responses
+from features import dav_folder
+from features.caldav import DAV, caldav_server, dav, dav_href, dav_raw, dav_responses
 from features.monica import contact_fields_body, monica_conn, monica_error, monica_json
 
 
@@ -43,15 +44,26 @@ EMAIL_TYPES = {"home": "INTERNET,HOME", "work": "INTERNET,WORK", "other": "INTER
 
 
 def carddav():
-    """(url, (user, password)): the address book's server and login."""
-    url = install_setting("CARDDAV_URL").rstrip("/") or caldav()[0]
+    """(url, (user, password)): the address book's server and login, or the
+    folder that stands in for one. Without a server, Monica's people come
+    before a folder that isn't there."""
+    url, login = carddav_server()
+    if not (url and login) and dav_folder.root(dav_folder.CONTACTS) and (dav_folder.there(dav_folder.CONTACTS) or not all(monica_conn())):
+        return dav_folder.HOST, dav_folder.LOGIN
+    return url, login
+
+
+def carddav_server():
+    url = install_setting("CARDDAV_URL").rstrip("/") or caldav_server()[0]
     user, password = install_setting("CARDDAV_USER"), install_setting("CARDDAV_PASSWORD")
-    login = (user, password) if user and password else caldav()[1]
+    login = (user, password) if user and password else caldav_server()[1]
     return url, login
 
 
 def carddav_books(url, login):
     """The address books: [{href, name, tag}], from the principal's home."""
+    if dav_folder.is_folder(url):
+        return dav_folder.books()
     ask = (f'<d:propfind xmlns:d="DAV:" xmlns:card="{CARD_NS}"><d:prop><d:current-user-principal/>'
            '<card:addressbook-home-set/></d:prop></d:propfind>')
     homes = []
@@ -253,6 +265,21 @@ def card_text(old_text, f, uid=None):
     return "\r\n".join(["BEGIN:VCARD", *version_line, *(vfold(l) for l in rest + lines), "END:VCARD"]) + "\r\n"
 
 
+def carddav_items(book, login):
+    """[(path, etag, vCard)] of a server's address book."""
+    ask = (f'<card:addressbook-query xmlns:d="DAV:" xmlns:card="{CARD_NS}"><d:prop><d:getetag/>'
+           '<card:address-data/></d:prop></card:addressbook-query>')
+    at, data = dav("REPORT", book["href"], login, ask, "1", timeout=60)
+    out = []
+    for href, found in dav_responses(data):
+        item = found.get(f"{{{CARD_NS}}}address-data")
+        if item is None or not item.text:
+            continue
+        etag = (found[f"{{{DAV['d']}}}getetag"].text or "").strip() if f"{{{DAV['d']}}}getetag" in found else ""
+        out.append((urllib.parse.urlsplit(urllib.parse.urljoin(at, href)).path, etag, item.text))
+    return out
+
+
 def carddav_state(force=False):
     """The address book's cards (asked again after CARDDAV_FRESH seconds, read
     again only when its tag moved)."""
@@ -268,18 +295,10 @@ def carddav_state(force=False):
             want = install_setting("CARDDAV_BOOK")
             book = next((b for b in books if want and want in (b["name"], b["href"].rstrip("/").rsplit("/", 1)[-1])), books[0])
             if force or book["href"] != (_carddav["book"] or {}).get("href") or not book["tag"] or book["tag"] != _carddav["tag"]:
-                ask = (f'<card:addressbook-query xmlns:d="DAV:" xmlns:card="{CARD_NS}"><d:prop><d:getetag/>'
-                       '<card:address-data/></d:prop></card:addressbook-query>')
-                at, data = dav("REPORT", book["href"], login, ask, "1", timeout=60)
                 cards = []
-                for href, found in dav_responses(data):
-                    item = found.get(f"{{{CARD_NS}}}address-data")
-                    if item is None or not item.text:
-                        continue
-                    etag = (found[f"{{{DAV['d']}}}getetag"].text or "").strip() if f"{{{DAV['d']}}}getetag" in found else ""
-                    path = urllib.parse.urlsplit(urllib.parse.urljoin(at, href)).path
+                for path, etag, text in dav_folder.items(book["href"]) if dav_folder.is_folder(url) else carddav_items(book, login):
                     try:
-                        cards.append({**card_info(path, etag, item.text), "text": item.text})
+                        cards.append({**card_info(path, etag, text), "text": text})
                     except (ValueError, IndexError, KeyError):
                         continue
                 _carddav.update(cards=cards, tag=book["tag"])
@@ -295,7 +314,10 @@ def carddav_status():
         return {"ok": False, "error": "nologin"}
     try:
         book, cards = carddav_state()
-        return {"ok": True, "book": book["name"], "count": len(cards), "books": [b["name"] for b in _carddav["books"] or []]}
+        out = {"ok": True, "book": book["name"], "count": len(cards), "books": [b["name"] for b in _carddav["books"] or []]}
+        if dav_folder.is_folder(url):
+            out.update(local=dav_folder.shown(dav_folder.CONTACTS), error="nologin" if carddav_server()[0] else "noserver")
+        return out
     except urllib.error.HTTPError as e:
         return {"ok": False, "error": "refused" if e.code in (401, 403) else f"carddav {e.code}"}
     except LookupError:

@@ -47,6 +47,8 @@ New in 1.2.0, and since:
   favourites and history.
 - [Notifications](#notifications) from your apps, also while you're in another
   tab or program.
+- [Calendar](#calendar) and [Contacts](#contacts) without a server, on plain
+  files in your storage.
 - [Birthdays](#calendar) from your contacts, in a calendar of their own.
 - A [welcome tour](#installing-and-running-it) that covers every app and shows
   which ones are connected.
@@ -530,7 +532,8 @@ Your rooms and devices, from Home Assistant.
 
 ## Calendar
 
-Your calendars, from Radicale or any CalDAV server, so your phone has them too.
+Your calendars, as files in your storage, or from Radicale or any CalDAV server
+so your phone has them too.
 
 - Day, week and month, with each calendar in its color to show or hide.
 - Making events by dragging across free hours.
@@ -588,8 +591,8 @@ Your to-dos, from Vikunja.
 
 ## Contacts
 
-Your address book, from Radicale or any CardDAV server, the one your phone
-keeps.
+Your address book, as files in your storage, or from Radicale or any CardDAV
+server, the one your phone keeps.
 
 - A to Z with search.
 - Names, numbers, emails, company, job, birthday, note and photo.
