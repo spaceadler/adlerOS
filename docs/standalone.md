@@ -111,9 +111,7 @@ New compose files later? **Settings → Look for new apps**, or
 ## The store
 
 **Not installed** in the App Store lists adlerOS's own store, minus apps you
-already have: Jellyfin, Navidrome, Audiobookshelf, Kavita, Memos, linkding,
-FreshRSS, SearXNG, Uptime Kuma, IT Tools, Stirling-PDF, n8n, Vikunja, Actual
-Budget, Mealie, Syncthing, qBittorrent and PairDrop.
+already have. The [features list](features.md#app-store) names them all.
 
 Installing one copies `catalog/store/<app>/` to `apps/<app>/` (or
 `APPS_DIR/<app>`), writes its `.env` with new passwords, your timezone and user,
