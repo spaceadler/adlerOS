@@ -3,6 +3,7 @@ the list, one document's details, metadata, thumbnail, preview and
 original, its tags, correspondents and types; what you change or delete;
 files sent to Paperless to read, and a document's original saved into your folders. Without
 Paperless, the files in your storage."""
+import datetime
 import os
 import shutil
 import urllib.error
@@ -10,6 +11,9 @@ import urllib.error
 from web.router import get, post, put
 from web.upstream import Upstream, asks, attachment, content_type
 
+import ical
+
+from features.deadlines import document_deadlines
 from features.documents import (UPLOAD_PAPERLESS_LIMIT, documents_change, documents_query, documents_status, documents_trash, paperless_all,
                                 paperless_json, paperless_open, paperless_post_file)
 from features.files import WRITABLE, good_name, locate, place_path, unique_name
@@ -106,6 +110,16 @@ def doc(req):
     did = document(req)
     if did:
         return req.send_json(200, paperless_json(f"documents/{did}/"))
+
+
+@get("/api/paperless/deadlines/")
+@asks(PAPERLESS)
+def dates_in(req):
+    """The dates it sets you that are still to come; tz: the page's zone."""
+    did = document(req)
+    if did:
+        zone = ical.named_zone(req.arg("tz")[:64]) or datetime.timezone.utc
+        return req.send_json(200, {"deadlines": document_deadlines(did, datetime.datetime.now(zone).date())})
 
 
 @get("/api/paperless/metadata/")

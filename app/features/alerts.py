@@ -19,6 +19,7 @@ from features.audiobookshelf import abs_conn, abs_json
 from features.caldav import BIRTHDAYS, caldav
 from features.calendar import calendar_events
 from features.carddav import carddav, carddav_state
+from features.deadlines import deadlines, newest
 from features.hass import ask as hass_ask
 from features.hass import hass
 from features.mail import MailError, accounts, arrived
@@ -321,6 +322,20 @@ def low(state, already):
         return False
 
 
+def check_documents():
+    """New papers that want something from you by a day."""
+    try:
+        docs = newest(15)
+    except LookupError:  # no Paperless
+        return
+    fresh = new_ones("documents", [d["id"] for d in docs], len(docs))
+    for d in docs:
+        found = deadlines(d, now().date()) if d["id"] in fresh else []
+        if found:
+            day = dt.date.fromisoformat(found[0]["day"])
+            notify("documents", d.get("title") or "A new document", f"{found[0]['says']} {day.day} {day:%B %Y}", "app:documents")
+
+
 def check_week():
     """Sunday evening: the week, to look back on, and the next one."""
     at = now()
@@ -337,6 +352,7 @@ ALERTS = {
     "podcasts": (check_podcasts, 900, "Podcasts", "New episodes"),
     "videos": (check_videos, 900, "Videos", "New films and episodes in Jellyfin"),
     "news": (check_news, 3600, "News", "A site you follow that stopped working"),
+    "documents": (check_documents, 600, "Documents", "A new paper with a day to pay, cancel or answer by"),
     "week": (check_week, 300, "Your Week", "Sunday evening: the week that was, and the one that's coming"),
     "home": (check_home, 20, "Home", "Smoke, gas, water, an alarm going off, and batteries running low"),
 }

@@ -127,3 +127,10 @@ button.doc-tag { cursor: pointer; }
 .mu-connect-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.35); transform: translateY(-1px); }
 .mu-connect-dot.ok { background: #4ade80; }
 .mu-connect-how { color: var(--mu-accent); }
+
+/* The days a paper sets you. */
+.doc-date { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgb(255 190 90 / 0.14); }
+.doc-date > div { flex: 1; min-width: 0; }
+.doc-date b, .doc-date small { display: block; }
+.doc-date small { margin-top: 3px; color: rgb(255 255 255 / 0.6); font-size: 12px; line-height: 1.4; }
+.doc-date button { flex-shrink: 0; }

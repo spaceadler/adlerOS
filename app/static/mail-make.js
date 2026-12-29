@@ -30,22 +30,28 @@ async function mlMakeEvent(ref) {
 }
 
 async function mlMakeTask(ref) {
-  let about, projects;
-  try {
-    const [a, p] = await Promise.all([mlWhenAbout(ref), api("/api/tasks/projects")]);
-    if (p.status !== 200) throw new Error(p.body?.error || "Tasks didn't answer.");
-    [about, projects] = [a, p.body.projects.filter((x) => !x.archived)];
-  } catch (e) { return toast(e.message); }
+  let about;
+  try { about = await mlWhenAbout(ref); } catch (e) { return toast(e.message); }
+  const when = about.when && tdYmd(new Date(about.when.allDay ? `${about.when.start}T00:00` : about.when.start));
+  mkTask({ heading: "New task from this mail", title: about.subject, due: when, words: about.when?.words ? `The mail says: “${about.when.words}”` : "", description: [about.from && `From ${about.from}`, about.text.slice(0, 2000)].filter(Boolean).join("\n\n"), made: (task) => mlLinkTo(ref, lkTask(task)) });
+}
+
+// A task about something, filled in for you to check. other: what it's
+// linked to once it's made; made: told the task.
+async function mkTask({ heading, title: name, due: day = "", words = "", description = "", other = null, made = null }) {
+  const p = await api("/api/tasks/projects").catch(() => ({ status: 0 }));
+  if (p.status !== 200) return toast(p.body?.error || "Tasks didn't answer.");
+  const projects = p.body.projects.filter((x) => !x.archived);
   if (!projects.length) return toast("Make a project in Tasks first.");
   const kept = winLoad("adleros.mailTaskProject", "");
-  const title = el("input", { class: "field-input wide-input", type: "text", maxlength: "250", value: (about.subject || "").slice(0, 250), "aria-label": "What to do" });
-  const due = el("input", { class: "field-input", type: "date", value: about.when ? tdYmd(new Date(about.when.allDay ? `${about.when.start}T00:00` : about.when.start)) : "", "aria-label": "Due" });
-  const project = el("select", { class: "field-input", "aria-label": "Project" }, ...projects.map((p) => el("option", { value: p.id }, p.title)));
-  if (projects.some((p) => p.id === kept)) project.value = kept;
+  const title = el("input", { class: "field-input wide-input", type: "text", maxlength: "250", value: (name || "").slice(0, 250), "aria-label": "What to do" });
+  const due = el("input", { class: "field-input", type: "date", value: day || "", "aria-label": "Due" });
+  const project = el("select", { class: "field-input", "aria-label": "Project" }, ...projects.map((x) => el("option", { value: x.id }, x.title)));
+  if (projects.some((x) => x.id === kept)) project.value = kept;
   const add = el("button", { type: "submit", class: "button-primary wide" }, "Add task"), cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", closeModal);
   const form = el("form", {}, title, el("label", { class: "pl-length" }, "Due", due), el("label", { class: "pl-length" }, "In", project),
-    about.when?.words ? el("p", { class: "ml-found" }, `The mail says: “${about.when.words}”`) : "", el("div", { class: "dialog-actions" }, cancel, add));
+    words ? el("p", { class: "ml-found" }, words) : "", el("div", { class: "dialog-actions" }, cancel, add));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (add.disabled) return; // sent already
@@ -53,14 +59,15 @@ async function mlMakeTask(ref) {
     add.disabled = true;
     winSave("adleros.mailTaskProject", project.value);
     const { status, body } = await api("/api/tasks/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "task-create", project: project.value,
-      task: { title: title.value.trim(), description: [about.from && `From ${about.from}`, about.text.slice(0, 2000)].filter(Boolean).join("\n\n"), ...(due.value ? { due: new Date(`${due.value}T23:59`).toISOString() } : {}) } }) }).catch(() => ({ status: 0 }));
+      task: { title: title.value.trim(), description, ...(due.value ? { due: new Date(`${due.value}T23:59`).toISOString() } : {}) } }) }).catch(() => ({ status: 0 }));
     add.disabled = false;
     if (status !== 200) return toast(body?.error || "Tasks didn't answer.");
     closeModal();
-    toast(`Added to ${projects.find((p) => p.id === project.value).title}.`);
-    mlLinkTo(ref, lkTask(body.task));
+    toast(`Added to ${projects.find((x) => x.id === project.value).title}.`);
+    if (other) lkSend({ do: "add", a: other, b: lkTask(body.task) });
+    made?.(body.task);
   });
-  openModal(el("div", { class: "dialog material lk-dialog", role: "dialog", "aria-modal": "true", "aria-label": "New task" }, el("h2", {}, "New task from this mail"), form));
+  openModal(el("div", { class: "dialog material lk-dialog", role: "dialog", "aria-modal": "true", "aria-label": "New task" }, el("h2", {}, heading), form));
   title.select();
 }
 

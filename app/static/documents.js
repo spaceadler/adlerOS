@@ -508,6 +508,7 @@ async function docDocView(page, id) {
   const content = d.content?.trim()
     ? el("details", { class: "doc-content" }, el("summary", {}, "What it says (the text Paperless read)"), el("pre", {}, d.content.trim()))
     : "";
+  const dates = el("div", { class: "doc-dates" });
   page.append(el("header", { class: "doc-head doc-head-doc" }, back, el("div", { class: "doc-head-title" }, el("h1", {}, d.title || `Document ${id}`),
     el("p", { class: "doc-dim" }, [who?.name, docDate(d.created)].filter(Boolean).join(" · "))), download, docMoreButton()),
   el("div", { class: "doc-split" }, el("div", { class: "doc-preview-box" }, preview), docInfoToggle(),
@@ -521,8 +522,24 @@ async function docDocView(page, id) {
       row("Number", d.archive_serial_number ? `ASN ${d.archive_serial_number}` : ""),
       row("File", d.original_file_name || "", meta?.original_size ? el("small", {}, `${bytes(meta.original_size)}${meta.original_mime_type ? ` · ${meta.original_mime_type}` : ""}`) : ""),
       ...(notes.length ? [el("div", { class: "doc-irow" }, el("span", { class: "doc-ilabel" }, "Notes"), ...notes)] : []),
+      dates,
       lkSection(lkDocument(d)),
       content)));
+  docDeadlines(d, dates);
+}
+
+// What it wants from you, by when (features/deadlines.py), each with a
+// reminder to make: a task due that day, linked to the paper.
+async function docDeadlines(d, box) {
+  const { status, body } = await api(`/api/paperless/deadlines/${d.id}?tz=${encodeURIComponent(lkZone())}`).catch(() => ({ status: 0 }));
+  if (status !== 200) return;
+  const { links } = body.deadlines.length ? await lkGet(`/api/links?${new URLSearchParams({ kind: "document", key: String(d.id) })}`).catch(() => ({ links: [] })) : {};
+  box.replaceChildren(...body.deadlines.map((x) => {
+    const day = new Date(`${x.day}T00:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    const remind = el("button", { type: "button", class: "chip-button" }, links.some((l) => l.kind === "task") ? "Remind me again" : "Remind me");
+    remind.addEventListener("click", () => mkTask({ heading: "A reminder for this paper", title: { pay: `Pay: ${d.title}`, cancel: `Cancel: ${d.title}`, expires: `${d.title} runs out`, reply: `Answer: ${d.title}` }[x.kind], due: x.day, words: `It says: “${x.words}”`, other: lkDocument(d) }));
+    return el("div", { class: "doc-date" }, el("div", {}, el("b", {}, `${x.says} ${day}`), el("small", {}, x.words)), remind);
+  }));
 }
 
 // --------------------------------------------------------------- adding

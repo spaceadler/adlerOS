@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- [Documents](#documents) finds the dates a paper sets you, and reminds you.
 - **Looking back:** what a day was beside its [Journal](#journal) entry, and
   [Your Week](#today) on Sundays.
 - **[Your Time](#your-time):** where your time in adlerOS goes, with limits.
@@ -387,6 +388,9 @@ Your papers, from Paperless-ngx.
 - A right-click menu everywhere in it.
 - Downloading the original to your device, or into a folder in adlerOS.
 - Without Paperless, the files in your Documents folder, with search by name.
+- **Dates in papers:** "pay by", "valid until", "cancel before" and "answer by", in English
+  and German, shown on the paper with a button that makes a task for that day. A new paper
+  with such a date gives a notification.
 
 ## Journal
 
