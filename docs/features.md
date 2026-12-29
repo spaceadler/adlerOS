@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **You and them** on a person's page in [Contacts](#contacts).
 - **Get ready** for an event in the [Calendar](#calendar): its notes, files and tasks, and
   the voice memo from last time.
 - [Mail](#mail) becomes a task, an event or a document.
@@ -627,6 +628,8 @@ server, the one your phone keeps.
 - New, edit and delete, leaving the rest of a card as your phone wrote it.
 - Notes about people, kept in Monica.
 - Without an address book, the people in Monica alone.
+- **You and them:** on each person's page, the mails between you, the events with
+  them, the photos they're in and when you were last in touch.
 
 ## Links
 

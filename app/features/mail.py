@@ -506,11 +506,19 @@ def listed(text, literals):
             "answered": b"\\answered" in flags, "files": b'("attachment"' in text.lower()}
 
 
+def with_them(addresses):
+    """IMAP's words for: from or to any of these."""
+    each = [(field, quoted(a)) for a in addresses for field in ("FROM", "TO", "CC")]
+    return [*(word for pair in each[:-1] for word in ("OR", *pair)), *each[-1]]
+
+
 def searching(conn, query):
     """What to look for, as IMAP's words, and the part sent apart (imaplib
     takes one): every word somewhere in the message. Beyond ASCII it has to
     be sent apart, so then it's the words together, as you typed them. Ones
     marked deleted (by a mail app that leaves them there) aren't shown."""
+    if isinstance(query, tuple):  # people: their addresses
+        return ["UNDELETED", *with_them(query)], None
     query = re.sub(r"[\x00-\x1f\x7f]+", " ", query).strip()[:300]
     if not query:
         return ["UNDELETED"], None
@@ -573,17 +581,28 @@ def messages(account_id, folder, query="", after=""):
 
 def find(account_id, query, most):
     """The newest messages with these words, in the Inbox, Sent and Archive."""
+    return found_in(account_id, query, most)["messages"]
+
+
+def between(account_id, addresses, most):
+    """The newest messages from or to these addresses, and how many there are."""
+    good_ones = tuple(a for a in addresses if a.isascii() and re.fullmatch(r"[^\s@\"\\]{1,100}@[^\s@\"\\]{1,150}", a))[:6]
+    return found_in(account_id, good_ones, most) if good_ones else {"messages": [], "total": 0}
+
+
+def found_in(account_id, query, most):
     def work(box):
-        found = []
+        found, total = [], 0
         for f in folders_in(good(box.conn.list(), "list the folders")):
             if f["kind"] not in ("inbox", "sent", "archive"):
                 continue
             choose(box, f["id"])
-            uids = look(box, query)[:most]
+            every = look(box, query)
+            total, uids = total + len(every), every[:most]
             if uids:
                 data = good(box.conn.uid("FETCH", ",".join(uids), "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT FROM TO CC DATE)])"), "read the list")
                 found += [{**m, "account": account_id, "folder": f["id"], "validity": box.validity, "kind": f["kind"]} for m in (listed(*m) for m in fetched(data)) if m]
-        return found
+        return {"messages": found, "total": total}
     return with_box(account_id, work)
 
 

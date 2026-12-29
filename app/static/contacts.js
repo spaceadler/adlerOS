@@ -290,9 +290,51 @@ async function ctPersonPage(page, id) {
   page.replaceChildren(head,
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
     ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []),
+    ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value)),
     el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
     el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes),
     ...(p.url ? [el("p", { class: "vd-dim ct-more" }, "The rest (relationships, reminders, gifts, activities) is in ", el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "Monica"), ".")] : []));
+}
+
+// --------------------------------------------------- you and them
+
+// The mails between you, the events with them, the photos they're in, and
+// when you were last in touch by any of it: each app asked by itself.
+function ctTogether(p, emails) {
+  const last = el("p", { class: "vd-dim ct-last" }), parts = el("div"), found = [];
+  const box = el("section", { class: "ct-section ct-together", hidden: "" }, el("h2", {}, "You and them"), last, parts);
+  const ask = async (part) => { const { status, body } = await api(`/api/contacts/together?${new URLSearchParams({ part, name: p.name, emails: emails.join(","), tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : null; };
+  const touch = (at, how) => {
+    if (!at) return;
+    found.push([at, how]);
+    const [when, what] = found.sort((a, b) => b[0] - a[0])[0], days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(when * 1000).setHours(0, 0, 0, 0)) / 86400000);
+    last.textContent = `Last in touch ${days < 1 ? "today" : days === 1 ? "yesterday" : days < 14 ? `${days} days ago` : days < 60 ? `${Math.round(days / 7)} weeks ago` : days < 730 ? `${Math.round(days / 30.4)} months ago` : `${Math.round(days / 365)} years ago`}, ${what}.`;
+  };
+  const slots = ["events", "mail", "photos"].map(() => el("div"));
+  parts.append(...slots);
+  const put = (slot, title, ...rows) => { slot.replaceChildren(el("h3", { class: "lk-title" }, title), ...rows); box.hidden = false; };
+  const day = (at) => at.toLocaleDateString([], { day: "numeric", month: "short", ...(at.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+  const row = (thing, side, run) => lkRow(thing, { side, run });
+  ask("events").then((got) => {
+    if (!got || !(got.next.length || got.last.length)) return;
+    touch(got.lastAt, "at an event");
+    const line = (e) => row(lkEvent(e), day(new Date(e.allDay ? `${e.start}T00:00` : e.start)), () => calGoTo(e));
+    put(slots[0], got.times ? `Events (${got.times} so far)` : "Events", ...[...got.next, ...got.last].map(line));
+  });
+  if (emails.length) ask("mail").then((got) => {
+    if (!got?.items.length) return;
+    touch(got.items[0].date, "by email");
+    put(slots[1], `Mail (${got.total})`, ...got.items.map((m) => row({ kind: "mail", title: m.subject || "(no subject)" }, `${m.kind === "sent" ? "You, " : ""}${m.date ? day(new Date(m.date * 1000)) : ""}`, () => mlGoTo(m))));
+  });
+  ask("photos").then((got) => {
+    if (!got?.items.length) return;
+    put(slots[2], "Photos", el("div", { class: "ct-photos" }, ...got.items.map((a) => {
+      const b = el("button", { type: "button", "aria-label": `A photo of ${p.name}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" }));
+      b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: got.items }, a.id); });
+      return b;
+    })));
+  });
+  return box;
 }
 
 // ------------------------------------------------------------- edit
@@ -451,7 +493,8 @@ async function ctCardPage(page, id) {
   page.replaceChildren(el("header", { class: "mu-head ct-head" }, ctAvatar(p, "big"), el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
     el("div", { class: "ct-actions" }, edit, del)),
   el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim" }, "No number or email yet: Edit adds them.")])),
-  ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []), notes);
+  ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []),
+  ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), notes);
 }
 
 // New or edit: names, company, numbers and emails (with their labels),

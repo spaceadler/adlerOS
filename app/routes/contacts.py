@@ -11,6 +11,8 @@ from web.router import get, post
 
 from features.carddav import (CARD_ID, card_by_id, card_detail, card_public, card_write, carddav_state,
                               carddav_status, vcard_props)
+from features.mail import MailError
+from features.together import PARTS, together
 from features.monica import (CONTACT_ID, contact_detail, contacts_connect, contacts_list, contacts_status,
                              contacts_write, monica_error)
 
@@ -107,6 +109,22 @@ def person(req):
     if not CONTACT_ID.fullmatch(req.arg("id")):
         return req.send_json(404, {"error": "not found"})
     return req.send_json(200, contact_detail(req.arg("id")))
+
+
+@get("/api/contacts/together")
+def with_you(req):
+    """?part=mail|events|photos&name=&emails=a,b&tz=: you and this person."""
+    part, emails = req.arg("part"), [e.strip() for e in req.arg("emails")[:2000].split(",") if e.strip()]
+    if part not in PARTS or not req.arg("name").strip():
+        return req.send_json(400, {"error": "a part and a name"})
+    try:
+        return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64]))
+    except LookupError:
+        return req.send_json(409, {"error": "That app isn't set up."})
+    except MailError as e:
+        return req.send_json(e.status, {"error": str(e)})
+    except (urllib.error.HTTPError, OSError, ValueError, ElementTree.ParseError):
+        return req.send_json(502, {"error": "It didn't answer."})
 
 
 @post("/api/contacts/connect", body=CHANGE)

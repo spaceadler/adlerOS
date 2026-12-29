@@ -206,6 +206,7 @@ def events(calendar):
             "description": text(prop(c, "DESCRIPTION")[1] or ""), "url": (prop(c, "URL")[1] or "").strip(),
             "status": (prop(c, "STATUS")[1] or "").upper(), "transparent": (prop(c, "TRANSP")[1] or "").upper() == "TRANSPARENT",
             "color": (prop(c, "COLOR")[1] or "").strip(),
+            "people": sorted({v[7:].strip().lower() for name in ("ATTENDEE", "ORGANIZER") for _, v in props(c, name) if v.lower().startswith("mailto:")}),
             "travel": duration(prop(c, "X-APPLE-TRAVEL-DURATION")[1] or ""),
             "rrule": prop(c, "RRULE")[1],
             "exdates": [x for p, v in props(c, "EXDATE") for x in values_of(p, v, tzs)],

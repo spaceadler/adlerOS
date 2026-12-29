@@ -24,9 +24,13 @@ KIND = set("""lecture lectures lab labs tutorial exam exams midterm final quiz c
 PAPERS = (".pdf", ".ppt", ".pptx", ".odp", ".key", ".doc", ".docx", ".odt", ".xls", ".xlsx", ".ods", ".typ", ".tex", ".txt", ".ipynb", ".html")
 
 
+def words_in(text):
+    return re.findall(r"\w+", search_key(text))
+
+
 def about(title):
     """The words of its name that say what it's about."""
-    words = [w for w in re.findall(r"\w+", search_key(title)) if len(w) > 1 or w.isdigit()]
+    words = [w for w in words_in(title) if len(w) > 1 or w.isdigit()]
     return [w for w in words if w not in KIND and not w.isdigit()][:6]
 
 
@@ -34,7 +38,7 @@ def named(words, path):
     """Every word is one in this path's names (the start of one, for the
     long ones: "network" is in "Networks"), or their first letters are:
     Computer Organization and Architecture is COA."""
-    there = re.findall(r"\w+", search_key(path))
+    there = words_in(path)
     if len(words) > 2 and "".join(w[0] for w in words) in there:
         return True
     return all(any(t == w or (len(w) > 3 and t.startswith(w)) for t in there) for w in words)
