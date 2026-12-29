@@ -16,7 +16,7 @@ from core.config import DATA
 from core.settings import install_setting, load_settings
 from core.util import write_private
 from features.audiobookshelf import abs_conn, abs_json
-from features.caldav import caldav
+from features.caldav import BIRTHDAYS, caldav
 from features.calendar import calendar_events
 from features.carddav import carddav, carddav_state
 from features.hass import ask as hass_ask
@@ -153,7 +153,7 @@ def check_calendar():
         out, told = [], load().get("told", {})
         for e in soon_events(fresh):
             key = f"event|{e['id']}|{e['start']}"
-            if e.get("status") == "CANCELLED" or key in told:
+            if e.get("status") == "CANCELLED" or key in told or f"/{BIRTHDAYS}/" in (e.get("href") or ""):  # Contacts tells birthdays
                 continue
             if e["allDay"]:
                 if e["start"] == at.date().isoformat() and daytime(at):
@@ -239,7 +239,7 @@ def check_contacts():
     _, cards = carddav_state()
     if not once(f"birthdays|{at.date()}"):
         return
-    leap = (at.month, at.day) == (3, 1) and at.year % 4 != 0  # 29 February's, in other years
+    leap = (at.month, at.day) == (2, 28) and at.year % 4 != 0  # 29 February's, in other years
     for name, day in sorted({(c["name"], c["birthday"]) for c in cards if c.get("birthday")}):
         if day[-5:] == f"{at:%m-%d}" or leap and day[-5:] == "02-29":
             years = at.year - int(day[:4]) if len(day) == 10 else 0

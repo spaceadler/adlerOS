@@ -29,6 +29,7 @@ from features.apps import installed_apps
 # (If-Match), everything in it you didn't change kept as it was.
 DAV = {"d": "DAV:", "c": "urn:ietf:params:xml:ns:caldav", "cs": "http://calendarserver.org/ns/", "i": "http://apple.com/ns/ical/"}
 CALDAV_FRESH = 30
+BIRTHDAYS = "adleros-birthdays"  # the calendar birthdays.py keeps, by its address
 CALDAV_MAX_DAYS = 430
 _caldav = {"key": None, "home": None, "calendars": None, "at": 0, "events": {}}
 _caldav_lock = threading.Lock()
@@ -137,7 +138,8 @@ def caldav_calendars(home, login):
                     "color": color if re.fullmatch(r"#[0-9a-fA-F]{3,8}", color) else "", "tag": tag,
                     "order": int(order) if order.lstrip("-").isdigit() else 10 ** 6})
     # In the order your calendar apps put them (calendar-order), else by name.
-    return sorted(out, key=lambda c: (c["order"], c["name"].lower()))
+    # Birthdays last: a new event goes into the first one.
+    return sorted(out, key=lambda c: (c["href"].rstrip("/").endswith(f"/{BIRTHDAYS}"), c["order"], c["name"].lower()))
 
 
 def caldav_events(cal, login):

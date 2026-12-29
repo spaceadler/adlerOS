@@ -4,6 +4,7 @@
     "category: one of the categories below. icon: a name from ICONS in settings.js.",
     "control.type:",
     "  setting-text  edits one of the home screen's own settings (key), saved at once",
+    "  setting-switch one of adlerOS's own settings (key), on or off, saved at once",
     "  password      the change-password dialog",
     "  wallpaper     the wallpaper picker",
     "  config        a homelab.env value (key), applied with an action from",
@@ -185,6 +186,18 @@
       "keywords": "notify notification alert reminder remind event calendar task due overdue mail email birthday episode bell",
       "control": {
         "type": "alerts"
+      }
+    },
+    {
+      "id": "birthdays",
+      "category": "account",
+      "icon": "user",
+      "title": "Birthdays in the calendar",
+      "description": "Your contacts' birthdays as all-day events, in a calendar of their own called Birthdays, updated once a day. Your phone's calendar has them too. Off takes them out again.",
+      "keywords": "birthday birthdays contacts calendar carddav caldav all-day event yearly",
+      "control": {
+        "type": "setting-switch",
+        "key": "birthdays"
       }
     },
     {

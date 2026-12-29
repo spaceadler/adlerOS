@@ -491,6 +491,17 @@ function buildRow(row) {
     select.value = winLoad(c.key, c.options[0][0]);
     select.addEventListener("change", () => (CHOICES[c.key] || ((v) => winSave(c.key, v)))(select.value));
     control.append(select);
+  } else if (c.type === "setting-switch") {
+    // One of adlerOS's own settings, on or off, the same on every device.
+    const sw = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(Boolean(d[c.key])), "aria-label": row.title }, el("span"));
+    sw.addEventListener("click", async () => {
+      const on = !settings.data[c.key];
+      const { status, body } = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [c.key]: on }) }).catch(() => ({ status: 0 }));
+      if (status !== 200) return toast(body?.error || "Couldn't save that.");
+      settings.data[c.key] = on;
+      sw.setAttribute("aria-checked", String(on));
+    });
+    control.append(sw);
   } else if (c.type === "device-switch") {
     // A switch kept in this browser (c.key), on unless c.off; SWITCHES says what changing it does.
     const on = () => winLoad(c.key, !c.off) !== false;

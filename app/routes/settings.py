@@ -13,6 +13,7 @@ from core.settings import display_name, load_settings, save_settings, search_url
 from core.util import read_env_file
 from features.alerts import ALERTS, LEADS, alert_settings, valid_alerts
 from features.apps import installed_apps
+from features.birthdays import birthdays_changed, birthdays_on
 from features.device import backups_info, device_info
 from features.home import (BUILTIN_PINS, FOLDER_ID, app_folders, app_order, collection_choices, placements,
                            valid_search_url)
@@ -37,6 +38,7 @@ def settings(req):
         "searchUrl": search_url(),
         "wallpaper": {"selected": selected_wallpaper_id(), "options": wallpaper_options()},
         "config": config,
+        "birthdays": birthdays_on(),
         "alerts": {**alert_settings(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
         "appCount": len(installed_apps()),
         "device": device_info(),
@@ -109,6 +111,10 @@ def update_settings(req):
         if not valid_search_url(body["searchUrl"]):
             return req.send_json(400, {"error": "web search: an http(s) address containing {QUERY}"})
         changes["searchUrl"] = body["searchUrl"]
+    if "birthdays" in body:
+        if not isinstance(body["birthdays"], bool):
+            return req.send_json(400, {"error": "birthdays: true or false"})
+        changes["birthdays"] = body["birthdays"]
     if "alerts" in body:
         if not valid_alerts(body["alerts"]):
             return req.send_json(400, {"error": "alerts: {off: [apps], lead: minutes before an event}"})
@@ -146,4 +152,6 @@ def update_settings(req):
     if not changes:
         return req.send_json(400, {"error": "nothing to change"})
     save_settings(changes)
+    if "birthdays" in changes:
+        birthdays_changed()
     return req.send_json(200, {"ok": True})

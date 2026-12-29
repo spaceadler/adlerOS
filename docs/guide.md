@@ -452,7 +452,8 @@ and Tailscale address, uptime, apps) and its storage, memory, CPU and
 temperature. On the right, the settings, filtered by the tabs
 or the search box:
 
-- **Account:** your name, **Notifications**, the password (other browsers are
+- **Account:** your name, **Notifications**, **Birthdays in the
+  calendar**, the password (other browsers are
   logged out when it changes), the wallpaper, **Desktop mode** (on a
   computer), the **Welcome tour**, and where web searches go.
 - **This machine** (or **Homelab**): its address and compose folders, and
@@ -909,6 +910,14 @@ Until then it's the calendar itself, empty, with how to connect it above.
   shows it again), remembered. A month above them picks a day.
 - On a phone, the month is dots under the days, and the day you tap has
   its events under it. Swipe across for the next or the one before.
+
+**Birthdays** from your address book are all-day events here, in a calendar of
+their own on the server, so your phone has them too. adlerOS makes it even
+with your contacts once a day: a new or changed birthday turns up by the next
+day, and a removed one goes. Change them in Contacts, because a change made to
+the event itself is undone the next day. **Settings**, **Birthdays in the
+calendar** switches it off, which takes them out again. Events of your own in
+that calendar are left alone.
 
 **Changing them:**
 
