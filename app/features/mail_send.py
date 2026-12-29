@@ -14,9 +14,9 @@ from datetime import datetime, timezone
 from email import policy
 from email.headerregistry import Address
 from email.message import EmailMessage
-from email.utils import format_datetime, getaddresses, make_msgid
+from email.utils import format_datetime, make_msgid
 
-from features.mail import MailError, TIMEOUT, account, addresses, choose, folders_in, good, quoted, raw_message, smtp_of, why, with_box
+from features.mail import MailError, TIMEOUT, account, addresses, choose, folders_in, good, named, quoted, raw_message, smtp_of, why, with_box
 from features.mail_message import Message
 
 FILES_BYTES = 25 * 1024 * 1024  # what most servers take, all attachments together
@@ -40,7 +40,7 @@ def recipients(value, draft=False):
     typed = re.sub(r"[\x00-\x1f\x7f]+", " ", typed).strip(" ,")
     if not typed:
         return found
-    for name, address in getaddresses([typed]):
+    for name, address in named(typed):
         user, at, domain = address.rpartition("@")
         try:
             domain = domain.encode("idna").decode()
@@ -49,7 +49,7 @@ def recipients(value, draft=False):
         if not at or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", user) or not re.fullmatch(r"[A-Za-z0-9.-]+", domain):
             if draft:
                 continue
-            raise MailError(f"“{address or typed[:80]}” doesn't look like an email address.", 400)
+            raise MailError(f"“{address or name[:80]}” doesn't look like an email address.", 400)
         found.append(Address(name.strip(), addr_spec=f"{user}@{domain}"))
     return found
 
