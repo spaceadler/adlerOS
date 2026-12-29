@@ -188,19 +188,27 @@ class Message:
         return "\n\n".join(self.words(p) for p in self.body).replace("\r\n", "\n").strip("\n")
 
     def quote(self):
-        """Its words as plain text, to quote: its own plain version, else the
+        """Its words as plain text, to quote."""
+        return (self.plainly(self.mail) if self.is_html else self.text())[:QUOTE]
+
+    def plainly(self, part):
+        """A part's words: where there's a choice its plain version, else the
         HTML's."""
-        if not self.is_html:
-            return self.text()[:QUOTE]
-        plain = [p for p in self.leaves if p.get_content_type() == "text/plain" and not self.is_file(p)]
-        said = "\n\n".join(self.words(p) for p in plain).replace("\r\n", "\n").strip()
-        if not said:
-            words = Words()
-            for p in self.body:
-                words.feed(self.words(p))
-            words.close()
-            said = words.words()
-        return said[:QUOTE]
+        if part.is_multipart() and part.get_content_maintype() == "multipart":
+            if part.get_content_type() != "multipart/alternative":
+                return "\n\n".join(filter(None, map(self.plainly, part.get_payload())))
+            each = [self.bodies(inside) for inside in part.get_payload()]
+            plain = [found for found in each if found and all(p.get_content_type() == "text/plain" for p in found)]
+            said = "\n\n".join(self.words(p) for p in plain[-1]).replace("\r\n", "\n").strip() if plain else ""
+            return said or "\n\n".join(filter(None, map(self.plainly, self.bodies(part))))
+        if part not in self.body:
+            return ""
+        if part.get_content_type() == "text/plain":
+            return self.words(part).replace("\r\n", "\n").strip()
+        words = Words()
+        words.feed(self.words(part))
+        words.close()
+        return words.words()
 
     @staticmethod
     def cid(part):
