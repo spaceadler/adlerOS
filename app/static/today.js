@@ -88,8 +88,8 @@ const TD_PARTS = [
     const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);
     if (!got) return null;
     if (!got.tasks.length) return [tdSay("Nothing due today.")];
-    const more = got.tasks.length - 8;
-    return [...got.tasks.slice(0, 8).map(tdTask), ...(more > 0 ? [tdSay(`And ${more} more.`)] : [])];
+    const more = got.tasks.length - 8, free = await plToday().catch(() => "");
+    return [...(free ? [tdLine({ title: free, sub: "Plan what's due", cls: "td-plan", run: () => openCalendar() })] : []), ...got.tasks.slice(0, 8).map(tdTask), ...(more > 0 ? [tdSay(`And ${more} more.`)] : [])];
   } },
   { id: "birthdays", title: "Birthdays", icon: "contacts", open: () => openContacts(), async load() {
     const got = await tdGet(`/api/today/birthdays?tz=${encodeURIComponent(tdZone())}`);

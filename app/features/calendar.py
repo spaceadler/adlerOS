@@ -14,6 +14,7 @@ import ical
 
 from features import dav_folder
 from features.caldav import CALDAV_MAX_DAYS, _caldav, caldav, caldav_server, calendar_state, dav_raw
+from features.links import links_gone
 
 
 def calendar_fields(f, viewer):
@@ -208,7 +209,7 @@ def calendar_write(body, viewer):
         path = urllib.parse.urlsplit(cal["href"]).path.rstrip("/") + f"/{uid.split('@')[0]}.ics"
         dav_raw("PUT", absolute(path), login, ical.serialize([vcal]), {"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"})
         _caldav["at"] = 0
-        return {"ok": True, "href": path}
+        return {"ok": True, "href": path, "uid": uid}
 
     path = body.get("href")
     cal = calendar_find(path, calendars)
@@ -262,6 +263,7 @@ def calendar_write(body, viewer):
     if action == "delete":
         if scope == "all" or (scope == "future" and occ_wall == (first_start() if not all_day0 else start0)):
             dav_raw("DELETE", absolute(path), login, None, {"If-Match": etag} if etag else {})
+            links_gone("event", next((ical.prop(c, "UID")[1] for c in vcal["children"] if c["name"] == "VEVENT"), ""))
         elif scope == "this":
             vcal["children"] = [c for c in vcal["children"] if not (c["name"] == "VEVENT" and c is not master and match(c))]
             cal_encode(master, "EXDATE__", occ_wall, zone, all_day0, floating)

@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- Time for your tasks in the [Calendar](#calendar): drag what's due onto free hours.
 - [Links](#links) between anything in your apps, a mail and a task or a note and
   a lecture.
 - Every [keyboard shortcut](#keyboard-mouse-and-touch) can be put on another key.
@@ -556,6 +557,8 @@ so your phone has them too.
   it is.
 - Repeats of every kind, with changes to one, this and later, or all of them.
 - Travel time before an event, as Apple's Calendar keeps it.
+- **Time for tasks:** what's due is listed beside the calendar. Drag one onto
+  free hours, and it's in both places until you tick it off in either.
 - Time zones, places, links and notes.
 - **Birthdays** from your contacts as all-day events, updated daily, with a
   switch to turn them off.
@@ -568,6 +571,7 @@ Your to-dos, from Vikunja.
 - Today, Upcoming and your projects.
 - Each project as a list or a board, with cards you drag between buckets.
 - Due dates, priorities, labels, repeats and notes.
+- **Plan it:** the next free hours in your calendar, for as long as it takes.
 - Search, and a key for everything.
 - Without Vikunja, tasks are kept in adlerOS, and move there once it's
   connected.

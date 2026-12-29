@@ -9,6 +9,7 @@ from web.upstream import Upstream, asks
 
 import ical
 
+from features.plans import plan, plans, todo
 from features.calendar import calendar_events, calendar_find_uid, calendar_status, calendar_write
 
 CALDAV = Upstream("the calendar server", "caldav", "Calendar isn't set up", status=lambda: calendar_status(),
@@ -35,11 +36,28 @@ def find(req):
     return req.send_json(200, found) if found else req.send_json(404, {"error": "That event isn't in your calendars any more."})
 
 
+@get("/api/calendar/plans")
+@asks(CALDAV)
+def planned(req):
+    """?uids=a,b: which of these events are time for a task, and is it done."""
+    return req.send_json(200, {"plans": plans(req.arg("uids")[:60000].split(","))})
+
+
+@get("/api/calendar/todo")
+@asks(CALDAV)
+def to_do(req):
+    """?until= a day, tz=: what's due before it, and when you'll do it."""
+    return req.send_json(200, todo(req.arg("until")[:10], req.arg("tz")[:64]))
+
+
 @post("/api/calendar/event")
 def event(req):
+    """An event made, changed or deleted; {action: plan} makes one for a task."""
     viewer = ical.named_zone(str(req.body.get("tz") or "")[:64]) or datetime.timezone.utc
     try:
-        return req.send_json(200, calendar_write(req.body, viewer))
+        return req.send_json(200, (plan if req.body.get("action") == "plan" else calendar_write)(req.body, viewer))
+    except KeyError as e:
+        return req.send_json(404, {"error": str(e).strip("'")})
     except LookupError as e:
         return req.send_json(409, {"error": "Calendar isn't set up" if str(e) == "not set up" else str(e)})
     except ValueError as e:

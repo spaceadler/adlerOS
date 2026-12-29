@@ -517,6 +517,7 @@ function tkTaskMenu(t) {
     { label: t.done ? "Not done" : "Done", run: () => tkToggleDone(t, document.querySelector(`#tasks .tk-row[data-id="${CSS.escape(t.id)}"], #tasks .tk-card[data-id="${CSS.escape(t.id)}"]`)) },
     { label: "Due today", run: () => tkPatch(t, { due: tkEndOf(0) }) },
     { label: "Due tomorrow", run: () => tkPatch(t, { due: tkEndOf(1) }) },
+    ...(t.done ? [] : [{ label: "Plan it…", run: () => plDialog(t) }]),
     { label: "Links…", run: () => lkDialog(lkTask(t)) },
     { label: "Delete", run: () => tkDelete(t), destructive: true },
   ];
@@ -649,6 +650,8 @@ function tkOpen(t) {
   dueDay.addEventListener("change", putDue);
   dueTime.addEventListener("change", putDue);
   clearDue.addEventListener("click", () => { dueDay.value = ""; dueTime.value = ""; save({ due: null }); });
+  const plan = el("button", { type: "button", class: "tk-link" }, "Find time in the calendar…");
+  plan.addEventListener("click", () => plDialog(t));
   const prio = el("select", { class: "field-input" }, ...TK_PRIORITY.map(([v, l]) => el("option", { value: String(v) }, l)));
   prio.value = String(t.priority || 0);
   prio.addEventListener("change", () => save({ priority: Number(prio.value) }));
@@ -709,6 +712,7 @@ function tkOpen(t) {
   box.replaceChildren(
     el("div", { class: "tk-detail-head" }, check, title, close),
     row("Due", dueDay, dueTime, ...(t.due ? [clearDue] : [])),
+    ...(t.done ? [] : [row("Do it", plan)]),
     row("Priority", prio),
     row("Repeat", rep, days, fromDone),
     row("Project", project),

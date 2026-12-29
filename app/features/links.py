@@ -57,7 +57,9 @@ def links_of(kind, key):
     return found
 
 
-def link_add(a, b):
+def link_add(a, b, role=None):
+    """role: what the link is for, when adlerOS made it (a task's time in
+    the calendar: features/plans.py)."""
     a, b = thing(a), thing(b)
     if same(a, b):
         raise ValueError("that's the same thing")
@@ -68,7 +70,7 @@ def link_add(a, b):
             return there["id"]
         if len(links) >= MOST:
             raise ValueError(f"there are {MOST} links already")
-        link = {"id": secrets.token_hex(8), "a": a, "b": b, "made": stamp()}
+        link = {"id": secrets.token_hex(8), "a": a, "b": b, "made": stamp(), **({"role": role} if role else {})}
         write_private(LINKS_FILE, json.dumps([*links, link], indent=1, ensure_ascii=False))
         return link["id"]
 
@@ -80,6 +82,20 @@ def link_remove(link_id):
         if len(left) == len(links):
             raise KeyError("there's no such link")
         write_private(LINKS_FILE, json.dumps(left, indent=1, ensure_ascii=False))
+
+
+def links_with(role):
+    return [x for x in load() if x.get("role") == role]
+
+
+def links_gone(kind, key):
+    """The thing was deleted here: its links go too."""
+    me = {"kind": kind, "key": str(key)}
+    with _lock:
+        links = load()
+        left = [x for x in links if not same(x["a"], me) and not same(x["b"], me)]
+        if len(left) != len(links):
+            write_private(LINKS_FILE, json.dumps(left, indent=1, ensure_ascii=False))
 
 
 def links_moved(old, new):

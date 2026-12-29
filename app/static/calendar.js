@@ -81,6 +81,7 @@ async function openCalendar() {
   openWindow("calendar");
   if (!cal.status?.ok) await calCheck();
   else calRender();
+  plTodo();
   calTick();
   if (!$("calendar").contains(document.activeElement)) $("cal-main").focus({ preventScroll: true });
 }
@@ -319,6 +320,7 @@ function calDrawNow() {
   const scroll = main.querySelector(".cal-tscroll")?.scrollTop;
   if (v === "month") calMonth(main, events);
   else calTimeGrid(main, events, v === "day" ? 1 : 7, scroll);
+  plMark();
 }
 
 function calTitle(v) {
@@ -392,7 +394,7 @@ function calRenderSideNow() {
     b.addEventListener("click", () => { cal.mini = null; calGo(d); });
     grid.append(b);
   }
-  side.replaceChildren(el("div", { class: "cal-mini" }, head, grid), calListsBox());
+  side.replaceChildren(el("div", { class: "cal-mini" }, head, grid), calListsBox(), plTodoBox());
 }
 
 // Your calendars, each with its color: a click hides it or shows it again.
@@ -748,7 +750,7 @@ function calShowEvent(ev, anchor) {
     edit.addEventListener("click", () => calEdit(ev));
     const del = el("button", { type: "button", class: "chip-button cal-pop-delete" }, svg(CAL_ICONS.trash), "Delete");
     del.addEventListener("click", () => calDelete(ev));
-    content.append(el("div", { class: "cal-pop-actions" }, edit, del));
+    content.append(el("div", { class: "cal-pop-actions" }, plCheck(ev), edit, del));
   }
   calPopOpen(anchor, content, "cal-pop-event");
   cal.popEvent = ev;

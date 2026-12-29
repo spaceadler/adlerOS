@@ -10,8 +10,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 from core.util import write_private
+from features.links import links_gone
 from features.vikunja import (REPEATS, TASKS_FILE, VIKUNJA_NULL, task_html, vikunja, vk, vk_all, vk_date,
                               vk_id, vk_projects, vk_task)
 
@@ -270,6 +272,28 @@ def tasks_read_local(what, query):
     raise KeyError("not found")
 
 
+def tasks_by_id(ids):
+    """{id: task} of the ones still there."""
+    if not tasks_connected():
+        ids = set(ids)
+        return {t["id"]: {"id": t["id"], "project": t["project"], "title": t["title"], "done": bool(t.get("done")), "due": t.get("due")}
+                for t in tasks_local()["tasks"] if t["id"] in ids}
+
+    def ask(tid):
+        try:
+            return vk_task(vk("GET", f"/tasks/{vk_id(tid, 'task')}"))
+        except ValueError:  # one from before Vikunja was connected
+            return None
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                return None
+            raise
+    if not ids:
+        return {}
+    with ThreadPoolExecutor(6) as pool:
+        return {t["id"]: t for t in pool.map(ask, ids) if t}
+
+
 def tasks_write(body):
     """A change: task-create, task-update, task-delete, task-move (to a
     bucket, a place), project-create/update/delete, bucket-create/update/
@@ -313,6 +337,7 @@ def tasks_write(body):
         return {"task": vk_task(vk("GET", f"/tasks/{tid}") if "labels" in f else changed)}
     if action == "task-delete":
         vk("DELETE", f"/tasks/{vk_id(body.get('id'), 'task')}")
+        links_gone("task", body.get("id"))
         return {"ok": True}
     if action == "task-move":
         tid = vk_id(body.get("id"), "task")
@@ -442,6 +467,7 @@ def tasks_write_local(data, action, body):
         return {"task": t}
     if action == "task-delete":
         data["tasks"] = [t for t in data["tasks"] if t["id"] != str(body.get("id"))]
+        links_gone("task", body.get("id"))
         return {"ok": True}
     if action == "task-move":
         t = find("tasks", body.get("id"))
