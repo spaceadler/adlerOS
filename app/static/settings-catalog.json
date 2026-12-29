@@ -173,6 +173,19 @@
       }
     },
     {
+      "id": "leave",
+      "category": "account",
+      "icon": "compass",
+      "title": "When to leave",
+      "description": "For an event with an address, when to go, from where Dawarich last saw you or from Home in Car mode's places. To work it out, the address and where you are go to OpenStreetMap's servers, or to your own if the settings file has GEOCODE_URL and ROUTE_URL.",
+      "keywords": "leave travel time commute route directions car bike walk event place address location",
+      "control": {
+        "type": "setting-choice",
+        "key": "leave",
+        "options": [["", "Off"], ["car", "By car"], ["bike", "By bike"], ["foot", "On foot"]]
+      }
+    },
+    {
       "id": "os-notes",
       "category": "device",
       "icon": "bell",

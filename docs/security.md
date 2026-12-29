@@ -221,6 +221,11 @@ leaves the machine. Its menu stops the counting and clears what's kept.
 **Places** come from Dawarich, asked by the server with its API key
 (`data/dawarich.json`, readable only by you). The page gets the names of places and how
 long you were there, never the key or your track, and none of it is kept.
+**When to leave** is off until you choose how you go. Then the server asks OpenStreetMap's
+servers for an event's address and the way there, so they learn both ends of the trip,
+rounded to about a metre, and nothing else about you. `GEOCODE_URL` (Nominatim) and
+`ROUTE_URL` (OSRM) in the settings file point it at your own instead. Addresses that were
+looked up are kept in `data/addresses.json`, readable only by you.
 **Links** between your things are in `data/links.json`: their names and where they
 are, not what's in them.
 

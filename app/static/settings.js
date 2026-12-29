@@ -505,6 +505,16 @@ function buildRow(row) {
       sw.setAttribute("aria-checked", String(on));
     });
     control.append(sw);
+  } else if (c.type === "setting-choice") {
+    // One of a few, the same on every device.
+    const pick = el("select", { class: "field-input", "aria-label": row.title }, ...c.options.map(([v, name]) => el("option", { value: v }, name)));
+    pick.value = d[c.key] || "";
+    pick.addEventListener("change", async () => {
+      const { status, body } = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [c.key]: pick.value }) }).catch(() => ({ status: 0 }));
+      if (status !== 200) { pick.value = settings.data[c.key] || ""; return toast(body?.error || "Couldn't save that."); }
+      settings.data[c.key] = pick.value;
+    });
+    control.append(pick);
   } else if (c.type === "device-switch") {
     // A switch kept in this browser (c.key), on unless c.off; SWITCHES says what changing it does.
     const on = () => winLoad(c.key, !c.off) !== false;

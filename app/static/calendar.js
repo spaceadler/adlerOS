@@ -733,6 +733,16 @@ function calShowEvent(ev, anchor) {
   if (ev.repeats) rows.push(el("div", { class: "cal-pop-row cal-dim" }, svg(CAL_ICONS.repeat), el("span", {}, ev.rrule ? calRuleSentence(calRuleParse(ev.rrule), ev.s) : "Repeats")));
   if (ev.travel) rows.push(el("div", { class: "cal-pop-row cal-dim" }, svg(CAL_ICONS.car), el("span", {}, `${calMinutes(ev.travel)} travel time, from ${calTime(new Date(ev.s - ev.travel * 60000))}`)));
   if (ev.location) rows.push(el("div", { class: "cal-pop-row" }, svg(CAL_ICONS.place), el("span", { class: "cal-pop-text" }, ev.location)));
+  // When to go, for one in the next day (Settings: When to leave).
+  if (ev.location && !ev.allDay && !ev.travel && ev.s > new Date() && ev.s - new Date() < 86400000) {
+    const go = el("div", { class: "cal-pop-row cal-dim", hidden: "" });
+    rows.push(go);
+    api(`/api/calendar/leave?${new URLSearchParams({ place: ev.location, start: ev.s.toISOString() })}`).then(({ status, body }) => {
+      if (status !== 200 || !body.leave) return;
+      go.append(svg(CAL_ICONS.car), el("span", {}, `Leave at ${calTime(new Date(body.leave.at))}. ${calMinutes(body.leave.minutes)} ${body.leave.how} from ${body.leave.from}`));
+      go.hidden = false;
+    }).catch(() => {});
+  }
   if (/^https?:\/\//i.test(ev.url || "")) {
     rows.push(el("div", { class: "cal-pop-row" }, svg(CAL_ICONS.link),
       el("a", { href: ev.url, target: "_blank", rel: "noopener noreferrer", class: "cal-pop-link" }, ev.url.replace(/^https?:\/\//i, ""))));

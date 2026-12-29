@@ -9,6 +9,7 @@ from web.upstream import Upstream, asks
 
 import ical
 
+from features.leave import leave
 from features.ready import ready
 from features.plans import plan, plans, todo
 from features.calendar import calendar_events, calendar_find_uid, calendar_status, calendar_write
@@ -49,6 +50,19 @@ def planned(req):
 def to_do(req):
     """?until= a day, tz=: what's due before it, and when you'll do it."""
     return req.send_json(200, todo(req.arg("until")[:10], req.arg("tz")[:64]))
+
+
+@get("/api/calendar/leave")
+def when_to_leave(req):
+    """?place=&start=: when to go for an event there, if that can be said."""
+    try:
+        start = datetime.datetime.fromisoformat(req.arg("start")[:40])
+        start = start if start.tzinfo else start.replace(tzinfo=datetime.timezone.utc)
+        return req.send_json(200, {"leave": leave(req.arg("place")[:500], start)})
+    except (ValueError, KeyError, TypeError) as e:
+        return req.send_json(400, {"error": str(e)[:200]})
+    except OSError:
+        return req.send_json(502, {"error": "the way there couldn't be asked for"})
 
 
 @get("/api/calendar/ready")

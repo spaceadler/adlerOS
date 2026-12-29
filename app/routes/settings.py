@@ -11,6 +11,7 @@ from core.config import ADLEROS_VERSION, DOCK_MAX_PINS, HOMELAB_ENV, HOMELAB_MOD
 from core.jobs import action_summary, load_actions, recent_jobs
 from core.settings import display_name, load_settings, save_settings, search_url
 from core.util import read_env_file
+from features.leave import WAYS, leave_by
 from features.alerts import ALERTS, LEADS, alert_settings, valid_alerts
 from features.apps import installed_apps
 from features.birthdays import birthdays_changed, birthdays_on
@@ -39,6 +40,7 @@ def settings(req):
         "wallpaper": {"selected": selected_wallpaper_id(), "options": wallpaper_options()},
         "config": config,
         "birthdays": birthdays_on(),
+        "leave": leave_by(),
         "alerts": {**alert_settings(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
         "appCount": len(installed_apps()),
         "device": device_info(),
@@ -115,6 +117,10 @@ def update_settings(req):
         if not isinstance(body["birthdays"], bool):
             return req.send_json(400, {"error": "birthdays: true or false"})
         changes["birthdays"] = body["birthdays"]
+    if "leave" in body:
+        if body["leave"] != "" and body["leave"] not in WAYS:
+            return req.send_json(400, {"error": "leave: car, bike, foot or nothing"})
+        changes["leave"] = body["leave"]
     if "keys" in body:
         # Shortcuts moved to other keys (static/keys.js): {shortcut: [keys]}.
         keys = body["keys"]

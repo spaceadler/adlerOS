@@ -22,6 +22,7 @@ from features.carddav import carddav, carddav_state
 from features.deadlines import deadlines, newest
 from features.hass import ask as hass_ask
 from features.hass import hass
+from features.leave import leave, leave_by
 from features.mail import MailError, accounts, arrived
 from features.news import news_feeds, news_on
 from features.notifications import notify
@@ -178,6 +179,27 @@ def check_calendar():
         when = f"in {minutes} minutes" if minutes > 1 else "in a minute" if minutes == 1 else "now"
         away = f". {e['travel']} minutes to get there" if e.get("travel") else ""
         notify("calendar", e["title"] or "An event", f"Starts {when}, at {start.astimezone(zone()):%H:%M}{where}{away}", "app:calendar")
+
+
+def check_leave():
+    """Time to go, for an event with an address (features/leave.py). One
+    whose travel time you set yourself is told by the calendar's own."""
+    url, login = caldav()
+    if not url or not login or not leave_by():
+        return
+    at = now()
+    for e in soon_events(300):
+        if e["allDay"] or e.get("travel") or e.get("status") == "CANCELLED" or not (e.get("location") or "").strip():
+            continue
+        start = moment(e["start"])
+        key = f"leave|{e['id']}|{e['start']}"
+        if not dt.timedelta(minutes=5) < start - at < dt.timedelta(hours=3, minutes=30) or was_told(key):
+            continue
+        go = leave(e["location"], start)
+        if go and moment(go["at"]) - dt.timedelta(minutes=10) <= at and once(key):
+            by = moment(go["at"]).astimezone(zone())
+            notify("calendar", f"Leave {'now' if by <= at + dt.timedelta(minutes=2) else f'at {by:%H:%M}'} for {e['title'] or 'your event'}",
+                   f"{go['minutes']} minutes {go['how']} from {go['from']} to {e['location'].splitlines()[0]}", "app:calendar")
 
 
 def check_tasks():
@@ -346,6 +368,7 @@ def check_week():
 # app: (its check, every so many seconds, its name, what it tells)
 ALERTS = {
     "calendar": (check_calendar, 20, "Calendar", "Events about to start, and the day's all-day ones in the morning"),
+    "leave": (check_leave, 60, "When to leave", "Ten minutes before you have to go to an event with an address, once Settings has how you go"),
     "tasks": (check_tasks, 20, "Tasks", "When one is due, and each morning what's overdue and due today"),
     "mail": (check_mail, 60, "Mail", "New email in your inboxes"),
     "contacts": (check_contacts, 600, "Contacts", "Birthdays, on the morning of the day"),

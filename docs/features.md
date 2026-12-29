@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **When to leave** for an event in the [Calendar](#calendar), from where you are.
 - [Documents](#documents) finds the dates a paper sets you, and reminds you.
 - **Looking back:** what a day was beside its [Journal](#journal) entry, and
   [Your Week](#today) on Sundays.
@@ -593,6 +594,9 @@ so your phone has them too.
 - Travel time before an event, as Apple's Calendar keeps it.
 - **Time for tasks:** what's due is listed beside the calendar. Drag one onto
   free hours, and it's in both places until you tick it off in either.
+- **When to leave:** for an event with an address, how long it takes by car, bike or on
+  foot from where Dawarich last saw you, or from home, with a notification ten minutes
+  before. Off until you choose how you go in Settings.
 - **Get ready:** an event's notes, slides and tasks on one page, found by its
   name (a course's first letters too), with the voice memo you made last time.
   Today offers it for the next event.
