@@ -190,7 +190,7 @@ function ytDraw() {
   const total = ytSum(mine), avg = ytSum(week) / counted, was = ytSum(then) / 7, change = was && since <= before[0] ? Math.round((avg / was - 1) * 100) : null;
   const head = el("header", { class: "td-head" }, el("div", {}, el("p", {}, yt.day ? d(yt.day, { weekday: "long", day: "numeric", month: "long" }) : yt.week ? `${d(days[0], { day: "numeric", month: "short" })} – ${d(days[6], { day: "numeric", month: "short" })}` : "The last seven days"),
     el("h1", {}, yt.day ? ytLong(total) : `${ytLong(avg)} a day`), !yt.day && change !== null && Math.abs(change) > 2 ? el("p", {}, `${Math.abs(change)}% ${change > 0 ? "more" : "less"} than the week before`) : ""),
-    nav("The week before", YT_ICONS.left, !since || days[0] <= since, turn(1)), nav("The week after", YT_ICONS.right, !yt.week, turn(-1)), menu);
+    menu, el("div", { class: "yt-turn" }, nav("The week before", YT_ICONS.left, !since || days[0] <= since, turn(1)), nav("The week after", YT_ICONS.right, !yt.week, turn(-1))));
   if (!yt.on) return main.replaceChildren(head, el("div", { class: "td-part yt-card" }, el("p", {}, "Nothing is being counted."), ytButton("Start counting", ytSwitch)));
   if (!since) return main.replaceChildren(head, el("p", { class: "td-none" }, "Use adlerOS for a few minutes, and it shows here which apps your time goes to. It's kept on your own machine and goes nowhere else."));
   // The days: one colour, since it's one thing that's measured.
