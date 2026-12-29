@@ -646,6 +646,8 @@ const mlPeople = (people) => people.map((p) => (p.name && p.email ? `"${p.name.r
 const mlSame = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 async function mlCompose(draft = null) {
+  ml.readAsk++; // a draft still opening stays closed
+  if (ml.open && !ml.open.body) ml.open = null;
   if (draft && ml.draft && !(await mlPutAway())) return mlCompose(); // it couldn't be saved: here it is
   ml.draft ||= { kind: "new", account: ml.account || ml.accounts[0]?.id, from: "", to: "", cc: "", bcc: "", subject: "", text: "", files: [], keep: [], about: null, ...draft,
     number: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("") };
