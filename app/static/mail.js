@@ -529,6 +529,7 @@ async function mlSeen(m, seen, at) {
   try {
     await mlPost("seen", { account: at.account, folder: at.folder, validity: at.validity, uids: [m.uid], seen });
   } catch (e) { return toast(e.message); }
+  if (!ml.busy) ml.listAsk++; // a refresh asked before this would undo it
   if (ml.account !== at.account) return;
   const f = ml.folders.find((x) => x.id === at.folder);
   if (f && m.seen !== seen) f.unread = Math.max(0, (f.unread || 0) + (seen ? -1 : 1));
