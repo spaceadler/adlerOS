@@ -12,6 +12,7 @@ from core.jobs import load_actions, read_job
 from core.util import write_private
 from features.apps import available_apps, installed_apps
 from features.device import device_info
+from features.notes_mail import tell
 from features.status import app_status
 from features.updates import image_updates
 
@@ -47,6 +48,7 @@ def notify(kind, title, body="", open_target=""):
         items.append({"id": secrets.token_hex(6), "time": int(time.time()), "kind": kind, "title": title,
                       "body": body, "open": open_target, "read": False})
         write_private(NOTIFICATIONS_FILE, json.dumps({"items": items[-KEEP_NOTIFICATIONS:]}))
+    tell(items[-1])  # by email too, if that's on
 
 
 def update_notifications(change, ids=None):

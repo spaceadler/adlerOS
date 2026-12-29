@@ -426,6 +426,14 @@ tab or program, turn on **Notifications while adlerOS is in the background**
 in Settings. That one is your browser's own, so it needs adlerOS on an https
 address and open somewhere, and phones mostly don't allow it.
 
+**Also by email**, in the same place, reaches you with adlerOS closed. It needs an account
+in **Mail**, which it's sent from, and goes to that account's own address unless you give
+another one. **Send a test** shows whether it arrives. Below it you choose which apps, and
+**Only when adlerOS is closed** sends nothing while it's open on any device. What comes
+within a few seconds is one email, and there are at most 20 an hour, with the rest together
+in the next one. Smoke, gas, water and alarms don't wait for that. New email isn't on the
+list, since your mail app already tells you.
+
 And the machine itself:
 
 - an app stopped answering (after two checks a minute apart), or came back;

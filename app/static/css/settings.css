@@ -489,6 +489,9 @@ select.field-input option { background: #1e1e1e; color: #fff; }
 .alert-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .alert-words { min-width: 0; font-size: 14px; }
 .alert-words .field-input { margin-top: 8px; }
+.alert-mail { margin-top: 18px; padding-top: 16px; border-top: 0.5px solid rgb(255 255 255 / 0.15); }
+.alert-field { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; }
+.alert-field .field-input { width: 100%; min-width: 0; }
 
 /* AI keys (ai.js). */
 .ai-box { margin-top: 8px; }

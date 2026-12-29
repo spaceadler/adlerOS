@@ -25,6 +25,7 @@ from features.hass import hass
 from features.leave import leave, leave_by
 from features.mail import MailError, accounts, arrived
 from features.news import news_feeds, news_on
+from features.notes_mail import note_settings, ours, valid_note_settings
 from features.notifications import notify
 from features.tasks import tasks_read
 from features.videos import jf_conn, jf_json, jf_user
@@ -44,15 +45,16 @@ _lock = threading.Lock()
 # ------------------------------------------------------------- settings, and what's been told
 
 def alert_settings():
-    """{off: [apps], lead: minutes}, whatever the file holds."""
+    """{off: [apps], lead: minutes, mail: notes_mail.py's}, whatever the file holds."""
     got = load_settings().get("alerts")
     got = got if isinstance(got, dict) else {}
     off = got.get("off")
-    return {"off": [a for a in off if a in ALERTS] if isinstance(off, list) else [], "lead": got.get("lead") if got.get("lead") in LEADS else LEAD}
+    return {"off": [a for a in off if a in ALERTS] if isinstance(off, list) else [], "lead": got.get("lead") if got.get("lead") in LEADS else LEAD,
+            "mail": note_settings()}
 
 
 def valid_alerts(value):
-    return (isinstance(value, dict) and set(value) <= {"off", "lead"} and value.get("lead", LEAD) in LEADS and type(value.get("lead", LEAD)) is int
+    return (isinstance(value, dict) and set(value) <= {"off", "lead", "mail"} and valid_note_settings(value.get("mail", {})) and value.get("lead", LEAD) in LEADS and type(value.get("lead", LEAD)) is int
             and isinstance(value.get("off", []), list) and all(isinstance(a, str) and a in ALERTS for a in value.get("off", [])))
 
 
@@ -243,7 +245,7 @@ def check_mail():
         if got is None:
             continue
         keep(lambda data, a=a, got=got: data.setdefault("mail", {}).update({a["id"]: got["mark"]}))
-        new = [m for m in got["messages"] if not m["seen"]]
+        new = [m for m in got["messages"] if not m["seen"] and not ours(m)]  # not adlerOS's own
         who = [(m["from"][0].get("name") or m["from"][0].get("email") or "Someone") if m["from"] else "Someone" for m in new]
         if len(new) > SEVERAL or got["more"]:
             notify("mail", f"{len(new) + got['more']} new emails", f"{a['email']}: {listed(list(dict.fromkeys(who)))}", "app:mail")

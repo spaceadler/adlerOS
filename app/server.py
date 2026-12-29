@@ -33,6 +33,7 @@ from core.auth import ADMIN_SECONDS
 from core.config import ICONS, JOBS, PORT, QUEUE
 from core.settings import load_settings, migrate_settings, save_settings
 from features.alerts import start_alerts
+from features.notes_mail import start_notes_mail
 from features.house import start_house
 from features.birthdays import birthdays_keeper
 from features.news import news_alone
@@ -60,6 +61,7 @@ def main():
     if saved.get("admin") is True and "adminUntil" not in saved:
         save_settings({"adminUntil": time.time() + ADMIN_SECONDS})  # on from before it timed out: from now
     threading.Thread(target=Watcher().run, name="watcher", daemon=True).start()
+    start_notes_mail()
     start_alerts()
     start_house()
     threading.Thread(target=birthdays_keeper, name="birthdays", daemon=True).start()

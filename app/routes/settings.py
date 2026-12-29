@@ -3,6 +3,7 @@ screen, by dragging) makes: your name, the dock, folders, the order of
 apps, widgets, web search, the wallpaper, where an app shows."""
 import os
 import re
+import time
 
 from web.router import get, post
 
@@ -18,6 +19,8 @@ from features.birthdays import birthdays_changed, birthdays_on
 from features.device import backups_info, device_info
 from features.home import (BUILTIN_PINS, FOLDER_ID, app_folders, app_order, collection_choices, placements,
                            valid_search_url)
+from features.mail import MailError
+from features.notes_mail import note_state, send_notes, valid_note_settings
 from features.wallpaper import selected_wallpaper_id, wallpaper_options, wallpaper_path
 from features.widgets import widget_catalog
 
@@ -41,7 +44,7 @@ def settings(req):
         "config": config,
         "birthdays": birthdays_on(),
         "leave": leave_by(),
-        "alerts": {**alert_settings(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
+        "alerts": {**alert_settings(), "mail": note_state(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
         "appCount": len(installed_apps()),
         "device": device_info(),
         "backups": backups_info(),  # a homelab's, or through Root (standalone)
@@ -130,9 +133,12 @@ def update_settings(req):
             return req.send_json(400, {"error": "keys: {shortcut: [keys]}"})
         changes["keys"] = keys
     if "alerts" in body:
+        if isinstance(body["alerts"], dict) and not valid_note_settings(body["alerts"].get("mail", {})):
+            return req.send_json(400, {"error": "That isn't one email address."})
         if not valid_alerts(body["alerts"]):
             return req.send_json(400, {"error": "alerts: {off: [apps], lead: minutes before an event}"})
-        changes["alerts"] = {**alert_settings(), **body["alerts"]}
+        had = alert_settings()
+        changes["alerts"] = {**had, **body["alerts"], "mail": {**had["mail"], **body["alerts"].get("mail", {})}}
     if "wallpaper" in body:
         if not wallpaper_path(body["wallpaper"]):
             return req.send_json(400, {"error": "no such wallpaper"})
@@ -168,4 +174,14 @@ def update_settings(req):
     save_settings(changes)
     if "birthdays" in changes:
         birthdays_changed()
+    return req.send_json(200, {"ok": True})
+
+
+@post("/api/settings/alert-mail")
+def alert_mail(req):
+    """One notification by email now, to see that it arrives."""
+    try:
+        send_notes([{"kind": "test", "title": "Notifications by email work", "body": "This is how one looks.", "time": int(time.time())}])
+    except MailError as e:
+        return req.send_json(e.status, {"error": str(e)})
     return req.send_json(200, {"ok": True})

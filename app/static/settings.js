@@ -76,7 +76,49 @@ function alertsRow(textBlock) {
       words.append(lead);
     }
     return el("div", { class: "alert-row" }, words, sw);
-  })));
+  })), alertsMail(a, save));
+}
+
+// The same by email (features/notes_mail.py): from which account, to whom,
+// which of them, and a test.
+function alertsMail(a, save) {
+  const m = a.mail, box = el("div", { class: "alert-list alert-mail" });
+  const set = async (change) => { const ok = await save({ mail: change }); a.mail = ok ? Object.assign(m, change) : m; return ok; };
+  const sw = (name, tells, on, run) => {
+    const b = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(on()), "aria-label": name }, el("span"));
+    b.addEventListener("click", async () => { if (await run(!on())) b.setAttribute("aria-checked", String(on())); });
+    return el("div", { class: "alert-row" }, el("div", { class: "alert-words" }, el("div", {}, name), el("div", { class: "row-detail" }, tells)), b);
+  };
+  const draw = () => {
+    if (!m.accounts.length) {
+      const add = el("button", { type: "button", class: "chip-button" }, "Open Mail");
+      add.addEventListener("click", () => openMail());
+      box.replaceChildren(el("div", { class: "alert-row" }, el("div", { class: "alert-words" }, el("div", {}, "Also by email"), el("div", { class: "row-detail" }, "Add an account in Mail first. They're sent from it.")), add));
+      return;
+    }
+    const top = sw("Also by email", "For when adlerOS isn't in front of you. What comes together is one email.", () => m.on, async (on) => { const ok = await set({ on }); if (ok) draw(); return ok; });
+    if (!m.on) return box.replaceChildren(top);
+    const from = el("select", { class: "field-input", "aria-label": "Send from" }, ...m.accounts.map((x) => el("option", { value: x.id }, x.email)));
+    from.value = m.accounts.some((x) => x.id === m.account) ? m.account : m.accounts[0].id;
+    const own = () => m.accounts.find((x) => x.id === from.value).email;
+    const to = el("input", { class: "field-input", type: "email", "aria-label": "Send to", placeholder: own(), value: m.to, spellcheck: "false", autocomplete: "off" });
+    from.addEventListener("change", async () => { if (await set({ account: from.value })) to.placeholder = own(); });
+    to.addEventListener("change", () => set({ to: to.value.trim() }));
+    const test = el("button", { type: "button", class: "chip-button" }, "Send a test"), said = el("div", { class: "row-detail", role: "status" }, m.error ? `The last one didn't go. ${m.error}` : "");
+    test.addEventListener("click", async () => {
+      test.disabled = true;
+      said.textContent = "Sending…";
+      const { status, body } = await api("/api/settings/alert-mail", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => ({ status: 0 }));
+      test.disabled = false;
+      said.textContent = status === 200 ? `Sent to ${m.to || own()}.` : body?.error || "It couldn't be sent.";
+    });
+    const field = (name, input) => el("label", { class: "alert-field" }, el("span", {}, name), input);
+    box.replaceChildren(top, field("From", from), field("To", to), el("div", { class: "alert-row" }, said, test),
+      sw("Only when adlerOS is closed", "Nothing by email while it's open on any device", () => m.away, (away) => set({ away })),
+      ...m.tells.map((t) => sw(t.name, t.tells, () => m.apps.includes(t.id), (on) => set({ apps: on ? [...m.apps, t.id] : m.apps.filter((x) => x !== t.id) }))));
+  };
+  draw();
+  return box;
 }
 
 // ------------------------------------------------------------ connections

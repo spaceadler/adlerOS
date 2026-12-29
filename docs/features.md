@@ -38,6 +38,7 @@ New in 1.5.0:
 
 - **[Links](#links)** on a page of their own: a map of what's joined to what, a list to search, and
   the numbers.
+- **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
 
 New in 1.4.0:
 
@@ -278,6 +279,8 @@ A bedside clock and photo frame, over whichever mode you were in.
   failed, a disk filling up, heat, and image updates.
 - Each app switched on or off, and how long before an event.
 - Pop-ups, a bell that collects them, and a click that goes to what it's about.
+- By email too, from an account in Mail to any address: which apps, only when adlerOS
+  is closed if you like, what comes together as one email, and a test.
 - Do Not Disturb.
 - Your browser's own notifications while adlerOS is in the background.
 

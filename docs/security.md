@@ -276,6 +276,13 @@ The message doesn't name this machine or adlerOS, and its time is in UTC. The
 server you send through still sees your internet address, as with any mail app,
 and may write it in the message.
 
+**Notifications by email** are off until you turn them on in Settings. They go the same
+way, from the account you choose to the one address you give, and carry what the
+notification says, so an event's title or a paper's name leaves your machine for that
+mailbox. Anyone logged in to adlerOS can change the address, as they can write from Mail.
+These do say they're from adlerOS, and no more than 20 an hour go out, a danger at home
+aside.
+
 **Connecting them** (`install.sh`, in a terminal, through
 `agent/connect.py`) makes those keys with each app's own API, at the
 address adlerOS knows it at: Paperless's token from a login (in a homelab,

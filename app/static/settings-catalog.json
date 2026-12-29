@@ -154,7 +154,7 @@
       "category": "account",
       "icon": "bell",
       "title": "Notifications",
-      "description": "What your apps tell you about, under the bell and as a pop-up. One that isn't connected stays quiet. The same on every device.",
+      "description": "What your apps tell you about, under the bell and as a pop-up. One that isn't connected stays quiet. By email too, if you like. The same on every device.",
       "keywords": "notify notification alert reminder remind event calendar task due overdue mail email birthday episode bell",
       "control": {
         "type": "alerts"

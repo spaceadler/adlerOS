@@ -146,6 +146,13 @@ def new_session(sid=None):
     return f"{message}.{_sign(message)}"
 
 
+def open_lately(seconds=360):
+    """Whether adlerOS is open somewhere: a page asks something every four
+    minutes, also in the background."""
+    with _auth_lock:
+        return any(_going(sid) and time.time() - last < seconds for sid, (last, _) in _logins.items())
+
+
 def session_id(token, touch=False):
     """The login's id if the cookie is a live login, else "". One is over
     when it expires, when it's logged out, or when no request has come with
