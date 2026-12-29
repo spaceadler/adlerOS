@@ -648,6 +648,7 @@ const mlSame = (a, b) => a.toLowerCase() === b.toLowerCase();
 async function mlCompose(draft = null) {
   ml.readAsk++; // a draft still opening stays closed
   if (ml.open && !ml.open.body) ml.open = null;
+  if (ml.draft) mlRehome(ml.draft);
   if (draft && ml.draft && !(await mlPutAway())) return mlCompose(); // it couldn't be saved: here it is
   ml.draft ||= { kind: "new", account: ml.account || ml.accounts[0]?.id, from: "", to: "", cc: "", bcc: "", subject: "", text: "", files: [], keep: [], about: null, ...draft,
     number: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("") };
@@ -659,6 +660,15 @@ async function mlCompose(draft = null) {
   ml.busy = false;
   mlSide();
   mlComposePage();
+}
+
+// Its account was removed: it goes on from one that's left. What it had
+// there (its draft, the files kept from another message) can't be reached.
+function mlRehome(d) {
+  if (!ml.accounts.length || d.sending || ml.accounts.some((a) => a.id === d.account)) return;
+  if (d.keep.length) d.problem = `These were in the account you removed, so add them again: ${d.keep.map((f) => f.name).join(", ")}.`;
+  Object.assign(d, { account: ml.accounts[0].id, from: ml.accounts[0].email, at: null, about: null, answers: null, keep: [] });
+  mlKeepSoon(d);
 }
 
 // An answer to a message (reply, all) or the message passed on (forward).
