@@ -346,7 +346,7 @@ const LAYERED = [
 function welcomeLinks(again = false) {
   if (welcome.links && !again) return welcome.links;
   // (local: on files in your storage, so it works, with nothing connected.)
-  const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? { ...body, ok: body.ok && !body.local } : { error: "noanswer" }), () => ({ error: "noanswer" }));
+  const ask = (path) => api(path).then(({ status, body }) => (status === 200 && body ? { ...body, ok: body.ok && typeof body.local !== "string" } : { error: "noanswer" }), () => ({ error: "noanswer" }));
   // News and Home say whether they have a key; whether it still works is the app's to say.
   const works = async (status, use) => {
     const st = await ask(status);

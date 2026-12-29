@@ -107,7 +107,7 @@ const CONNECTIONS = {
 function connectionState(svc, b) {
   if (svc.state) return svc.state(b || {});
   if (!b) return { label: "No answer" };
-  if (b.local) return { label: "Files in your storage", why: "It works without a server. With one, your phone has the same." };
+  if (typeof b.local === "string") return { label: "Files in your storage", why: "It works without a server. With one, your phone has the same." };
   if (b.ok) return { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" };
   const e = String(b.error || "");
   if (/^no(navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it from the App Store (or give its address in the settings file)." };
