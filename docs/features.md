@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **[Your Time](#your-time):** where your time in adlerOS goes, with limits.
 - **You and them** on a person's page in [Contacts](#contacts).
 - **Get ready** for an event in the [Calendar](#calendar): its notes, files and tasks, and
   the voice memo from last time.
@@ -498,6 +499,20 @@ Your day on one page, gathered from your apps.
 - The films, podcasts and books you're in the middle of.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
+
+## Your Time
+
+Where your time in adlerOS goes, like an iPhone's Screen Time, with something to
+do about it.
+
+- Each app's time by day and by hour, over the week, on all your devices together.
+- What stands out, with one button for it: a lot after 23:00, an app that takes
+  much more than last week, one you glance at all day.
+- **Limits:** a daily limit for any app. Five minutes before the end it tells you, then
+  a page covers the app. You can take 15 more minutes, or the rest of the day.
+- What you listened to and watched, for looking back.
+- Kept on your own machine only. Counting can be stopped, and everything counted
+  cleared, from its menu.
 
 ## Mail
 

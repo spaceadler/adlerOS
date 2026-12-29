@@ -121,6 +121,7 @@ async function showDesktop() {
   startKeepAlive();
   startWidgets();
   startNotes();
+  ytStart();
   refreshDesk();
   if (tvOn()) tvShow();
   if (carOn()) carShow();

@@ -215,6 +215,12 @@ otherwise clear what it isn't sent). Before it's connected, the same is
 kept in `data/tasks.json`, readable only by you; once it is, those move to
 Vikunja and the file is put aside.
 
+**Your Time** keeps how long each app was in front of you, by the hour, and the
+names of what you played, in `data/time.db`, readable only by you. Nothing of it
+leaves the machine. Its menu stops the counting and clears what's kept.
+**Links** between your things are in `data/links.json`: their names and where they
+are, not what's in them.
+
 **Music's stations** are addresses you added (data/radio-stations.json).
 The server opens only those: a station's stream (or its playlist, to find
 the stream) is fetched and passed to your browser as it comes, so an
