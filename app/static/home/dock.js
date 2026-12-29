@@ -58,6 +58,7 @@ const BUILTIN_PINS = {
   "adleros:hass": { name: "Home", icon: "hass", dock: "hass", open: () => toggleHass() },
   "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
   "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
+  "adleros:today": { name: "Today", icon: "today", dock: "today", open: () => toggleToday() },
   "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
 };
 // A pin: an installed app, or one of those.
@@ -168,6 +169,7 @@ function buildDock() {
   markDockOpen("iptv", isOpen("iptv"));
   markDockOpen("clock", isOpen("clock"));
   markDockOpen("phone", isOpen("phone"));
+  markDockOpen("today", isOpen("today"));
   markDockOpen("notepad", [...pads.keys()].some((id) => isOpen(id)));
   winDock();
 }

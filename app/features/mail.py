@@ -540,6 +540,20 @@ def find(account_id, query, most):
     return with_box(account_id, work)
 
 
+def unread(account_id, most):
+    """The newest unread in the inbox, and how many there are."""
+    def work(box):
+        inbox = next((f["id"] for f in folders_in(good(box.conn.list(), "list the folders")) if f["kind"] == "inbox"), "INBOX")
+        choose(box, inbox)
+        uids = sorted((good(box.conn.uid("SEARCH", "UNSEEN"), "look for unread mail")[0] or b"").decode().split(), key=int, reverse=True)
+        found = []
+        if uids:
+            data = good(box.conn.uid("FETCH", ",".join(uids[:most]), "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT FROM TO CC DATE)])"), "read the list")
+            found = [{**m, "account": account_id, "folder": inbox, "validity": box.validity} for m in (listed(*m) for m in fetched(data)) if m]
+        return {"total": len(uids), "messages": found}
+    return with_box(account_id, work)
+
+
 NEWEST = 10  # new messages told apart; more are only counted
 
 

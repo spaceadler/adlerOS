@@ -255,6 +255,7 @@ const welcomeStorage = {
 // The ones with nothing to connect, by their id in BUILT_IN, and what to say
 // of each here.
 const READY = [
+  ["today", "Your day on one page: what's on, what's due, new mail, and where you left off"],
   ["luna", "Your notes, linked to each other, as Markdown files in your storage"],
   ["journal", "Your dated notes, a day at a time. A part of it can be locked with a passphrase"],
   ["notepad", "Text and code files, to read and edit"],

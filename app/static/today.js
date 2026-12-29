@@ -1,0 +1,226 @@
+// Today: your day on one page, gathered from your apps. What's on, what's
+// due, whose birthday it is, new mail and news, how the house is, this day in
+// other years, and what you were in the middle of. Each part is asked for by
+// itself and drawn as it comes; one whose app isn't set up isn't there, and
+// one that doesn't answer says so. A line opens that very thing in its app.
+// Uses $, el, svg, api, toast, state, openWindow, closeWindow, isOpen,
+// registerWindow, toggleWindow, bigEvents, tvVideoList, bigPodsReady,
+// bigPodContinue, bigBookItem, and each app's own way in (calGoTo, tkGoTo…).
+"use strict";
+
+const TD_EVERY = 5 * 60 * 1000; // looked at again this often while it's open
+const TD_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], refresh: ["M20 11a8 8 0 1 0-2.3 6.3", "M20 5v6h-6"] };
+const td = { built: false, ask: 0, at: 0, day: "" };
+
+async function openToday() {
+  tdBuild();
+  openWindow("today");
+  tdLoad();
+}
+function toggleToday() { toggleWindow("today", () => openToday()); }
+function closeToday() { closeWindow("today"); }
+
+function tdBuild() {
+  if (td.built) return;
+  td.built = true;
+  const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Today" }, svg(TD_ICONS.close));
+  close.addEventListener("click", closeToday);
+  const again = el("button", { type: "button", class: "mu-icon", title: "Look again", "aria-label": "Look again" }, svg(TD_ICONS.refresh));
+  again.addEventListener("click", () => tdLoad());
+  const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Today", hidden: "" },
+    el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
+    close,
+    el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
+      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), again),
+      el("div", { class: "td-parts", id: "td-parts" })));
+  document.body.insertBefore(section, $("modal"));
+  registerWindow("today", { title: "Today", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
+  setInterval(() => { if (isOpen("today") && !document.hidden && Date.now() - td.at > TD_EVERY) tdLoad(); }, 30000);
+}
+
+// ------------------------------------------------------------ its parts
+
+const tdZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const tdYmd = (d) => d.toLocaleDateString("sv-SE");
+const tdTime = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const tdDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+const tdCount = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// What an address answers; null for an app that isn't set up.
+async function tdGet(path) {
+  const { status, body } = await api(path);
+  if (status === 401) { showLock(); throw new Error("Log in again."); }
+  if (status === 409) return null;
+  if (status !== 200) throw new Error("no answer");
+  return body;
+}
+
+// A line: what it is, what tells more, and what it opens. mark: at its start.
+function tdLine({ title, sub = "", side = "", mark = "", cls = "", run }) {
+  const line = el("button", { type: "button", class: `td-line ${cls}` }, mark, el("span", { class: "td-words" }, el("b", { dir: "auto" }, title), sub ? el("small", { dir: "auto" }, sub) : ""), side ? el("span", { class: "td-side" }, side) : "");
+  line.addEventListener("click", run);
+  return line;
+}
+// Pictures in a row: what was on this day, what you were in the middle of.
+function tdTile({ art, title, sub = "", progress = 0, run }) {
+  const tile = el("button", { type: "button", class: "td-tile", title }, el("span", { class: "td-art" }, art(), progress ? el("span", { class: "td-progress" }, el("i", { style: `width: ${Math.min(100, Math.round(progress * 100))}%` })) : ""),
+    el("b", { dir: "auto" }, title), sub ? el("small", { dir: "auto" }, sub) : "");
+  tile.addEventListener("click", run);
+  return tile;
+}
+const tdSay = (text) => el("p", { class: "td-none" }, text);
+
+// Each: its name, the icon and the opener of its app, and what's in it: a
+// list of nodes; null when there's nothing to have it for. wide: across.
+const TD_PARTS = [
+  { id: "calendar", title: "Calendar", open: () => openCalendar(), async load() {
+    const is = await tdGet("/api/calendar/status");
+    if (!is?.configured || is.error === "nocalendars") return null;
+    if (!is.ok) throw new Error("no answer");
+    const events = (await bigEvents(1)).filter((e) => !(e.href || "").includes("/adleros-birthdays/")), today = tdYmd(new Date());
+    const day = (e) => (tdYmd(e.at) <= today ? "today" : "tomorrow"); // one that began earlier and goes on is today's
+    const line = (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: e.allDay ? "All day" : e.at < new Date() ? "Now" : tdTime(e.at),
+      mark: el("i", { class: "td-bar", style: e.color ? `background: ${e.color}` : "" }), run: () => calGoTo(e) });
+    const [now, next] = ["today", "tomorrow"].map((d) => events.filter((e) => day(e) === d));
+    return [...(now.length ? now.slice(0, 8).map(line) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...next.slice(0, 4).map(line)] : [])];
+  } },
+  { id: "tasks", title: "Tasks", open: () => openTasks(), async load() {
+    const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);
+    if (!got) return null;
+    if (!got.tasks.length) return [tdSay("Nothing due today.")];
+    const more = got.tasks.length - 8;
+    return [...got.tasks.slice(0, 8).map(tdTask), ...(more > 0 ? [tdSay(`And ${more} more.`)] : [])];
+  } },
+  { id: "birthdays", title: "Birthdays", icon: "contacts", open: () => openContacts(), async load() {
+    const got = await tdGet(`/api/today/birthdays?tz=${encodeURIComponent(tdZone())}`);
+    if (!got?.items.length) return null;
+    const when = (day) => (day === tdYmd(new Date()) ? "Today" : day === tdYmd(tdDays(1)) ? "Tomorrow" : new Date(`${day}T00:00`).toLocaleDateString([], { weekday: "long" }));
+    return got.items.map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: when(b.day), cls: when(b.day) === "Today" ? "now" : "", run: () => ctGoTo(b.id) }));
+  } },
+  { id: "mail", title: "Mail", open: () => openMail(), async load() {
+    const got = await tdGet(`/api/today/mail?tz=${encodeURIComponent(tdZone())}`);
+    if (!got) return null;
+    const lost = got.missing.map((a) => tdSay(`${a} didn't answer.`));
+    if (!got.total) return [tdSay("No unread mail."), ...lost];
+    return [...got.items.map((m) => tdLine({ title: m.from[0]?.name || m.from[0]?.email || "?", sub: m.subject || "(no subject)", side: m.date ? tdAgo(m.date * 1000) : "", run: () => mlGoTo(m) })),
+      ...(got.total > got.items.length ? [tdSay(`${got.total} unread in all.`)] : []), ...lost];
+  } },
+  { id: "journal", title: "Journal", open: () => openJournal(), async load() {
+    const got = await tdGet("/api/journal");
+    if (!got?.folder) return null;
+    const there = got.parts.some((p) => p.entries.some((e) => e.date === tdYmd(new Date()))); // that there's one, never what it says
+    return [tdLine({ title: there ? "Go on with today's entry" : "Write today's entry", sub: there ? "You've written today." : "Nothing written yet today.", run: (e) => jrToday(e) })];
+  } },
+  { id: "hass", title: "Home", open: () => openHass(), async load() {
+    const got = await tdGet("/api/hass/status");
+    if (!got?.connected) { $("td-weather").textContent = ""; return null; }
+    const { devices } = await tdGet("/api/hass/home");
+    const sky = devices.find((d) => d.kind === "weather" && !haDead(d));
+    $("td-weather").textContent = sky ? haSaid(sky).replace("Partlycloudy", "Partly cloudy").replace("Clear-night", "Clear").replace("-", ", ") : "";
+    const on = (kind) => devices.filter((d) => d.kind === kind && d.state === "on");
+    const lights = on("light").length;
+    const open = devices.filter((d) => (d.kind === "lock" && d.state === "unlocked") || (d.kind === "cover" && d.state === "open" && ["door", "garage", "gate", "window"].includes(d.device_class))
+      || (d.kind === "binary_sensor" && d.state === "on" && ["door", "garage_door", "window", "opening", "smoke", "gas", "moisture", "problem", "battery"].includes(d.device_class)));
+    if (!devices.length) return null;
+    return [...open.slice(0, 6).map((d) => tdLine({ title: d.name, side: haSaid(d), cls: "now", run: () => openHass() })),
+      ...(lights ? [tdLine({ title: `${tdCount(lights, "light")} on`, run: () => openHass() })] : []), ...(open.length || lights ? [] : [tdSay("All quiet.")])];
+  } },
+  { id: "news", title: "News", open: () => openNews(), async load() {
+    if (!(await tdGet("/api/news/status"))?.connected) return null;
+    const got = await tdGet("/api/news/entries?view=unread");
+    if (!got) return null;
+    if (!got.entries.length) return [tdSay("You've read it all.")];
+    return [...got.entries.slice(0, 6).map((e) => tdLine({ title: e.title || "Untitled", sub: e.from, side: e.date ? tdAgo(new Date(e.date)) : "", run: () => nwGoTo(e) })), ...(got.total > 6 ? [tdSay(`${got.total} unread in all.`)] : [])];
+  } },
+  { id: "memories", title: "On this day", icon: "gallery", wide: true, open: () => openGallery(), async load() {
+    const list = ((await tdGet("/api/gallery/memories")) || []).filter((m) => m.assets?.length);
+    if (!list.length) return null;
+    const year = new Date().getFullYear();
+    return [el("div", { class: "td-tiles photos" }, ...list.flatMap((m, i) => m.assets.slice(0, 6).map((a) => tdTile({ art: () => el("img", { src: gaThumb(a.id, "preview"), alt: "", loading: "lazy", draggable: "false" }),
+      title: m.data?.year ? `${tdCount(year - m.data.year, "year")} ago` : "A memory", run: async () => { await openGallery(); gallery.memories = list; gaOpen(gaMemorySource(i), a.id); } }))).slice(0, 18))];
+  } },
+  { id: "go-on", title: "Go on with", icon: "", wide: true, async load() {
+    const [videos, podcasts, books] = await Promise.all([tdVideos, tdPodcasts, tdBooks].map((f) => f().catch(() => [])));
+    const tiles = [...videos, ...podcasts, ...books];
+    return tiles.length ? [el("div", { class: "td-tiles" }, ...tiles.map(tdTile))] : null;
+  } },
+];
+
+function tdAgo(at) {
+  const d = new Date(at), minutes = Math.round((Date.now() - d) / 60000);
+  if (minutes < 60) return minutes < 1 ? "Now" : `${minutes} min`;
+  return tdYmd(d) === tdYmd(new Date()) ? tdTime(d) : d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+// A task, with its circle: ticked here, it's done in Tasks.
+function tdTask(t) {
+  const due = new Date(t.due), late = tdYmd(due) < tdYmd(new Date()), hour = !(due.getHours() === 23 && due.getMinutes() === 59) && (due.getHours() || due.getMinutes());
+  const check = el("button", { type: "button", class: "tk-check", role: "checkbox", "aria-checked": "false", "aria-label": `Done: ${t.title}` });
+  const row = el("div", { class: "td-task" }, check, tdLine({ title: t.title, side: late ? due.toLocaleDateString([], { day: "numeric", month: "short" }) : hour ? tdTime(due) : "Today", cls: late ? "late" : "", run: () => tkGoTo(t) }));
+  check.addEventListener("click", async () => {
+    const done = !check.classList.contains("on");
+    const show = (on) => { check.classList.toggle("on", on); check.setAttribute("aria-checked", String(on)); row.classList.toggle("done", on); };
+    show(done);
+    const { status, body } = await api("/api/tasks/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "task-update", id: t.id, task: { done } }) }).catch(() => ({ status: 0 }));
+    if (status !== 200) { show(!done); toast(body?.error || "Tasks didn't answer. Try again."); }
+  });
+  return row;
+}
+
+async function tdVideos() {
+  return (await tvVideoList()).filter((i) => i.pos || i.kicker === "Up Next").slice(0, 6).map((i) => ({ art: () => vdArt(i, { wide: true }), title: i.type === "episode" ? i.series || i.name : i.name, sub: vdSub(i),
+    progress: i.runtime && i.pos ? i.pos / i.runtime : 0, run: async () => { vdBuild(); openWindow("videos"); vdPlay(i); vdLoad(); } }));
+}
+async function tdPodcasts() {
+  await bigPodsReady();
+  return pcContinueList().slice(0, 6).map((x) => {
+    const item = pc.byId.get(x.id), d = x.p.d || item.duration || 0;
+    return { art: () => pcArt(item, 300), title: x.ep ? pcEpisodeTitle(x.id, x.ep) || item.title : item.title, sub: x.ep ? item.title : item.author || "", progress: d ? x.p.t / d : 0,
+      run: async () => { await openPodcasts(); pcPlay(x.id, x.ep); } };
+  });
+}
+async function tdBooks() {
+  bkBuild();
+  if (!bk.loaded) await bkLoad();
+  return bk.books.filter((b) => b.at && b.pct < 0.995).sort((a, b) => b.at - a.at).slice(0, 6).map((b) => ({ art: () => bkCover(b), title: b.title, sub: b.author || "", progress: b.pct, run: async () => { await openBooks(); bkOpenBook(b.id); } }));
+}
+
+// ------------------------------------------------------------- the page
+
+function tdHead() {
+  const now = new Date(), h = now.getHours(), first = (state.name || "").trim().split(/\s+/)[0];
+  $("td-date").textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  $("td-hello").textContent = `${h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}${first ? `, ${first}` : ""}`;
+}
+
+function tdLoad() {
+  const ask = ++td.ask;
+  td.at = Date.now();
+  tdHead();
+  const day = tdYmd(new Date());
+  if (td.day !== day) { td.day = day; $("td-parts").replaceChildren(); } // a new day: nothing of yesterday's stays
+  return Promise.all(TD_PARTS.map(async (part) => {
+    let nodes;
+    try { nodes = await part.load(); } catch { nodes = [tdSay(`${part.title} didn't answer.`)]; }
+    if (ask !== td.ask) return;
+    tdShow(part, nodes);
+  })).then(() => {
+    if (ask !== td.ask) return;
+    const none = !$("td-parts").querySelector(".td-part");
+    $("td-parts").querySelector(".td-empty")?.remove();
+    if (none) $("td-parts").append(el("p", { class: "td-empty" }, "Nothing to show yet. Calendar, Tasks, Mail, Contacts, Journal and the rest show up here once you use them."));
+  });
+}
+
+// A part in its place, whatever order they come in.
+function tdShow(part, nodes) {
+  const box = $("td-parts"), old = box.querySelector(`[data-part="${part.id}"]`);
+  if (!nodes) return old?.remove();
+  const icon = part.icon ?? part.id;
+  const name = el("button", { type: "button", class: "td-name", disabled: part.open ? null : "" }, icon ? el("img", { src: `/api/dock-icon/${icon}`, alt: "" }) : "", part.title);
+  if (part.open) name.addEventListener("click", part.open);
+  const card = el("section", { class: `td-part${part.wide ? " wide" : ""}`, "data-part": part.id, "aria-label": part.title }, el("h2", {}, name), ...nodes);
+  if (old) return old.replaceWith(card);
+  const after = TD_PARTS.slice(TD_PARTS.indexOf(part) + 1).map((p) => box.querySelector(`[data-part="${p.id}"]`)).find(Boolean);
+  box.insertBefore(card, after || null);
+}

@@ -109,7 +109,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
   Gallery), **Your Day** (Mail, News, Home, Calendar, Tasks, Clock,
-  Calculator, Voice Memos, Phone, Contacts) and
+  Calculator, Voice Memos, Phone, Contacts, Today) and
   **Notes & Documents** (Luna, Notepad, Documents, Journal). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -944,6 +944,27 @@ that calendar are left alone.
   them moves the whole series (its skipped and changed ones with it).
 - A change goes to the server only if nobody changed that event meanwhile
   (on your phone, say); if they did, it says so and shows it as it is now.
+
+## Today
+
+Your day on one page: open it from All apps, the dock, or Alt+Space "today".
+There's nothing to set up. Each part comes from the app it's named after, and
+an app you haven't connected isn't there.
+
+- **Calendar**: the rest of today, then tomorrow.
+- **Tasks**: what's due today and what's late. The circle ticks one off.
+- **Birthdays** in the next seven days, from Contacts.
+- **Mail**: the newest unread in every account's inbox.
+- **Journal**: starts today's entry, or goes on with it. Today only knows that
+  there is one, and never shows what it says.
+- **Home**: doors and windows left open, warnings, and how many lights are on.
+  The weather at the top is Home Assistant's.
+- **News**: the newest unread articles.
+- **On this day**: your photos from this day in other years, from Immich.
+- **Go on with**: the films, podcasts and books you're in the middle of.
+
+Click a line to open that very thing, or a part's name for its app. It looks
+again every five minutes while it's open, or with the round arrow.
 
 ## Mail
 

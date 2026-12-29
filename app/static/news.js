@@ -38,6 +38,11 @@ async function openNews() {
   if (nw.status?.connected && nw.groups.length) return nwRefresh();
   await nwLoad();
 }
+// An article from elsewhere (Today).
+async function nwGoTo(e) {
+  await openNews();
+  if ($("nw-reader")) nwOpen(e);
+}
 function toggleNews() { toggleWindow("news", () => openNews()); }
 function closeNews() { closeWindow("news"); }
 

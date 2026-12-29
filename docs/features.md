@@ -29,7 +29,7 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts)
+- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
@@ -38,6 +38,7 @@ New in 1.2.0, and since:
 
 - [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
   [Journal](#journal), [News](#news) and [Home](#home), six new apps.
+- [Today](#today), your day on one page.
 - [Search](#search) that looks inside your mail, calendar, contacts, tasks and
   notes, and finds adlerOS's own apps.
 - [Mail](#mail) that saves what you're writing to Drafts as you go.
@@ -460,6 +461,21 @@ Your photos, from Immich.
 - Favorite, archive, add to an album, move to the Trash and download.
 - Albums as zip files.
 - Without Immich, the photos in your folder, by month.
+
+## Today
+
+Your day on one page, gathered from your apps.
+
+- What's on today and tomorrow, and the tasks that are due or late, to tick off
+  there.
+- Birthdays this week, and how old they're turning.
+- Unread mail from every account, and unread news.
+- Today's journal entry, to start or go on with.
+- How the house is: the weather, lights left on, doors and windows open.
+- Photos from this day in other years.
+- The films, podcasts and books you're in the middle of.
+- A click opens that very thing in its app. An app that isn't set up is left
+  out, and one that doesn't answer says so.
 
 ## Mail
 
