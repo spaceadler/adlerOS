@@ -85,6 +85,12 @@ def search_indexer():
         _search_wake.clear()
 
 
+def searched():
+    """Every file and folder (one ending in /) of your places, as last seen."""
+    with _search_lock:
+        return _search["paths"]
+
+
 def search_files(q, limit=40):
     """The files and folders whose names have every word of q in them,
     best first: names that start with it, then that have it as a word."""

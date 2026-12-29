@@ -9,6 +9,7 @@ from web.upstream import Upstream, asks
 
 import ical
 
+from features.ready import ready
 from features.plans import plan, plans, todo
 from features.calendar import calendar_events, calendar_find_uid, calendar_status, calendar_write
 
@@ -48,6 +49,13 @@ def planned(req):
 def to_do(req):
     """?until= a day, tz=: what's due before it, and when you'll do it."""
     return req.send_json(200, todo(req.arg("until")[:10], req.arg("tz")[:64]))
+
+
+@get("/api/calendar/ready")
+@asks(CALDAV)
+def get_ready(req):
+    """?title=&uid=&start=&tz=: what you have about an event."""
+    return req.send_json(200, ready(req.arg("title")[:500], req.arg("uid")[:1000], req.arg("start")[:40], req.arg("tz")[:64]))
 
 
 @post("/api/calendar/event")

@@ -72,6 +72,7 @@ const tdSay = (text) => el("p", { class: "td-none" }, text);
 
 // Each: its name, the icon and the opener of its app, and what's in it: a
 // list of nodes; null when there's nothing to have it for. wide: across.
+const tdUntil = (at) => { const m = Math.max(1, Math.round((at - new Date()) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
 const TD_PARTS = [
   { id: "calendar", title: "Calendar", open: () => openCalendar(), async load() {
     const is = await tdGet("/api/calendar/status");
@@ -82,7 +83,8 @@ const TD_PARTS = [
     const line = (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: e.allDay ? "All day" : e.at < new Date() ? "Now" : tdTime(e.at),
       mark: el("i", { class: "td-bar", style: e.color ? `background: ${e.color}` : "" }), run: () => calGoTo(e) });
     const [now, next] = ["today", "tomorrow"].map((d) => events.filter((e) => day(e) === d));
-    return [...(now.length ? now.slice(0, 8).map(line) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...next.slice(0, 4).map(line)] : [])];
+    const soon = events.find((e) => !e.allDay && e.at > new Date() && e.at - new Date() < 3 * 3600000);
+    return [...(soon ? [tdLine({ title: `Get ready for ${soon.title || "it"}`, sub: `In ${tdUntil(soon.at)}`, cls: "td-plan", run: () => rdOpen(soon) })] : []), ...(now.length ? now.slice(0, 8).map(line) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...next.slice(0, 4).map(line)] : [])];
   } },
   { id: "tasks", title: "Tasks", open: () => openTasks(), async load() {
     const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);

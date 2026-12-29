@@ -36,6 +36,8 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **Get ready** for an event in the [Calendar](#calendar): its notes, files and tasks, and
+  the voice memo from last time.
 - [Mail](#mail) becomes a task, an event or a document.
 - Time for your tasks in the [Calendar](#calendar): drag what's due onto free hours.
 - [Links](#links) between anything in your apps, a mail and a task or a note and
@@ -563,6 +565,9 @@ so your phone has them too.
 - Travel time before an event, as Apple's Calendar keeps it.
 - **Time for tasks:** what's due is listed beside the calendar. Drag one onto
   free hours, and it's in both places until you tick it off in either.
+- **Get ready:** an event's notes, slides and tasks on one page, found by its
+  name (a course's first letters too), with the voice memo you made last time.
+  Today offers it for the next event.
 - Time zones, places, links and notes.
 - **Birthdays** from your contacts as all-day events, updated daily, with a
   switch to turn them off.

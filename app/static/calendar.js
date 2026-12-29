@@ -752,6 +752,7 @@ function calShowEvent(ev, anchor) {
     del.addEventListener("click", () => calDelete(ev));
     content.append(el("div", { class: "cal-pop-actions" }, plCheck(ev), edit, del));
   }
+  if (!ev.allDay && !pl.plans.has(ev.uid)) content.append(rdButton(ev));
   calPopOpen(anchor, content, "cal-pop-event");
   cal.popEvent = ev;
 }
