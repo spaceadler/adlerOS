@@ -539,7 +539,8 @@ def arrived(account_id, known):
     def work(box):
         choose(box, "INBOX")
         since = known[1] if known and known[0] == box.validity else None
-        found = good(box.conn.uid("SEARCH", "UID", f"{since + 1}:*" if since is not None else "*"), "look for new mail")
+        # The first time ALL, not "UID *": iCloud can't read that.
+        found = good(box.conn.uid("SEARCH", *(("UID", f"{since + 1}:*") if since is not None else ("ALL",))), "look for new mail")
         # "5:*" answers with the last message even when that's number 3.
         uids = sorted(int(u) for u in (found[0] or b"").split() if since is None or int(u) > since)
         mark = [box.validity, max([since or 0, *uids])]
