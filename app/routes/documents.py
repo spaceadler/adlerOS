@@ -1,7 +1,7 @@
 """Documents: what it asks Paperless, passed on (the token stays here):
 the list, one document's details, metadata, thumbnail, preview and
-original, its tags, correspondents and types; files sent to Paperless to
-read, and a document's original saved into your folders. Without
+original, its tags, correspondents and types; what you change or delete;
+files sent to Paperless to read, and a document's original saved into your folders. Without
 Paperless, the files in your storage."""
 import os
 import shutil
@@ -10,7 +10,7 @@ import urllib.error
 from web.router import get, post, put
 from web.upstream import Upstream, asks, attachment, content_type
 
-from features.documents import (UPLOAD_PAPERLESS_LIMIT, documents_query, documents_status, paperless_all,
+from features.documents import (UPLOAD_PAPERLESS_LIMIT, documents_change, documents_query, documents_status, documents_trash, paperless_all,
                                 paperless_json, paperless_open, paperless_post_file)
 from features.files import WRITABLE, good_name, locate, place_path, unique_name
 from features.local_media import documents_local
@@ -54,7 +54,7 @@ def status(req):
 @get("/api/paperless/local")
 @asks(PAPERLESS)
 def local(req):
-    return req.send_json(200, documents_local())
+    return req.send_json(200, documents_local(req.arg("again") == "1"))
 
 
 @get("/api/paperless/list")
@@ -71,6 +71,33 @@ def meta(req):
         "correspondents": [{k: c.get(k) for k in ("id", "name", "document_count", "last_correspondence")} for c in paperless_all("correspondents/")],
         "types": [{k: t.get(k) for k in ("id", "name", "document_count")} for t in paperless_all("document_types/")],
     })
+
+
+@get("/api/paperless/trash")
+@asks(PAPERLESS)
+def trash(req):
+    page = req.arg("page", "1")
+    if not page.isdigit() or not 0 < int(page) < 10000:
+        raise ValueError("page: a number")
+    return req.send_json(200, documents_trash(int(page)))
+
+
+@post("/api/paperless/change")
+def change(req):
+    """{do: edit, delete, restore, forget (for good), rename or remove (a
+    tag, a correspondent, a type), id, …}: one change in Paperless."""
+    try:
+        documents_change(req.body)
+    except LookupError:
+        return req.send_json(409, {"error": "Documents isn't set up"})
+    except urllib.error.HTTPError as e:
+        why = {401: "Paperless didn't take the token", 403: "The token's user in Paperless isn't allowed to change that", 404: "It isn't in Paperless any more"}.get(e.code)
+        return req.send_json(e.code if e.code in (400, 403, 404) else 502, {"error": why or f"Paperless didn't take it ({e.code})"})
+    except OSError:
+        return req.send_json(502, {"error": "Paperless doesn't answer right now"})
+    except ValueError as e:
+        return req.send_json(400, {"error": str(e)})
+    return req.send_json(200, {"ok": True})
 
 
 @get("/api/paperless/doc/")

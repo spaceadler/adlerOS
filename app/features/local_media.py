@@ -90,7 +90,10 @@ def gallery_local():
     return local_cached("gallery", make)
 
 
-def documents_local():
+def documents_local(again=False):
+    if again:  # you changed something in it
+        with _local_lock:
+            _local_lists.pop("documents", None)
     virtual, top = media_root("DOCUMENTS_DIR", "Documents")
     if not top:
         return {"dir": virtual, "found": False, "items": []}

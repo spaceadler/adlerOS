@@ -49,6 +49,8 @@ New in 1.2.0, and since:
   tab or program.
 - [Calendar](#calendar), [Contacts](#contacts) and [News](#news) without a
   server, on plain files in your storage.
+- [Documents](#documents) that can be renamed, tagged and deleted, with a
+  right-click menu.
 - [Birthdays](#calendar) from your contacts, in a calendar of their own.
 - A [welcome tour](#installing-and-running-it) that covers every app and shows
   which ones are connected.
@@ -363,6 +365,9 @@ Your papers, from Paperless-ngx.
 - Search in what the documents say, with where it matched.
 - A preview beside the details, notes and the text that was read.
 - Adding documents with a button, by dropping, or from My Computer.
+- Renaming, and changing the date, tags, type and correspondent.
+- Deleting, with the deleted ones kept to put back.
+- A right-click menu everywhere in it.
 - Downloading the original to your device, or into a folder in adlerOS.
 - Without Paperless, the files in your Documents folder, with search by name.
 

@@ -149,6 +149,7 @@ wallpaper is Alt+Shift+P.
 | Key | Does |
 | --- | --- |
 | Ctrl+F | Search inside them |
+| Delete | Delete the document that has the focus, or the open one |
 | Escape | Back from a document |
 | Mouse side buttons | Back and forward |
 

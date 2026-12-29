@@ -87,6 +87,76 @@ def paperless_all(path):
     return out
 
 
+KINDS = {"tag": "tags", "correspondent": "correspondents", "type": "document_types"}
+TITLE = 128  # letters, as many as Paperless keeps
+
+
+def paperless_do(path, body=None, method="POST"):
+    """A change; what Paperless answers to it isn't needed."""
+    with paperless_open(path, None, json.dumps(body).encode() if body is not None else None, method, {"Content-Type": "application/json"} if body is not None else None) as r:
+        r.read()
+
+
+def number(value):
+    if type(value) is not int or not 0 < value < 10 ** 9:
+        raise ValueError("expected a number")
+    return value
+
+
+def line(value):
+    text = value.strip() if isinstance(value, str) else ""
+    if not text or len(text) > TITLE or re.search(r"[\x00-\x1f]", text):
+        raise ValueError(f"a name, up to {TITLE} letters")
+    return text
+
+
+def document_facts(given):
+    """What may be changed about a document, as Paperless takes it."""
+    out = {}
+    if "title" in given:
+        out["title"] = line(given["title"])
+    for key in ("correspondent", "document_type"):
+        if key in given:
+            out[key] = None if given[key] is None else number(given[key])
+    if "tags" in given:
+        if not isinstance(given["tags"], list) or len(given["tags"]) > 200:
+            raise ValueError("tags: numbers")
+        out["tags"] = [number(t) for t in given["tags"]]
+    if "created" in given:
+        if not isinstance(given["created"], str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", given["created"]):
+            raise ValueError("created: a date")
+        # A day by itself since its API's version 9; before that it had a field of its own.
+        out["created" if int(_paperless["version"] or 0) >= 9 else "created_date"] = given["created"]
+    if not out:
+        raise ValueError("nothing to change")
+    return out
+
+
+def documents_change(given):
+    """{do, …}: one change in Paperless."""
+    do = given.get("do")
+    if do == "edit":
+        if not _paperless["version"]:
+            documents_status()  # says which API it speaks
+        paperless_do(f"documents/{number(given.get('id'))}/", document_facts(given), "PATCH")
+    elif do == "delete":  # into Paperless's own trash
+        paperless_do(f"documents/{number(given.get('id'))}/", method="DELETE")
+    elif do in ("restore", "forget"):
+        paperless_do("trash/", {"documents": [number(given.get("id"))], "action": "restore" if do == "restore" else "empty"})
+    elif do in ("rename", "remove") and given.get("kind") in KINDS:  # a tag, a correspondent, a type
+        path = f"{KINDS[given['kind']]}/{number(given.get('id'))}/"
+        paperless_do(path, {"name": line(given.get("name"))}, "PATCH") if do == "rename" else paperless_do(path, method="DELETE")
+    else:
+        raise ValueError("no such change")
+
+
+def documents_trash(page):
+    """What was deleted, newest first, as Paperless keeps it for a while."""
+    got = paperless_json("trash/", {"page": page, "page_size": 50})
+    keep = PAPERLESS_LIST_FIELDS.split(",") + ["deleted_at"]
+    return {"count": got.get("count", 0), "next": bool(got.get("next")), "results": [{k: d.get(k) for k in keep} for d in got.get("results") or []]}
+
+
 def documents_status():
     url, token = paperless()
     out = {"url": url, "configured": bool(url and token)}

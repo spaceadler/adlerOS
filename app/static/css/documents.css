@@ -31,6 +31,7 @@ body:not(.wm) .doc-side { padding-top: 22px; }
 .doc-kicker { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
 .doc-dim { margin: 4px 0 0; font-size: 13px; color: rgb(255 255 255 / 0.55); }
 .doc-none { margin-top: 24px; }
+.doc-trash-note { margin: -8px 0 16px; }
 .doc-icon { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.08); color: #fff; cursor: pointer; }
 .doc-icon:hover { background: rgb(255 255 255 / 0.16); }
 .doc-icon svg, .doc-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

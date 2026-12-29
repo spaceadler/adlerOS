@@ -942,7 +942,17 @@ inside them and adding documents are Paperless's, so they wait for it;
   notes, and the text it read. **Download** gets the original.
 - **Add documents** (or drop files on the window): they go to Paperless,
   which reads them (and tags them by its rules); they're there in a minute
-  or so. **Open Paperless** for the rest (editing, workflows).
+  or so. **Open Paperless** for the rest (workflows, new tags).
+- **Right-click** a document (or press **More** on its page) to rename it,
+  change its date, tags, type or who it's from, download it or delete it.
+  The change is made in Paperless itself. Right-click a tag, correspondent or
+  type in the side to rename or remove it, and anywhere else to add documents,
+  sort them, or switch between the grid and the list.
+- **Delete** (also with the Delete key) puts a document in Paperless's trash.
+  **Deleted** in the side has them, to put back or to delete for good.
+  Paperless empties it after 30 days, unless you set it otherwise.
+- Without Paperless, the same menu renames a file or puts it in the Trash. The
+  files Paperless keeps can't be changed that way, only through Paperless.
 
 ## Calendar
 

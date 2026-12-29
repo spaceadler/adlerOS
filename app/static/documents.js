@@ -20,9 +20,11 @@ const DOC_ICONS = {
   add: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m17 8-5-5-5 5", "M12 3v12"],
   open: ["M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"],
   grid: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M14 14h7v7h-7z", "M3 14h7v7H3z"],
+  more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"], trash: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6", "M10 11v6", "M14 11v6"],
   rows: ["M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01"],
 };
 const DOC_SORTS = [["-created", "Newest first"], ["created", "Oldest first"], ["-added", "Recently added"], ["title", "Title"], ["correspondent__name", "Correspondent"]];
+const DOC_LOCAL_SORTS = [["new", "Newest first"], ["old", "Oldest first"], ["name", "Name"]];
 
 const docs = {
   built: false, status: null, meta: null,
@@ -102,8 +104,10 @@ function docsBuild() {
   });
   section.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); search.focus(); }
+    if (e.key === "Delete" && !e.target.closest("input, select, textarea")) docDeleteKey(e);
     if (e.key === "Escape" && docs.view.kind === "doc" && !e.target.closest("input")) { e.preventDefault(); docNav(-1); }
   });
+  section.addEventListener("contextmenu", docMenu);
   docRenderSide();
 }
 
@@ -129,13 +133,14 @@ function docRenderSide() {
   const nav = $("doc-side-nav");
   if (!nav) return;
   const f = docs.view.kind === "list" ? docs.view.filter || {} : {};
-  const item = (label, icon, filter, count = null, color = null) => {
+  const item = (label, icon, filter, count = null, color = null, thing = null) => {
     const on = docs.view.kind === "list" && JSON.stringify(f) === JSON.stringify(filter);
     const mark = color ? el("span", { class: "doc-dot" }) : svg(DOC_ICONS[icon]);
     if (color) mark.style.background = docColor(color, "#888");
     const b = el("button", { type: "button", class: `doc-nav${on ? " on" : ""}` }, mark, el("span", { class: "doc-nav-name" }, label),
       ...(count !== null ? [el("span", { class: "doc-nav-count" }, String(count))] : []));
     b.addEventListener("click", () => docShow({ kind: "list", filter }));
+    if (thing) docThings.set(b, { ...thing, filter });
     return b;
   };
   $("doc-search").placeholder = docs.status?.ok ? "Search inside them" : "Find by name";
@@ -159,16 +164,19 @@ function docRenderSide() {
       parts.push(more);
     }
   };
-  group("Tags", m?.tags.filter((t) => t.document_count), (t) => item(t.name, null, { tag: t.id }, t.document_count, t.color), 10, "allTags");
-  group("Correspondents", m?.correspondents.filter((c) => c.document_count), (c) => item(c.name, "all", { correspondent: c.id }, c.document_count), 8, "allPeople");
-  group("Types", m?.types.filter((t) => t.document_count), (t) => item(t.name, "all", { type: t.id }, t.document_count), 8, "allTypes");
+  group("Tags", m?.tags.filter((t) => t.document_count), (t) => item(t.name, null, { tag: t.id }, t.document_count, t.color, { kind: "tag", id: t.id, name: t.name }), 10, "allTags");
+  group("Correspondents", m?.correspondents.filter((c) => c.document_count), (c) => item(c.name, "all", { correspondent: c.id }, c.document_count, null, { kind: "correspondent", id: c.id, name: c.name }), 8, "allPeople");
+  group("Types", m?.types.filter((t) => t.document_count), (t) => item(t.name, "all", { type: t.id }, t.document_count, null, { kind: "type", id: t.id, name: t.name }), 8, "allTypes");
   const add = el("button", { type: "button", class: "doc-nav doc-nav-add" }, svg(DOC_ICONS.add), el("span", {}, "Add documents"));
-  add.addEventListener("click", () => uploadFrom(() => $("doc-picker").click(),
-    (paths) => (docs.status?.ok ? docUploadPaths(paths) : docCopyLocal(paths)), "Add documents"));
+  add.addEventListener("click", docAdd);
   const app = typeof appById === "function" ? appById("paperless-ngx") || appById("paperless") : null;
   const out = app ? el("button", { type: "button", class: "doc-nav doc-nav-out" }, svg(DOC_ICONS.open), el("span", {}, "Open Paperless")) : null;
   out?.addEventListener("click", () => openApp(app));
-  nav.replaceChildren(...parts, ...(docs.status?.ok ? [add] : []), ...(out ? [out] : []));
+  nav.replaceChildren(...parts, ...(docs.status?.ok ? [item("Deleted", "trash", { trash: true }), add] : []), ...(out ? [out] : []));
+}
+
+function docAdd() {
+  uploadFrom(() => $("doc-picker").click(), (paths) => (docs.status?.ok ? docUploadPaths(paths) : docCopyLocal(paths)), "Add documents");
 }
 
 // ------------------------------------------------------- moving around
@@ -200,7 +208,7 @@ registerNav("documents", (dir) => docNav(dir));
 function docRender(scroll = 0) {
   const main = $("doc-main");
   docs.list?.observer?.disconnect();
-  docs.list = null;
+  docs.list = docs.open = null;
   const local = !docs.status?.ok;
   if (local && (docs.view.kind === "connect" || !docs.local?.found)) return main.replaceChildren(docSetupPage());
   const page = el("div", { class: "doc-page" });
@@ -237,6 +245,7 @@ function docSetupPage() {
 function docTitleFor(f) {
   const m = docs.meta;
   if (f.query) return { kicker: "Search", title: `“${f.query}”` };
+  if (f.trash) return { kicker: "", title: "Deleted" };
   if (f.inbox) return { kicker: "", title: "Inbox" };
   if (f.tag) return { kicker: "Tag", title: m?.tag.get(f.tag)?.name || "A tag" };
   if (f.correspondent) return { kicker: "Correspondent", title: m?.correspondent.get(f.correspondent)?.name || "Someone" };
@@ -258,37 +267,64 @@ function docParams(f, page) {
 async function docListView(page, f) {
   const { kicker, title } = docTitleFor(f);
   const count = el("p", { class: "doc-dim" }, "…");
-  const sort = el("select", { class: "field-input doc-sort", "aria-label": "Sort by", ...(f.query ? { disabled: "", title: "A search is best match first" } : {}) },
+  const sort = el("select", { class: "field-input doc-sort", "aria-label": "Sort by", ...(f.query ? { disabled: "", title: "A search is best match first" } : f.trash ? { hidden: "" } : {}) },
     ...DOC_SORTS.map(([v, label]) => el("option", { value: v, ...(v === docs.prefs.sort ? { selected: "" } : {}) }, label)));
   sort.addEventListener("change", () => { docs.prefs.sort = sort.value; docSavePrefs(); docRender(); });
   const mode = el("button", { type: "button", class: "doc-icon", title: docs.prefs.mode === "grid" ? "As a list" : "As a grid",
     "aria-label": docs.prefs.mode === "grid" ? "As a list" : "As a grid" }, svg(DOC_ICONS[docs.prefs.mode === "grid" ? "rows" : "grid"]));
-  mode.addEventListener("click", () => { docs.prefs.mode = docs.prefs.mode === "grid" ? "rows" : "grid"; docSavePrefs(); docRender(); });
+  mode.addEventListener("click", docSwitchMode);
   const chips = docFilterChips(f);
   page.append(el("header", { class: "doc-head" }, el("div", {}, ...(kicker ? [el("p", { class: "doc-kicker" }, kicker)] : []), el("h1", {}, title), count),
-    el("div", { class: "doc-head-tools" }, sort, mode)), ...(chips ? [chips] : []));
+    el("div", { class: "doc-head-tools" }, sort, mode)), ...(chips ? [chips] : []),
+    ...(f.trash ? [el("p", { class: "doc-dim doc-trash-note" }, "Paperless keeps these for a while (30 days, unless you set it otherwise), then they're gone. Click one to put it back.")] : []));
   const box = el("div", { class: docs.prefs.mode === "grid" ? "doc-grid" : "doc-rows" });
   const end = el("div", { class: "doc-end" });
   page.append(box, end);
-  const list = { f, page: 1, more: true, loading: false, total: 0, box, end, count };
+  const list = { f, page: 1, more: true, loading: false, total: 0, gone: 0, box, end, count };
   docs.list = list;
   await docMore(list);
   list.observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) docMore(list); }, { root: $("doc-main"), rootMargin: "600px" });
   list.observer.observe(end);
 }
 
+function docSwitchMode() {
+  docs.prefs.mode = docs.prefs.mode === "grid" ? "rows" : "grid";
+  docSavePrefs();
+  docRender();
+}
+
 async function docMore(list) {
   if (list.loading || !list.more || docs.list !== list) return;
   list.loading = true;
-  const got = await docGet(`list?${docParams(list.f, list.page)}`).catch((e) => { toast(e.message); return null; });
+  // What's been deleted here since moved the later ones up a page.
+  list.page = Math.max(1, list.page - Math.ceil(list.gone / 50));
+  list.gone = 0;
+  const got = await docGet(list.f.trash ? `trash?page=${list.page}` : `list?${docParams(list.f, list.page)}`).catch((e) => { toast(e.message); return null; });
   list.loading = false;
   if (!got || docs.list !== list) return;
   list.total = got.count;
-  list.count.textContent = `${got.count.toLocaleString()} ${got.count === 1 ? "document" : "documents"}`;
-  list.box.append(...got.results.map((d) => (docs.prefs.mode === "grid" ? docCard(d) : docRow(d))));
+  docCount(list);
+  list.box.append(...got.results.filter((d) => !list.box.querySelector(`[data-doc="${d.id}"]`)).map(docNode));
   list.more = Boolean(got.next);
   list.page++;
-  if (!got.count) list.box.replaceWith(el("p", { class: "doc-dim doc-none" }, list.f.query ? "Nothing says that." : "No documents here."));
+}
+
+// A document in the list, as a card or a row; a deleted one asks what to do.
+function docNode(d) {
+  const node = docs.prefs.mode === "grid" ? docCard(d) : docRow(d);
+  node.dataset.doc = d.id;
+  docThings.set(node, { kind: "doc", doc: d });
+  node.addEventListener("click", (e) => {
+    if (!docs.view.filter?.trash) return docShow({ kind: "doc", id: d.id });
+    const at = node.getBoundingClientRect();
+    openMenu(e.clientX || at.left + 20, e.clientY || at.top + 20, docTrashMenu(d));
+  });
+  return node;
+}
+
+function docCount(list) {
+  list.count.textContent = `${list.total.toLocaleString()} ${list.total === 1 ? "document" : "documents"}`;
+  if (!list.total) list.box.replaceChildren(el("p", { class: "doc-dim doc-none" }, list.f.trash ? "Nothing deleted." : list.f.query ? "Nothing says that." : "No documents here."));
 }
 
 function docFilterChips(f) {
@@ -346,7 +382,6 @@ function docCard(d) {
     el("span", { class: "doc-card-sub" }, [who, docDate(d.created)].filter(Boolean).join(" · ")),
     ...(d.tags?.length ? [el("span", { class: "doc-tags" }, ...docTagChips(d.tags).slice(0, 4))] : []),
     ...(d.__search_hit__ ? [docHighlights(d.__search_hit__) || ""] : []));
-  card.addEventListener("click", () => docShow({ kind: "doc", id: d.id }));
   return card;
 }
 
@@ -360,7 +395,6 @@ function docRow(d) {
     el("span", { class: "doc-row-cell" }, m?.correspondent.get(d.correspondent)?.name || ""),
     el("span", { class: "doc-row-cell" }, m?.type.get(d.document_type)?.name || ""),
     el("span", { class: "doc-row-cell doc-row-date" }, docDate(d.created)));
-  row.addEventListener("click", () => docShow({ kind: "doc", id: d.id }));
   return row;
 }
 
@@ -396,7 +430,7 @@ async function docCopyLocal(paths) {
 }
 async function docReloadLocal() {
   if (!isOpen("documents") || docs.status?.ok) return;
-  docs.local = await docGet("local").catch(() => docs.local);
+  docs.local = await docGet("local?again=1").catch(() => docs.local);
   docRenderSide();
   if (docs.view.kind === "list") docRender($("doc-main").scrollTop);
 }
@@ -421,23 +455,35 @@ function docInfoToggle() {
     { flag: "doc-no-info", what: "the details", icon: ["M3 5h18v14H3z", "M15 5v14"] });
 }
 
-async function docDocView(page, id) {
-  const [d, meta] = await Promise.all([docGet(`doc/${id}`), docGet(`metadata/${id}`).catch(() => null)]);
-  const m = docs.meta;
-  page.classList.add("doc-page-doc");
-  const back = el("button", { type: "button", class: "doc-icon", title: "Back", "aria-label": "Back" }, svg(DOC_ICONS.back));
-  back.addEventListener("click", () => (docs.back.length ? docNav(-1) : docShow({ kind: "list", filter: {} })));
-  const download = el("button", { type: "button", class: "button-secondary doc-button" }, svg(DOC_ICONS.download), "Download");
-  download.addEventListener("click", () => docDownloadTo(d.original_file_name || `${d.title || "document"}.pdf`, () => {
-    const a = el("a", { href: `/api/paperless/download/${id}`, download: d.original_file_name || "" });
+// A document's original: to this device, or into adlerOS.
+function docDownload(d) {
+  return docDownloadTo(d.original_file_name || `${d.title || "document"}.pdf`, () => {
+    const a = el("a", { href: `/api/paperless/download/${d.id}`, download: d.original_file_name || "" });
     document.body.append(a);
     a.click();
     a.remove();
   }, async (to) => {
-    const { status, body } = await api("/api/paperless/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: Number(id), to }) }).catch(() => ({ status: 0 }));
+    const { status, body } = await api("/api/paperless/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: Number(d.id), to }) }).catch(() => ({ status: 0 }));
     if (status === 200) toast(`Saved in ${fromLabel(body.path) || "adlerOS"}.`);
     else toast(body?.error ? `Couldn't save it: ${body.error}.` : "Couldn't save it.");
-  }));
+  });
+}
+function docMoreButton() {
+  const more = el("button", { type: "button", class: "doc-icon", title: "More", "aria-label": "More" }, svg(DOC_ICONS.more));
+  more.addEventListener("click", () => { const at = more.getBoundingClientRect(); openMenu(at.left, at.bottom + 6, docOpenMenu()); });
+  return more;
+}
+
+async function docDocView(page, id) {
+  const [d, meta] = await Promise.all([docGet(`doc/${id}`), docGet(`metadata/${id}`).catch(() => null)]);
+  const m = docs.meta;
+  if (docs.view.kind !== "doc" || docs.view.id !== id) return; // you've moved on meanwhile
+  docs.open = d;
+  page.classList.add("doc-page-doc");
+  const back = el("button", { type: "button", class: "doc-icon", title: "Back", "aria-label": "Back" }, svg(DOC_ICONS.back));
+  back.addEventListener("click", () => (docs.back.length ? docNav(-1) : docShow({ kind: "list", filter: {} })));
+  const download = el("button", { type: "button", class: "button-secondary doc-button" }, svg(DOC_ICONS.download), "Download");
+  download.addEventListener("click", () => docDownload(d));
   const isPdf = /pdf/.test(d.mime_type || "") || meta?.has_archive_version;
   const preview = isPdf
     ? el("iframe", { class: "doc-preview", src: `/api/paperless/preview/${id}`, title: d.title || "The document" })
@@ -463,7 +509,7 @@ async function docDocView(page, id) {
     ? el("details", { class: "doc-content" }, el("summary", {}, "What it says (the text Paperless read)"), el("pre", {}, d.content.trim()))
     : "";
   page.append(el("header", { class: "doc-head doc-head-doc" }, back, el("div", { class: "doc-head-title" }, el("h1", {}, d.title || `Document ${id}`),
-    el("p", { class: "doc-dim" }, [who?.name, docDate(d.created)].filter(Boolean).join(" · "))), download),
+    el("p", { class: "doc-dim" }, [who?.name, docDate(d.created)].filter(Boolean).join(" · "))), download, docMoreButton()),
   el("div", { class: "doc-split" }, el("div", { class: "doc-preview-box" }, preview), docInfoToggle(),
     el("aside", { class: "doc-info" },
       row("From", who ? link(who.name, { correspondent: who.id }) : ""),
@@ -539,13 +585,12 @@ function docLocalNote() {
 const docLocalName = (x) => (x.number ? `Document ${x.number}` : x.name.replace(/\.[^.]+$/, ""));
 
 function docLocalList(page, f) {
-  const sorts = [["new", "Newest first"], ["old", "Oldest first"], ["name", "Name"]];
   const by = docs.prefs.localSort || "new";
   const q = (f.query || "").toLowerCase();
   const items = docs.local.items.filter((x) => !q || x.name.toLowerCase().includes(q) || docLocalName(x).toLowerCase().includes(q))
     .sort(by === "name" ? (a, b) => docLocalName(a).localeCompare(docLocalName(b), undefined, { numeric: true }) : by === "old" ? (a, b) => a.mtime - b.mtime : (a, b) => b.mtime - a.mtime);
   const sort = el("select", { class: "field-input doc-sort", "aria-label": "Sort by" },
-    ...sorts.map(([v, label]) => el("option", { value: v, ...(v === by ? { selected: "" } : {}) }, label)));
+    ...DOC_LOCAL_SORTS.map(([v, label]) => el("option", { value: v, ...(v === by ? { selected: "" } : {}) }, label)));
   sort.addEventListener("change", () => { docs.prefs.localSort = sort.value; docSavePrefs(); docRender(); });
   page.append(docLocalNote(), el("header", { class: "doc-head" }, el("div", {},
     ...(q ? [el("p", { class: "doc-kicker" }, "Names with")] : []), el("h1", {}, q ? `“${f.query}”` : "All documents"),
@@ -563,21 +608,28 @@ function docLocalList(page, f) {
     const card = el("button", { type: "button", class: "doc-card" }, thumb, el("span", { class: "doc-card-title" }, docLocalName(x)),
       el("span", { class: "doc-card-sub" }, [x.number ? x.name : "", new Date(x.mtime * 1000).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")));
     card.addEventListener("click", () => docShow({ kind: "doc", id: x.path }));
+    card.dataset.doc = x.path;
+    docThings.set(card, { kind: "file", file: x });
     return card;
   })));
+}
+
+function docDownloadFile(x) {
+  return docDownloadTo(x.name, () => downloadFile(x.path), async (to) => {
+    const folder = to.split("/").slice(0, -1).join("/");
+    if (await filesPost("copy", { paths: [x.path], to: folder })) toast(`Copied to ${fromLabel(`${folder}/x`) || folder}.`);
+  });
 }
 
 function docLocalDoc(page, path) {
   const x = docs.local.items.find((i) => i.path === path);
   if (!x) return page.append(el("p", { class: "doc-dim" }, "That file isn't there any more."));
+  docs.open = x;
   page.classList.add("doc-page-doc");
   const back = el("button", { type: "button", class: "doc-icon", title: "Back", "aria-label": "Back" }, svg(DOC_ICONS.back));
   back.addEventListener("click", () => (docs.back.length ? docNav(-1) : docShow({ kind: "list", filter: {} })));
   const download = el("button", { type: "button", class: "button-secondary doc-button" }, svg(DOC_ICONS.download), "Download");
-  download.addEventListener("click", () => docDownloadTo(x.name, () => downloadFile(x.path), async (to) => {
-    const folder = to.split("/").slice(0, -1).join("/");
-    if (await filesPost("copy", { paths: [x.path], to: folder })) toast(`Copied to ${fromLabel(`${folder}/x`) || folder}.`);
-  }));
+  download.addEventListener("click", () => docDownloadFile(x));
   const shown = x.archive || x.path;
   const pdf = /\.pdf$/i.test(shown);
   const picture = /^(png|jpe?g|webp|gif)$/.test(x.suffix);
@@ -588,7 +640,7 @@ function docLocalDoc(page, path) {
   const where = el("button", { type: "button", class: "doc-link" }, `Show in ${computerName()}`);
   where.addEventListener("click", () => openFiles(x.path.split("/").slice(0, -1).join("/")));
   page.append(docLocalNote(), el("header", { class: "doc-head doc-head-doc" }, back, el("div", { class: "doc-head-title" }, el("h1", {}, docLocalName(x)),
-    el("p", { class: "doc-dim" }, x.name)), download),
+    el("p", { class: "doc-dim" }, x.name)), download, docMoreButton()),
   el("div", { class: "doc-split" }, el("div", { class: "doc-preview-box" }, preview), docInfoToggle(),
     el("aside", { class: "doc-info" }, row("File", x.name), row("Size", bytes(x.size)),
       row(x.number ? "Added" : "Changed", new Date(x.mtime * 1000).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })),
