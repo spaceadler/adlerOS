@@ -13,6 +13,7 @@ LINKS_FILE = DATA / "links.json"
 KINDS = ("event", "task", "person", "note", "file", "mail", "document", "photo")
 PATHS = ("note", "file")  # their key is a path, which a rename changes
 MOST = 5000
+MATCHED = "matched"  # the role of a link you didn't make: found by names, dates and files
 _lock = threading.Lock()
 
 
@@ -86,6 +87,15 @@ def link_remove(link_id):
 
 def links_with(role):
     return [x for x in load() if x.get("role") == role]
+
+
+def links_unmatch():
+    """Takes away every link that was matched for you, and none you made."""
+    with _lock:
+        links = load()
+        left = [x for x in links if x.get("role") != MATCHED]
+        if len(left) != len(links):
+            write_private(LINKS_FILE, json.dumps(left, indent=1, ensure_ascii=False))
 
 
 def links_gone(kind, key):

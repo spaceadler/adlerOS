@@ -2,7 +2,7 @@
 taken away, and where a linked mail is now."""
 from web.router import get, post
 
-from features.links import KINDS, link_add, link_remove, links_of
+from features.links import KINDS, link_add, link_remove, links_of, links_unmatch, load
 from features.mail import MailError
 from features.mail_find import mail_id, mail_where
 
@@ -15,20 +15,28 @@ def links(req):
     return req.send_json(200, {"links": links_of(req.arg("kind"), req.arg("key")[:1000])})
 
 
+@get("/api/links/all")
+def every(req):
+    return req.send_json(200, {"links": load()})
+
+
 @post("/api/links/change", body=16 * 1024)
 def change(req):
-    """{do: add, a, b} or {do: remove, id}."""
+    """{do: add, a, b} or {do: remove, id}, or {do: unmatch}."""
     try:
         if req.body.get("do") == "add":
             return req.send_json(200, {"id": link_add(req.body.get("a"), req.body.get("b"))})
         if req.body.get("do") == "remove":
             link_remove(req.body.get("id"))
             return req.send_json(200, {"ok": True})
+        if req.body.get("do") == "unmatch":
+            links_unmatch()
+            return req.send_json(200, {"ok": True})
     except ValueError as e:
         return req.send_json(400, {"error": str(e)})
     except KeyError as e:
         return req.send_json(404, {"error": str(e).strip("'")})
-    return req.send_json(400, {"error": "do: add or remove"})
+    return req.send_json(400, {"error": "do: add, remove or unmatch"})
 
 
 @get("/api/links/mail-id")

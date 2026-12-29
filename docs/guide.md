@@ -1206,6 +1206,12 @@ about, a note to its lecture. Use **Linked** on a contact, event, task or
 document, or **Links…** in the menu of anything else, then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
+The **Links** app has all of them. **Map** draws them as dots joined by lines: drag to
+move round, the wheel zooms, and a click on a dot shows its links. The buttons above hide
+a kind or bring it back. **List** has every linked thing, the most linked first, to search
+and open. **Numbers** counts them, and lists what's coming up with nothing linked to it,
+so you can link it there.
+
 ## Terminal
 
 <!-- screenshot: the Terminal window running htop -->

@@ -66,6 +66,7 @@ const BUILT_IN = [
   { id: "voice-memos", name: "Voice Memos", about: "Recordings, kept as files in your storage", open: () => openVoiceMemos(), keywords: "voice memos record recording recorder microphone audio dictaphone" },
   { id: "journal", name: "Journal", about: "Your dated notes, a day at a time", open: () => openJournal(), keywords: "journal diary dreams thoughts daily notes entry write day" },
   { id: "today", name: "Today", about: "Your day on one page, from all your apps", open: () => openToday(), keywords: "today day overview summary agenda morning brief dashboard now weather birthdays unread due" },
+  { id: "links", name: "Links", about: "What belongs together, across all your apps", open: () => openLinks(), keywords: "links connections connected graph map network related linked" },
   { id: "time", name: "Your Time", about: "Where your time in adlerOS goes, and limits", open: () => openTime(), keywords: "time screen time usage statistics hours limits habits focus analytics wrapped" },
   { id: "mail", name: "Mail", about: "Your email accounts, from their own servers", open: () => openMail(), keywords: "mail email inbox messages letters imap purelymail icloud gmail" },
   { id: "news", name: "News", about: "The sites you follow, from Miniflux", open: () => openNews(), keywords: "news rss feeds feed reader articles miniflux blogs atom sites" },
