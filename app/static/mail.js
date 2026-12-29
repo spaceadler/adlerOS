@@ -816,7 +816,7 @@ function mlComposePage() {
     if (ml.page === "compose" && !ml.draft) mlLeaveCompose();
   });
   const later = el("button", { type: "button", class: "mu-button secondary", title: "Close it and keep it in Drafts" }, "Later");
-  later.addEventListener("click", async () => { later.disabled = true; if (await mlPutAway()) mlLeaveCompose(); else later.disabled = false; });
+  later.addEventListener("click", async () => { later.disabled = true; d.touched ||= !d.at; if (await mlPutAway()) mlLeaveCompose(); else later.disabled = false; });
   const said = el("p", { class: "ml-problem", role: "alert" }, d.problem || "");
   const title = { reply: "Reply", forward: "Forward" }[d.kind] || "New message";
   const form = el("form", { class: "ml-compose" }, el("header", { class: "ml-compose-head" }, el("h1", {}, title), el("span", { class: "ml-kept", id: "ml-kept", role: "status" }, d.kept || ""), discard, later, clip, send),
