@@ -1,0 +1,85 @@
+"""Looking back on a day or a week: what your apps have from then. Each part
+is asked by itself. It's only shown (beside a journal entry, and in Your
+Week); nothing is written into your journal or kept."""
+import datetime as dt
+from collections import defaultdict
+
+import ical
+from features.birthdays import is_birthdays
+from features.calendar import calendar_events
+from features.dawarich import places as places_between
+from features.gallery import gallery_asset_lite, immich_json
+from features.tasks import tasks_done
+from features.time_spent import played, spent
+
+PHOTOS, MOST_DAYS = 24, 31
+
+
+def span(first, last, viewer):
+    """The two days as moments: the first's start, the end of the last."""
+    a, b = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
+    if not 0 <= (b - a).days < MOST_DAYS:
+        raise ValueError(f"up to {MOST_DAYS} days")
+    return (dt.datetime.combine(d, dt.time(), viewer) for d in (a, b + dt.timedelta(days=1)))
+
+
+def events(first, last, viewer):
+    got = calendar_events({"from": [first], "to": [last], "tz": [str(viewer)]})["events"]
+    return {"items": [{k: e[k] for k in ("id", "uid", "title", "start", "end", "allDay", "location")} for e in got if not is_birthdays(e.get("href") or "") and e["start"][:10] >= first]}
+
+
+def tasks(first, last, viewer):
+    start, end = span(first, last, viewer)
+    return {"items": tasks_done(start, end)}
+
+
+def photos(first, last, viewer):
+    """Some of them, spread over the time, and how many there are."""
+    start, end = span(first, last, viewer)
+    page, assets = 1, []
+    while page and len(assets) < 2000:
+        got = immich_json("search/metadata", body={"takenAfter": start.isoformat(), "takenBefore": (end - dt.timedelta(milliseconds=1)).isoformat(), "page": page, "size": 500, "withExif": True, "order": "asc"}, method="POST").get("assets") or {}
+        assets += got.get("items") or []
+        page = int(got["nextPage"]) if got.get("nextPage") else 0
+    step = max(1, len(assets) / PHOTOS)
+    return {"items": [gallery_asset_lite(assets[int(i * step)]) for i in range(min(PHOTOS, len(assets)))], "total": len(assets)}
+
+
+def places(first, last, viewer):
+    """Each place once, in the order you were there, with how long in all."""
+    found = {}
+    for p in places_between(*span(first, last, viewer)):
+        one = found.setdefault(p["name"], {**p, "minutes": 0})
+        one["minutes"] += p["minutes"]
+    return {"items": list(found.values())}
+
+
+def heard(first, last, viewer):
+    """What you listened to and watched, the longest first."""
+    by = defaultdict(lambda: {"seconds": 0, "times": 0})
+    for p in played(first, last):
+        one = by[(p["kind"], p["of"] if p["kind"] == "podcast" and p["of"] else p["item"])]
+        one.update({k: p[k] for k in ("kind", "item", "title", "by", "of")}, seconds=one["seconds"] + p["seconds"], times=one["times"] + 1)
+    items = sorted(by.values(), key=lambda p: -p["seconds"])
+    artists = defaultdict(int)
+    for p in items:
+        if p["kind"] == "song" and p["by"]:
+            artists[p["by"]] += p["seconds"]
+    return {"items": items[:12], "songs": sum(p["times"] for p in items if p["kind"] == "song"), "seconds": sum(p["seconds"] for p in items),
+            "artist": max(artists, key=artists.get) if artists else ""}
+
+
+def time(first, last, viewer):
+    apps = defaultdict(int)
+    for _, _, app, seconds, _ in spent(first, last)["rows"]:
+        apps[app] += seconds
+    return {"seconds": sum(apps.values()), "apps": sorted(apps.items(), key=lambda x: -x[1])[:5]}
+
+
+PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "time": time}
+
+
+def lookback(part, first, last, zone):
+    viewer = ical.named_zone(zone) or dt.timezone.utc
+    list(span(first, last, viewer))  # the days are real ones, and not too many
+    return PARTS[part](first, last, viewer)

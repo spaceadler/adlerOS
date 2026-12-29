@@ -96,6 +96,7 @@ const CONNECTIONS = {
   jellyfin: { path: "/api/videos/status", app: "Videos", open: () => openVideos(), paste: "Videos: Connect Jellyfin (a key from its Dashboard, API Keys)" },
   audiobookshelf: { path: "/api/books/status", app: "Books and Podcasts", open: () => openBooks(), paste: "Books or Podcasts: Connect Audiobookshelf (a key from its Settings, API Keys)" },
   monica: { path: "/api/contacts/status", app: "Contacts", open: () => openContacts(), paste: "Contacts: a token from Monica's Settings, API" },
+  dawarich: { path: "/api/places/status", app: "Places", open: () => lbConnect(), paste: "Open here: paste its API key (Dawarich: Account)" },
   mail: { path: "/api/mail/accounts", app: "Mail", open: () => openMail(), paste: "Mail: Add an account",
     state: (b) => (b.accounts?.length ? { ok: true, label: `${b.accounts.length} account${b.accounts.length === 1 ? "" : "s"}` } : { label: "No accounts" }) },
   beszel: { path: "/api/widgets", app: "Machine numbers", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
@@ -111,7 +112,7 @@ function connectionState(svc, b) {
   if (typeof b.local === "string") return { label: "Files in your storage", why: "It works without a server. With one, your phone has the same." };
   if (b.ok) return { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" };
   const e = String(b.error || "");
-  if (/^no(navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it from the App Store (or give its address in the settings file)." };
+  if (/^no(app|navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it from the App Store (or give its address in the settings file)." };
   if (/^no(key|token)$/.test(e) || (!b.configured && !e)) return { label: "Not connected" };
   if (e === "refused") return { label: "Refused", why: "The key or login it has was refused: make a new one." };
   if (e === "nocalendars") return { label: "No calendars", why: "Make one (your phone's calendar app can)." };
@@ -130,7 +131,7 @@ function connectionRow(c, textBlock, control) {
     const st = connectionState(svc, b);
     chip.textContent = st.label;
     chip.classList.toggle("ok", Boolean(st.ok));
-    detail.textContent = st.ok ? "" : [st.why, svc.paste ? `Connect it in ${svc.paste}.` : `In ${settingsFile()}: ${svc.key}.`].filter(Boolean).join(" ");
+    detail.textContent = st.ok ? "" : [st.why, svc.paste ? (svc.paste.startsWith("Open ") ? `${svc.paste}.` : `Connect it in ${svc.paste}.`) : `In ${settingsFile()}: ${svc.key}.`].filter(Boolean).join(" ");
   });
 }
 

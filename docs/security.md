@@ -218,6 +218,9 @@ Vikunja and the file is put aside.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.
+**Places** come from Dawarich, asked by the server with its API key
+(`data/dawarich.json`, readable only by you). The page gets the names of places and how
+long you were there, never the key or your track, and none of it is kept.
 **Links** between your things are in `data/links.json`: their names and where they
 are, not what's in them.
 

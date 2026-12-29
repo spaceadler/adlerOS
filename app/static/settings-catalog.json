@@ -857,6 +857,18 @@
       "keywords": "connect key token login api monica"
     },
     {
+      "id": "conn-dawarich",
+      "category": "connections",
+      "icon": "compass",
+      "title": "Places: Dawarich",
+      "description": "Where you were, for looking back on a day or a week, and when to leave for an event.",
+      "control": {
+        "type": "connection",
+        "service": "dawarich"
+      },
+      "keywords": "connect key token login api dawarich location places map history"
+    },
+    {
       "id": "conn-mail",
       "category": "connections",
       "icon": "user",

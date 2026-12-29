@@ -27,9 +27,9 @@ const NOTE_ICONS = {
 // Your apps' kinds: the app's name, its icon (static/dock) and what opens it.
 const NOTE_APPS = {
   calendar: ["Calendar", () => openCalendar()], tasks: ["Tasks", () => openTasks()], mail: ["Mail", () => openMail()], contacts: ["Contacts", () => openContacts()],
-  podcasts: ["Podcasts", () => openPodcasts()], videos: ["Videos", () => openVideos()], news: ["News", () => openNews()], hass: ["Home", () => openHass()],
+  podcasts: ["Podcasts", () => openPodcasts()], videos: ["Videos", () => openVideos()], news: ["News", () => openNews()], hass: ["Home", () => openHass()], today: ["Today", () => openToday()], week: ["Your Week", () => openWeek()],
 };
-const noteApp = (kind) => (kind === "home" || kind === "home-alarm" ? "hass" : NOTE_APPS[kind] ? kind : "");
+const noteApp = (kind) => (kind === "home" || kind === "home-alarm" ? "hass" : kind === "week" ? "today" : NOTE_APPS[kind] ? kind : "");
 const noteIcon = (n) => (noteApp(n.kind) ? el("img", { src: `/static/dock/${noteApp(n.kind)}.svg`, alt: "", draggable: "false" }) : svg(NOTE_ICONS[n.kind] || NOTE_ICONS.online));
 
 const OS_NOTES_KEY = "adleros.osNotes";

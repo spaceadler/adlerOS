@@ -36,6 +36,8 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **Looking back:** what a day was beside its [Journal](#journal) entry, and
+  [Your Week](#today) on Sundays.
 - **[Your Time](#your-time):** where your time in adlerOS goes, with limits.
 - **You and them** on a person's page in [Contacts](#contacts).
 - **Get ready** for an event in the [Calendar](#calendar): its notes, files and tasks, and
@@ -397,6 +399,9 @@ Your papers, from Paperless-ngx.
 - **Locked parts**, encrypted in your browser with a passphrase, that lock
   themselves after 10 minutes.
 - Changing the passphrase.
+- **What the day was:** beside an entry, that day's photos, places (from Dawarich),
+  events, finished tasks and music, to write from. It's only shown there, never written
+  into the journal, and a locked part doesn't show it.
 
 ## Music
 
@@ -497,6 +502,9 @@ Your day on one page, gathered from your apps.
 - How the house is: the weather, lights left on, doors and windows open.
 - Photos from this day in other years.
 - The films, podcasts and books you're in the middle of.
+- **Your Week:** what it was (photos, places, events, what you finished and listened
+  to) and what's coming, with the tasks that have no time yet, to plan there. A
+  notification offers it on Sunday evening.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
 

@@ -321,6 +321,13 @@ def low(state, already):
         return False
 
 
+def check_week():
+    """Sunday evening: the week, to look back on, and the next one."""
+    at = now()
+    if at.weekday() == 6 and 18 <= at.hour < 22 and once(f"week|{at.date()}"):
+        notify("week", "Your week", "What it was, and what's coming", "app:week")
+
+
 # app: (its check, every so many seconds, its name, what it tells)
 ALERTS = {
     "calendar": (check_calendar, 20, "Calendar", "Events about to start, and the day's all-day ones in the morning"),
@@ -330,6 +337,7 @@ ALERTS = {
     "podcasts": (check_podcasts, 900, "Podcasts", "New episodes"),
     "videos": (check_videos, 900, "Videos", "New films and episodes in Jellyfin"),
     "news": (check_news, 3600, "News", "A site you follow that stopped working"),
+    "week": (check_week, 300, "Your Week", "Sunday evening: the week that was, and the one that's coming"),
     "home": (check_home, 20, "Home", "Smoke, gas, water, an alarm going off, and batteries running low"),
 }
 

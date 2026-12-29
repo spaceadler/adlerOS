@@ -27,11 +27,13 @@ function tdBuild() {
   close.addEventListener("click", closeToday);
   const again = el("button", { type: "button", class: "mu-icon", title: "Look again", "aria-label": "Look again" }, svg(TD_ICONS.refresh));
   again.addEventListener("click", () => tdLoad());
+  const week = el("button", { type: "button", class: "chip-button" }, "Your week");
+  week.addEventListener("click", () => openWeek());
   const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Today", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close,
     el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
-      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), again),
+      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, again),
       el("div", { class: "td-parts", id: "td-parts" })));
   document.body.insertBefore(section, $("modal"));
   registerWindow("today", { title: "Today", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });

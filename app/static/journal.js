@@ -328,6 +328,8 @@ function jrRead() {
     if (o.writable) shown.addEventListener("dblclick", jrEdit);
     parts.push(shown);
   }
+  const then = o.text === null || o.problem ? null : lbBeside(o);
+  if (then) parts.push(then);
   box.replaceChildren(...parts);
 }
 
