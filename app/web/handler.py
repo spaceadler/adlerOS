@@ -92,10 +92,28 @@ class Request(BaseHTTPRequestHandler):
             return False
         return any(peer in network for network in TRUSTED_PROXIES)
 
+    def _visitor(self):
+        """Who's asking: the address the proxy names, in X-Real-IP or as the
+        last of X-Forwarded-For (the one it added itself). A proxy that sets
+        only one of them passes on what the visitor wrote in the other, so
+        two that differ are no answer: None."""
+        if not self._from_proxy():
+            return self.client_address[0]
+        said = self.headers.get_all("X-Real-IP", [])
+        passed = ",".join(self.headers.get_all("X-Forwarded-For", []))
+        if passed:
+            said = [*said, passed.rsplit(",", 1)[-1]]
+        try:
+            named = {ipaddress.ip_address(a.strip()) for a in said}
+        except ValueError:
+            return None
+        named = {str(getattr(a, "ipv4_mapped", None) or a) for a in named}
+        if len(named) > 1:
+            return None
+        return named.pop() if named else self.client_address[0]
+
     def client(self):
-        if self._from_proxy():
-            return self.headers.get("X-Real-IP", self.client_address[0])
-        return self.client_address[0]
+        return self._visitor() or self.client_address[0]
 
     def https(self):
         return self._from_proxy() and self.headers.get("X-Forwarded-Proto") == "https"
@@ -104,7 +122,7 @@ class Request(BaseHTTPRequestHandler):
         if ALLOWED_NETWORKS is None:
             return True
         try:
-            who = ipaddress.ip_address(self.client())
+            who = ipaddress.ip_address(self._visitor() or "")
         except ValueError:
             return False
         who = getattr(who, "ipv4_mapped", None) or who

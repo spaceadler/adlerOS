@@ -334,4 +334,8 @@ has a certificate; see [standalone](standalone.md#https-behind-a-reverse-proxy)
 for any other), at a name that points at your private address. It believes a
 proxy's `X-Real-IP` and `X-Forwarded-Proto` only from this machine and
 `ADLEROS_TRUSTED_PROXIES`, so nobody else can dodge the login lockout by
-claiming to be someone else.
+claiming to be someone else. The proxy has to set `X-Real-IP` or
+`X-Forwarded-For` itself (nginx, Nginx Proxy Manager, Caddy, Traefik and
+Tailscale Serve all do at least one). If the two name different visitors,
+adlerOS believes neither. One that only passes connections on, such as
+`tailscale serve --tcp`, sets neither, so don't put adlerOS behind that.
