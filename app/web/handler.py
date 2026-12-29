@@ -421,4 +421,6 @@ class Request(BaseHTTPRequestHandler):
         return WebSocket(self.rfile, self.connection)
 
     def log_message(self, fmt, *args):
-        sys.stderr.write(f"{self.client()} {fmt % args}\n")
+        # A share link's token is all it takes to get its file: not in the log.
+        line = re.sub(r"/s/[^\s?\"']+", "/s/(token)", fmt % args)
+        sys.stderr.write(f"{self.client()} {line}\n")
