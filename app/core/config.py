@@ -36,9 +36,9 @@ JOBS = DATA / "agent" / "jobs"
 # Your own icons for the dock's fixed items (mounted from ./icons):
 # app-store.png, settings.svg... replace the built-in ones.
 ICON_OVERRIDES = Path(os.environ.get("OS_ICON_DIR", "/icons"))
-# adlerOS's own dock icons (./icons can replace each): All apps, and the ones
-# you pin like any app.
-DOCK_ICONS = ("app-drawer", "app-store", "settings", "live-usage", "files", "terminal", "notepad", "luna", "music", "podcasts", "books", "videos", "gallery", "documents", "calendar", "tasks", "contacts", "mail", "news", "hass", "calculator", "voice-memos", "journal", "iptv", "clock", "phone", "navigate")
+# adlerOS's own dock icons (./icons can replace each): every one there is, so
+# a new app's can't be forgotten here.
+DOCK_ICONS = frozenset(f.stem for f in (STATIC / "dock").glob("*.svg"))
 DOCK_MAX_PINS = 16
 # The widgets you can put on the desktop, with the defaults and the limit.
 WIDGET_CATALOG = STATIC / "widgets-catalog.json"
