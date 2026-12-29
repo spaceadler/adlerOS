@@ -16,7 +16,7 @@
 // toggleFloating, tilingOn, windowLayout, setWindowLayout, switchWorkspace,
 // WS_COUNT, glassLevel, setGlass, liquidLevel, setLiquid, toggleSearch, openSettings, openStore,
 // openUsage, confirmLogout, powerMenu, settings, state, adminDialog,
-// setAdmin, loadSettings, notes, loadNotes, openTarget, NOTE_ICONS, ago,
+// setAdmin, loadSettings, notes, loadNotes, openTarget, NOTE_APPS, noteApp, noteIcon, ago,
 // widgets, widgetDef, widgetNode, editWidgets, music, muCurrent, muSong,
 // muArtists, muIsStation, musicArt, musicParseLyrics, musicToggle,
 // musicNext, musicPrev, musicSaveSoon, toggleMusic, isOpen, winLoad, winSave,
@@ -470,6 +470,7 @@ async function ncToggle(button) {
 
 // adlerOS's kinds of notification, as a Mac groups them by app.
 const NC_GROUPS = [
+  ...Object.entries(NOTE_APPS).map(([id, [name]]) => ({ name, kinds: id === "hass" ? ["home", "home-alarm"] : [id] })),
   { name: "Apps", kinds: ["offline", "online"] },
   { name: "Jobs", kinds: ["job-done", "job-failed"] },
   { name: "System", kinds: ["disk", "heat"] },
@@ -487,7 +488,7 @@ async function ncClear(ids) {
 // stack, `open` instead); its × clears it (or `clear`, the stack).
 function ncCard(n, { open = null, clear = [n.id] } = {}) {
   const card = el("div", { class: `nc-card ${n.kind}${n.read ? "" : " unread"}`, role: "button", tabindex: "0" },
-    el("span", { class: "nc-icon" }, svg(NOTE_ICONS[n.kind] || NOTE_ICONS.online)),
+    el("span", { class: `nc-icon${noteApp(n.kind) ? " app" : ""}` }, noteIcon(n)),
     el("span", { class: "nc-text" }, el("span", { class: "nc-head" }, el("span", { class: "nc-title" }, n.title), el("span", { class: "nc-time" }, ago(n.time))),
       n.body ? el("span", { class: "nc-body" }, n.body) : ""));
   const x = el("button", { type: "button", class: "nc-x", "aria-label": clear.length > 1 ? "Clear all" : "Clear" }, svg(MB_ICONS.close));

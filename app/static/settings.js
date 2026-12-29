@@ -7,6 +7,7 @@
 
 // Line icons for rows, by the names settings-catalog.json uses.
 const ICONS = {
+  bell: ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"],
   music: ["M9 18V5l12-2v13", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
   user: ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"],
   key: ["M2.6 18.4 9 12", "M7.5 21.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z", "m21 2-9.6 9.6", "m15.5 7.5 3 3L22 7l-3-3"],
@@ -32,7 +33,7 @@ const ICONS = {
 
 // What an "open" row opens.
 // What turning a device-switch row on or off does, beyond keeping it.
-const SWITCHES = { "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
+const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v), "adleros.screens": (v) => setScreens(v), "adleros.workspaces": (v) => setWorkspaces(v) };
 const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); } };
 
@@ -50,6 +51,32 @@ const FORMATTERS = {
   temperature: (d) => (d.device.temperature == null ? "–" : `${Math.round(d.device.temperature)} °C`),
   source: (d) => (d.device.source === "beszel" ? "Beszel" : d.device.beszel?.error === "nologin" ? "adlerOS (Beszel needs its login)" : d.device.beszel?.error ? `adlerOS (Beszel: ${d.device.beszel.error})` : "adlerOS"),
 };
+
+// ------------------------------------------------------------ notifications
+
+// What each app may tell you (features/alerts.py's list), on or off, and how
+// long before an event.
+function alertsRow(textBlock) {
+  const a = settings.data.alerts;
+  const save = async (change) => {
+    const { status, body } = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alerts: change }) }).catch(() => ({ status: 0 }));
+    if (status !== 200) { toast(body?.error || "Couldn't save that."); return false; }
+    Object.assign(a, change);
+    return true;
+  };
+  textBlock.append(el("div", { class: "alert-list" }, ...a.apps.map((app) => {
+    const sw = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(!a.off.includes(app.id)), "aria-label": app.name }, el("span"));
+    sw.addEventListener("click", async () => { if (await save({ off: a.off.includes(app.id) ? a.off.filter((x) => x !== app.id) : [...a.off, app.id] })) sw.setAttribute("aria-checked", String(!a.off.includes(app.id))); });
+    const words = el("div", { class: "alert-words" }, el("div", {}, app.name), el("div", { class: "row-detail" }, app.tells));
+    if (app.id === "calendar") {
+      const lead = el("select", { class: "field-input", "aria-label": "How long before an event" }, ...a.leads.map((m) => el("option", { value: m }, m ? `${m} minutes before` : "When it starts")));
+      lead.value = String(a.lead);
+      lead.addEventListener("change", async () => { if (!(await save({ lead: Number(lead.value) }))) lead.value = String(a.lead); });
+      words.append(lead);
+    }
+    return el("div", { class: "alert-row" }, words, sw);
+  })));
+}
 
 // ------------------------------------------------------------ connections
 
@@ -468,11 +495,13 @@ function buildRow(row) {
     // A switch kept in this browser (c.key), on unless c.off; SWITCHES says what changing it does.
     const on = () => winLoad(c.key, !c.off) !== false;
     const sw = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(on()), "aria-label": row.title }, el("span"));
-    sw.addEventListener("click", () => {
-      (SWITCHES[c.key] || ((v) => winSave(c.key, v)))(!on());
+    sw.addEventListener("click", async () => {
+      await (SWITCHES[c.key] || ((v) => winSave(c.key, v)))(!on());
       sw.setAttribute("aria-checked", String(on()));
     });
     control.append(sw);
+  } else if (c.type === "alerts") {
+    alertsRow(textBlock);
   } else if (c.type === "liquid") {
     // This device's, like the transparency: Off, or how much glass.
     const say = (v) => (v <= 0 ? "Off" : v >= 1 ? "Max" : `${Math.round(v * 100)}%`);

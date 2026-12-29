@@ -11,6 +11,7 @@ from core.config import ADLEROS_VERSION, DOCK_MAX_PINS, HOMELAB_ENV, HOMELAB_MOD
 from core.jobs import action_summary, load_actions, recent_jobs
 from core.settings import display_name, load_settings, save_settings, search_url
 from core.util import read_env_file
+from features.alerts import ALERTS, LEADS, alert_settings, valid_alerts
 from features.apps import installed_apps
 from features.device import backups_info, device_info
 from features.home import (BUILTIN_PINS, FOLDER_ID, app_folders, app_order, collection_choices, placements,
@@ -36,6 +37,7 @@ def settings(req):
         "searchUrl": search_url(),
         "wallpaper": {"selected": selected_wallpaper_id(), "options": wallpaper_options()},
         "config": config,
+        "alerts": {**alert_settings(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
         "appCount": len(installed_apps()),
         "device": device_info(),
         "backups": backups_info(),  # a homelab's, or through Root (standalone)
@@ -107,6 +109,10 @@ def update_settings(req):
         if not valid_search_url(body["searchUrl"]):
             return req.send_json(400, {"error": "web search: an http(s) address containing {QUERY}"})
         changes["searchUrl"] = body["searchUrl"]
+    if "alerts" in body:
+        if not valid_alerts(body["alerts"]):
+            return req.send_json(400, {"error": "alerts: {off: [apps], lead: minutes before an event}"})
+        changes["alerts"] = {**alert_settings(), **body["alerts"]}
     if "wallpaper" in body:
         if not wallpaper_path(body["wallpaper"]):
             return req.send_json(400, {"error": "no such wallpaper"})

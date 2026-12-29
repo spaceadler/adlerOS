@@ -32,6 +32,7 @@ import routes  # noqa: F401  (every route file, each claiming its addresses: web
 from core.auth import ADMIN_SECONDS
 from core.config import ICONS, JOBS, PORT, QUEUE
 from core.settings import load_settings, migrate_settings, save_settings
+from features.alerts import start_alerts
 from features.device import cpu_usage
 from features.maintenance import maint_scheduler
 from features.notifications import Watcher
@@ -55,6 +56,7 @@ def main():
     if saved.get("admin") is True and "adminUntil" not in saved:
         save_settings({"adminUntil": time.time() + ADMIN_SECONDS})  # on from before it timed out: from now
     threading.Thread(target=Watcher().run, name="watcher", daemon=True).start()
+    start_alerts()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()
     threading.Thread(target=maint_scheduler, name="maintenance", daemon=True).start()
     threading.Thread(target=page, name="joining", daemon=True).start()  # so the first visit doesn't wait for it

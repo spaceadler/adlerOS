@@ -524,6 +524,32 @@ def messages(account_id, folder, query="", after=""):
     return with_box(account_id, work)
 
 
+NEWEST = 10  # new messages told apart; more are only counted
+
+
+def arrived(account_id, known):
+    """What came into the inbox since known ([validity, uid], None the first
+    time, which only marks where it is): {mark, messages, more}. None when the
+    login was refused: that waits for you, so nothing locks the account."""
+    with _boxes_lock:
+        box = _boxes.get(account_id)
+    if box and box.refused:
+        return None
+
+    def work(box):
+        choose(box, "INBOX")
+        since = known[1] if known and known[0] == box.validity else None
+        found = good(box.conn.uid("SEARCH", "UID", f"{since + 1}:*" if since is not None else "*"), "look for new mail")
+        # "5:*" answers with the last message even when that's number 3.
+        uids = sorted(int(u) for u in (found[0] or b"").split() if since is None or int(u) > since)
+        mark = [box.validity, max([since or 0, *uids])]
+        if since is None or not uids:
+            return {"mark": mark, "messages": [], "more": 0}
+        data = good(box.conn.uid("FETCH", ",".join(map(str, uids[-NEWEST:])), "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT FROM TO CC DATE)])"), "read the new mail")
+        return {"mark": mark, "messages": [m for m in (listed(*m) for m in fetched(data)) if m], "more": len(uids[:-NEWEST])}
+    return with_box(account_id, work)
+
+
 _kept = OrderedDict()  # (account, folder, validity, uid) -> the message as it came
 _kept_lock = threading.Lock()
 

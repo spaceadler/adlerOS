@@ -1,6 +1,7 @@
 """Notifications: an app went offline or came back, a job finished or
 failed, the disk is filling up, it's running hot, Cup found updates. The
-watcher looks every minute; read and cleared from the page."""
+watcher looks every minute; read and cleared from the page. What your apps
+themselves tell (events, tasks, mail…) is in alerts.py."""
 import json
 import secrets
 import threading
@@ -39,7 +40,8 @@ def load_notifications():
 
 def notify(kind, title, body="", open_target=""):
     """Add a notification: kind is offline, online, job-done, job-failed, disk,
-    heat or updates; open_target what clicking it opens (as in widgets)."""
+    heat or updates, or an app's (alerts.py); open_target what clicking it
+    opens (as in widgets, or app:<one of adlerOS's own>)."""
     with _notifications_lock:
         items = load_notifications()
         items.append({"id": secrets.token_hex(6), "time": int(time.time()), "kind": kind, "title": title,

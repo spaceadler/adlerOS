@@ -18,6 +18,7 @@
     "  liquid        how much liquid glass, Max to Off (this device's)",
     "  open-apps     window or new tab for apps on the home screen (this device's)",
     "  tiling        floating or tiling windows in desktop mode (this computer's)",
+    "  alerts        which apps notify you, and how long before an event",
     "  device-switch an on/off kept in this browser (key; off: true for off at first)",
     "admin: true on a row: it only works while admin mode is on.",
     "mode: \"homelab\" or \"standalone\" on a row: only shown in that kind of install.",
@@ -173,6 +174,30 @@
         "type": "device-choice",
         "key": "adleros.workspaces",
         "options": [["together", "All together"], ["each", "Each screen its own"]]
+      }
+    },
+    {
+      "id": "alerts",
+      "category": "account",
+      "icon": "bell",
+      "title": "Notifications",
+      "description": "What your apps tell you about, under the bell and as a pop-up. One that isn't connected stays quiet. The same on every device.",
+      "keywords": "notify notification alert reminder remind event calendar task due overdue mail email birthday episode bell",
+      "control": {
+        "type": "alerts"
+      }
+    },
+    {
+      "id": "os-notes",
+      "category": "device",
+      "icon": "bell",
+      "title": "Notifications while adlerOS is in the background",
+      "description": "Shown by this device itself when you're in another tab or program. adlerOS has to be open somewhere in this browser, on its https address. Just this browser.",
+      "keywords": "notify notification desktop browser push system background tab",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.osNotes",
+        "off": true
       }
     },
     {

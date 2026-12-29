@@ -43,8 +43,10 @@ one, each still shows the files themselves. More in
   own or Firefox (Opens in, on its menu or its App Store card).
 - **Live Usage.** CPU, memory, storage and temperature as they change, and
   every app's share of the CPU and memory.
-- **Notifications.** An app went offline (or came back), a backup or update
-  finished or failed, the disk is filling up, it's running hot.
+- **Notifications.** An event about to start, a task that's due, new mail,
+  birthdays, new episodes and films, water or smoke at home, each switched on
+  or off. And an app that went offline (or came back), a backup or update that
+  finished or failed, a disk filling up, a machine running hot.
 - **All apps**, A to Z, and **search** (Alt+Space or `/`) across apps,
   settings and every file in your homelab by name.
 - **A welcome** on the first login: what adlerOS is (and isn't), where your

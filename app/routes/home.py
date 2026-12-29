@@ -1,12 +1,13 @@
 """The page itself, and the desktop around it: the apps and their icons,
 the wallpaper, widgets, notifications, image updates, and whether an app
 can open in a window."""
+import ical
 from web.joined import FOREVER, unhash
 from web.router import get, post
 
 from core.auth import admin_left
 from core.config import HOMELAB_ENV, ICON_CSP, MODE
-from core.settings import display_name, load_settings, search_url
+from core.settings import display_name, load_settings, save_settings, search_url
 from core.util import read_env_file
 from features.apps import available_apps, installed_apps
 from features.frames import frame_answer
@@ -114,6 +115,10 @@ def updates(req):
 
 @get("/api/notifications")
 def notifications(req):
+    # The page's time zone, for "today" and an event's time (alerts.py).
+    tz = req.arg("tz")
+    if tz and len(tz) <= 64 and tz != load_settings().get("tz") and ical.named_zone(tz):
+        save_settings({"tz": tz})
     items = load_notifications()[::-1]
     return req.send_json(200, {"items": items, "unread": sum(not n.get("read") for n in items)})
 

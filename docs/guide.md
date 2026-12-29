@@ -407,7 +407,30 @@ the bottom; containers that aren't part of any app are a line of text.
 ![Notifications](screenshots/notifications.webp)
 
 The bell, top right, collects what happened while you weren't looking, and new
-ones pop up as a message (at the bottom of the screen; on a phone, at the top):
+ones pop up at the top right for a few seconds. Your apps tell you about:
+
+| App | What |
+|---|---|
+| Calendar | an event 10 minutes before it starts (or before you have to leave, if it has travel time), and all-day ones in the morning |
+| Tasks | a task when it's due, and each morning what's overdue and due today |
+| Mail | new email in your inboxes |
+| Contacts | birthdays, in the morning |
+| Podcasts | new episodes in Audiobookshelf |
+| Videos | new films and episodes in Jellyfin |
+| News | a site you follow that stopped working |
+| Home | smoke, gas, water, an alarm going off, and batteries running low |
+
+Morning is from 8:00, in the time zone of the device you last used. More than
+three new emails, episodes or films at once come as one notification. A danger
+at home stays on the screen until you close it. **Settings**, **Notifications**
+switches each app on or off and sets how long before an event.
+
+adlerOS has to be open to show a pop-up. To get them while you're in another
+tab or program, turn on **Notifications while adlerOS is in the background**
+in Settings. That one is your browser's own, so it needs adlerOS on an https
+address and open somewhere, and phones mostly don't allow it.
+
+And the machine itself:
 
 - an app stopped answering (after two checks a minute apart), or came back;
 - a backup, update, install or settings change finished, or anything failed;
@@ -429,7 +452,7 @@ and Tailscale address, uptime, apps) and its storage, memory, CPU and
 temperature. On the right, the settings, filtered by the tabs
 or the search box:
 
-- **Account:** your name, the password (other browsers are
+- **Account:** your name, **Notifications**, the password (other browsers are
   logged out when it changes), the wallpaper, **Desktop mode** (on a
   computer), the **Welcome tour**, and where web searches go.
 - **This machine** (or **Homelab**): its address and compose folders, and

@@ -75,3 +75,17 @@
 .note-title { font-size: 13px; font-weight: 600; }
 .note-body { font-size: 12px; color: rgb(255 255 255 / 0.65); }
 .note-time { font-size: 11px; color: rgb(255 255 255 / 0.4); }
+/* An app's own icon has its shape already. */
+.note-icon.app, .nc-icon.app { background: none !important; }
+.note-icon.app img { width: 30px; height: 30px; }
+.nc-icon.app img { width: 100%; height: 100%; }
+/* New ones, popped up at the top right. */
+.note-banners { position: fixed; top: calc(max(16px, env(safe-area-inset-top)) + 40px); right: 16px; z-index: 300; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.note-banner { position: relative; border-radius: 20px; pointer-events: auto; animation: note-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.note-banner .note { padding: 12px 38px 12px 12px; border-radius: inherit; }
+.note-banner .note-title, .note-banner .note-body { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.note-shut { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.1); color: inherit; cursor: pointer; }
+.note-shut svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@keyframes note-in { from { opacity: 0; transform: translateX(24px); } }
+body.phone .note-banners { top: calc(env(safe-area-inset-top) + 10px); right: 8px; left: 8px; width: auto; }
+@media (prefers-reduced-motion: reduce) { .note-banner { animation: none; } }

@@ -484,3 +484,8 @@ select.field-input option { background: #1e1e1e; color: #fff; }
 .dialog.job .dialog-actions { justify-content: flex-end; }
 .dialog.logs { width: min(980px, 100%); text-align: left; }
 .dialog.logs .logs-text { height: min(62vh, 640px); white-space: pre; }
+/* Notifications: each app's line. */
+.alert-list { display: grid; gap: 12px; margin-top: 14px; }
+.alert-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.alert-words { min-width: 0; font-size: 14px; }
+.alert-words .field-input { margin-top: 8px; }
