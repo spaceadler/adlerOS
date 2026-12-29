@@ -91,3 +91,9 @@ button.ha-name:hover b { text-decoration: underline; }
 .ha-changes { display: grid; gap: 6px; max-height: 300px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 14px; }
 .ha-changes time { display: inline-block; width: 64px; opacity: 0.6; }
 @container sheet (max-width: 640px) { .ha-row { flex-wrap: wrap; } .ha-row .ha-name { flex-basis: 100%; } .ha-row .ha-select { flex: 1; } }
+
+/* Home by your calendar (hass-calendar.js). */
+.hc-new, .hc-event { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; max-width: 420px; }
+.hc-event[hidden] { display: none; }
+.hc-new .field-input { width: 100%; }
+.hc-check { display: flex; align-items: center; gap: 8px; color: rgb(255 255 255 / 0.8); font-size: 14px; }

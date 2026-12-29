@@ -9,6 +9,7 @@ from web.router import get, post
 from web.upstream import content_type
 
 from features.hass import hass_connect, hass_do, hass_history, hass_home, hass_picture, hass_status
+from features.house import change as change_rules, rules
 from features.hass_setup import add_cancel, add_start, add_step, automation_open, brands, change, setup
 
 
@@ -59,6 +60,19 @@ def everything(req):
 def do(req):
     hass_do(req.body.get("id"), req.body.get("do"), req.body.get("value"))
     return req.send_json(200, {"ok": True})
+
+
+@get("/api/hass/rules")
+def by_calendar(req):
+    """What the house does with your calendar and your alarm."""
+    return req.send_json(200, {"rules": rules()})
+
+
+@post("/api/hass/rules")
+@home
+def by_calendar_change(req):
+    """{add: rule}, {remove: id} or {id, on}."""
+    return req.send_json(200, {"rules": change_rules(req.body)})
 
 
 @get("/api/hass/camera")

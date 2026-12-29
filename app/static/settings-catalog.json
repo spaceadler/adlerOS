@@ -173,6 +173,18 @@
       }
     },
     {
+      "id": "morning",
+      "category": "device",
+      "icon": "bell",
+      "title": "Today when you wake up",
+      "description": "Stopping the morning's first alarm (from 4:00 to noon) opens Today: what's on, what's due, the weather. Just this browser.",
+      "keywords": "morning brief alarm wake up today clock",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.morning"
+      }
+    },
+    {
       "id": "leave",
       "category": "account",
       "icon": "compass",

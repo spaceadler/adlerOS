@@ -36,6 +36,8 @@ one, each still shows the files themselves. More in
 
 New in 1.4.0:
 
+- **The house by your calendar:** lights off when an evening out starts, a scene when
+  your alarm rings, set in [Home](#home). Your first alarm of the day opens Today.
 - **When to leave** for an event in the [Calendar](#calendar), from where you are.
 - [Documents](#documents) finds the dates a paper sets you, and reminds you.
 - **Looking back:** what a day was beside its [Journal](#journal) entry, and
@@ -580,6 +582,10 @@ Your rooms and devices, from Home Assistant.
 - Automations: sunset, sunrise, a time, a device or a reading sets it off, on
   the days and hours you choose.
 - Reloading and removing what's been added, and restarting Home Assistant.
+- **With your calendar:** rules like "when an evening event with a place starts, all lights
+  off" or "when my alarm rings, the Morning scene". An event can be picked by words in its
+  name and up to two hours ahead. adlerOS carries them out itself, with every page closed.
+  A lock, a door or an alarm system can't be in one.
 
 ## Calendar
 

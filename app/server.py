@@ -33,6 +33,7 @@ from core.auth import ADMIN_SECONDS
 from core.config import ICONS, JOBS, PORT, QUEUE
 from core.settings import load_settings, migrate_settings, save_settings
 from features.alerts import start_alerts
+from features.house import start_house
 from features.birthdays import birthdays_keeper
 from features.news import news_alone
 from features.news_local import news_keeper
@@ -60,6 +61,7 @@ def main():
         save_settings({"adminUntil": time.time() + ADMIN_SECONDS})  # on from before it timed out: from now
     threading.Thread(target=Watcher().run, name="watcher", daemon=True).start()
     start_alerts()
+    start_house()
     threading.Thread(target=birthdays_keeper, name="birthdays", daemon=True).start()
     threading.Thread(target=news_keeper, args=(news_alone,), name="news", daemon=True).start()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()

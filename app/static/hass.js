@@ -11,6 +11,7 @@
 "use strict";
 
 const HA_ICONS = {
+  calendar: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
   all: ["M3 11 12 4l9 7v9H3z", "M10 20v-6h4v6"], on: ["M12 3v8", "M6.5 7a8 8 0 1 0 11 0"], room: ["M5 21V4h11v17", "M3 21h18", "M12.5 12.5h.01"], none: ["M12 12h.01", "M5 12h.01", "M19 12h.01"], scene: ["m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"],
   light: ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-3.5 10.9c.5.4.5 1.1.5 2.1h6c0-1 0-1.7.5-2.1A6 6 0 0 0 12 3z"], switch: ["M9 3v5", "M15 3v5", "M6 8h12v3a6 6 0 0 1-12 0z", "M12 17v4"], fan: ["M12 12c-5-1-6-8-1-8 3 0 2 5 1 8zm0 0c1-5 8-6 8-1 0 3-5 2-8 1zm0 0c5 1 6 8 1 8-3 0-2-5-1-8zm0 0c-1 5-8 6-8 1 0-3 5-2 8-1z"],
   humidifier: ["M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"], cover: ["M4 4h16", "M6 4v16h12V4", "M6 9h12", "M6 14h12"], valve: ["M4 14h16", "M12 14V6", "M8 6h8", "M4 11v6", "M20 11v6"], lock: ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
@@ -160,7 +161,7 @@ function haSide() {
   const loose = ha.devices.filter((d) => !d.room && d.kind !== "automation");
   $("ha-side").replaceChildren(...(ha.status?.connected ? [...(ha.favourites?.length ? [row("favourites", "star", "Favourites")] : []), row("all", "all", "Everything"), row("on", "on", "On now", on(ha.devices)), row("auto", "automation", "Scenes and automations"), ...(ha.rooms.length ? [el("p", { class: "mu-side-title" }, "Rooms"), ...ha.rooms.map((r) => row(`room-${r.id}`, "room", r.name, on(ha.devices.filter((d) => d.room === r.id))))] : []),
     ...(ha.rooms.length && loose.length ? [row("none", "none", "Not in a room", on(loose))] : []),
-    el("p", { class: "mu-side-title" }, "Set up"), page("add", "plus", "Add a device", () => haAddPage()), page("setup", "gear", "Rooms and settings", () => haSetupPage())] : [page("connect", "link", "Connect Home Assistant", () => haConnectPage())]));
+    el("p", { class: "mu-side-title" }, "Set up"), page("add", "plus", "Add a device", () => haAddPage()), page("calendar", "calendar", "With your calendar", () => hcPage()), page("setup", "gear", "Rooms and settings", () => haSetupPage())] : [page("connect", "link", "Connect Home Assistant", () => haConnectPage())]));
 }
 
 function haGo(view) {
