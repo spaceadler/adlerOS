@@ -1,7 +1,7 @@
 """Logging in and out, the password, admin mode."""
 import time
 
-from core.auth import (admin_left, admin_switch, forget_failures, hash_password, new_session, revoke,
+from core.auth import (admin_left, admin_only_for, admin_switch, forget_failures, hash_password, new_session, revoke,
                        session_id, try_password)
 from core.settings import save_settings
 from features.terminal import close_terminals
@@ -56,6 +56,7 @@ def change_password(req):
     if not 8 <= len(new) <= 200:
         return req.send_json(400, {"error": "the new password needs 8 to 200 characters"})
     save_settings({"passwordHash": hash_password(new)})
+    admin_only_for(req.login_id)
     # Every other login is now signed with the old key; this one carries
     # on (signed again, the same login: its admin mode stays).
     return req.send_json(200, {"ok": True}, [req.cookie_header(new_session(req.login_id))])

@@ -18,10 +18,16 @@ ADMIN_SECONDS = 12 * 3600
 _admin = {}  # a login's id -> when its admin mode turns itself off (a time.time())
 
 
+def _going(sid):
+    """Whether this login hasn't been logged out or left idle (_auth_lock held)."""
+    last = _seen.get(sid)
+    return bool(last) and sid not in _revoked and time.monotonic() - last[0] <= SESSION_IDLE
+
+
 def admin_until(sid):
     """When this login's admin mode turns itself off, or 0 when it's off."""
     with _auth_lock:
-        until = _admin.get(sid, 0) if sid else 0
+        until = _admin.get(sid, 0) if _going(sid) else 0
     return until if until > time.time() else 0
 
 
@@ -50,9 +56,17 @@ def admin_switch(sid, on):
             _admin[sid] = now + ADMIN_SECONDS
         else:
             _admin.pop(sid, None)
-        for k in [k for k, until in _admin.items() if until <= now]:
+        for k in [k for k, until in _admin.items() if until <= now or not _going(k)]:
             del _admin[k]
         return bool(_admin)
+
+
+def admin_only_for(sid):
+    """Admin mode off for every login but this one (the password changed, so
+    the others are over). An open terminal of theirs stops within seconds."""
+    with _auth_lock:
+        for k in [k for k in _admin if k != sid]:
+            del _admin[k]
 
 
 def hash_password(password):
