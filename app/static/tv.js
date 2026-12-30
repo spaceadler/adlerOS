@@ -27,19 +27,18 @@ const TV_KEY = "adleros.tvMode";
 const tv = { built: false, focus: null, lastTile: null, tick: null, shelfTimer: null, shelfFor: "", appsKey: "", bg: "",
   byPointer: false, soon: false, lost: 0, videos: null, videosAt: 0, ccFrom: null, feed: new Map(), feedAt: 0, feeding: false };
 
-// adlerOS's own, first: [id, icon, name, open, about]. The first ones (as
-// many as a row holds) are the dock's.
-// The media apps open drawn for the TV (bigui.js).
+// adlerOS's own, first: [id, about, the app drawn for the TV (bigui.js), if
+// it has one]. The first ones (as many as a row holds) are the dock's.
 const TV_OWN = [
-  ["adleros:videos", "videos", "Videos", () => bigOpen("videos", "tv"), "Films, shows and documentaries."],
-  ["adleros:iptv", "iptv", "Live TV", () => bigOpen("livetv", "tv"), "Your channels, live: Up and Down zap."],
-  ["adleros:music", "music", "Music", () => bigOpen("music", "tv"), "Your songs, albums, playlists and radio."],
-  ["adleros:podcasts", "podcasts", "Podcasts", () => bigOpen("podcasts", "tv"), "Your audiobooks and podcasts."],
-  ["adleros:gallery", "gallery", "Photos", () => bigOpen("photos", "tv"), "Your photos and videos."],
-  ["adleros:books", "books", "Books", () => bigOpen("books", "tv"), "Your books."],
-  ["adleros:calendar", "calendar", "Calendar", () => bigOpen("calendar", "tv"), "What's coming up."],
-  ["adleros:files", "files", "My Computer", () => openFiles(), "Your files."],
-  ["adleros:settings", "settings", "Settings", () => openSettings(), "How adlerOS looks and works."],
+  ["videos", "Films, shows and documentaries.", "videos"],
+  ["iptv", "Your channels, live: Up and Down zap.", "livetv"],
+  ["music", "Your songs, albums, playlists and radio.", "music"],
+  ["podcasts", "Your audiobooks and podcasts.", "podcasts"],
+  ["gallery", "Your photos and videos.", "photos"],
+  ["books", "Your books.", "books"],
+  ["calendar", "What's coming up.", "calendar"],
+  ["files", "Your files."],
+  ["settings", "How adlerOS looks and works."],
 ];
 
 // Under the apps, the feed: what you were in the middle of, in each, in the
@@ -146,7 +145,7 @@ function tvColumns() { return innerWidth >= 1100 ? 5 : innerWidth >= 700 ? 4 : 3
 
 // adlerOS's own apps only: the TV's are the ones made for it.
 function tvAppList() {
-  return TV_OWN.map(([id, icon, name, open, about]) => ({ id, name: id === "adleros:files" ? computerName() : name, open, about, own: icon }));
+  return TV_OWN.map(([id, about, page]) => ({ id: `adleros:${id}`, name: ownApp(id).name, open: page ? () => bigOpen(page, "tv") : ownApp(id).open, about, own: id }));
 }
 
 function tvTiles() {
@@ -168,7 +167,7 @@ function tvTiles() {
 function tvIcon(t) {
   const glare = el("span", { class: "tv-app-glare" });
   if (t.own) {
-    const src = `/static/dock/${t.own}.svg`;
+    const src = ownIcon(t.own);
     return el("span", { class: "tv-app-icon own" }, el("img", { class: "tv-app-wash", src, alt: "", draggable: "false" }),
       el("img", { class: "tv-app-glyph", src, alt: "", draggable: "false" }), glare);
   }

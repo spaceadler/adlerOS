@@ -91,13 +91,8 @@ function carBuild() {
       el("button", { type: "button", class: "car-expand", id: "car-expand", "aria-label": "Full screen" }, svg(CAR_ICONS.expand))),
     el("div", { class: "car-tiles", id: "car-tiles" }, el("div", { class: "car-track", id: "car-track" },
       tile("nav", "navigate", "Navigate", () => carNavigate()),
-      tile("music", "music", "Music", () => bigOpen("music", "car")),
-      tile("pods", "podcasts", "Podcasts", () => bigOpen("podcasts", "car")),
-      tile("phone", "phone", "Phone", () => bigOpen("phone", "car")),
-      tile("calendar", "calendar", "Calendar", () => bigOpen("calendar", "car")),
-      tile("photos", "gallery", "Photos", () => bigOpen("photos", "car")),
-      tile("videos", "videos", "Videos", () => bigOpen("videos", "car")),
-      tile("livetv", "iptv", "Live TV", () => bigOpen("livetv", "car")),
+      ...[["music", "music"], ["pods", "podcasts"], ["phone", "phone"], ["calendar", "calendar"], ["photos", "photos"], ["videos", "videos"], ["livetv", "livetv"]]
+        .map(([cls, page]) => tile(cls, BIG_APPS[page].icon, BIG_APPS[page].name, () => bigOpen(page, "car"))),
       tile("exit", CAR_ICONS.exit, "Leave car mode", () => carLeave()))),
     el("div", { class: "car-dots", id: "car-dots", "aria-hidden": "true" }));
   $("desktop").after(node);

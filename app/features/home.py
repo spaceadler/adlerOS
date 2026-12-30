@@ -1,6 +1,7 @@
 """The home screen's arrangement: collections and where you moved apps,
 the order on each page, folders, the dock's pins, dock icons, the web
 search address."""
+import json
 import re
 
 from core.config import COLLECTION_ORDER, DOCK_ICONS, HOMELAB_MODE, ICON_OVERRIDES, STATIC
@@ -60,14 +61,20 @@ def app_order():
     return order if isinstance(order, dict) else {}
 
 
+def own_apps():
+    """adlerOS's own apps, as the page has them (static/own-apps.js): each its
+    id, name, about, page and the rest."""
+    text = (STATIC / "own-apps.js").read_text()
+    start = text.index("const OWN_APPS = [") + len("const OWN_APPS = ")
+    return json.loads(text[start:text.index("\n];", start) + 2])
+
+
 # adlerOS's own windows you can pin like an app (and unpin): pre-pinned,
 # once, after whatever you'd pinned already.
 # adlerOS's own, pinned (and unpinned, moved about) like any app; in the dock
 # from the start, in this order, until you take them out.
-BUILTIN_PINS = ("adleros:app-store", "adleros:settings", "adleros:live-usage", "adleros:files", "adleros:terminal",
-                "adleros:notepad", "adleros:luna", "adleros:music", "adleros:gallery", "adleros:documents", "adleros:calendar", "adleros:tasks",
-                "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:contacts", "adleros:mail", "adleros:news", "adleros:hass", "adleros:calculator", "adleros:voice-memos", "adleros:journal", "adleros:iptv", "adleros:clock", "adleros:phone", "adleros:today", "adleros:places")
-DOCK_FIRST = BUILTIN_PINS[:5]  # a new dock's (Notepad, Luna and Music: in All apps, for you to pin)
+BUILTIN_PINS = tuple(f"adleros:{a['id']}" for a in own_apps())
+DOCK_FIRST = tuple(f"adleros:{a}" for a in ("app-store", "settings", "live-usage", "files", "terminal"))  # a new dock's (the rest: in All apps, for you to pin)
 DOCK_SEED = 2  # 1: My Computer and the Terminal pinned; 2: the App Store, Settings and Live Usage too
 
 

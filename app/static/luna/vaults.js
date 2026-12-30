@@ -197,7 +197,7 @@ function mdWelcome() {
   make.addEventListener("click", mdCreateVault);
   open.addEventListener("click", mdOpenFolderVault);
   $("md-main").replaceChildren(el("div", { class: "md-welcome" },
-    el("img", { src: "/static/dock/luna.svg", alt: "", class: "md-welcome-icon" }),
+    el("img", { src: ownIcon("luna"), alt: "", class: "md-welcome-icon" }),
     el("h2", {}, "Luna"),
     el("p", {}, "A vault is a folder of notes. Make a new one, or open a folder you have (an Obsidian vault works as it is)."),
     el("div", { class: "md-welcome-actions" }, make, open)));

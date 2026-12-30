@@ -13,11 +13,11 @@ const PAGE_TITLE_H = 18;
 // in this order until you drag them about (the Terminal only in admin mode).
 // No title is a collection's (Media…): moving an app finds its page by name.
 const OWN_PAGES = [
-  { id: "adleros", name: "adlerOS", apps: ["adleros:files", "adleros:app-store", "adleros:settings", "adleros:live-usage", "adleros:terminal"] },
-  { id: "adleros-watch", name: "Listen & Watch", apps: ["adleros:music", "adleros:podcasts", "adleros:books", "adleros:videos", "adleros:iptv", "adleros:gallery"] },
-  { id: "adleros-day", name: "Your Day", apps: ["adleros:today", "adleros:places", "adleros:mail", "adleros:calendar", "adleros:tasks", "adleros:clock", "adleros:calculator", "adleros:voice-memos", "adleros:phone", "adleros:contacts", "adleros:news", "adleros:hass"] },
-  { id: "adleros-notes", name: "Notes & Documents", apps: ["adleros:luna", "adleros:notepad", "adleros:documents", "adleros:journal"] },
-];
+  { id: "adleros", name: "adlerOS" },
+  { id: "adleros-watch", name: "Listen & Watch" },
+  { id: "adleros-day", name: "Your Day" },
+  { id: "adleros-notes", name: "Notes & Documents" },
+].map((p) => ({ ...p, apps: BUILT_IN.filter((a) => a.page === p.id).map((a) => `adleros:${a.id}`) }));
 const isOwnPage = (id) => OWN_PAGES.some((p) => p.id === id);
 
 // One topic's apps (all of adlerOS's own, without one), in the order you
@@ -27,11 +27,11 @@ function ownApps(page = null) {
   return pages.flatMap((p) => {
     const saved = state.order[p.id] || state.order.adleros || [];
     const rank = (id) => (saved.includes(id) ? saved.indexOf(id) : saved.length + p.apps.indexOf(id));
-    return p.apps.filter((id) => id !== "adleros:terminal" || state.admin)
+    return p.apps.filter((id) => !ownApp(id.replace("adleros:", "")).admin || state.admin)
       .sort((a, b) => rank(a) - rank(b))
       .map((id) => {
         const b = BUILTIN_PINS[id];
-        const about = (typeof BUILT_IN !== "undefined" ? BUILT_IN : []).find((x) => `adleros:${x.id}` === id)?.about || "";
+        const { about } = ownApp(id.replace("adleros:", ""));
         return { id, name: b.name, icon: b.icon, about, builtin: b, up: true, genre: "adleros" };
       });
   });

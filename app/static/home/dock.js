@@ -10,6 +10,10 @@ function helperUnit() { return state.mode === "standalone" ? "adleros-agent.path
 function appById(id) {
   return state.apps.find((a) => a.id === id);
 }
+// The app of yours that is this service (immich), whatever you called it.
+const serviceApp = (...ids) => state.apps.find((a) => ids.includes(a.id) || ids.includes(a.known));
+// Whether the App Store here can install it, so nothing promises what it can't.
+const storeHas = (id) => state.available.some((a) => a.id === id);
 
 // The dock, like a Mac's: what you pin (your apps and adlerOS's own, in any
 // order), then what's open that isn't pinned, a divider, and All apps, which
@@ -33,35 +37,7 @@ function nameChanged() {
   buildDock();
 }
 
-const BUILTIN_PINS = {
-  "adleros:app-store": { name: "App Store", icon: "app-store", dock: "app-store", open: () => toggleStore() },
-  "adleros:settings": { name: "Settings", icon: "settings", dock: "settings", open: () => toggleWindow("settings", () => openSettings()) },
-  "adleros:live-usage": { name: "Live Usage", icon: "live-usage", dock: "live-usage", open: () => toggleUsage() },
-  "adleros:files": { get name() { return computerName(); }, icon: "files", dock: "files", open: () => toggleFiles() },
-  "adleros:terminal": { name: "Terminal", icon: "terminal", dock: "terminal", open: () => toggleTerminal() },
-  "adleros:notepad": { name: "Notepad", icon: "notepad", dock: "notepad", open: () => openNotepad() },
-  "adleros:luna": { name: "Luna", icon: "luna", dock: "luna", open: () => toggleLuna() },
-  "adleros:music": { name: "Music", icon: "music", dock: "music", open: () => toggleMusic() },
-  "adleros:podcasts": { name: "Podcasts", icon: "podcasts", dock: "podcasts", open: () => togglePodcasts() },
-  "adleros:books": { name: "Books", icon: "books", dock: "books", open: () => toggleBooks() },
-  "adleros:videos": { name: "Videos", icon: "videos", dock: "videos", open: () => toggleVideos() },
-  "adleros:gallery": { name: "Gallery", icon: "gallery", dock: "gallery", open: () => toggleGallery() },
-  "adleros:documents": { name: "Documents", icon: "documents", dock: "documents", open: () => toggleDocuments() },
-  "adleros:calendar": { name: "Calendar", icon: "calendar", dock: "calendar", open: () => toggleCalendar() },
-  "adleros:tasks": { name: "Tasks", icon: "tasks", dock: "tasks", open: () => toggleTasks() },
-  "adleros:contacts": { name: "Contacts", icon: "contacts", dock: "contacts", open: () => toggleContacts() },
-  "adleros:calculator": { name: "Calculator", icon: "calculator", dock: "calculator", open: () => toggleCalculator() },
-  "adleros:voice-memos": { name: "Voice Memos", icon: "voice-memos", dock: "voice-memos", open: () => toggleVoiceMemos() },
-  "adleros:journal": { name: "Journal", icon: "journal", dock: "journal", open: () => toggleJournal() },
-  "adleros:mail": { name: "Mail", icon: "mail", dock: "mail", open: () => toggleMail() },
-  "adleros:news": { name: "News", icon: "news", dock: "news", open: () => toggleNews() },
-  "adleros:hass": { name: "Home", icon: "hass", dock: "hass", open: () => toggleHass() },
-  "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
-  "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
-  "adleros:today": { name: "Overview", icon: "today", dock: "today", open: () => toggleToday() },
-  "adleros:places": { name: "Places", icon: "places", dock: "places", open: () => togglePlaces() },
-  "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
-};
+const BUILTIN_PINS = Object.fromEntries(BUILT_IN.map((a) => [`adleros:${a.id}`, { get name() { return a.name; }, icon: a.id, dock: a.id, open: () => ownToggle(a) }]));
 // A pin: an installed app, or one of those.
 const pinFor = (id) => appById(id) || (BUILTIN_PINS[id] && { id, builtin: BUILTIN_PINS[id] });
 const PHONE_DOCK = 4;
@@ -145,33 +121,8 @@ function buildDock() {
   $("dock").replaceChildren(...pinned.map(pinnedDockItem),
     ...(pinned.length && fixed.length && !phoneLayout() ? [el("span", { class: "dock-divider", "aria-hidden": "true" })] : []),
     ...fixed.map(fixedDockItem));
-  markDockOpen("settings", isOpen("settings"));
-  markDockOpen("app-store", isOpen("store"));
-  markDockOpen("live-usage", isOpen("usage"));
   markDockOpen("app-drawer", drawerOpen());
-  markDockOpen("files", isOpen("files"));
-  markDockOpen("terminal", isOpen("terminal"));
-  markDockOpen("luna", isOpen("luna"));
-  markDockOpen("music", isOpen("music"));
-  markDockOpen("podcasts", isOpen("podcasts"));
-  markDockOpen("books", isOpen("books"));
-  markDockOpen("videos", isOpen("videos"));
-  markDockOpen("gallery", isOpen("gallery"));
-  markDockOpen("documents", isOpen("documents"));
-  markDockOpen("calendar", isOpen("calendar"));
-  markDockOpen("tasks", isOpen("tasks"));
-  markDockOpen("contacts", isOpen("contacts"));
-  markDockOpen("mail", isOpen("mail"));
-  markDockOpen("news", isOpen("news"));
-  markDockOpen("hass", isOpen("hass"));
-  markDockOpen("voice-memos", isOpen("voice-memos"));
-  markDockOpen("journal", isOpen("journal"));
-  markDockOpen("calculator", isOpen("calculator"));
-  markDockOpen("iptv", isOpen("iptv"));
-  markDockOpen("clock", isOpen("clock"));
-  markDockOpen("phone", isOpen("phone"));
-  markDockOpen("today", isOpen("today"));
-  markDockOpen("places", isOpen("places"));
+  for (const a of BUILT_IN) if (a.id !== "notepad") markDockOpen(a.id, isOpen(ownWindow(a)));
   markDockOpen("notepad", [...pads.keys()].some((id) => isOpen(id)));
   winDock();
 }

@@ -32,17 +32,19 @@ const BIG_ICONS = {
   zoomIn: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3", "M11 8v6", "M8 11h6"], zoomOut: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3", "M8 11h6"], left: ["m15 18-6-6 6-6"], right: ["m9 18 6-6-6-6"],
 };
 
-// The apps: [id, name, dock icon, the root page].
+// The apps drawn big: the app of adlerOS's each one is (own-apps.js: its name
+// and icon), and its root page.
 const BIG_APPS = {
-  music: { name: "Music", icon: "music", root: () => bigMusicRoot() },
-  podcasts: { name: "Podcasts", icon: "podcasts", root: () => bigPodsRoot() },
-  videos: { name: "Videos", icon: "videos", root: () => bigVideosRoot() },
-  livetv: { name: "Live TV", icon: "iptv", root: () => bigLiveRoot() },
-  photos: { name: "Photos", icon: "gallery", root: () => bigPhotosRoot() },
-  books: { name: "Books", icon: "books", root: () => bigBooksRoot() },
-  calendar: { name: "Calendar", icon: "calendar", root: () => bigCalendarRoot() },
-  phone: { name: "Phone", icon: "phone", root: () => bigPhoneRoot() },
+  music: { icon: "music", root: () => bigMusicRoot() },
+  podcasts: { icon: "podcasts", root: () => bigPodsRoot() },
+  videos: { icon: "videos", root: () => bigVideosRoot() },
+  livetv: { icon: "iptv", root: () => bigLiveRoot() },
+  photos: { icon: "gallery", root: () => bigPhotosRoot() },
+  books: { icon: "books", root: () => bigBooksRoot() },
+  calendar: { icon: "calendar", root: () => bigCalendarRoot() },
+  phone: { icon: "phone", root: () => bigPhoneRoot() },
 };
+for (const a of Object.values(BIG_APPS)) a.name = ownApp(a.icon).name;
 const BIG_CAR_APPS = ["phone", "music", "podcasts", "calendar", "photos", "videos", "livetv"];
 
 function bigOn() { return big.built && !$("big").hidden && !$("big").dataset.closing; }
@@ -160,7 +162,7 @@ function bigRail() {
   rail.replaceChildren(el("div", { class: "big-rail-clock", id: "big-clock" }), home,
     ...BIG_CAR_APPS.map((id) => {
       const b = el("button", { type: "button", class: `big-rail-app${id === big.app ? " on" : ""}`, "aria-label": BIG_APPS[id].name },
-        el("img", { src: `/static/dock/${BIG_APPS[id].icon}.svg`, alt: "", draggable: "false" }));
+        el("img", { src: ownIcon(BIG_APPS[id].icon), alt: "", draggable: "false" }));
       b.addEventListener("click", () => (id === big.app ? (big.stack.length > 1 ? bigOpen(id, "car") : null) : bigOpen(id, "car")));
       return b;
     }));
@@ -924,7 +926,7 @@ async function bigTimeline(params, max = 240) {
 async function bigPhotosRoot() {
   const status = await gaGet("status").catch(() => null);
   if (!status?.ok) throw new Error("Photos isn't connected to Immich yet: set it up in Photos.");
-  return { title: "Photos", tabs: [
+  return { title: BIG_APPS.photos.name, tabs: [
     { label: "Recent", page: async () => ({ sections: [{ layout: "grid", shape: "photo", items: bigPhotoTiles(await bigTimeline({ visibility: "timeline", order: "desc" })) }] }) },
     { label: "On This Day", page: async () => {
       const year = new Date().getFullYear();

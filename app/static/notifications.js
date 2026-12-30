@@ -30,7 +30,7 @@ const NOTE_APPS = {
   podcasts: ["Podcasts", () => openPodcasts()], videos: ["Videos", () => openVideos()], news: ["News", () => openNews()], hass: ["Home", () => openHass()], today: ["Overview", () => openToday()], documents: ["Documents", () => openDocuments()], week: ["Your Week", () => openWeek()], year: ["Your Year", () => openYear()],
 };
 const noteApp = (kind) => (kind === "home" || kind === "home-alarm" ? "hass" : kind === "week" || kind === "year" ? "today" : NOTE_APPS[kind] ? kind : "");
-const noteIcon = (n) => (noteApp(n.kind) ? el("img", { src: `/static/dock/${noteApp(n.kind)}.svg`, alt: "", draggable: "false" }) : svg(NOTE_ICONS[n.kind] || NOTE_ICONS.online));
+const noteIcon = (n) => (noteApp(n.kind) ? el("img", { src: ownIcon(noteApp(n.kind)), alt: "", draggable: "false" }) : svg(NOTE_ICONS[n.kind] || NOTE_ICONS.online));
 
 const OS_NOTES_KEY = "adleros.osNotes";
 const BANNER_MS = 9000, BANNERS = 3;
@@ -49,7 +49,7 @@ function noteBanners(fresh) {
   if (osNotesOn() && (document.hidden || !document.hasFocus())) {
     for (const n of fresh.slice(0, BANNERS)) {
       try {
-        const note = new Notification(n.title, { body: n.body, tag: n.id, icon: noteApp(n.kind) ? `/static/dock/${noteApp(n.kind)}.svg` : undefined, requireInteraction: n.kind === "home-alarm" });
+        const note = new Notification(n.title, { body: n.body, tag: n.id, icon: noteApp(n.kind) ? ownIcon(noteApp(n.kind)) : undefined, requireInteraction: n.kind === "home-alarm" });
         note.addEventListener("click", () => { window.focus(); note.close(); openTarget(n.open); });
       } catch { break; } // Android's Chrome has it, and refuses it to a page
     }

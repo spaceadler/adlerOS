@@ -1104,7 +1104,7 @@ function dockRunMotion(before, now) {
 
 function winDockItem(id, w) {
   const icon = w.app ? el("span", { class: "dock-plate" }, plateFor(w.app))
-    : el("img", { src: `/static/dock/${w.icon || w.dock || id}.svg`, alt: "", draggable: "false" });
+    : el("img", { src: ownIcon(w.icon || w.dock || id), alt: "", draggable: "false" });
   // Not a pin (no dock-app): it can't be dragged in among them.
   const b = el("button", { type: "button", class: `dock-item dock-run open${wm.active === id ? " active" : ""}`,
     "aria-label": w.title, "data-window": id }, icon, el("span", { class: "dock-label material" }, w.title));

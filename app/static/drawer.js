@@ -43,47 +43,17 @@ function drawerMatches() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// adlerOS's own apps, first: Files, and the Terminal (admin mode).
-// adlerOS's own, here like any app: pinned to the dock or put on the desktop
-// from here (their menus), opened from here.
-const BUILT_IN = [
-  { id: "files", get name() { return computerName(); }, about: "Your files: Desktop, User and Root", open: () => openFiles(), keywords: "files folders storage documents upload download trash desktop mailbox root computer finder explorer" },
-  { id: "app-store", name: "App Store", about: "Your apps, and more to install", open: () => openStore(), keywords: "app store apps containers docker start stop restart delete install import manage" },
-  { id: "settings", name: "Settings", about: "adlerOS and this machine", open: () => openSettings(), keywords: "settings preferences options configure" },
-  { id: "live-usage", name: "Live Usage", about: "CPU, memory, storage, temperature", open: () => openUsage(), keywords: "live usage cpu memory ram storage disk temperature stats monitor" },
-  { id: "terminal", name: "Terminal", about: "A shell on this machine (admin mode)", open: () => openTerminal(), keywords: "terminal shell console ssh bash command line admin" },
-  { id: "notepad", name: "Notepad", about: "Text files, one a window", open: () => openNotepad(), keywords: "notepad text editor edit write txt plain" },
-  { id: "luna", name: "Luna", about: "Your notes, in vaults (Obsidian's work too)", open: () => openLuna(), keywords: "luna notes markdown md obsidian vault wiki journal daily graph" },
-  { id: "music", name: "Music", about: "Your songs, albums, playlists and radio", open: () => openMusic(), keywords: "music songs albums artists playlists radio player play listen lyrics spotify mp3" },
-  { id: "podcasts", name: "Podcasts", about: "Your audiobooks and podcasts, from Audiobookshelf", open: () => openPodcasts(), keywords: "podcasts audiobooks listen episodes chapters audiobookshelf abs books" },
-  { id: "books", name: "Books", about: "Your PDFs and EPUBs, read like a book", open: () => openBooks(), keywords: "books read reading pdf epub ebook library novel" },
-  { id: "videos", name: "Videos", about: "Films, shows and documentaries, from Jellyfin or your Media folders", open: () => openVideos(), keywords: "videos films movies shows series tv documentaries episodes watch jellyfin" },
-  { id: "iptv", name: "Live TV", about: "TV channels, from your IPTV playlists", open: () => openIptv(), keywords: "live tv iptv channels television news sports m3u playlist watch stream" },
-  { id: "phone", name: "Phone", about: "Call the people in your contacts, or a number", open: () => openPhone(), keywords: "phone call dial keypad favorites recents number ring" },
-  { id: "clock", name: "Clock", about: "World clock, alarms, a stopwatch and timers", open: () => openClock(), keywords: "clock alarm alarms timer timers stopwatch world time zone wake up" },
-  { id: "contacts", name: "Contacts", about: "The people in your address book", open: () => openContacts(), keywords: "contacts people friends family address book phone email birthday crm monica" },
-  { id: "calculator", name: "Calculator", about: "Basic, scientific and graphing", open: () => openCalculator(), keywords: "calculator calc maths math scientific graph casio fx-991ex fx-cg50 equation matrix" },
-  { id: "voice-memos", name: "Voice Memos", about: "Recordings, kept as files in your storage", open: () => openVoiceMemos(), keywords: "voice memos record recording recorder microphone audio dictaphone" },
-  { id: "journal", name: "Journal", about: "Your dated notes, a day at a time", open: () => openJournal(), keywords: "journal diary dreams thoughts daily notes entry write day" },
-  { id: "today", name: "Overview", about: "Your day on one page, with your week, month and year, your time and your links", open: () => openToday(), keywords: "overview today day your day summary agenda morning brief dashboard now weather birthdays unread due" },
-  { id: "places", name: "Places", about: "Where you've been, by day and by place", open: () => openPlaces(), keywords: "places map location history timeline where been visits trips dawarich google maps gps" },
-  { id: "mail", name: "Mail", about: "Your email accounts, from their own servers", open: () => openMail(), keywords: "mail email inbox messages letters imap purelymail icloud gmail" },
-  { id: "news", name: "News", about: "The sites you follow, from Miniflux", open: () => openNews(), keywords: "news rss feeds feed reader articles miniflux blogs atom sites" },
-  { id: "hass", name: "Home", about: "Your rooms and devices, from Home Assistant", open: () => openHass(), keywords: "home smart assistant lights rooms devices heating switches sensors camera" },
-  { id: "gallery", name: "Gallery", about: "Your photos and videos, from Immich", open: () => openGallery(), keywords: "gallery photos pictures images videos albums people faces memories camera immich" },
-  { id: "documents", name: "Documents", about: "Your papers, from Paperless", open: () => openDocuments(), keywords: "documents papers paperless pdf scans letters bills invoices receipts contracts tags ocr" },
-  { id: "calendar", name: "Calendar", about: "Your calendars, from Radicale (CalDAV)", open: () => openCalendar(), keywords: "calendar events schedule agenda day week month meetings appointments radicale caldav" },
-  { id: "tasks", name: "Tasks", about: "Your to-dos, from Vikunja: lists and boards", open: () => openTasks(), keywords: "tasks todo to-do list kanban board projects vikunja due reminders checklist lists" },
-];
-// The terminal only in admin mode.
-const builtIns = () => BUILT_IN.filter((b) => b.id !== "terminal" || state.admin);
+// adlerOS's own apps, first (own-apps.js): pinned to the dock or put on the
+// desktop from here (their menus), opened from here.
+// The Terminal only in admin mode.
+const builtIns = () => BUILT_IN.filter((b) => !b.admin || state.admin);
 
 function builtInTile(b) {
   // Each carries its pin's id, for its menu and for dragging to the dock.
   const pinId = BUILTIN_PINS[`adleros:${b.id}`] ? { "data-app": `adleros:${b.id}` } : {};
   const tile = el("button", { type: "button", class: "app drawer-app built-in", title: b.about, "aria-label": b.name, ...pinId },
     el("span", { class: "drawer-letter", "aria-hidden": "true" }),
-    el("span", { class: "app-icon builtin-icon" }, el("img", { src: `/static/dock/${b.id}.svg`, alt: "", draggable: "false" })),
+    el("span", { class: "app-icon builtin-icon" }, el("img", { src: ownIcon(b.id), alt: "", draggable: "false" })),
     el("span", { class: "app-label" }, b.name));
   tile.addEventListener("click", () => {
     closeDrawer();
@@ -103,7 +73,7 @@ function renderLibrary() {
     const pinId = item.app ? item.app.id : BUILTIN_PINS[`adleros:${item.id}`] ? `adleros:${item.id}` : null;
     const b = el("button", { type: "button", class: "lib-icon", "aria-label": item.name, title: item.name, ...(pinId ? { "data-app": pinId } : {}) },
       item.app ? el("span", { class: "app-icon" }, plateFor(item.app))
-        : el("span", { class: "app-icon builtin-icon" }, el("img", { src: `/static/dock/${item.id}.svg`, alt: "", draggable: "false" })));
+        : el("span", { class: "app-icon builtin-icon" }, el("img", { src: ownIcon(item.id), alt: "", draggable: "false" })));
     b.addEventListener("click", open(() => (item.app ? openApp(item.app) : item.open())));
     return b;
   };
@@ -113,7 +83,7 @@ function renderLibrary() {
     if (items.length > 4) {
       const more = el("button", { type: "button", class: "lib-more", "aria-label": `All of ${name} (${items.length})` },
         ...items.slice(3, 7).map((item) => el("span", { class: "app-icon" }, item.app ? plateFor(item.app)
-          : el("img", { src: `/static/dock/${item.id}.svg`, alt: "" }))));
+          : el("img", { src: ownIcon(item.id), alt: "" }))));
       more.addEventListener("click", () => { drawer.folder = id; renderDrawer(); });
       tiles.push(more);
     }

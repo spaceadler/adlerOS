@@ -110,9 +110,10 @@ const windowKind = (id) => (fileWins.has(id) ? "adleros:files" : terms.has(id) ?
 
 // What a right-click (or a long press) on `target` offers.
 // The window a dock item opens, if it's open: its id, for Close.
-const DOCK_WINDOWS = { places: "places", "app-store": "store", settings: "settings", "live-usage": "usage", files: "files", terminal: "terminal", luna: "luna", music: "music", podcasts: "podcasts", books: "books", videos: "videos", gallery: "gallery", documents: "documents", calendar: "calendar", tasks: "tasks", contacts: "contacts", mail: "mail", news: "news", hass: "hass", calculator: "calculator", "voice-memos": "voice-memos", journal: "journal", iptv: "iptv", clock: "clock", phone: "phone", today: "today" };
+const DOCK_WINDOWS = Object.fromEntries(BUILT_IN.map((a) => [a.id, ownWindow(a)]));
 function openWindowFor(item) {
-  const id = item?.dataset.window || DOCK_WINDOWS[item?.dataset.dock] || (item?.dataset.app && !BUILTIN_PINS[item.dataset.app] ? `app-${item.dataset.app}` : null);
+  // Notepad has one a file: the last one opened.
+  const id = item?.dataset.window || (item?.dataset.dock === "notepad" ? [...pads.keys()].reverse().find((p) => isOpen(p)) : DOCK_WINDOWS[item?.dataset.dock]) || (item?.dataset.app && !BUILTIN_PINS[item.dataset.app] ? `app-${item.dataset.app}` : null);
   return id && wm.windows.has(id) && isOpen(id) ? id : null;
 }
 const closeItem = (id) => ({ label: "Close", run: () => wm.windows.get(id)?.close() });

@@ -149,9 +149,9 @@ function openTime(o = {}) {
 }
 function closeTime() { closeWindow("time"); }
 
-const ytName = (app) => ({ tv: "TV", car: "Car", time: "Your Time", store: "App Store", usage: "Live Usage" })[app] || BUILT_IN.find((b) => b.id === app)?.name || appById(app)?.name || app;
+const ytName = (app) => ({ tv: "TV", car: "Car", time: "Your Time" })[app] || (BUILT_IN.find((b) => ownWindow(b) === app) || ownApp(app))?.name || appById(app)?.name || app;
 const ytLong = (s) => { const m = Math.round(s / 60); return m < 1 ? (s ? "under a minute" : "0 min") : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
-const ytIcon = (app) => { const a = appById(app); return a ? el("span", { class: "app-icon yt-icon" }, plateFor(a)) : el("img", { class: "yt-icon", src: BUILT_IN.some((b) => b.id === app) ? `/api/dock-icon/${app}` : "/static/dock/time.svg", alt: "" }); };
+const ytIcon = (app) => { const a = appById(app); return a ? el("span", { class: "app-icon yt-icon" }, plateFor(a)) : el("img", { class: "yt-icon", src: ownIcon((BUILT_IN.find((b) => ownWindow(b) === app) || ownApp(app))?.id || "time"), alt: "" }); };
 
 function ytBuild() {
   if (yt.built) return;
