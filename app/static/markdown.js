@@ -527,6 +527,11 @@ function mdLink(href, label, opts, state) {
   const external = /^[a-z][a-z0-9+.-]*:/i.test(href) && !/^file:/i.test(href);
   const target = external ? null : state.ctx.resolve?.(href, opts.wiki);
   const text = opts.inner ? mdInline(label, state) : [label];
+  if (/^\s*(javascript|data|vbscript):/i.test(href)) { // it would run something: its words, as in HTML (mdHtmlElement)
+    const words = el("span", {}, ...text);
+    if (opts.raw) words.dataset.md = opts.raw;
+    return words;
+  }
   const a = el("a", {
     class: `md-link${external ? " external" : ""}${!external && target && !target.exists ? " unresolved" : ""}`,
     href: external ? href : "#", ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
