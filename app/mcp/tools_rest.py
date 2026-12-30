@@ -1,6 +1,7 @@
 """Tools for the rest: photos, music, books, films, the house, this
 machine, your time and places, and the ones across every app."""
 import base64
+import datetime as dt
 
 from features.house import MAY
 from features.lookback import PARTS as LOOKS
@@ -175,6 +176,17 @@ PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal"
 def you_look_back(key, **a):
     first = day(a.get("from"), -1)
     return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first})
+
+
+def moment(seconds):
+    return near(dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat())
+
+
+@tool("you", "you_places", "Where you've been", "The places you've been to, with how often, how long and when last. With a day: that day's stays in order.", day_=("day", "One day instead of every place"))
+def you_places(key, **a):
+    if a.get("day"):
+        return {"stays": [{**short(s, "says", "town", "kind", "about", "here"), "from": moment(s["start"]), "to": moment(s["stop"])} for s in get("/api/places/day", day=day(a["day"]), tz=tz())["stays"]]}
+    return {"places": [{**short(p, "id", "says", "kind", "town", "country", "visits"), "hours": round(p["seconds"] / 3600), "last": moment(p["last"])} for p in get("/api/places", tz=tz())["places"] if not p["hidden"]][:100]}
 
 
 @tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents.", year=("number", "Like 2026"))

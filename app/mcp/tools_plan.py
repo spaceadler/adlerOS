@@ -229,7 +229,7 @@ def contacts_birthdays(key):
 
 # ---------------------------------------------------------------- links
 
-SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos"}
+SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you"}
 
 
 def linkable(key, kind, its_key):
@@ -239,10 +239,10 @@ def linkable(key, kind, its_key):
         raise Failed(f"this key can't see that {kind}")
 
 
-KEYS = "an event's uid, a task's, person's, document's or photo's id, a note's or file's path, a mail's link id"
+KEYS = "an event's uid, a task's, person's, document's, photo's or place's id, a note's or file's path, a mail's link id"
 
 
-@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers and photos.",
+@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers, photos and places.",
       kind=("text", f"What it is: {', '.join(KINDS)}"), of=("text", f"Which one: {KEYS}"))
 def links_of(key, kind, of):
     linkable(key, kind, of)
@@ -270,6 +270,8 @@ def end(kind, its_key, title):
         title = get("/api/contacts/card", id=its_key)["name"]
     elif kind == "document":
         title = get(f"/api/paperless/doc/{its_key}")["title"]
+    elif kind == "place":
+        title = get("/api/places/one", id=its_key, tz=tz())["says"]
     elif kind in ("note", "file"):
         title = its_key.rsplit("/", 1)[-1].removesuffix(".md" if kind == "note" else "")
     return {"kind": kind, "key": its_key, "title": title or kind, "at": at}
