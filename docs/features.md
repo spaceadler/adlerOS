@@ -653,6 +653,8 @@ Your rooms and devices, from Home Assistant.
 - Asks before opening a lock, garage door or gate.
 - Updates for your devices.
 
+- What your home did: how often a light, a switch or a door went on or open, by the day,
+  in your days and Your Year.
 **Setting it up**
 
 - Adding devices: those found on your network, any brand by name, and Zigbee.

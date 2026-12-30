@@ -35,6 +35,7 @@ from core.settings import load_settings, migrate_settings, save_settings
 from features.alerts import start_alerts
 from features.notes_mail import start_notes_mail
 from features.house import start_house
+from features.house_days import house_keeper
 from features.birthdays import birthdays_keeper
 from features.news import news_alone
 from features.news_local import news_keeper
@@ -65,6 +66,7 @@ def main():
     start_notes_mail()
     start_alerts()
     start_house()
+    threading.Thread(target=house_keeper, name="house-days", daemon=True).start()
     threading.Thread(target=birthdays_keeper, name="birthdays", daemon=True).start()
     threading.Thread(target=news_keeper, args=(news_alone,), name="news", daemon=True).start()
     threading.Thread(target=places_keeper, name="places", daemon=True).start()

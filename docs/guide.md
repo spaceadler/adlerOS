@@ -1571,6 +1571,13 @@ a proxy, it wants the proxy's address in its `trusted_proxies`.
 
 ## Clock
 
+A look back on a day has what your home did: which lights, switches, players,
+doors and windows went on or open, how often and for how long. Home Assistant
+only remembers about ten days, so adlerOS counts each day once it's over and
+keeps the sums, which is how Your Year can tell a whole year. Motion and people
+aren't counted. It starts by itself when Home is connected, with the days Home
+Assistant still has.
+
 ![Clock](screenshots/apps/clock.webp)
 
 After the iPhone's and the Mac's: **World Clock**, **Alarms**, **Stopwatch**
