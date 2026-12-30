@@ -196,6 +196,8 @@ def tasks_change(key, id, **a):
 
 # ------------------------------------------------------------- contacts
 
+MANY = 20  # of the calls, activities and conversations, the newest
+
 def person(c):
     return {**short(c, "id", "name", "nickname", "company", "title", "birthday", "note"), **{k: [x["value"] for x in c.get(k) or []] for k in ("phones", "emails") if c.get(k)}}
 
@@ -205,13 +207,33 @@ def contacts_search(key, words):
     return {"people": get("/api/search/inside", **{"in": "people", "q": words, "tz": tz()})["items"]}
 
 
-@tool("contacts", "contacts_person", "A person", "A person's card, and with 'together' the last mails, events or photos with them (from the apps this key may see).",
+def known(id):
+    """The rest Monica has about someone, only what there is, without its ids."""
+    try:
+        m = get("/api/contacts/more", id=id, tz=tz())
+    except Failed as e:
+        return {"missing": str(e)}
+    said = {
+        "around_them": [f"{r['person']['name']} ({r['label'].lower()})" for r in m["relationships"]],
+        "calls": [{**short(c, "date", "text"), "who_called": "they" if c["them"] else "you"} for c in m["calls"][:MANY]],
+        "activities": [{**short(a, "date", "title", "text"), "with": [p["name"] for p in a["people"] if p["id"] != m["id"]]} for a in m["activities"][:MANY]],
+        "conversations": [{**short(c, "date"), "where": c["wayName"], "messages": [f"{'you' if x['me'] else 'they'}: {x['text']}" for x in c["messages"]]} for c in m["conversations"][:MANY]],
+        "reminders": [short(r, "title", "next", "every", "text") for r in m["reminders"]], "tasks": [short(t, "title", "text", "done") for t in m["tasks"]],
+        "gifts": [short(g, "title", "status", "date", "money", "text") for g in m["gifts"]],
+        "debts": [{**short(d, "money", "text"), "who_owes": "you" if d["mine"] else "they", "settled": d["done"]} for d in m["debts"]],
+        "life": [short(e, "date", "label", "name", "text") for e in m["events"]], "pets": [short(p, "name", "label") for p in m["pets"]],
+        "met": m["met"] and {**short(m["met"], "date", "text"), "through": (m["met"]["through"] or {}).get("name")}, "food": m["food"], "tags": [t["name"] for t in m["tags"]],
+    }
+    return {k: v for k, v in said.items() if v}
+
+
+@tool("contacts", "contacts_person", "A person", "A person's card and, with Monica, what's known about them: your notes, who's around them, calls, reminders, gifts and more. With 'together' the last mails, events or photos with them (from the apps this key may see).",
       id=("text", "Their id, from contacts_search"), together_=("yes", "Also what you had together"))
 def contacts_person(key, id, together=False):
     c = get("/api/contacts/card", id=id)
     said = person(c)
     if c.get("monica"):
-        said["about"] = {"description": c["monica"].get("description", ""), "notes": [short(n, "body", "at") for n in c["monica"].get("notes") or []]}
+        said["about"] = {"description": c["monica"].get("description", ""), "notes": [short(n, "body", "at") for n in c["monica"].get("notes") or []], **known(id)}
     app = {"mail": "mail", "events": "calendar", "photos": "photos"}
     for part in WITH if together else ():
         if app.get(part) in key["apps"]:
@@ -225,6 +247,25 @@ def contacts_person(key, id, together=False):
 @tool("contacts", "contacts_birthdays", "Birthdays", "Birthdays in the coming days, and how old they're turning.")
 def contacts_birthdays(key):
     return get("/api/today/birthdays", tz=tz())
+
+
+WRITES = {"note": "text", "call": "text", "activity": "title", "reminder": "title", "task": "title", "gift": "title"}
+
+
+@tool("contacts", "contacts_add", "Remember something about a person", "Adds to what Monica keeps about a person. Nothing that's there changes, and nothing is sent to them.", change=True,
+      id=("text", "Their id, from contacts_search"), kind=("text", "note, call (one you had), activity (something you did together), reminder, task or gift (an idea for one)"),
+      text=("text", "The note, what the call was about, or the name of the rest"), when_=("day", "The day it was, or to be reminded on. Today when left out"),
+      yearly_=("yes", "A reminder that comes back every year"))
+def contacts_add(key, id, kind, text, when=None, yearly=False):
+    if kind not in WRITES:
+        raise Failed(f"kind: one of {', '.join(WRITES)}")
+    if kind == "note":
+        post("/api/contacts/card-note-add", id=id, body=text)
+        return {"ok": True}
+    extra = {"reminder": {"every": "year" if yearly else "one_time"}, "gift": {"status": "idea"}}.get(kind, {})
+    on = {} if kind in ("task", "gift") else {"date": day(when)}
+    post("/api/contacts/more-save", id=id, kind="activities" if kind == "activity" else f"{kind}s", **{WRITES[kind]: text}, **on, **extra)
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------- links

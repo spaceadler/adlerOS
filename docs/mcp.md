@@ -56,7 +56,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 |---|---|---|
 | `/mcp/calendar` | `calendar_events`, `calendar_free_time`, `calendar_get_ready` | `calendar_add`, `calendar_change`, `calendar_plan_task` |
 | `/mcp/tasks` | `tasks_list`, `tasks_search` | `tasks_add`, `tasks_change` |
-| `/mcp/contacts` | `contacts_search`, `contacts_person`, `contacts_birthdays` | |
+| `/mcp/contacts` | `contacts_search`, `contacts_person`, `contacts_birthdays` | `contacts_add` |
 | `/mcp/notes` | `notes_search`, `notes_list`, `notes_read` | `notes_new`, `notes_append` |
 | `/mcp/links` | `links_of` | `links_add`, `links_remove` |
 | `/mcp/files` | `files_list`, `files_search`, `files_read` | `files_new` |
