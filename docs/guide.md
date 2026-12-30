@@ -1440,6 +1440,26 @@ account there.
 
 Long files and changes are cut after the first part. **Open in Gitea** in the menu has the rest.
 
+## Torrents
+
+Torrents needs qBittorrent, version 4 or 5. Connect it in the app, or under **Settings →
+Connections → qBittorrent**, with the login you use on qBittorrent's own page. A new
+qBittorrent's user is `admin`, and its first password is in its logs (App Store → Logs). Set your
+own in qBittorrent's settings, because that first one changes with every start.
+
+**A wrong login** is only tried once. qBittorrent locks an address out for an hour after a few
+wrong passwords, so adlerOS waits until you give the login again or press **Try again**.
+
+**Adding:** put in magnet links or addresses, one a line, or choose .torrent files. The folder is
+the one qBittorrent sees, like `/downloads/films`. Left empty, qBittorrent uses its own.
+
+**Open in My Computer:** qBittorrent runs in a container and calls its folder `/downloads`, say.
+adlerOS looks for a folder of the same name at the top of User or Desktop. If yours has another
+name, set it under **More → Where the downloads are**, like `/user/Media/New`.
+
+**Slow mode** uses the lower limits set in qBittorrent, under Speed. While it's on, **Speed limits**
+in the menu changes those.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

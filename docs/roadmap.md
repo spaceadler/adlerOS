@@ -29,6 +29,7 @@ and maintained by the people who make it:
 | Recipes (an extra) | Mealie |
 | Web (an extra) | 4get |
 | Code (an extra) | Gitea or Forgejo |
+| Torrents (an extra) | qBittorrent |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

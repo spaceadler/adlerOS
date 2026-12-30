@@ -11,7 +11,7 @@ that speaks MCP works. Until you make a key, it lets nobody in.
 
 1. In adlerOS, open Settings, Connections, **AI (MCP)** and press **New key**. It needs admin
    mode, since a key opens your apps to whoever has it.
-2. Name it and pick what it may see. Mail, Journal, and Your Time and places aren't ticked to
+2. Name it and pick what it may see. Torrents, Mail, Journal, and Your Time and places aren't ticked to
    begin with. Without **It may change things too**, it only looks.
 3. Copy the settings it shows into your AI app. The key is shown that once.
 
@@ -71,6 +71,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/recipes` | `recipes_search`, `recipes_read`, `recipes_plan` | `recipes_plan_add`, `recipes_buy` |
 | `/mcp/web` | `web_search` | |
 | `/mcp/code` | `code_repositories`, `code_read`, `code_commits`, `code_issues`, `code_lately` | `code_new_issue`, `code_comment` |
+| `/mcp/torrents` | `torrents_list`, `torrents_read` | `torrents_add`, `torrents_pause`, `torrents_resume` |
 | `/mcp/machine` | `machine_status`, `machine_apps`, `machine_notifications` | |
 | `/mcp/mail` | `mail_list`, `mail_search`, `mail_read` | `mail_draft`, `mail_mark` |
 | `/mcp/journal` | `journal_entries`, `journal_search` | |

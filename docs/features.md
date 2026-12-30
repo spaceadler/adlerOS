@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
 New in 2.9 to 2.12:
 
+- **[Torrents](#torrents)**, an optional app: your downloads in qBittorrent, with adding, limits and
+  each file's priority.
 - **[Live TV with a TV guide and recordings](#live-tv)**, from ViniPlay: what's on now and next, the
   week ahead, and a program recorded with a click.
 - **[Contacts and the people in your photos](#contacts)**: somebody with the same name in Immich
@@ -916,6 +918,22 @@ What's in Gitea or Forgejo, your repositories on a machine of your own. An optio
 - **Notifications**, marked as read when you open them.
 - Your commits of the day are in [Your Day](#overview), the week and beside a journal entry.
 - Code never deletes, merges or pushes. That stays in Gitea.
+
+## Torrents
+
+Your downloads in qBittorrent, 4 or 5. An optional app.
+
+- **The list** with how far each is, its speed, the time left and what it's doing, new every few
+  seconds. Look at what's downloading, done or paused, at one category or tag, search, and sort.
+- **Add** by a magnet link, an address or a .torrent file, several at once, or drop one into the
+  window. Choose its folder and category, and whether it starts paused.
+- **Pause, resume, check the files again**, move it in the queue, limit its speeds and the ratio
+  it's shared to, and give it a category and tags.
+- **A torrent's page** has its files with a priority for each (or skip one), its trackers, how
+  many people have it, and the rest of its numbers.
+- **Delete** keeps the files, unless you tick that they go too.
+- **The overall speeds** with their limits, **slow mode** and the free space.
+- **Open in My Computer** for a finished one, when its folder is in the storage adlerOS shows.
 
 ## Links
 

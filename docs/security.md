@@ -256,6 +256,13 @@ Its login is in `data/nomie.json`, **Recipes**' token for Mealie in `data/mealie
 **Code**'s for Gitea in `data/gitea.json`. The page never gets any of them, and only
 adlerOS's user can read the files.
 
+**Torrents** keeps your qBittorrent login in `data/qbittorrent.json`, readable by adlerOS's user only,
+and the page never gets it. A login qBittorrent refuses isn't tried again by itself. The address of
+a .torrent file is fetched by adlerOS and not by qBittorrent, at most 10 MB, so the site it's on sees
+this server's address (a VPN around qBittorrent doesn't cover it). An address on the internet can't
+lead into your own network. One in your own network works when you give it, and never when an AI does.
+Deleting files takes a tick of its own each time, and an AI can't delete at all.
+
 **Web** sends what you search for to your own 4get, which asks the search engines. Pictures and
 the icons of your favourites are fetched by 4get, and a page you read by adlerOS, so a site sees
 your server and not your device. Both are only asked for addresses out on the internet, and a
