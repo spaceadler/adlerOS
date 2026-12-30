@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `b4b1bd2` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `7904994` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,8 +15,8 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_features_mail_py["app/features/mail.py · 65"]
@@ -3191,21 +3191,25 @@ flowchart LR
 
 ### `app/static/links-page.js`
 
-- `lpKey()` L16
-- `openLinks()` L18 → `lpBuild()`, `lpLoad()`
-- `toggleLinks()` L23
-- `closeLinks()` L24
-- `lpBuild()` L26
-- `lpLoad()` L39 → `lpDraw()`, `lpKey()`
-- `lpShown()` L51
-- `lpDraw()` L53 → `lpUnmatch()`
-- `lpChips()` L73 → `lpDraw()`
-- `lpMap()` L83 → `lpShown()`, `lpThing()`
-- `lpThing()` L95 → `lpLoad()`
-- `lpList()` L105 → `lpShown()`, `lpLoad()`
-- `lpNumbers()` L131 → `lpThing()`, `lpSoon()`
-- `lpSoon()` L147
-- `lpUnmatch()` L156 → `lpLoad()`
+- `lpKey()` L19
+- `openLinks()` L21 → `lpBuild()`, `lpLoad()`
+- `toggleLinks()` L26
+- `closeLinks()` L27
+- `lpBuild()` L29
+- `lpLoad()` L42 → `lpDraw()`, `lpKey()`
+- `lpShown()` L60
+- `lpDraw()` L62 → `lpUnmatch()`, `lpSubject()`, `lpList()`, `lpSubjects()`
+- `lpChips()` L82 → `lpDraw()`
+- `lpHubs()` L96 → `lpKey()`
+- `lpAbout()` L104 → `lpKey()`
+- `lpAhead()` L111
+- `lpDays()` L118
+- `lpWhen()` L119 → `lpDays()`
+- `lpDate()` L120
+- `lpSubjects()` L122 → `lpAbout()`, `lpAhead()`, `lpDays()`, `lpHubs()`, `lpWhen()`, `lpKey()`, `lpDate()`
+- `lpSubject()` L136 → `lpAbout()`, `lpAhead()`, `lpKey()`, `lpLoad()`, `lpDate()`, `lpDays()`, `lpWhen()`
+- `lpList()` L152 → `lpShown()`, `lpLoad()`
+- `lpUnmatch()` L178 → `lpLoad()`
 
 ### `app/static/links.js`
 
@@ -3347,13 +3351,13 @@ flowchart LR
 
 ### `app/static/luna/graph.js`
 
-- `mdGraph()` L12 → `groupTest()`
-- `tick()` L51
-- `fit()` L87
-- `draw()` L103
-- `frame()` L147 → `tick()`, `fit()`, `draw()`
-- `nodeAt()` L157
-- `groupTest()` L219
+- `mdGraph()` L10 → `groupTest()`
+- `tick()` L48
+- `fit()` L84
+- `draw()` L100
+- `frame()` L144 → `tick()`, `fit()`, `draw()`
+- `nodeAt()` L154
+- `groupTest()` L216
 
 ### `app/static/luna/insert.js`
 
@@ -4482,11 +4486,11 @@ flowchart LR
 - `welcomeText()` L101
 - `welcomeKnown()` L148
 - `lookForApps()` L157 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
-- `welcomeLinks()` L347
-- `layeredState()` L367
-- `welcomeChip()` L408 → `welcomeLinks()`, `layeredState()`
-- `welcomeHow()` L440 → `welcomeMapKey()`
-- `welcomeMapKey()` L520
+- `welcomeLinks()` L348
+- `layeredState()` L368
+- `welcomeChip()` L409 → `welcomeLinks()`, `layeredState()`
+- `welcomeHow()` L441 → `welcomeMapKey()`
+- `welcomeMapKey()` L521
 
 ### `app/static/widgets.js`
 
