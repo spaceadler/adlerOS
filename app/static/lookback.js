@@ -4,7 +4,7 @@
 // shown: nothing is written into your journal. A locked part of the journal
 // doesn't show it.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
-// tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytName,
+// tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytLines,
 // calGoTo, tkGoTo, plDialog, gaOpen, openGallery, winLoad, winSave.
 "use strict";
 
@@ -28,7 +28,7 @@ const LB_PARTS = {
   tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos(), channel: () => openIptv() }[p.kind] }))],
-  time: (got) => got.seconds >= 300 && ["In adlerOS", tdLine({ title: ytLong(got.seconds), sub: `Mostly ${got.apps.slice(0, 3).map(([a]) => ytName(a)).join(", ")}`, run: () => openTime() })],
+  time: (got, week, from) => got.seconds >= 300 && [`In adlerOS (${ytLong(got.seconds)})`, ...ytLines(got.apps, week ? 5 : 3, { span: !week ? "day" : got.days > 7 ? "month" : "week", at: from })],
 };
 
 // Fills a box with the parts as they come. Gives how many had something.
@@ -36,7 +36,7 @@ async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PAR
   const slots = Object.fromEntries(parts.map((p) => [p, el("section", { class: "td-part", hidden: "" })]));
   box.replaceChildren(...Object.values(slots));
   const got = await Promise.all(parts.map(async (part) => {
-    const body = await lbAsk(part, from, to), made = body && LB_PARTS[part](body, week);
+    const body = await lbAsk(part, from, to), made = body && LB_PARTS[part](body, week, from);
     if (made) { slots[part].append(el("h2", { class: "lb-title" }, made[0]), ...made.slice(1)); slots[part].hidden = false; }
     return [part, body, Boolean(made)];
   }));

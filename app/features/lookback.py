@@ -73,7 +73,7 @@ def time(first, last, viewer):
     apps = defaultdict(int)
     for _, _, app, seconds, _ in spent(first, last)["rows"]:
         apps[app] += seconds
-    return {"seconds": sum(apps.values()), "apps": sorted(apps.items(), key=lambda x: -x[1])[:5]}
+    return {"seconds": sum(apps.values()), "days": (dt.date.fromisoformat(last) - dt.date.fromisoformat(first)).days + 1, "apps": sorted(apps.items(), key=lambda x: -x[1])[:5]}
 
 
 PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "time": time}

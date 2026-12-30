@@ -1,18 +1,19 @@
-// Your Time: how long each app is in front of you, like an iPhone's Screen
-// Time, with something to do about it. Counted here: every few seconds, the
+// Your Time, a page of Overview: how long each app is in front of you, by
+// day, week, month and year, like an iPhone's Screen Time, with something to
+// do about it. Counted here: every few seconds, the
 // app of the window in front, when the page is on screen and you've touched
 // it lately or a film is on; and what's playing. Told to adlerOS every
 // minute (features/time_spent.py), which keeps it on your own machine.
 // A limit you set shows a page over the app once the day's time is up.
 // Uses $, el, svg, api, toast, wm, isOpen, openWindow, closeWindow,
-// registerWindow, toggleWindow, openMenu, confirmDialog, nameDialog's look,
+// registerWindow, lbMonday, lbPlus, openMenu, confirmDialog, nameDialog's look,
 // openModal, closeModal, phoneLayout, bigOn, carOn, music, pc, vd, iptv.
 "use strict";
 
 const YT_TICK = 5000, YT_TELL = 60000, YT_AWAY = 120000; // away: this long without a touch
 const YT_LIMITS = [15, 30, 45, 60, 90, 120, 180, 240];
 const YT_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"], more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
-const yt = { built: false, on: true, apps: {}, plays: new Map(), front: "", last: 0, told: 0, touched: Date.now(), limits: {}, today: {}, more: {}, warned: {}, week: 0, day: null, data: null };
+const yt = { built: false, on: true, apps: {}, plays: new Map(), front: "", last: 0, told: 0, touched: Date.now(), limits: {}, today: {}, more: {}, warned: {}, span: "week", at: null, data: null };
 
 // ---------------------------------------------------------- counting
 
@@ -139,12 +140,13 @@ function ytStop(app, limit) {
 
 // --------------------------------------------------------- the window
 
-function openTime() {
+// o: { span: "day", "week", "month" or "year", at: a day in it }.
+function openTime(o = {}) {
   ytBuild();
+  Object.assign(yt, { span: YT_SPANS[o.span] ? o.span : "week", at: ytMidnight(o.at) });
   openWindow("time");
   ytTell().then(ytLoad);
 }
-function toggleTime() { toggleWindow("time", openTime); }
 function closeTime() { closeWindow("time"); }
 
 const ytName = (app) => ({ tv: "TV", car: "Car", time: "Your Time", store: "App Store", usage: "Live Usage" })[app] || BUILT_IN.find((b) => b.id === app)?.name || appById(app)?.name || app;
@@ -159,64 +161,83 @@ function ytBuild() {
   document.body.insertBefore(el("section", { id: "time", class: "sheet music-app time-app", "aria-label": "Your Time", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close, el("main", { class: "td-main yt-main", id: "yt-main", tabindex: "-1" })), $("modal"));
-  registerWindow("time", { title: "Your Time", close: closeTime, hide: closeTime, dock: "time", size: [820, 760] });
+  registerWindow("time", { title: "Your Time", close: closeTime, hide: closeTime, icon: "today", size: [820, 760] });
 }
 
-// The seven days ending today, or weeks before.
-const ytDays = (weeks) => Array.from({ length: 7 }, (_, i) => tdDays(i - 6 - weeks * 7));
+const ytMidnight = (day) => { const d = day ? new Date(`${day}T00:00`) : new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const ytSay = (d, how) => d.toLocaleDateString([], how);
+const ytSpans = (a, b) => `${ytSay(a, a.getFullYear() === b.getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" })} to ${ytSay(b, { day: "numeric", month: "short", year: "numeric" })}`;
+
+// Each span: the first day of the one a day is in, the same some spans on,
+// what it's called, and what it's cut into: the days, or for a year its months.
+const YT_SPANS = {
+  day: { name: "Day", first: (d) => d, on: (d, n) => lbPlus(d, n), title: (a) => ytSay(a, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), now: "Today" },
+  week: { name: "Week", first: (d) => lbMonday(d), on: (d, n) => lbPlus(d, n * 7), title: (a, z) => ytSpans(a, z), now: "This week", each: "Each day", label: (d) => ytSay(d, { weekday: "short" }), into: "day" },
+  month: { name: "Month", first: (d) => new Date(d.getFullYear(), d.getMonth(), 1), on: (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1), title: (a) => ytSay(a, { month: "long", year: "numeric" }), now: "This month", each: "Each day", label: (d) => (d.getDate() % 7 === 1 ? String(d.getDate()) : ""), into: "day" },
+  year: { name: "Year", first: (d) => new Date(d.getFullYear(), 0, 1), on: (d, n) => new Date(d.getFullYear() + n, 0, 1), title: (a) => String(a.getFullYear()), now: "This year", each: "Each month", label: (d) => ytSay(d, { month: "narrow" }), into: "month" },
+};
 
 async function ytLoad() {
-  const days = ytDays(yt.week), before = ytDays(yt.week + 1), ask = (yt.asked = (yt.asked || 0) + 1);
-  const [a, tips] = await Promise.all([api(`/api/time?from=${tdYmd(before[0])}&to=${tdYmd(days[6])}`), yt.week ? null : api(`/api/time/advice?day=${ytDay()}`)]).catch(() => [{ status: 0 }]);
+  const s = YT_SPANS[yt.span], first = s.first(yt.at), last = lbPlus(s.on(first, 1), -1), before = s.on(first, -1), ask = (yt.asked = (yt.asked || 0) + 1), current = yt.span === "week" && tdYmd(first) <= ytDay() && ytDay() <= tdYmd(last);
+  const [a, tips] = await Promise.all([api(`/api/time?${new URLSearchParams({ from: tdYmd(before), to: tdYmd(last), ...(yt.span === "year" ? { by: "month" } : {}) })}`), current ? api(`/api/time/advice?day=${ytDay()}`) : null]).catch(() => [{ status: 0 }]);
   if (ask !== yt.asked) return;
   if (a.status !== 200) return $("yt-main").replaceChildren(el("p", { class: "td-none" }, a.body?.error || "adlerOS can't be reached."));
-  yt.data = { days: days.map(tdYmd), before: before.map(tdYmd), rows: a.body.rows, since: a.body.since, tips: tips?.body?.advice || [] };
+  yt.data = { first, last, before, rows: a.body.rows, since: a.body.since, tips: tips?.body?.advice || [] };
   yt.on = a.body.on;
   yt.limits = a.body.limits;
-  if (!yt.data.days.includes(yt.day)) yt.day = null;
   ytDraw();
 }
 
 const ytSum = (rows) => rows.reduce((n, r) => n + r[3], 0);
+// The days of a span that were counted: from the first there is, until today.
+const ytCounted = (first, last, since) => { const a = tdYmd(first) > since ? first : ytMidnight(since), b = tdYmd(last) < ytDay() ? last : ytMidnight(); return since ? Math.max(1, Math.round((b - a) / 86400000) + 1) : 1; };
+// By app: [[app, [seconds, times opened]]], the most first.
+function ytApps(rows) {
+  const apps = new Map();
+  for (const [, , app, s, n] of rows) { const one = apps.get(app) || [0, 0]; one[0] += s; one[1] += n; apps.set(app, one); }
+  return [...apps].sort((a, b) => b[1][0] - a[1][0]);
+}
 
 function ytDraw() {
-  const { days, before, rows, since, tips } = yt.data, main = $("yt-main"), scroll = main.scrollTop;
-  const mine = rows.filter((r) => (yt.day ? r[0] === yt.day : days.includes(r[0]))), week = rows.filter((r) => days.includes(r[0])), then = rows.filter((r) => before.includes(r[0]));
-  const perDay = days.map((d) => ytSum(week.filter((r) => r[0] === d))), counted = days.filter((d) => since && d >= since && d <= ytDay()).length || 1;
+  const { first, last, before, rows, since, tips } = yt.data, main = $("yt-main"), scroll = main.scrollTop, s = YT_SPANS[yt.span], day = yt.span === "day", key = (d) => tdYmd(d).slice(0, yt.span === "year" ? 7 : 10);
+  const mine = rows.filter((r) => r[0] >= key(first)), then = rows.filter((r) => r[0] < key(first)), counted = ytCounted(first, last, since), now = tdYmd(first) <= ytDay() && ytDay() <= tdYmd(last);
+  const go = (span, at) => { Object.assign(yt, { span, at }); main.scrollTop = 0; ytLoad(); };
   const nav = (label, icon, off, run) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label, ...(off ? { disabled: "" } : {}) }, svg(icon)); b.addEventListener("click", run); return b; };
-  const turn = (n) => () => { yt.week += n; yt.day = null; ytLoad(); };
   const menu = nav("More", YT_ICONS.more, false, (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [{ label: "Your Year", run: () => openYear() }, { label: yt.on ? "Stop counting" : "Start counting", run: ytSwitch }, { label: "Clear everything counted…", destructive: true, run: ytForget }]); });
-  const d = (ymd, how) => new Date(`${ymd}T00:00`).toLocaleDateString([], how);
-  const total = ytSum(mine), avg = ytSum(week) / counted, was = ytSum(then) / 7, change = was && since <= before[0] ? Math.round((avg / was - 1) * 100) : null;
-  const head = el("header", { class: "td-head" }, el("div", {}, el("p", {}, yt.day ? d(yt.day, { weekday: "long", day: "numeric", month: "long" }) : yt.week ? `${d(days[0], { day: "numeric", month: "short" })} – ${d(days[6], { day: "numeric", month: "short" })}` : "The last seven days"),
-    el("h1", {}, yt.day ? ytLong(total) : `${ytLong(avg)} a day`), !yt.day && change !== null && Math.abs(change) > 2 ? el("p", {}, `${Math.abs(change)}% ${change > 0 ? "more" : "less"} than the week before`) : ""),
-    menu, el("div", { class: "yt-turn" }, nav("The week before", YT_ICONS.left, !since || days[0] <= since, turn(1)), nav("The week after", YT_ICONS.right, !yt.week, turn(-1))));
+  const total = ytSum(mine), avg = total / counted, was = ytSum(then) / ytCounted(before, lbPlus(first, -1), since), change = !day && was && since <= tdYmd(before) ? Math.round((avg / was - 1) * 100) : null;
+  const spans = el("div", { class: "yt-spans", role: "group", "aria-label": "How long" }, ...Object.entries(YT_SPANS).map(([id, x]) => { const b = el("button", { type: "button", "aria-pressed": String(id === yt.span) }, x.name); b.addEventListener("click", () => go(id, now ? ytMidnight() : first)); return b; }));
+  const head = el("header", { class: "td-head" }, el("div", {}, el("p", {}, now ? `${s.now}, ${s.title(first, last)}` : s.title(first, last)), el("h1", {}, day ? ytLong(total) : `${ytLong(avg)} a day`),
+    day || !total ? "" : el("p", {}, `${ytLong(total)} in all${change !== null && Math.abs(change) > 2 ? `, ${Math.abs(change)}% ${change > 0 ? "more" : "less"} a day than the ${yt.span} before` : ""}`)),
+    menu, el("div", { class: "yt-turn" }, spans, nav(`The ${yt.span} before`, YT_ICONS.left, !since || tdYmd(first) <= since, () => go(yt.span, before)), nav(`The ${yt.span} after`, YT_ICONS.right, tdYmd(last) >= ytDay(), () => go(yt.span, s.on(first, 1)))));
   if (!yt.on) return main.replaceChildren(head, el("div", { class: "td-part yt-card" }, el("p", {}, "Nothing is being counted."), ytButton("Start counting", ytSwitch)));
   if (!since) return main.replaceChildren(head, el("p", { class: "td-none" }, "Use adlerOS for a few minutes, and it shows here which apps your time goes to. It's kept on your own machine and goes nowhere else."));
-  // The days: one colour, since it's one thing that's measured.
-  const bars = ytBars(perDay, (i) => d(days[i], { weekday: "short" }), (i) => `${d(days[i], { weekday: "long", day: "numeric", month: "long" })}: ${ytLong(perDay[i])}`, { pick: (i) => { yt.day = yt.day === days[i] ? null : days[i]; ytDraw(); }, on: yt.day ? days.indexOf(yt.day) : -1 });
-  const hours = Array.from({ length: 24 }, (_, h) => ytSum(mine.filter((r) => r[1] === h)) / (yt.day ? 1 : counted));
-  const strip = ytBars(hours, (h) => (h % 6 ? "" : `${h}`), (h) => `${String(h).padStart(2, "0")}:00 to ${String(h + 1).padStart(2, "0")}:00: ${ytLong(hours[h])}${yt.day ? "" : " a day"}`, { small: true });
-  const apps = new Map();
-  for (const [, , app, s, n] of mine) { const one = apps.get(app) || [0, 0]; one[0] += s; one[1] += n; apps.set(app, one); }
-  const list = [...apps].sort((a, b) => b[1][0] - a[1][0]), most = list[0]?.[1][0] || 1;
-  main.replaceChildren(head, ...tips.map(ytTip),
-    el("section", { class: "td-part yt-card" }, el("h2", {}, "Each day"), bars), el("section", { class: "td-part yt-card" }, el("h2", {}, yt.day ? "Through the day" : "Through a usual day"), strip),
-    el("section", { class: "td-part yt-card" }, el("h2", {}, "Apps"), ...(list.length ? list : [["", [0, 0]]]).filter(([a]) => a).map(([app, [s, n]]) => {
+  // Its days or months, a click for one by itself. One colour, since it's one thing that's measured.
+  const parts = []; if (!day) for (let d = first; d <= last; d = YT_SPANS[s.into].on(d, 1)) parts.push(d);
+  const each = parts.map((d) => ytSum(mine.filter((r) => r[0] === key(d)))), how = yt.span === "year" ? { month: "long" } : { weekday: "long", day: "numeric", month: "long" };
+  const bars = day ? "" : el("section", { class: "td-part yt-card" }, el("h2", {}, s.each), ytBars(each, (i) => s.label(parts[i]), (i) => `${ytSay(parts[i], how)}: ${ytLong(each[i])}`, { pick: (i) => go(s.into, parts[i]) }));
+  const hours = Array.from({ length: 24 }, (_, h) => ytSum(mine.filter((r) => r[1] === h)) / (day ? 1 : counted));
+  const strip = ytBars(hours, (h) => (h % 6 ? "" : `${h}`), (h) => `${String(h).padStart(2, "0")}:00 to ${String(h + 1).padStart(2, "0")}:00: ${ytLong(hours[h])}${day ? "" : " a day"}`, { small: true });
+  const list = ytApps(mine), most = list[0]?.[1][0] || 1;
+  main.replaceChildren(head, ...tips.map(ytTip), bars, el("section", { class: "td-part yt-card" }, el("h2", {}, day ? "Through the day" : "Through a usual day"), strip),
+    el("section", { class: "td-part yt-card yt-apps" }, el("h2", {}, "Apps"), ...list.map(([app, [secs, n]]) => {
       const limit = yt.limits[app];
       const row = el("button", { type: "button", class: "yt-app", title: "Set a limit" }, ytIcon(app), el("span", { class: "yt-words" }, el("b", {}, ytName(app)),
-        el("span", { class: "yt-line" }, el("i", { style: `width: ${Math.max(1, (s / most) * 100)}%` })), el("small", {}, `Opened ${n} ${n === 1 ? "time" : "times"}${limit ? `, limit ${ytLong(limit * 60)} a day` : ""}`)), el("span", { class: "td-side" }, ytLong(s)));
+        el("span", { class: "yt-line" }, el("i", { style: `width: ${Math.max(1, (secs / most) * 100)}%` })), el("small", {}, `Opened ${n} ${n === 1 ? "time" : "times"}${limit ? `, limit ${ytLong(limit * 60)} a day` : ""}`)), el("span", { class: "td-side" }, ytLong(secs)));
       row.addEventListener("click", (e) => ytLimitMenu(app, e));
       return row;
-    }), list.length ? "" : el("p", { class: "td-none" }, "Nothing that day.")));
-  ytWhere(main, yt.day || days[0], yt.day || days[6]);
+    }), list.length ? "" : el("p", { class: "td-none" }, "Nothing was counted then.")));
+  if (yt.span !== "year") ytWhere(main, tdYmd(first), now ? ytDay() : tdYmd(last));
   main.scrollTop = scroll;
 }
 
+// The apps you used most in it, as lines: for Overview and the look-backs
+// (lookback.js). apps: [[app, seconds]], the most first.
+const ytLines = (apps, most, o) => apps.slice(0, most).map(([app, s]) => tdLine({ title: ytName(app), side: ytLong(s), mark: ytIcon(app), run: () => openTime(o) }));
+
 // And where you were in that time, from Places, if it has anything.
 async function ytWhere(main, from, to) {
-  const ask = yt.asked, day = yt.day, { status, body } = await api(`/api/lookback?${new URLSearchParams({ part: "places", from, to, tz: lkZone() })}`).catch(() => ({ status: 0 }));
-  if (status !== 200 || !body.items.length || ask !== yt.asked || day !== yt.day) return;
+  const ask = yt.asked, { status, body } = await api(`/api/lookback?${new URLSearchParams({ part: "places", from, to, tz: lkZone() })}`).catch(() => ({ status: 0 }));
+  if (status !== 200 || !body.items.length || ask !== yt.asked) return;
   const list = [...body.items].sort((a, b) => b.minutes - a.minutes).slice(0, 8);
   main.querySelector(".yt-where")?.remove();
   main.append(el("section", { class: "td-part yt-card yt-where" }, el("h2", {}, "Where you were"), ...list.map((p) => tdLine({ title: p.name, sub: p.name.includes(p.town) ? "" : p.town, side: ytLong(p.minutes * 60), run: () => openPlaces({ place: p.id }) }))));
@@ -224,13 +245,13 @@ async function ytWhere(main, from, to) {
 
 const ytButton = (label, run) => { const b = el("button", { type: "button", class: "chip-button" }, label); b.addEventListener("click", run); return b; };
 
-// Columns from one line, a click on one for its day. What each is, in words,
+// Columns from one line, a click on one for it by itself. What each is, in words,
 // for the mouse and for a screen reader.
-function ytBars(values, label, words, { small = false, pick = null, on = -1 } = {}) {
+function ytBars(values, label, words, { small = false, pick = null } = {}) {
   const top = Math.max(...values, 60), step = [600, 900, 1800, 3600, 7200, 14400, 28800].find((s) => top / s <= 3) || 28800, max = Math.ceil(top / step) * step;
   const lines = []; for (let s = step; s <= max; s += step) lines.push(el("span", { class: "yt-grid", style: `bottom: ${(s / max) * 100}%`, "aria-hidden": "true" }, el("em", {}, s >= 3600 ? `${s / 3600} h` : `${s / 60} min`)));
   return el("div", { class: `yt-bars${small ? " small" : ""}` }, el("div", { class: "yt-plot" }, ...lines, ...values.map((v, i) => {
-    const col = el(pick ? "button" : "span", { class: `yt-col${on >= 0 && on !== i ? " off" : ""}`, title: words(i), "aria-label": words(i), ...(pick ? { type: "button", "aria-pressed": String(on === i) } : { role: "img" }) }, el("i", { style: `height: ${v ? Math.max(1.5, (v / max) * 100) : 0}%` }));
+    const col = el(pick ? "button" : "span", { class: "yt-col", title: words(i), "aria-label": words(i), ...(pick ? { type: "button" } : { role: "img" }) }, el("i", { style: `height: ${v ? Math.max(1.5, (v / max) * 100) : 0}%` }));
     if (pick) col.addEventListener("click", () => pick(i));
     return col;
   })), el("div", { class: "yt-under", "aria-hidden": "true" }, ...values.map((_, i) => el("span", {}, label(i)))));

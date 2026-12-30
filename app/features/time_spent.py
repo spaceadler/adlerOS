@@ -103,10 +103,10 @@ def told(beat):
     return {"on": True, "today": {a: today.get(a, 0) for a in now["limits"]}, "limits": now["limits"]}
 
 
-def spent(start, end):
-    """Each app's seconds and times opened, by day and hour, all devices together."""
+def spent(start, end, by="day"):
+    """Each app's seconds and times opened, by day (or month) and hour, all devices together."""
     with opened() as db:
-        rows = db.execute("SELECT day, hour, app, sum(seconds), sum(opens) FROM spent WHERE day BETWEEN ? AND ? GROUP BY day, hour, app", (day_of(start), day_of(end))).fetchall()
+        rows = db.execute("SELECT substr(day, 1, ?) AS part, hour, app, sum(seconds), sum(opens) FROM spent WHERE day BETWEEN ? AND ? GROUP BY part, hour, app", (7 if by == "month" else 10, day_of(start), day_of(end))).fetchall()
         first = db.execute("SELECT min(day) FROM spent").fetchone()[0]
     return {"rows": rows, "since": first}
 

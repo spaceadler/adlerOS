@@ -38,7 +38,8 @@ Since 1.5.0:
 
 - **[Places](#places)**: where you've been, by day and by place, from the points your phone
   sends to Dawarich.
-- **[Overview](#overview)**: your day, week, month and year, and your links, in one app.
+- **[Overview](#overview)**: your day, week, month and year, your time and your links, in one app.
+- **[Your Time](#your-time)** by day, week, month and year, as a page of Overview.
 - **[Your Month](#overview)**: a month from its first day to its last, to see what's in it
   before it starts.
 - **[Your Year](#overview)** to look back at: highlights, your music in full, chapters, each
@@ -575,10 +576,15 @@ and your [links](#links) a button away.
 
 ## Your Time
 
-Where your time in adlerOS goes, like an iPhone's Screen Time, with something to
-do about it.
+A page of [Overview](#overview): where your time in adlerOS goes, like an iPhone's
+Screen Time, with something to do about it.
 
-- Each app's time by day and by hour, over the week, on all your devices together.
+- App use by **day, week, month and year**, on all your devices together: each
+  day or month as a column that opens it, the hours of a usual day, and every app with
+  its time and how often you opened it.
+- A week, month or year next to the one before it.
+- Today's in Overview, the week's in Your Week, the month's in Your Month, and the
+  year's in Your Year with the app of each month.
 - Where you were in that time, from [Places](#places).
 - What stands out, with one button for it: a lot after 23:00, an app that takes
   much more than last week, one you glance at all day.

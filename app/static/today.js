@@ -1,5 +1,5 @@
 // Overview: your day on one page, gathered from your apps, with your week,
-// month and year and your links a button away. What's on, what's
+// month and year, your time and your links a button away. What's on, what's
 // due, whose birthday it is, new mail and news, how the house is, this day in
 // other years, and what you were in the middle of. Each part is asked for by
 // itself and drawn as it comes; one whose app isn't set up isn't there, and
@@ -35,13 +35,15 @@ function tdBuild() {
   // Your year has its button from November until the end of January.
   const year = el("button", { type: "button", class: "chip-button", ...([10, 11, 0].includes(new Date().getMonth()) ? {} : { hidden: "" }) }, "Your year");
   year.addEventListener("click", () => openYear());
+  const spent = el("button", { type: "button", class: "chip-button" }, "Your time");
+  spent.addEventListener("click", () => openTime());
   const links = el("button", { type: "button", class: "chip-button" }, "Links");
   links.addEventListener("click", () => openLinks());
   const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Overview", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close,
     el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
-      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, month, year, links, again),
+      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, month, year, spent, links, again),
       el("div", { class: "td-parts", id: "td-parts" })));
   document.body.insertBefore(section, $("modal"));
   registerWindow("today", { title: "Overview", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
@@ -167,6 +169,11 @@ const TD_PARTS = [
     if (!got) return null;
     if (!got.entries.length) return [tdSay("You've read it all.")];
     return [...got.entries.slice(0, 6).map((e) => tdLine({ title: e.title || "Untitled", sub: e.from, side: e.date ? tdAgo(new Date(e.date)) : "", run: () => nwGoTo(e) })), ...(got.total > 6 ? [tdSay(`${got.total} unread in all.`)] : [])];
+  } },
+  { id: "time", title: "Your time", open: () => openTime({ span: "day" }), async load() {
+    const day = tdYmd(new Date()), got = await tdGet(`/api/time?${new URLSearchParams({ from: day, to: day })}`), all = got ? ytSum(got.rows) : 0;
+    if (!got?.on || all < 300) return null;
+    return [tdSay(`${ytLong(all)} in adlerOS today.`), ...ytLines(ytApps(got.rows).map(([app, [s]]) => [app, s]), 5, { span: "day" })];
   } },
   { id: "memories", title: "On this day", icon: "gallery", wide: true, open: () => openGallery(), async load() {
     const list = ((await tdGet("/api/gallery/memories")) || []).filter((m) => m.assets?.length);

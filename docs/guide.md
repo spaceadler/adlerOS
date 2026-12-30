@@ -1090,10 +1090,13 @@ It counts what your notes keep track of too. There are three ways to write it:
 
 ## Your Time
 
-How long each app is in front of you, by day and by hour, on all your devices
-together. It says what stands out and offers one button for it, and an app can
-have a daily limit. What it counts stays on your machine, and its menu stops the
-counting or clears it.
+A page of Overview (its **Your time** button, or search): how long each app is
+in front of you, on all your devices together, for a **day, week, month or
+year**. The arrows go back and forward, and a click on a column opens that day
+or month. It says what stands out and offers one button for it, and a click on
+an app gives it a daily limit. What it counts stays on your machine, and its
+menu stops the counting or clears it. Overview shows today's, and Your Week,
+Your Month and Your Year the time in theirs.
 
 ## Mail
 

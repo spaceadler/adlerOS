@@ -130,7 +130,7 @@ function yrPhoto(a, items) {
 
 const YR_CARDS = [
   ["time", (t) => () => [yrSay("You spent"), yrBig(ytLong(t.seconds)), yrSay(`here, mostly in the ${yrHours(t.hours)}.${t.since > `${yr.year}-01-01` ? ` Counted since ${yrDate(t.since)}.` : ""}`),
-    yrTop(t.apps.map(([app, s]) => [ytName(app), ytLong(s), ytIcon(app)])), yrSay(`Your longest day was ${yrDate(t.busiest[0])}, with ${ytLong(t.busiest[1])}.`), yrButton("Set limits in Your Time", () => openTime())]],
+    yrTop(t.apps.map(([app, s]) => [ytName(app), ytLong(s), ytIcon(app)])), t.months.filter(Boolean).length > 1 ? yrMonths(t.months, (v) => ytLong(v)) : null, yrSay(`${t.opened.length ? `You opened ${ytName(t.opened[0][0])} the most, ${yrMany(t.opened[0][1], "time")}. ` : ""}Your longest day was ${yrDate(t.busiest[0])}, with ${ytLong(t.busiest[1])}.`), yrButton("All of it in Your Time", () => openTime({ span: "year", at: `${yr.year}-01-01` }))]],
   ["heard", (h) => {
     const rows = [["podcast", "Podcast"], ["book", "Book"], ["video", "Film or series"], ["channel", "TV channel"]].filter(([k]) => h[k]?.length);
     return rows.length > 0 && (() => [yrSay("And besides songs"), yrBig(ytLong(rows.reduce((n, [k]) => n + (h.seconds[k] || 0), 0))), yrTop(rows.map(([k, name]) => [h[k][0][0], `${name}, ${ytLong(h[k][0][1])}`]))]);

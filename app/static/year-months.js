@@ -1,7 +1,7 @@
 // Your Year to remember it by: its highlights, the chapters (what you've
 // linked things to), and each month with its song, photos, what was on, what
 // you finished and what you wrote. All from the parts year.js has asked for.
-// Uses el, yr… (year.js, year-music.js), ytLong, gaThumb, gaOpen, openGallery,
+// Uses el, yr… (year.js, year-music.js), ytLong, ytName, openTime, gaThumb, gaOpen, openGallery,
 // calGoTo, openJournalAt, lp… (links-page.js), lkGet, lkZone, lkOpen.
 "use strict";
 
@@ -140,14 +140,15 @@ function yrMonthsCard() {
   }))];
 }
 const yrMonthCard = (m) => () => {
-  const song = yrEra("music", m), photos = yrEra("photos", m), on = yrEra("events", m), places = yrEra("places", m), entry = yrEra("journal", m), marks = yrMarks()[m] || [];
+  const song = yrEra("music", m), photos = yrEra("photos", m), on = yrEra("events", m), places = yrEra("places", m), used = yrEra("time", m), entry = yrEra("journal", m), marks = yrMarks()[m] || [];
   const did = [...(yrEra("tasks", m)?.some || []), ...(yrEra("notes", m)?.some || [])].slice(-3), count = yrDone()[m - 1], saw = [...(yrEra("videos", m)?.some || []), ...(yrEra("books", m)?.some || [])];
   return [yrSay(marks.length ? `${marks.join(". ")}.` : String(yr.year)), yrBig(yrMonth(m - 1)),
     photos ? el("div", { class: "yr-photos" }, ...photos.items.map((a) => yrPhoto(a, photos.items))) : null,
     song ? el("div", { class: "yr-sound" }, yrSong({ title: song.title, by: song.by, item: song.item }), el("p", {}, [song.artist && song.artist !== song.by ? `Mostly ${song.artist}` : "", song.genre, ytLong(song.seconds)].filter(Boolean).join(" · ")), yrButton("Play the month", () => yrPlay(song.songs, `${yrMonth(m - 1)} ${yr.year}`))) : null,
     entry ? yrEntry(entry, "You wrote") : null,
     el("div", { class: "yr-rows" }, ...(on?.once || []).map(([title, day]) => yrRow({ title: title || "(No title)", sub: yrDate(day), run: () => calGoTo({ id: "", start: day }) })), ...(on?.often?.length ? [yrRow({ title: on.often[0][0], sub: yrMany(on.often[0][1], "time") })] : []),
-      ...(count ? [yrRow({ title: `You finished ${yrMany(count, "thing")}`, sub: did.join(", ") })] : []), ...(places?.top.length || photos?.town ? [yrRow({ title: places?.top.join(", ") || photos.town, sub: "Where you were" })] : []), ...(saw.length ? [yrRow({ title: saw.join(", "), sub: "Watched and read" })] : [])),
+      ...(count ? [yrRow({ title: `You finished ${yrMany(count, "thing")}`, sub: did.join(", ") })] : []), ...(places?.top.length || photos?.town ? [yrRow({ title: places?.top.join(", ") || photos.town, sub: "Where you were" })] : []), ...(saw.length ? [yrRow({ title: saw.join(", "), sub: "Watched and read" })] : []),
+      ...(used?.app.length && used.seconds >= 3600 ? [yrRow({ title: ytName(used.app[0][0]), sub: "The app you used most", side: ytLong(used.app[0][1]), run: () => openTime({ span: "month", at: `${yr.year}-${String(m).padStart(2, "0")}-01` }) })] : [])),
     yrButton("All the months", () => yrTo(0))];
 };
 

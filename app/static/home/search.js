@@ -11,6 +11,7 @@ const ACTIONS = [
   { id: "month", name: "Your Month", keywords: "your month monthly plan planned ahead overview calendar deadlines", run: () => openMonth() },
   { id: "links", name: "Links", keywords: "links connections connected related linked subjects course project", run: () => openLinks() },
   { id: "year", name: "Your Year", keywords: "your year wrapped yearly review look back statistics top songs artists", run: () => openYear() },
+  { id: "time", name: "Your Time", keywords: "your time screen time app usage statistics hours limits limit habits focus daily weekly monthly yearly", run: () => openTime() },
   { id: "welcome", name: "Welcome tour", keywords: "welcome tour intro introduction start first help guide find apps compose folders", run: () => openWelcome() },
   { id: "logout", name: "Log out", keywords: "log out sign out lock exit", run: () => confirmLogout() },
 ];

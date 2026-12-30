@@ -39,15 +39,18 @@ def months(days):
 
 
 def time(first, last, viewer):
-    apps, days, hours = defaultdict(int), defaultdict(int), [0] * 24
+    apps, days, hours, opens, months = defaultdict(int), defaultdict(int), [0] * 24, defaultdict(int), defaultdict(lambda: defaultdict(int))
     got = spent(first, last)
-    for day, hour, app, seconds, _ in got["rows"]:
+    for day, hour, app, seconds, times in got["rows"]:
         apps[app] += seconds
+        opens[app] += times
+        months[int(day[5:7])][app] += seconds
         days[day] += seconds
         hours[hour] += seconds
     if not apps:
         return None
-    return {"seconds": sum(apps.values()), "apps": top(apps), "days": len(days), "busiest": top(days, 1)[0], "hours": hours, "since": max(got["since"], first)}
+    return {"seconds": sum(apps.values()), "apps": top(apps), "days": len(days), "busiest": top(days, 1)[0], "hours": hours, "since": max(got["since"], first), "opened": top(opens, 1),
+            "months": [sum(months[m].values()) if m in months else 0 for m in range(1, 13)], "eras": {m: {"seconds": sum(x.values()), "app": top(x, 1)} for m, x in months.items()}}
 
 
 def heard(first, last, viewer):

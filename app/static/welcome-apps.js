@@ -10,8 +10,8 @@ const TOPICS = [
   {
     title: "Your day",
     text: "Overview gathers the others on one page. Start there in the morning.",
-    apps: [["today", "What's on, what's due and new mail, with your week, month and year"], ["calendar", "Your calendars and birthdays, by day, week or month"], ["tasks", "Lists and boards, with time for a task set aside in your calendar"],
-      ["mail", "All your addresses in one place"], ["contacts", "The people you know, the same as on your phone"], ["places", "Where you've been, by day and by place"], ["time", "Where your time in adlerOS goes, with a limit for any app"]],
+    apps: [["today", "What's on, what's due and new mail, with your week, month and year, and where your time goes"], ["calendar", "Your calendars and birthdays, by day, week or month"], ["tasks", "Lists and boards, with time for a task set aside in your calendar"],
+      ["mail", "All your addresses in one place"], ["contacts", "The people you know, the same as on your phone"], ["places", "Where you've been, by day and by place"]],
   },
   {
     title: "Notes and files",

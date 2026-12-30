@@ -20,8 +20,8 @@ def answered(req, make):
 
 @get("/api/time")
 def time_spent(req):
-    """?from=&to= (days): by day, hour and app, with your limits."""
-    return answered(req, lambda: {**prefs(), **spent(req.arg("from"), req.arg("to"))})
+    """?from=&to= (days)[&by=month]: by day or month, hour and app, with your limits."""
+    return answered(req, lambda: {**prefs(), **spent(req.arg("from"), req.arg("to"), req.arg("by"))})
 
 
 @get("/api/time/plays")
