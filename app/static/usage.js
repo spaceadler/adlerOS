@@ -326,11 +326,11 @@ function renderByApp() {
     const title = r.containers
       ? `${r.app.name}: ${fmt(r.value)} across ${r.containers} container${r.containers === 1 ? "" : "s"}`
       : `${r.app.name} has no running containers`;
-    return el("li", { class: `u-row${r.containers ? "" : " idle"}`, title },
+    return menuOn(el("li", { class: `u-row${r.containers ? "" : " idle"}`, title },
       el("span", { class: "u-row-icon" }, plateFor(r.app)),
       el("span", { class: "u-row-name" }, r.app.name),
       el("span", { class: "u-bar" }, fill),
-      el("span", { class: "u-row-value" }, r.containers ? fmt(r.value) : "Not running"));
+      el("span", { class: "u-row-value" }, r.containers ? fmt(r.value) : "Not running")), () => [r.app.url && { label: "Open", run: () => openApp(r.app) }, r.containers && { label: "Logs", run: () => logsDialog(r.app) }, r.containers && (r.app.home || r.app.genre) !== "core" && { label: "Restart", run: () => appAction(r.app, "app-restart") }]);
   });
   const other = usage.apps.other;
   const note = other?.containers

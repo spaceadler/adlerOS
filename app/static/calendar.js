@@ -870,10 +870,12 @@ function calEventHooks(node, ev) {
   node.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!calCanEdit() || !ev.href) return calShowEvent(ev, node);
+    const links = lkItem(lkEvent(ev));
+    if (!calCanEdit() || !ev.href) return openMenu(e.clientX, e.clientY, [{ label: "Details", run: () => calShowEvent(ev, node) }, links]);
     openMenu(e.clientX, e.clientY, [
       { label: "Edit…", run: () => calEdit(ev) },
       { label: "Details", run: () => calShowEvent(ev, node) },
+      links,
       { label: "Delete", run: () => calDelete(ev), destructive: true },
     ]);
   });

@@ -83,7 +83,7 @@ function rpList() {
     grid.replaceChildren(...found.slice(0, 300).map((r) => {
       const b = el("button", { type: "button", class: "rp-card" }, rpPhoto(r), el("b", { dir: "auto" }, r.name), el("small", { dir: "auto" }, [r.time, r.tags.slice(0, 2).join(", ")].filter(Boolean).join(" · ")));
       b.addEventListener("click", () => rpGo(r.slug));
-      return b;
+      return menuOn(b, () => [{ label: "Open", run: () => rpGo(r.slug) }, { label: "Plan it…", run: () => rpPlan({ recipe: r }) }, { label: "I made it today", run: async () => { if (await rpChange({ do: "made", slug: r.slug })) toast("Kept in Mealie."); } }, { label: "Copy the name", run: () => copyText(r.name) }]);
     }), ...(found.length ? [] : [el("p", { class: "td-none" }, rp.all.length ? "None of your recipes has that." : "No recipes yet. Give Add a recipe the address of one you like.")]));
     chips.replaceChildren(...[...count].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => { const b = rpButton(t, () => { rp.tag = rp.tag === t ? "" : t; draw(); }, ""); b.setAttribute("aria-current", String(rp.tag === t)); return b; }));
   };
@@ -185,7 +185,7 @@ async function rpWeek() {
       return el("section", { class: `td-part${ymd === today ? " now" : ""}` }, el("h2", { class: "lb-title" }, d.toLocaleDateString([], { weekday: "long", day: "numeric" })), ...plan.filter((p) => p.day === ymd).map((p) => {
         const off = el("button", { type: "button", class: "lk-x", title: "Take it off the plan", "aria-label": `Take ${p.title} off the plan` }, svg(LB_ICONS.close));
         off.addEventListener("click", async () => { if (await rpChange({ do: "unplan", id: p.id })) rpDraw(); });
-        return el("div", { class: "rp-meal" }, tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", run: () => (p.recipe ? rpGo(p.recipe.slug) : rpPlan({ day: ymd, meal: p.meal })) }), off);
+        return el("div", { class: "rp-meal" }, tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", menu: () => [{ label: "Take off the plan", destructive: true, run: () => off.click() }], run: () => (p.recipe ? rpGo(p.recipe.slug) : rpPlan({ day: ymd, meal: p.meal })) }), off);
       }), rpButton("+ Add", () => rpPlan({ day: ymd }), "lk-add"));
     })));
 }
@@ -217,7 +217,8 @@ async function rpShopping() {
     tick.checked = i.done;
     tick.addEventListener("change", async () => { await rpChange({ do: "tick", id: i.id, done: tick.checked }); rpDraw(); });
     off.addEventListener("click", async () => { if (await rpChange({ do: "unbuy", id: i.id })) rpDraw(); });
-    return el("div", { class: `tp-todo${i.done ? " done" : ""}` }, el("label", {}, tick, el("span", { dir: "auto" }, i.text)), i.label ? el("small", {}, i.label) : "", off);
+    return menuOn(el("div", { class: `tp-todo${i.done ? " done" : ""}` }, el("label", {}, tick, el("span", { dir: "auto" }, i.text)), i.label ? el("small", {}, i.label) : "", off),
+      () => [{ label: i.done ? "Not bought yet" : "Bought", run: () => tick.click() }, { label: "Copy", run: () => copyText(i.text) }, { label: "Remove", destructive: true, run: () => off.click() }]);
   };
   const left = on.items.filter((i) => !i.done).length;
   $("rp-main").replaceChildren(rpHead("Shopping", left ? `${left} to buy` : "Nothing left to buy"), chips, el("section", { class: "td-part rp-list" }, form, ...on.items.map(line)));

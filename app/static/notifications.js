@@ -142,7 +142,7 @@ function renderNotes() {
       closeNotes();
       openTarget(n.open);
     });
-    return item;
+    return menuOn(item, () => [{ label: "Open", run: () => item.click() }, { label: "Copy", run: () => copyText([n.title, n.body].filter(Boolean).join("\n")) }]);
   }));
 }
 

@@ -75,12 +75,22 @@ function tpGo(id) { Object.assign(tp, { view: "trip", id }); tpDraw(); }
 
 // ----------------------------------------------------------------- the list
 
+function tpMenu(t) {
+  const today = tdYmd(new Date());
+  return [{ label: "Change its name or days", run: () => tpEdit(t) }, ...(t.from <= today ? [{ label: "Open these days in Places", run: () => openPlaces({ from: t.from, to: t.to < today ? t.to : today }) }] : []), lkItem(lkTrip(t)),
+    { label: "Remove this trip", destructive: true, run: async () => {
+      if (!await confirmDialog({ title: `Remove "${t.title}"?`, body: "Its name, note and list go. Nothing in your other apps changes.", button: "Remove", destructive: true }) || !await tpChange({ do: "remove", id: t.id })) return;
+      tp.view = "list";
+      tpLoad();
+    } }];
+}
+
 function tpCard(t) {
   const card = el("button", { type: "button", class: "tp-card" }, el("span", { class: "tp-photo", "aria-hidden": "true" }), el("span", { class: "tp-words" }, el("small", {}, tpWhen(t) || tpDates(t)), el("b", { dir: "auto" }, t.title),
     el("small", { dir: "auto" }, [tpWhen(t) && tpDates(t), t.towns.filter((x) => !t.title.includes(x)).join(", "), moMany(tpLong(t), "day")].filter(Boolean).join(" · "))));
   card.addEventListener("click", () => tpGo(t.id));
   if (t.from <= tdYmd(new Date())) tpAsk("/cover", { id: t.id }).then(({ id }) => { if (id) card.firstChild.style.backgroundImage = `url("/api/gallery/thumb/${encodeURIComponent(id)}")`; }).catch(() => {});
-  return card;
+  return menuOn(card, () => [{ label: "Open", run: () => tpGo(t.id) }, ...tpMenu(t)]);
 }
 
 function tpList() {
@@ -135,11 +145,7 @@ async function tpTrip(t) {
   const back = tpButton("‹ Trips", () => { tp.view = "list"; tpDraw(); }), more = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(WR_ICONS.more)), say = el("p", {}, tpDates(t));
   more.addEventListener("click", () => {
     const r = more.getBoundingClientRect();
-    openMenu(r.left, r.bottom + 4, [{ label: "Change its name or days", run: () => tpEdit(t) }, ...(begun ? [{ label: "Open these days in Places", run: () => openPlaces({ from: t.from, to: last }) }] : []), { label: "Remove this trip", destructive: true, run: async () => {
-      if (!await confirmDialog({ title: `Remove "${t.title}"?`, body: "Its name, note and list go. Nothing in your other apps changes.", button: "Remove", destructive: true }) || !await tpChange({ do: "remove", id: t.id })) return;
-      tp.view = "list";
-      tpLoad();
-    } }]);
+    openMenu(r.left, r.bottom + 4, tpMenu(t));
   });
   const where = el("div", {}), photos = el("div", {}), flights = el("div", {}), day = el("div", {}), was = el("div", { class: "td-parts lb-week tp-was" }), rest = el("div", { class: "td-parts lb-week tp-was" });
   main.replaceChildren(el("header", { class: "td-head" }, back, el("div", {}, say, el("h1", { dir: "auto" }, t.title)), el("span", { class: "td-weather" }, tpWhen(t)), more),
@@ -211,7 +217,7 @@ async function tpDays(t, last, begun, still) {
     const ymd = tdYmd(d), on = events.filter((e) => (e.allDay ? e.start <= ymd && (e.end > ymd || e.start === ymd) : tdYmd(new Date(e.start)) === ymd)), wrote = entries.filter((e) => e.date === ymd), line = el("small", { class: "tp-at", dir: "auto", "data-day": ymd });
     if (!on.length && !wrote.length && !begun) continue;
     const name = tpButton(tpDay(ymd, { weekday: "long", day: "numeric", month: "long" }), () => (ymd <= last ? openPlaces({ day: ymd }) : openCalendar()), "td-name");
-    rows.push(el("div", { class: "tp-day", ...(on.length || wrote.length ? {} : { hidden: "" }) }, el("div", {}, name, line), el("div", {}, ...on.map((e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: e.allDay ? "All day" : tdTime(new Date(e.start)), mark: el("i", { class: "td-bar", ...(e.color ? { style: `background: ${e.color}` } : {}) }), run: () => calGoTo(e) })),
+    rows.push(el("div", { class: "tp-day", ...(on.length || wrote.length ? {} : { hidden: "" }) }, el("div", {}, name, line), el("div", {}, ...on.map((e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: e.allDay ? "All day" : tdTime(new Date(e.start)), mark: el("i", { class: "td-bar", ...(e.color ? { style: `background: ${e.color}` } : {}) }), of: lkEvent(e), run: () => calGoTo(e) })),
       ...wrote.map((e) => tdLine({ title: e.line || e.name, sub: e.part, side: moMany(e.words, "word"), mark: el("i", { class: "tp-pen", "aria-hidden": "true" }, "✎"), run: () => openJournalAt(e.path) })))));
   }
   if (!rows.length) return null;

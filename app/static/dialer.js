@@ -185,11 +185,13 @@ function phHistory(numbers) {
   }))];
 }
 
+const phMenu = (number, name) => [{ label: "Call", run: () => phCall(number, name) }, { label: "Copy the number", run: () => copyText(number) }];
+
 // A row you tap (to call, or to open); a button on its right for more.
-function phRow(main, sub, onTap, side = null) {
+function phRow(main, sub, onTap, side = null, menu = []) {
   const b = el("button", { type: "button", class: "ph-row" }, el("span", { class: "ph-row-text" }, el("strong", {}, main), sub ? el("span", {}, sub) : ""));
   b.addEventListener("click", onTap);
-  return el("div", { class: "ph-row-box" }, b, side || "");
+  return menuOn(el("div", { class: "ph-row-box" }, b, side || ""), () => menu);
 }
 
 // ------------------------------------------------------------ Favorites
@@ -199,7 +201,7 @@ function phFavorites(main) {
   const rows = d.favorites.map((f, i) => {
     const x = el("button", { type: "button", class: "ph-side-button", "aria-label": `Take ${f.name} out of Favorites` }, svg(PH_ICONS.close));
     x.addEventListener("click", () => { const y = phData(); y.favorites.splice(i, 1); phSave(y); phRender(); });
-    return phRow(f.name, PH_TYPES[f.type] || f.type || "phone", () => phCall(f.number, f.name), x);
+    return phRow(f.name, PH_TYPES[f.type] || f.type || "phone", () => phCall(f.number, f.name), x, [...phMenu(f.number, f.name), { label: "Take out of Favorites", run: () => x.click() }]);
   });
   main.replaceChildren(el("div", { class: "mu-page ph-page" }, el("header", { class: "mu-head" }, el("h1", {}, "Favorites")),
     ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "None yet: the star beside a number (in Contacts) puts it here.")])));
@@ -218,7 +220,7 @@ function phRecents(main) {
     return phRow(name || r.number, `↗ ${who ? PH_TYPES[who.type] || who.type : name ? r.number : "phone"}`, () => {
       if (who) dial.person = who.id; else dial.number = r.number;
       phRender();
-    }, side);
+    }, side, [...phMenu(r.number, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phRender(); } }]);
   });
   const clear = el("button", { type: "button", class: "cl-text-button" }, "Clear");
   clear.addEventListener("click", () => { const y = phData(); y.recents = []; phSave(y); phRender(); });
@@ -243,7 +245,7 @@ function phContacts(main) {
       if (l !== letter) { letter = l; rows.push(el("h3", { class: "ct-letter" }, l)); }
       const b = el("button", { type: "button", class: "ph-person" }, phAvatar(c), el("span", {}, c.name));
       b.addEventListener("click", () => { dial.person = c.id; phRender(); });
-      rows.push(b);
+      rows.push(menuOn(b, () => [...c.phones.slice(0, 4).map((p) => ({ label: `Call ${p.value}`, run: () => phCall(p.value, c.name) })), { label: "Open in Contacts", run: () => openContacts().then(() => ctShow({ kind: "person", id: c.id })) }, lkItem(lkPerson(c))]));
     }
     list.replaceChildren(...rows);
   };

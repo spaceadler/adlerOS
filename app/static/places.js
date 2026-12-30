@@ -153,7 +153,7 @@ async function wrRange() {
 
 async function wrPlaces() {
   const shown = wr.all.places.filter((p) => !p.hidden), hidden = wr.all.places.filter((p) => p.hidden), named = shown.filter((p) => p.name), open = shown.filter((p) => !p.name && (p.visits > 1 || p.seconds >= 7200)), once = shown.filter((p) => !p.name && !open.includes(p));
-  const row = (p) => tdLine({ title: p.says, sub: [p.guess ? "You're here most nights. Is this home?" : wrTimes(p.visits), p.name && p.town, `last ${wrDate(p.last)}`].filter(Boolean).join(" · "), side: ytLong(p.seconds), mark: el("i", { class: `wr-mark ${p.kind}` }), run: () => wrGo(p.id) });
+  const row = (p) => tdLine({ title: p.says, sub: [p.guess ? "You're here most nights. Is this home?" : wrTimes(p.visits), p.name && p.town, `last ${wrDate(p.last)}`].filter(Boolean).join(" · "), side: ytLong(p.seconds), mark: el("i", { class: `wr-mark ${p.kind}` }), of: lkPlace(p), menu: () => wrMenu(p, async () => { wr.all = await wrAsk(""); wrDraw(); }), run: () => wrGo(p.id) });
   const part = (title, list, about = "") => (list.length ? [el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, title), ...(about ? [el("p", { class: "td-none" }, about)] : []), ...list.map(row))] : []);
   const fold = (title, list) => (list.length ? [el("details", { class: "td-part wr-fold" }, el("summary", {}, `${title} (${list.length})`), ...list.map(row))] : []);
   const towns = new Set(shown.map((p) => p.town).filter(Boolean)), most = shown[0]?.seconds || 1;
@@ -164,6 +164,9 @@ async function wrPlaces() {
 }
 
 // ---------------------------------------------------------------- one place
+
+const wrMenu = (p, again) => [{ label: "The same place as…", run: () => wrMerge(p, again) },
+  { label: p.hidden ? "Show it again" : "Hide it everywhere", run: async () => { if (await wrChange({ id: p.id, hidden: !p.hidden })) { toast(p.hidden ? "It shows again." : "It's under Hidden now, and in no other app."); again(); } } }];
 
 async function wrPlace() {
   const ask = ++wr.ask, p = await wrAsk("/one", { id: wr.place });
@@ -176,8 +179,7 @@ async function wrPlace() {
   const tip = (label, as = "") => { const b = wrButton(label, () => { name.value = label; if (as) kind.value = as; name.focus(); }); tips.append(b); };
   if (guess && !p.name) tip("Home", "home");
   const more = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(WR_ICONS.more));
-  more.addEventListener("click", () => { const r = more.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [{ label: "The same place as…", run: () => wrMerge(p, again) },
-    { label: p.hidden ? "Show it again" : "Hide it everywhere", run: async () => { if (await wrChange({ id: p.id, hidden: !p.hidden })) { toast(p.hidden ? "It shows again." : "It's under Hidden now, and in no other app."); again(); } } }]); });
+  more.addEventListener("click", () => { const r = more.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, wrMenu(p, again)); });
   const back = wrButton("All places", () => { wr.view = "places"; wrDraw(); });
   const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i)), hours = p.hours, months = p.months.slice(-12);
   const card = (title, ...inside) => el("section", { class: "td-part yt-card" }, el("h2", {}, title), ...inside);
@@ -195,7 +197,7 @@ async function wrPlace() {
   const got = await wrAsk("/events", { id: p.id }).catch(() => ({ events: [] }));
   if (ask !== wr.ask || !got.events.length) return;
   if (!p.name) for (const label of [...new Set([...got.events.map((e) => e.location.split(/[\n,]/)[0].trim()), ...got.events.map((e) => e.title)].filter((t) => t && t.length <= 60 && !t.includes("://")))].slice(0, 4)) tip(label);
-  events.append(el("h2", { class: "lb-title" }, "In your calendar here"), ...tdSame(got.events).slice(0, 10).map((same) => tdLine({ title: same[0].title || "(No title)", sub: same.length > 1 ? `${same.length} times` : "", side: wrDate(Math.max(...same.map((e) => e.at))), run: () => calGoTo(same.at(-1)) })));
+  events.append(el("h2", { class: "lb-title" }, "In your calendar here"), ...tdSame(got.events).slice(0, 10).map((same) => tdLine({ title: same[0].title || "(No title)", sub: same.length > 1 ? `${same.length} times` : "", side: wrDate(Math.max(...same.map((e) => e.at))), of: lkEvent(same.at(-1)), run: () => calGoTo(same.at(-1)) })));
   events.hidden = false;
 }
 

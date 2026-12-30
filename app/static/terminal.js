@@ -1044,6 +1044,17 @@ function wireTerminal(t) {
     termMouse(t, e, "up");
     if (!String(window.getSelection())) input.focus();
   });
+  // A right click: the program's own when it asked for the mouse (Shift for this one).
+  t.screenEl.addEventListener("contextmenu", (e) => {
+    if (t.screen?.mouse && !e.shiftKey) return e.preventDefault();
+    e.preventDefault();
+    const picked = String(window.getSelection());
+    openMenu(e.clientX, e.clientY, [...(picked ? [{ label: "Copy", run: () => copyText(picked) }] : []), ...(navigator.clipboard?.readText ? [{ label: "Paste", run: async () => {
+      const text = await navigator.clipboard.readText().catch(() => ""); // not allowed, or a picture
+      if (text) termPaste(t, text.replace(/\r?\n/g, "\r")); else toast("Nothing to paste. Ctrl+Shift+V works too.");
+      input.focus();
+    } }] : []), { label: "New window", run: () => newTerminalWindow() }, { label: "Close", destructive: true, run: () => closeTerminal(t) }]);
+  });
   // A program that asked for the mouse (htop, vim with the mouse on, Claude
   // Code) gets its clicks, and drags with 1002 or 1003; with Shift held, the
   // mouse selects text instead, as in xterm.

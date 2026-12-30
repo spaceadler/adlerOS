@@ -218,7 +218,9 @@ function clWorld(main) {
       b.addEventListener("click", () => { d.cities.splice(i, 1); clSave(d); clRender(); });
       return b;
     })()) : el("div", { class: "cl-big-time" }, hm, period ? el("small", {}, period) : "");
-    return el("div", { class: "cl-row" }, el("div", { class: "cl-row-text" }, el("span", { class: "cl-sub" }, diff), el("strong", { class: "cl-city" }, clCity(tz))), tail);
+    const move = (by) => { const c = d.cities; [c[i], c[i + by]] = [c[i + by], c[i]]; clSave(d); clRender(); };
+    return menuOn(el("div", { class: "cl-row" }, el("div", { class: "cl-row-text" }, el("span", { class: "cl-sub" }, diff), el("strong", { class: "cl-city" }, clCity(tz))), tail),
+      () => [i > 0 && { label: "Move up", run: () => move(-1) }, i < d.cities.length - 1 && { label: "Move down", run: () => move(1) }, { label: "Remove", destructive: true, run: () => { d.cities.splice(i, 1); clSave(d); clRender(); } }]);
   });
   const map = el("canvas", { class: "cl-map" });
   main.replaceChildren(el("div", { class: "mu-page cl-page" }, clHead("World Clock", { edit: d.cities.length > 0, add: clAddCity }), map,
@@ -338,7 +340,7 @@ function clAlarms(main) {
       remove || toggle);
     row.addEventListener("click", () => clAlarmEditor(a));
     row.addEventListener("keydown", (e) => { if (e.key === "Enter") clAlarmEditor(a); });
-    return row;
+    return menuOn(row, () => [{ label: "Edit…", run: () => clAlarmEditor(a) }, { label: a.on ? "Turn off" : "Turn on", run: () => toggle.click() }, { label: "Delete", destructive: true, run: () => { const x = clData(); x.alarms = x.alarms.filter((y) => y.id !== a.id); clSave(x); clRender(); } }]);
   });
   main.replaceChildren(el("div", { class: "mu-page cl-page" }, clHead("Alarms", { edit: d.alarms.length > 0, add: () => clAlarmEditor(null) }),
     ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "No alarms: + sets one. They ring on every device where adlerOS is open.")])));
@@ -507,7 +509,7 @@ function clTimers(main) {
       });
       const cancel = el("button", { type: "button", class: "cl-round small gray" }, "Cancel");
       cancel.addEventListener("click", () => { const x = clData(); x.timers = x.timers.filter((z) => z.id !== t.id); clSave(x); clRender(); });
-      return el("div", { class: "cl-timer" }, ring, el("div", { class: "cl-rounds" }, cancel, pause));
+      return menuOn(el("div", { class: "cl-timer" }, ring, el("div", { class: "cl-rounds" }, cancel, pause)), () => [{ label: t.endsAt ? "Pause" : "Resume", run: () => pause.click() }, { label: "Cancel the timer", destructive: true, run: () => cancel.click() }]);
     })));
   }
   // A new one: hours, minutes, seconds; its label and sound; Start.
@@ -535,7 +537,8 @@ function clTimers(main) {
     page.append(el("h3", { class: "cl-section" }, "Recents"), ...d.recents.map((r) => {
       const b = el("button", { type: "button", class: "cl-round small green", "aria-label": "Start" }, svg(CL_ICONS.play));
       b.addEventListener("click", () => clStartTimer(r.total, r.label, r.sound));
-      return el("div", { class: "cl-row" }, el("div", { class: "cl-row-text" }, el("div", { class: "cl-big-time" }, clDuration(r.total)), el("span", { class: "cl-sub" }, r.label || "Timer")), b);
+      return menuOn(el("div", { class: "cl-row" }, el("div", { class: "cl-row-text" }, el("div", { class: "cl-big-time" }, clDuration(r.total)), el("span", { class: "cl-sub" }, r.label || "Timer")), b),
+        () => [{ label: "Start", run: () => b.click() }, { label: "Remove from Recents", destructive: true, run: () => { const x = clData(); x.recents = x.recents.filter((y) => y.total !== r.total || y.label !== r.label); clSave(x); clRender(); } }]);
     }));
   }
   main.replaceChildren(page);

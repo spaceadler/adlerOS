@@ -36,8 +36,9 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.26 to 2.34:
+New in 2.26 to 2.35:
 
+- **A right-click menu in every app**, by a long press on a phone, an iPhone too.
 - **[Recipes](#recipes)**, an optional app: cook from what's in Mealie, plan the week and tick
   off the shopping.
 - **[Mood](#mood)**, an optional app: say how you are in a few taps, and see what goes with a

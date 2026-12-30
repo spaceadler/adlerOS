@@ -138,7 +138,7 @@ function feEntry(e) {
   const off = el("button", { type: "button", class: "lk-x", title: "Remove", "aria-label": "Remove this entry" }, svg(LB_ICONS.close));
   off.addEventListener("click", async () => { if (await confirmDialog({ title: "Remove this entry?", body: fe.status?.local ? "" : "It goes from Nomie too.", button: "Remove", destructive: true }) && await feSend("remove", { id: e.id })) feLoad(); });
   const values = e.values.map(([tag, n]) => { const t = feOf(tag); return t.type === "note" ? "" : el("span", { title: t.label }, `${t.emoji} ${t.type === "tick" ? t.label : `${t.label} ${feSays(t, n, true)}`}`.trim()); }).filter(Boolean);
-  return el("div", { class: "fe-entry" }, el("time", {}, tdTime(new Date(e.at))), el("div", {}, values.length ? el("p", { class: "fe-values" }, ...values) : "", e.text ? el("p", { dir: "auto" }, e.text) : "", e.people.length ? el("small", {}, `With ${e.people.join(", ")}`) : ""), off);
+  return menuOn(el("div", { class: "fe-entry" }, el("time", {}, tdTime(new Date(e.at))), el("div", {}, values.length ? el("p", { class: "fe-values" }, ...values) : "", e.text ? el("p", { dir: "auto" }, e.text) : "", e.people.length ? el("small", {}, `With ${e.people.join(", ")}`) : ""), off), () => [{ label: "Copy", run: () => copyText([values.map((v) => v.textContent).join(", "), e.text].filter(Boolean).join("\n")) }, { label: "Remove", destructive: true, run: () => off.click() }]);
 }
 
 // ----------------------------------------------------------------- history

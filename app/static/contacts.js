@@ -145,7 +145,7 @@ function ctRows() {
     const on = ct.view.kind === "person" && ct.view.id === c.id;
     const b = el("button", { type: "button", class: `mu-nav ct-row${on ? " on" : ""}`, "data-id": c.id }, ctAvatar(c), el("span", {}, c.name));
     b.addEventListener("click", () => ctShow({ kind: "person", id: c.id }));
-    return b;
+    return menuOn(b, () => [{ label: "Open", run: () => b.click() }, { label: "Edit…", run: () => ctShow({ kind: "edit", id: c.id }) }, lkItem(lkPerson(c)), { label: "Copy the name", run: () => copyText(c.name) }]);
   };
   if (starred.length && !ct.q) rows.push(el("h3", { class: "ct-letter" }, "Starred"), ...starred.map(row));
   let letter = "";

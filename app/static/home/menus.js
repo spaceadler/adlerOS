@@ -26,15 +26,57 @@ function copyText(text, done = "Copied.") {
 }
 
 let toastTimer = null;
-function toast(text) {
+// act: {label, run}, a button in it (Undo); it stays longer then.
+function toast(text, act = null) {
   const t = $("toast");
   t.textContent = text;
+  if (act) {
+    const b = el("button", { type: "button" }, act.label);
+    b.addEventListener("click", () => { clearTimeout(toastTimer); t.hidden = true; act.run(); });
+    t.append(b);
+  }
   t.hidden = false;
   t.style.animation = "none";
   void t.offsetWidth;
   t.style.animation = "";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { ghostOut(t, { to: { opacity: 0, transform: "translateY(8px)" }, ms: 220 }); t.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => { ghostOut(t, { to: { opacity: 0, transform: "translateY(8px)" }, ms: 220 }); t.hidden = true; }, act ? 8000 : 3200);
+}
+
+// A thing in an app, with a menu of its own: a right click, the Menu key or a
+// long press. items: a function that lists them when it's asked for; what isn't
+// there (false, "") is left out. A field keeps the browser's own (paste, spelling).
+function menuOn(node, items) {
+  node.addEventListener("contextmenu", (e) => {
+    if (e.target.closest("input:not([type=checkbox]):not([type=range]), textarea, select")) return;
+    const list = items().filter(Boolean);
+    if (!list.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openMenu(e.clientX, e.clientY, list);
+  });
+  return node;
+}
+
+// An iPhone or iPad has no such event: a long press there makes one, for every
+// app's menus (the home screen, the dock, All apps and folders have their own,
+// below). The tap that ends the press then does nothing.
+const NO_MENU_EVENT = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const hold = { timer: null, x: 0, y: 0, done: false };
+function holdStart(e) {
+  clearTimeout(hold.timer);
+  hold.done = false;
+  if (e.pointerType !== "touch" || !e.isPrimary || e.target.closest("#desktop, #dock, #drawer, #folder, #menu, input, textarea, select, [contenteditable]")) return;
+  Object.assign(hold, { x: e.clientX, y: e.clientY });
+  hold.timer = setTimeout(() => { hold.done = !e.target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: hold.x, clientY: hold.y })); }, 550);
+}
+function holdMove(e) { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) clearTimeout(hold.timer); }
+function holdClick(e) {
+  if (!hold.done) return;
+  hold.done = false;
+  if ($("menu").contains(e.target)) return;
+  e.preventDefault();
+  e.stopPropagation();
 }
 
 // A context menu of {label, run, destructive} items at the pointer.

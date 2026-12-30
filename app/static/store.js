@@ -315,14 +315,14 @@ function siteCard(app) {
   const open = el("button", { type: "button", class: "chip-button" }, "Open");
   open.addEventListener("click", () => openApp(app));
   const busy = store.busy[app.id];
-  return el("div", { class: "store-card", "data-app": app.id },
+  return storeMenu(el("div", { class: "store-card", "data-app": app.id },
     el("div", { class: "store-head" }, el("span", { class: "store-icon" }, plateFor(app)),
       el("div", { class: "store-name" }, el("div", { class: "row-title" }, app.name),
         el("div", { class: "store-state site" }, busy ? `${VERBS[busy.action]}…` : "Website")),
       open),
     el("p", { class: "row-description" }, app.url),
     siteOpenIn(app),
-    el("div", { class: "store-actions" }, ...(busy ? [] : [button("Address", "", () => addressDialog(app)), button("Remove", "destructive", () => appAction(app, "app-forget"))])));
+    el("div", { class: "store-actions" }, ...(busy ? [] : [button("Address", "", () => addressDialog(app)), button("Remove", "destructive", () => appAction(app, "app-forget"))]))));
 }
 
 // Where it opens, on this device, and why you'd change it.
@@ -432,6 +432,9 @@ function siteDialog() {
   openModal(dialog);
 }
 
+// Right click: what the card's own buttons do.
+const storeMenu = (card) => menuOn(card, () => [...card.querySelectorAll(".store-head .chip-button, .store-actions button, .store-actions a")].filter((b) => !b.disabled).map((b) => ({ label: b.textContent, destructive: b.classList.contains("destructive"), run: () => b.click() })));
+
 function storeCard(app) {
   if (app.site) return siteCard(app);
   const s = store.status?.[app.id];
@@ -493,7 +496,7 @@ function storeCard(app) {
         el("li", {}, el("span", { class: `dot ${c.state}` }), el("span", { class: "c-name" }, c.name), el("span", { class: "c-status" }, c.status)))));
     }
   }
-  return card;
+  return storeMenu(card);
 }
 
 // ------------------------------------------------------------------ logs
@@ -542,8 +545,8 @@ function availableCard(app) {
     el("span", { class: "store-icon" }, plateFor(app)),
     el("div", { class: "store-name" }, el("div", { class: "row-title" }, app.name),
       el("div", { class: `store-state ${busy ? "busy" : "available"}` }, busy ? `${VERBS[busy.action]}…` : "Not installed")));
-  return el("div", { class: "store-card", "data-app": app.id }, head,
-    el("p", { class: "row-description" }, app.about), actions);
+  return storeMenu(el("div", { class: "store-card", "data-app": app.id }, head,
+    el("p", { class: "row-description" }, app.about), actions));
 }
 
 // ---------------------------------------------------------------- import

@@ -244,6 +244,8 @@ function bkCoverImg(box, b) {
   box.append(img);
 }
 
+const bkMenu = (b) => [{ label: b.pct > 0 && b.pct < 0.995 ? "Go on reading" : "Read", run: () => bkOpenBook(b.id) }, { label: "Copy the title", run: () => copyText([b.title, b.author].filter(Boolean).join(", ")) }];
+
 function bkGrid(list) {
   return el("div", { class: "bk-grid" }, ...list.map((b) => {
     const t = el("button", { type: "button", class: "bk-tile" }, bkCover(b),
@@ -251,7 +253,7 @@ function bkGrid(list) {
     if (b.pct > 0 && b.pct < 0.995) t.querySelector(".bk-cover").append(el("span", { class: "bk-cover-bar" }, el("span", {})));
     t.querySelector(".bk-cover-bar > span")?.style.setProperty("width", `${Math.round(b.pct * 100)}%`);
     t.addEventListener("click", () => bkOpenBook(b.id));
-    return t;
+    return menuOn(t, () => bkMenu(b));
   }));
 }
 
@@ -261,7 +263,7 @@ function bkHero(b) {
       el("span", { class: "bk-hero-pct" }, `${Math.max(1, Math.round(b.pct * 100))}%`), el("span", { class: "bk-cover-bar" }, el("span", {}))));
   card.querySelector(".bk-hero-text .bk-cover-bar > span").style.setProperty("width", `${Math.round(b.pct * 100)}%`);
   card.addEventListener("click", () => bkOpenBook(b.id));
-  return card;
+  return menuOn(card, () => bkMenu(b));
 }
 
 // PDFs without a cover yet: their first page, drawn here once and kept on

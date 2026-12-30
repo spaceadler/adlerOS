@@ -42,8 +42,13 @@ async function lkSend(what) {
   const { status, body } = await api("/api/links/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(what) }).catch(() => ({ status: 0 }));
   if (status === 401) showLock();
   if (status !== 200) toast(body?.error || "adlerOS's server didn't answer.");
-  return status === 200;
+  return status === 200 && body;
 }
+
+const lkEnd = ({ kind, key, title, at }) => ({ kind, key, title, at: at || {} });
+// The menu's words for a thing that can be linked. of: the thing, or a function
+// that finds it out (a mail's ID).
+const lkItem = (of) => ({ label: "Links…", run: async () => lkDialog(typeof of === "function" ? await of() : of) });
 
 // The thing itself, in its app.
 async function lkOpen(t) {
@@ -61,7 +66,8 @@ async function lkOpen(t) {
   } catch (e) { toast(e.message); }
 }
 
-function lkRow(t, { side = "", run, remove = null }) {
+// Right click: open it, its own links, and with remove the link itself.
+function lkRow(t, { side = "", run, remove = null, open = "Open" }) {
   const row = el("div", { class: "lk-row" });
   const main = el("button", { type: "button", class: "lk-thing" }, el("img", { src: `/api/dock-icon/${LK_KINDS[t.kind].icon}`, alt: "" }), el("span", { class: "lk-words" }, el("b", { dir: "auto" }, t.title || LK_KINDS[t.kind].name), el("small", { dir: "auto" }, side || LK_KINDS[t.kind].name)));
   main.addEventListener("click", run);
@@ -71,7 +77,7 @@ function lkRow(t, { side = "", run, remove = null }) {
     x.addEventListener("click", remove);
     row.append(x);
   }
-  return row;
+  return menuOn(row, () => [{ label: open, run }, t.key && lkItem(lkEnd(t)), remove && { label: "Unlink", destructive: true, run: remove }]);
 }
 
 // "Linked" for a thing's page: what it's linked to, and a button for more.
@@ -141,7 +147,7 @@ function lkPick(me, then) {
     Object.entries(LK_LOOK).forEach(async ([kind, find], i) => {
       const found = await find(q).catch(() => []); // an app that isn't set up, or doesn't answer
       if (ask !== asked) return;
-      parts[i].replaceChildren(...found.filter(([t]) => !(t.kind === me.kind && t.key === me.key)).map(([t, about]) => lkRow(kind === "mail" ? { kind, title: t.subject || "(no subject)" } : t, { side: about, run: () => link(t) })));
+      parts[i].replaceChildren(...found.filter(([t]) => !(t.kind === me.kind && t.key === me.key)).map(([t, about]) => lkRow(kind === "mail" ? { kind, title: t.subject || "(no subject)" } : t, { side: about, run: () => link(t), open: "Link it" })));
       if (!--waiting && !results.querySelector(".lk-row")) results.replaceChildren(el("p", { class: "lk-none" }, "Nothing found."));
     });
   };

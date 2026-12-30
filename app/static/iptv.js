@@ -196,7 +196,7 @@ function ltTile(c, list) {
     el("span", { class: "lt-logo" }, logo), el("span", { class: "lt-name" }, c.name), star);
   tile.addEventListener("click", () => ltPlay(c, list));
   tile.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ltPlay(c, list); } });
-  return tile;
+  return menuOn(tile, () => [{ label: "Watch", run: () => ltPlay(c, list) }, { label: iptv.favorites.has(c.id) ? "Take out of Favorites" : "Add to Favorites", run: () => star.click() }, { label: "Copy the name", run: () => copyText(c.name) }]);
 }
 
 // ------------------------------------------------------------- playing

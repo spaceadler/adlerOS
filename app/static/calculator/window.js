@@ -64,6 +64,9 @@ function cuBuild() {
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close, el("div", { class: "cu-frame" }, el("div", { class: "cu", id: "cu" })));
   document.body.insertBefore(section, $("modal"));
+  // Right click: the result, the last calculations, which calculator.
+  menuOn($("cu"), () => { const last = cu.history.filter((h) => h.view === cu.view).slice(0, 10); return [{ label: "Copy the result", run: cuCopy }, last.length && { label: "History", items: last.map((h) => ({ label: `${h.text} = ${h.said}`, run: () => copyText(h.said) })) },
+    { label: "Which calculator", items: CU_VIEWS.map(([id, label]) => ({ label, checked: cu.view === id, run: () => cuPick(id) })) }]; });
   registerWindow("calculator", { title: "Calculator", close: closeCalculator, hide: () => closeWindow("calculator"), dock: "calculator", size: [440, 780] });
   // A key never takes the caret out of the box it writes in.
   section.addEventListener("pointerdown", (e) => { if (e.target.closest(".cu-key, .cu-tool")) e.preventDefault(); });

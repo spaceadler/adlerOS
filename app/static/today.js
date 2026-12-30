@@ -93,10 +93,13 @@ async function tdGet(path) {
 }
 
 // A line: what it is, what tells more, and what it opens. mark: at its start.
-function tdLine({ title, sub = "", side = "", mark = "", cls = "", run }) {
+// Right click on a line or a tile: open it, copy its words, and with of (a thing,
+// links.js) its links. menu: what else can be done to it.
+const tdMenu = (node, { title, of, menu }) => menuOn(node, () => [{ label: "Open", run: () => node.click() }, ...(menu?.() || []).filter((i) => i && !i.destructive), of && lkItem(of), title && { label: "Copy", run: () => copyText(title) }, ...(menu?.() || []).filter((i) => i?.destructive)]);
+function tdLine({ title, sub = "", side = "", mark = "", cls = "", run, of = null, menu = null }) {
   const line = el("button", { type: "button", class: `td-line ${cls}` }, mark, el("span", { class: "td-words" }, el("b", { dir: "auto" }, title), sub ? el("small", { dir: "auto" }, sub) : ""), side ? el("span", { class: "td-side" }, side) : "");
   line.addEventListener("click", run);
-  return line;
+  return tdMenu(line, { title, of, menu });
 }
 // Events of the same name as one: [[the first, …the rest], …], by when the
 // first is. A class or a shift that's on all week takes one line, not five.
@@ -122,11 +125,11 @@ function tdEvents(events, line, most) {
     mark: same[0].color ? el("i", { class: "td-bar", style: `background: ${same[0].color}` }) : "", run: () => calGoTo(same[0]) })));
 }
 // Pictures in a row: what was on this day, what you were in the middle of.
-function tdTile({ art, title, sub = "", progress = 0, run }) {
+function tdTile({ art, title, sub = "", progress = 0, run, of = null, menu = null }) {
   const tile = el("button", { type: "button", class: "td-tile", title }, el("span", { class: "td-art" }, art(), progress ? el("span", { class: "td-progress" }, el("i", { style: `width: ${Math.min(100, Math.round(progress * 100))}%` })) : ""),
     el("b", { dir: "auto" }, title), sub ? el("small", { dir: "auto" }, sub) : "");
   tile.addEventListener("click", run);
-  return tile;
+  return tdMenu(tile, { title, of, menu });
 }
 const tdSay = (text) => el("p", { class: "td-none" }, text);
 
@@ -180,14 +183,14 @@ const TD_PARTS = [
     const got = await tdGet(`/api/today/birthdays?tz=${encodeURIComponent(tdZone())}`);
     if (!got?.items.length) return null;
     const when = (day) => (day === tdYmd(new Date()) ? "Today" : day === tdYmd(tdDays(1)) ? "Tomorrow" : new Date(`${day}T00:00`).toLocaleDateString([], { weekday: "long" }));
-    return got.items.map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: when(b.day), cls: when(b.day) === "Today" ? "now" : "", run: () => ctGoTo(b.id) }));
+    return got.items.map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: when(b.day), cls: when(b.day) === "Today" ? "now" : "", of: lkPerson(b), run: () => ctGoTo(b.id) }));
   } },
   { id: "mail", title: "Mail", open: () => openMail(), async load() {
     const got = await tdGet(`/api/today/mail?tz=${encodeURIComponent(tdZone())}`);
     if (!got) return null;
     const lost = got.missing.map((a) => tdSay(`${a} didn't answer.`));
     if (!got.total) return [tdSay("No unread mail."), ...lost];
-    return [...got.items.map((m) => tdLine({ title: m.from[0]?.name || m.from[0]?.email || "?", sub: m.subject || "(no subject)", side: m.date ? tdAgo(m.date * 1000) : "", run: () => mlGoTo(m) })),
+    return [...got.items.map((m) => tdLine({ title: m.from[0]?.name || m.from[0]?.email || "?", sub: m.subject || "(no subject)", side: m.date ? tdAgo(m.date * 1000) : "", of: () => lkMail(m), run: () => mlGoTo(m) })),
       ...(got.total > got.items.length ? [tdSay(`${got.total} unread in all.`)] : []), ...lost];
   } },
   { id: "journal", title: "Journal", open: () => openJournal(), async load() {
@@ -249,7 +252,7 @@ function tdAgo(at) {
 function tdTask(t) {
   const due = new Date(t.due), late = tdYmd(due) < tdYmd(new Date()), hour = !(due.getHours() === 23 && due.getMinutes() === 59) && (due.getHours() || due.getMinutes());
   const check = el("button", { type: "button", class: "tk-check", role: "checkbox", "aria-checked": "false", "aria-label": `Done: ${t.title}` });
-  const row = el("div", { class: "td-task" }, check, tdLine({ title: t.title, side: late ? due.toLocaleDateString([], { day: "numeric", month: "short" }) : hour ? tdTime(due) : "Today", cls: late ? "late" : "", run: () => tkGoTo(t) }));
+  const row = el("div", { class: "td-task" }, check, tdLine({ title: t.title, side: late ? due.toLocaleDateString([], { day: "numeric", month: "short" }) : hour ? tdTime(due) : "Today", cls: late ? "late" : "", of: lkTask(t), run: () => tkGoTo(t) }));
   check.addEventListener("click", async () => {
     const done = !check.classList.contains("on");
     const show = (on) => { check.classList.toggle("on", on); check.setAttribute("aria-checked", String(on)); row.classList.toggle("done", on); };

@@ -82,8 +82,8 @@ function moOften(groups) {
 function moWeeks(first, last, events, tasks, birthdays, linked, today) {
   const rows = [...events.map((e) => ({ at: moStart(e), line: () => { const n = linked.get(lkEvent(e).key); return tdLine({ title: e.title || "(No title)", sub: [e.location, n && `${n} linked`].filter(Boolean).join(" · "), side: `${moDay(moStart(e))}${e.allDay ? "" : `, ${tdTime(moStart(e))}`}`,
     mark: el("i", { class: "td-bar", ...(e.color ? { style: `background: ${e.color}` } : {}) }), run: () => calGoTo(e) }); } })),
-  ...tasks.map((t) => ({ at: new Date(t.due), line: () => tdLine({ title: t.title, sub: "Due", side: moDay(new Date(t.due)), cls: tdYmd(new Date(t.due)) < today ? "late" : "", mark: el("i", { class: "mo-dot due" }), run: () => tkGoTo(t) }) })),
-  ...birthdays.map((e) => ({ at: moStart(e), line: () => tdLine({ title: e.title, side: moDay(moStart(e)), mark: el("i", { class: "mo-dot born" }), run: () => calGoTo(e) }) }))].sort((a, b) => a.at - b.at);
+  ...tasks.map((t) => ({ at: new Date(t.due), line: () => tdLine({ title: t.title, sub: "Due", side: moDay(new Date(t.due)), cls: tdYmd(new Date(t.due)) < today ? "late" : "", mark: el("i", { class: "mo-dot due" }), of: lkTask(t), run: () => tkGoTo(t) }) })),
+  ...birthdays.map((e) => ({ at: moStart(e), line: () => tdLine({ title: e.title, side: moDay(moStart(e)), mark: el("i", { class: "mo-dot born" }), of: lkEvent(e), run: () => calGoTo(e) }) }))].sort((a, b) => a.at - b.at);
   const weeks = [];
   for (let monday = lbMonday(first); monday <= last; monday = lbPlus(monday, 7)) {
     const next = lbPlus(monday, 7), own = rows.filter((r) => (r.at >= monday || monday <= first) && r.at < next); // one that began before the month: in its first week

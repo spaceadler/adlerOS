@@ -105,6 +105,12 @@ $("pages").addEventListener("click", (e) => {
 }, true);
 $("prev").addEventListener("click", () => goToPage(state.page - 1));
 $("next").addEventListener("click", () => goToPage(state.page + 1));
+if (NO_MENU_EVENT) {
+  document.addEventListener("pointerdown", holdStart);
+  document.addEventListener("pointermove", holdMove, { passive: true });
+  for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => clearTimeout(hold.timer));
+  document.addEventListener("click", holdClick, true);
+}
 document.addEventListener("pointerdown", onSortDown);
 // Held (or being dragged): the page mustn't scroll under the finger. A new
 // touch, anywhere, is a new start.

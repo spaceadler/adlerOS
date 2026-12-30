@@ -30,8 +30,8 @@ const LB_PARTS = {
     return b;
   }))],
   places: (got) => got.items.length && ["Places", ...got.items.slice(0, 12).map((p) => tdLine({ title: p.name, sub: p.name.includes(p.town) ? "" : p.town, side: ytLong(p.minutes * 60), run: () => openPlaces({ place: p.id }) }))],
-  events: (got, week) => got.items.length && ["Events", ...tdEvents(got.items, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), run: () => calGoTo(e) }), week ? 40 : 20)],
-  tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => tkGoTo(t) }))],
+  events: (got, week) => got.items.length && ["Events", ...tdEvents(got.items, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), of: lkEvent(e), run: () => calGoTo(e) }), week ? 40 : 20)],
+  tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), of: lkTask(t), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos() }[p.kind] }))],
   tv: (got) => got.items.length && ["Live TV", ...got.items.slice(0, 6).map((c) => tdLine({ title: c.title, sub: c.times > 1 ? `${c.times} times` : "", side: ytLong(c.seconds), run: () => openIptv() }))],
@@ -114,11 +114,11 @@ async function lbComing(box, ask) {
   const row = (t) => {
     const plan = el("button", { type: "button", class: "chip-button" }, "Plan it"), late = tdYmd(new Date(t.due)) < tdYmd(now);
     plan.addEventListener("click", () => plDialog(t));
-    return el("div", { class: "lb-plan" }, tdLine({ title: t.title, sub: `${late ? "Was due" : "Due"} ${new Date(t.due).toLocaleDateString([], { weekday: "long", ...(late ? { day: "numeric", month: "short" } : {}) })}`, cls: late ? "late" : "", run: () => tkGoTo(t) }), plan);
+    return el("div", { class: "lb-plan" }, tdLine({ title: t.title, sub: `${late ? "Was due" : "Due"} ${new Date(t.due).toLocaleDateString([], { weekday: "long", ...(late ? { day: "numeric", month: "short" } : {}) })}`, cls: late ? "late" : "", of: lkTask(t), run: () => tkGoTo(t) }), plan);
   };
   const cards = [...card(`No time for it yet (${open.length})`, open.slice(0, 12).map(row)),
-    ...card("Calendar", tdEvents(on, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: `${lbDay(e.allDay ? `${e.start}T00:00` : e.start)}${e.allDay ? "" : ` ${tdTime(new Date(e.start))}`}`, run: () => calGoTo(e) }), 20)),
-    ...card("Birthdays", (birthdays?.items || []).map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: lbDay(`${b.day}T00:00`), run: () => ctGoTo(b.id) })))];
+    ...card("Calendar", tdEvents(on, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: `${lbDay(e.allDay ? `${e.start}T00:00` : e.start)}${e.allDay ? "" : ` ${tdTime(new Date(e.start))}`}`, of: lkEvent(e), run: () => calGoTo(e) }), 20)),
+    ...card("Birthdays", (birthdays?.items || []).map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: lbDay(`${b.day}T00:00`), of: lkPerson(b), run: () => ctGoTo(b.id) })))];
   box.replaceChildren(...(cards.length ? cards : [el("p", { class: "td-none" }, "Nothing planned and nothing due in the next seven days.")]));
 }
 
