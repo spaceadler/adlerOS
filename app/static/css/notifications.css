@@ -52,7 +52,7 @@
 .notes-empty { margin: 6px; font-size: 13px; line-height: 1.5; color: rgb(255 255 255 / 0.6); }
 .note {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   width: 100%;
   padding: 10px;
