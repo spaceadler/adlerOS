@@ -6,7 +6,7 @@ import ical
 from core.settings import install_setting
 from features.dawarich import dawarich, dawarich_connect, dawarich_status
 from features.links import links_became
-from features.places import change, day, events_at, merge, place, places_all, refresh
+from features.places import change, day, events_at, merge, place, places_all, refresh, stretch
 from routes.lookback import asked
 from web.router import get, post
 
@@ -31,6 +31,12 @@ def everything(req):
 def one_day(req):
     """?day=&tz=: {stays, path, metres, before, after}."""
     return asked(req, lambda: day(req.arg("day"), viewer(req)))
+
+
+@get("/api/places/range")
+def from_to(req):
+    """?from=&to=&tz=: {places, towns, days, metres, path}, both days included."""
+    return asked(req, lambda: stretch(req.arg("from"), req.arg("to"), viewer(req)))
 
 
 @get("/api/places/one")

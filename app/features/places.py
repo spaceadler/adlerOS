@@ -296,6 +296,61 @@ def day(ymd, viewer):
             "before": around[0], "after": around[1]}
 
 
+def stretch(first, last, viewer):
+    """From one day to another (a semester, a trip): the places with how often
+    and how long, the towns you were in one after the other, and each day with
+    where you were longest. Up to ten years."""
+    a, z = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
+    if not 0 <= (z - a).days <= 3660:
+        raise ValueError("from…to: days in order, up to ten years")
+    start, stop = (int(dt.datetime.combine(d, dt.time(), viewer).timestamp()) for d in (a, z + dt.timedelta(days=1)))
+    with opened() as db:
+        rows = db.execute("SELECT s.start, s.stop, p.id, p.name, p.kind, p.town, p.country, (SELECT lat FROM spots WHERE place = p.id ORDER BY id LIMIT 1), (SELECT lon FROM spots WHERE place = p.id ORDER BY id LIMIT 1)"
+                          " FROM stays s JOIN places p ON p.id = s.place WHERE s.stop > ? AND s.start < ? AND p.hidden = 0 ORDER BY s.start", (start, stop)).fetchall()
+        gone = db.execute("SELECT s.start, s.stop FROM stays s JOIN places p ON p.id = s.place WHERE p.hidden = 1 AND s.stop > ? AND s.start < ? ORDER BY s.start", (start, stop)).fetchall()
+        points = db.execute("SELECT at, lat, lon FROM points WHERE at >= ? AND at < ? AND vague <= ? ORDER BY at", (start, stop, WILD)).fetchall()
+    kept, i = [], 0
+    for p in points:  # none from a place you've hidden
+        while i < len(gone) and gone[i][1] < p[0]:
+            i += 1
+        if not (i < len(gone) and gone[i][0] <= p[0]):
+            kept.append(p)
+    been, days = {}, defaultdict(Counter)
+    for s, t, number, name, kind, town, country, lat, lon in rows:
+        s, t = max(s, start), min(t, stop)
+        one = been.setdefault(number, {"place": number, "says": called(name, town), "named": bool(name), "kind": kind, "town": town, "country": country, "lat": lat, "lon": lon, "visits": 0, "seconds": 0, "days": set(), "first": s, "last": t})
+        one["visits"] += 1
+        one["seconds"] += t - s
+        one["last"] = max(one["last"], t)
+        at = s
+        while at < t:  # a stay over midnight is on both days
+            day_of = dt.datetime.fromtimestamp(at, viewer).date()
+            until = min(t, int(dt.datetime.combine(day_of + dt.timedelta(days=1), dt.time(), viewer).timestamp()))
+            days[day_of.isoformat()][number] += until - at
+            one["days"].add(day_of.isoformat())
+            at = until
+    far = defaultdict(float)
+    for p, q in zip(kept, kept[1:]):
+        if q[0] - p[0] < SILENT:
+            far[dt.datetime.fromtimestamp(p[0], viewer).date().isoformat()] += metres(p[1:3], q[1:3])
+    towns = []
+    for ymd in sorted(days):
+        most = Counter()
+        for number, seconds in days[ymd].items():
+            most[(been[number]["town"], been[number]["country"])] += seconds
+        (town, country), _ = most.most_common(1)[0]
+        if not town:
+            continue
+        if towns and towns[-1]["town"] == town:
+            towns[-1]["to"], towns[-1]["days"] = ymd, towns[-1]["days"] + 1
+        else:
+            towns.append({"town": town, "country": country, "from": ymd, "to": ymd, "days": 1})
+    every = max(1, math.ceil(len(kept) / 4000))  # as many as a map can draw
+    return {"from": first, "to": last, "places": sorted(({**p, "days": len(p["days"])} for p in been.values()), key=lambda p: -p["seconds"]), "towns": towns,
+            "days": [{"day": ymd, "places": [n for n, _ in days[ymd].most_common(4)], "more": max(0, len(days[ymd]) - 4), "metres": round(far[ymd])} for ymd in sorted(days)],
+            "metres": round(sum(far.values())), "path": [[p[1], p[2]] for p in kept[::every]]}
+
+
 def place(number, viewer):
     """One place: its visits, the times you're usually there, and the photos taken there."""
     with opened() as db:

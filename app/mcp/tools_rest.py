@@ -182,10 +182,16 @@ def moment(seconds):
     return near(dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat())
 
 
-@tool("you", "you_places", "Where you've been", "The places you've been to, with how often, how long and when last. With a day: that day's stays in order.", day_=("day", "One day instead of every place"))
+@tool("you", "you_places", "Where you've been", "The places you've been to, with how often, how long and when last. With a day: that day's stays in order. With from and to: the places, towns and days of that time, like a semester.",
+      day_=("day", "One day instead of every place"), from_=("day", "The first day of a longer time"), to_=("day", "Its last day"))
 def you_places(key, **a):
     if a.get("day"):
         return {"stays": [{**short(s, "says", "town", "kind", "about", "here"), "from": moment(s["start"]), "to": moment(s["stop"])} for s in get("/api/places/day", day=day(a["day"]), tz=tz())["stays"]]}
+    if a.get("from") and a.get("to"):
+        got = get("/api/places/range", **{"from": day(a["from"]), "to": day(a["to"])}, tz=tz())
+        names = {p["place"]: p["says"] for p in got["places"]}
+        return {"places": [{**short(p, "place", "says", "kind", "town", "country", "visits", "days"), "hours": round(p["seconds"] / 3600)} for p in got["places"][:60]],
+                "towns": got["towns"][:200], "days": [{"day": d["day"], "places": [names[n] for n in d["places"]]} for d in got["days"][-120:]], "km": round(got["metres"] / 1000)}
     return {"places": [{**short(p, "id", "says", "kind", "town", "country", "visits"), "hours": round(p["seconds"] / 3600), "last": moment(p["last"])} for p in get("/api/places", tz=tz())["places"] if not p["hidden"]][:100]}
 
 

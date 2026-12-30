@@ -11,14 +11,15 @@
 
 const WR_KINDS = { home: "Home", work: "Work", study: "Study", people: "People", food: "Food and drink", shop: "Shopping", sport: "Sport", travel: "Travel", other: "Other" };
 const WR_ICONS = { more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
-const wr = { built: false, view: "day", day: null, place: null, all: null, status: null, ask: 0 };
+const wr = { built: false, view: "day", day: null, from: "", to: "", place: null, all: null, status: null, ask: 0 };
 
-// place: that one's page. day: that day (YYYY-MM-DD).
-function openPlaces({ place = null, day = null } = {}) {
+// place: that one's page. day: that day (YYYY-MM-DD). from, to: all of that time.
+function openPlaces({ place = null, day = null, from = null, to = null } = {}) {
   wrBuild();
   if (place) { wr.view = "place"; wr.place = place; }
+  else if (from && to) Object.assign(wr, { view: "range", from, to });
   else if (day) { wr.view = "day"; wr.day = day; }
-  else { wr.view = winLoad("adleros.places", {}).view === "places" ? "places" : "day"; wr.day = tdYmd(new Date()); }
+  else { wr.view = ["places", "range"].includes(winLoad("adleros.places", {}).view) ? winLoad("adleros.places", {}).view : "day"; wr.day = tdYmd(new Date()); }
   openWindow("places");
   wrLoad();
 }
@@ -68,7 +69,7 @@ function wrEmpty(status) {
 }
 
 function wrHead(title, small, ...buttons) {
-  const views = el("div", { class: "lp-views", role: "group", "aria-label": "Show" }, ...[["day", "Days"], ["places", "Places"]].map(([id, name]) => {
+  const views = el("div", { class: "lp-views", role: "group", "aria-label": "Show" }, ...[["day", "Day"], ["range", "From, to"], ["places", "Places"]].map(([id, name]) => {
     const b = el("button", { type: "button", "aria-pressed": String(wr.view === id || (id === "places" && wr.view === "place")) }, name);
     b.addEventListener("click", () => { wr.view = id; winSave("adleros.places", { view: id }); wrDraw(); });
     return b;
@@ -77,7 +78,7 @@ function wrHead(title, small, ...buttons) {
 }
 
 async function wrDraw() {
-  try { await { day: wrDay, places: wrPlaces, place: wrPlace }[wr.view](); }
+  try { await { day: wrDay, range: wrRange, places: wrPlaces, place: wrPlace }[wr.view](); }
   catch (e) { $("wr-main").replaceChildren(wrHead("Places", ""), el("p", { class: "td-none" }, e.message)); }
 }
 
@@ -110,6 +111,42 @@ async function wrDay() {
     : el("div", { class: "wr-two" }, el("div", {}, line, el("p", { class: "td-none" }, [`${spots.size} ${spots.size === 1 ? "place" : "places"}`, d.metres >= 300 && `${wrFar(d.metres)} on the way`].filter(Boolean).join(", "))), wrMap({ dots: [...spots.values()].sort((a, b) => b.seconds - a.seconds).map((s) => wrDot(s, s.seconds >= 7200 ? 20 : 14)), path: d.path, key: wr.status?.mapKey })),
   more);
   if (!none) lbFill(more, wr.day, wr.day, false, " ", ["events", "photos", "tv", "memos", "calculator", "home"]);
+}
+
+// ------------------------------------------------------- from a day to a day
+
+// A semester, a summer, a trip: where you were, the towns one after the other,
+// the places by time, and every day, by month. Kept on this device.
+async function wrRange() {
+  const kept = winLoad("adleros.places.range", {}), today = tdYmd(new Date()), last = lbPlus(new Date(), -90);
+  wr.from ||= kept.from || tdYmd(last);
+  wr.to ||= kept.to || today;
+  const ask = ++wr.ask, set = (from, to) => { Object.assign(wr, from <= to ? { from, to } : { from: to, to: from }); winSave("adleros.places.range", { from: wr.from, to: wr.to }); wrDraw(); };
+  const date = (ymd, how) => new Date(`${ymd}T00:00`).toLocaleDateString([], how || { day: "numeric", month: "short", ...(ymd.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) }), between = (a, b) => (a === b ? date(a) : `${date(a)} to ${date(b)}`);
+  const pick = (label, value, change) => { const i = el("input", { type: "date", class: "field-input wr-date", value, max: today, "aria-label": label }); i.addEventListener("change", () => { if (i.value) change(i.value); }); return i; };
+  const now = new Date(), quick = [["This month", tdYmd(new Date(now.getFullYear(), now.getMonth(), 1)), today], ["Last 3 months", tdYmd(last), today], ["This year", `${now.getFullYear()}-01-01`, today], ["Last year", `${now.getFullYear() - 1}-01-01`, `${now.getFullYear() - 1}-12-31`]];
+  const chips = el("div", { class: "lp-chips wr-quick" }, ...quick.map(([name, a, b]) => { const c = wrButton(name, () => set(a, b), ""); c.setAttribute("aria-current", String(wr.from === a && wr.to === b)); return c; }));
+  const head = (small) => wrHead(between(wr.from, wr.to), small, pick("From", wr.from, (v) => set(v, wr.to)), el("span", { class: "wr-to" }, "to"), pick("To", wr.to, (v) => set(wr.from, v)));
+  if (!$("wr-main").querySelector(".wr-quick")) $("wr-main").replaceChildren(head("Looking…"), chips);
+  const d = await wrAsk("/range", { from: wr.from, to: wr.to });
+  if (ask !== wr.ask) return;
+  const by = new Map(d.places.map((p) => [p.place, p])), many = (n, one, more = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : more}`;
+  if (!d.places.length) return $("wr-main").replaceChildren(head(""), chips, el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing in this time.")));
+  const lands = new Set(d.places.map((p) => p.country).filter(Boolean)), top = d.places.slice(0, 12), rest = d.places.slice(12);
+  const row = (p) => tdLine({ title: p.says, sub: [`${many(p.days, "day")}, ${wrTimes(p.visits)}`, p.named && p.town].filter(Boolean).join(" · "), side: ytLong(p.seconds), mark: el("i", { class: `wr-mark ${p.kind}` }), run: () => wrGo(p.place) });
+  // Its days, by month, the newest month open.
+  const months = new Map();
+  for (const x of d.days) { const m = x.day.slice(0, 7); months.set(m, [...(months.get(m) || []), x]); }
+  const days = [...months].reverse().map(([m, list], i) => el("details", { class: "td-part wr-fold", ...(i ? {} : { open: "" }) }, el("summary", {}, `${date(`${m}-01`, { month: "long", year: "numeric" })} (${many(list.length, "day")})`),
+    ...list.map((x) => tdLine({ title: x.places.map((n) => by.get(n).says).join(", ") + (x.more ? ` and ${x.more} more` : ""), sub: date(x.day, { weekday: "long", day: "numeric", month: "long" }), side: x.metres >= 300 ? wrFar(x.metres) : "", run: () => { wr.view = "day"; wr.day = x.day; wrDraw(); } }))));
+  const towns = d.towns.map((t) => tdLine({ title: t.town, sub: `${between(t.from, t.to)}${t.country && lands.size > 1 ? ` · ${t.country}` : ""}`, side: many(t.days, "day"), run: () => set(t.from, t.to) }));
+  const more = el("div", { class: "td-parts lb-week" }), long = Math.round((new Date(wr.to) - new Date(wr.from)) / 864e5) + 1;
+  $("wr-main").replaceChildren(head([many(d.days.length, "day"), many(d.places.length, "place"), new Set(d.towns.map((t) => t.town)).size > 1 && many(new Set(d.towns.map((t) => t.town)).size, "town"), lands.size > 1 && many(lands.size, "country", "countries"), wrFar(d.metres)].filter(Boolean).join(", ")), chips,
+    el("div", { class: "wr-two" }, el("div", { class: "wr-stack" }, ...(towns.length > 1 ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "One after the other"), ...towns)] : []),
+      el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Where you were"), ...top.map(row)), ...(rest.length ? [el("details", { class: "td-part wr-fold" }, el("summary", {}, `${rest.length} more`), ...rest.map(row))] : [])),
+    wrMap({ dots: d.places.slice(0, 300).map((p) => wrDot(p, p.seconds >= d.places[0].seconds / 4 ? 22 : p.seconds >= 7200 ? 16 : 11)), path: d.path, key: wr.status?.mapKey })),
+    el("h2", { class: "lb-next" }, "Day by day"), el("div", { class: "wr-stack" }, ...days), ...(long <= 31 ? [el("h2", { class: "lb-next" }, "From your other apps"), more] : []));
+  if (long <= 31) lbFill(more, wr.from, wr.to, true, " ", ["events", "photos", "tasks", "heard", "tv", "memos", "calculator", "home"]);
 }
 
 // -------------------------------------------------------------- every place

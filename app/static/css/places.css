@@ -24,6 +24,11 @@
 .wr-streets { position: absolute; top: 12px; right: 12px; z-index: 3; min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgb(20 20 24 / 0.85); color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; }
 .wr-streets:hover { background: rgb(50 50 58 / 0.9); }
 .wr-leg { margin: 0 8px 0 13px; padding: 3px 0 3px 17px; border-left: 2px dotted rgb(255 255 255 / 0.3); color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.wr-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.wr-to { align-self: center; color: rgb(255 255 255 / 0.6); font-size: 14px; }
+.wr-quick { margin: -6px 0 16px; }
+.wr-quick button[aria-current="true"] { background: rgb(255 255 255 / 0.26); font-weight: 650; }
+.wr-towns { max-height: 420px; overflow-y: auto; }
 .wr-date { width: auto; min-height: 34px; color-scheme: dark; }
 .wr-empty { padding: 18px 20px; }
 .wr-empty p { max-width: 60ch; margin: 0 0 12px; line-height: 1.5; }
