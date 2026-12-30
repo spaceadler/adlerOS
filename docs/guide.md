@@ -180,8 +180,10 @@ in All apps, or a drag from there, brings it back), and in All apps:
 | **Terminal** | A shell on the machine, in admin mode ([below](#terminal)). |
 
 After your pins come the windows that are open but not pinned, then a
-divider and **All apps**, which always stays: every app, A to Z, with a
-search box (type to narrow it down; Enter opens the first match). Click a
+divider and **All apps**: every app, A to Z, adlerOS's own first and then yours,
+with a search box (type to narrow it down; Enter opens the first match). To leave
+its button out, use Settings → Modes and windows → **Leave All apps out of the
+dock**; the A key and search open it still. The dock holds 24 apps. Click a
 pinned one whose window is open to put it away again. Put your own icon for
 any of adlerOS's in `icons/` ([customizing](customizing.md#dock-icons)).
 
@@ -1074,7 +1076,7 @@ that calendar are left alone.
 ## Overview
 
 Your day on one page: open it from All apps, the dock, or Alt+Space "today".
-Its buttons open your week, month and year, and your [links](#links).
+Its tabs are your day, week, month and year, your time, and your [links](#links).
 There's nothing to set up. Each part comes from the app it's named after, and
 an app you haven't connected isn't there.
 
@@ -1104,10 +1106,14 @@ it holds before it starts. The arrows go to the months ahead. An event that's on
 three times or more is under *What repeats*, once. The rest is listed week by
 week, with what's due and birthdays. A click on a day opens it in Calendar.
 
-**Your Year** looks back on a whole year, as cards you tap through:
+**Your Year** is a whole year on one page: twelve small months, stronger on the days
+with more in them, the year in numbers, and each month by itself. The arrows go
+to the years before. A click on a month opens it in Your Month.
+
+**Wrapped**, its button, looks back on that year as cards you tap through:
 highlights, your music, photos, chapters (what you've linked things to),
 entries from your journal, and each month by itself. A click opens the photo,
-the entry or the day. It's offered in November, and searching for "your year"
+the entry or the day. It's offered in November, and searching for "wrapped"
 opens it at any time.
 
 Its music comes from what you play here and from Navidrome's own log of what
@@ -1134,7 +1140,7 @@ It counts what your notes keep track of too. There are three ways to write it:
 
 ## Your Time
 
-A page of Overview (its **Your time** button, or search): how long each app is
+A tab of Overview (or search): how long each app is
 in front of you, on all your devices together, for a **day, week, month or
 year**. The arrows go back and forward, and a click on a column opens that day
 or month. It says what stands out and offers one button for it, and a click on
@@ -1289,9 +1295,12 @@ Alt+Space "places". It needs **Dawarich** in your homelab and its app on your
 phone, which sends the points. The first time, Places asks for Dawarich's API
 key (in Dawarich, under Account).
 
-- **Days** shows one day: each stay with its times, and the way to the next. The
+- **Day** shows one day: each stay with its times, and the way to the next. The
   arrows and the date go to another day. A time with "about" is a guess, as the
   phone was quiet for long.
+- **From, to** shows a longer time, like a semester: set the two dates, or pick this
+  month, the last three, this year or last year. It has the towns you were in, one
+  after the other, the places by how long you were there, and every day by month.
 - **Places** lists them all. Under **Which places are these?** are the ones to
   name. Click one, take a name that's offered or type your own, pick what kind
   of place it is, and save.
@@ -1304,6 +1313,20 @@ key (in Dawarich, under Account).
 A phone goes quiet when you stop moving, so a stay is mostly worked out from the
 silence between two points. Short stops in one spot, under half an hour, can be
 missing. New points come in every ten minutes and when you open Places.
+
+## Trips
+
+A trip is a time with a name: open it from All apps or Alt+Space "trips" and press **New
+trip**, or press **Mark as a trip** in Places under **From, to**. Everything on its page comes
+from your other apps by its days, so nothing has to be entered, and a trip from years ago
+works too as long as there are photos or places from then.
+
+Under **Were these trips?** are days it noticed in Places: far from home, for a few hours or
+more, at places you've been to on twelve days at most. **Not one** makes it stop asking. It
+needs to know where home is, which it guesses from your nights until you say so in Places.
+
+For your flights, make a key in AirTrail (**Settings → Security**) and paste it in adlerOS
+under **Settings → Connections → AirTrail**. AirTrail is optional, and Trips does the rest without it.
 
 ## Links
 

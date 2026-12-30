@@ -31,10 +31,23 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
+
+New in 2.26 to 2.31:
+
+- **[Trips](#trips)**, the first of the optional apps: mark a time you were away, and where
+  you were, the photos and everything else from it come together on one page.
+- **[Overview](#overview)** in one window with six tabs: Your Day, Your Week, Your Month, Your
+  Year, Your Time and Links.
+- **[Your Year](#overview)** as a page like Your Month: twelve small months, the year in
+  numbers and each month by itself. The cards you tap through are **Wrapped** now.
+- **[Places](#places)** from one day to another: a semester, a summer, a trip.
+- **[The dock](#dock-and-all-apps)** holds 24 apps, a new install starts with adlerOS's own in
+  it from A to Z, and All apps can be left out of it.
+- **[All apps](#dock-and-all-apps)** shows adlerOS's apps and the ones you installed apart.
 
 New in 2.17 to 2.25:
 
@@ -133,11 +146,13 @@ New in 1.3.0 and 1.2.0:
 
 ## Dock and All apps
 
-- Pin any app, drag pinned ones into order, or drag one in from All apps.
+- Pin up to 24 apps, drag pinned ones into order, or drag one in from All apps. A new
+  install starts with adlerOS's own, A to Z.
 - Icons magnify under the pointer.
 - Windows that are open but not pinned show in it as well.
 - It steps aside over a window and comes back at the bottom edge.
-- **All apps**, A to Z, with a box that narrows them as you type.
+- **All apps**, A to Z, with a box that narrows them as you type: adlerOS's own first, then
+  the ones you installed. Its button can be left out of the dock, on each device.
 - Your own icons for adlerOS's items.
 
 ## Search
@@ -549,10 +564,10 @@ Your photos, from Immich.
 
 ## Overview
 
-Your day on one page, gathered from your apps, with your week, month and year
-and your [links](#links) a button away.
+Your day on one page, gathered from your apps, and in tabs beside it your week, month and
+year, [your time](#your-time) and your [links](#links).
 
-- What's on today and tomorrow, and the tasks that are due or late, to tick off
+- **Your Day**, which it opens with: what's on today and tomorrow, and the tasks that are due or late, to tick off
   there.
 - Birthdays this week, and how old they're turning.
 - Unread mail from every account, and unread news.
@@ -570,7 +585,10 @@ and your [links](#links) a button away.
 - **Your Week:** the one you're in: what it was so far (photos, places, events, what you finished and listened
   to, Live TV, memos, calculations, your home) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
-- **Your Year:** a year to remember, a card at a time. Make a playlist of what you played
+- **Your Year:** a year on one page, this one or any before. Twelve small months that open
+  theirs, the year in numbers from every app, and each month with what is on, its song and
+  where you were.
+- **Wrapped**, a button in Your Year: the year to remember, a card at a time. Make a playlist of what you played
   most, or save the last card as a picture. It has:
   - **Highlights:** your most productive month and your quietest, the day with the most
     photos, a song on repeat, the artist a month belonged to, how your music moved.
@@ -593,7 +611,7 @@ and your [links](#links) a button away.
 
 ## Your Time
 
-A page of [Overview](#overview): where your time in adlerOS goes, like an iPhone's
+A tab of [Overview](#overview): where your time in adlerOS goes, like an iPhone's
 Screen Time, with something to do about it.
 
 - App use by **day, week, month and year**, on all your devices together: each
@@ -775,6 +793,9 @@ Dawarich, and adlerOS works out the rest by itself.
 
 - **A day:** where you were and for how long, the ways between with their distance, the
   same on a map, and that day's events and photos.
+- **From one day to another:** a semester, a summer or any time up to ten years. The towns
+  you were in one after the other, the places by how long, all of it on a map, and every
+  day of it by month.
 - **Your places:** each with how often, how long and when last. Name one once, and the name
   counts for every visit, also the ones before.
 - **Names offer themselves:** from what was in your calendar while you were there, and home
@@ -788,11 +809,28 @@ Dawarich, and adlerOS works out the rest by itself.
 - The map draws your places and ways by itself. The streets under them are only fetched
   once you ask for them.
 
+## Trips
+
+The times you were away, each with all your apps have from it. An optional app: it needs
+nothing of its own, and it waits in All apps until you pin it.
+
+- **Mark a trip:** a name and two days, for a day out, a holiday or a semester abroad.
+- **Its page:** the map, the towns one after the other and the [places](#places), photos,
+  each day with what was on and what you wrote, recordings, what you listened to and
+  watched, what you finished.
+- **Trips it noticed:** days far from home, at places you don't usually go to, offer
+  themselves. One click marks them.
+- **One that's still to come** counts the days, with a note and a list of what to bring and to do.
+  From two months before, it's in [Your Day](#overview).
+- **Your flights**, once AirTrail is connected in Settings.
+- **Mark as a trip** in Places, for the time you're looking at. A year's trips are in Your
+  Year, and a trip can be [linked](#links) to anything.
+
 ## Links
 
 What belongs together, linked across your apps.
 
-- Contacts, events, tasks, notes, mails, documents, photos, files and places, each to
+- Contacts, events, tasks, notes, mails, documents, photos, files, places and trips, each to
   any other.
 - **Linked** on a contact, an event, a task and a document, and **Links…** in the
   menu of the rest.
