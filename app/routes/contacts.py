@@ -15,6 +15,7 @@ from features.mail import MailError
 from features.together import PARTS, together
 from features.monica import (CONTACT_ID, contact_detail, contacts_connect, contacts_list, contacts_status,
                              contacts_write, monica_error)
+from features.monica_more import FILES, choices, file_add, more_delete, more_save, person_more, photo
 
 CHANGE = 64 * 1024
 
@@ -111,6 +112,37 @@ def person(req):
     return req.send_json(200, contact_detail(req.arg("id")))
 
 
+@get("/api/contacts/more")
+def more(req):
+    """?id= Monica's or a card's, &tz=: the rest of what Monica knows about them."""
+    if not (CONTACT_ID.fullmatch(req.arg("id")) or CARD_ID.fullmatch(req.arg("id"))):
+        return req.send_json(404, {"error": "no such contact"})
+    try:
+        return req.send_json(200, person_more(req.arg("id"), req.arg("tz")[:64]))
+    except LookupError:
+        return req.send_json(404, {"error": "They aren't in Monica."})
+    except (urllib.error.HTTPError, OSError, ValueError, ElementTree.ParseError) as e:
+        return req.send_json(502, {"error": monica_error(e)})
+
+
+@get("/api/contacts/choices")
+@monica
+def the_choices(req):
+    return req.send_json(200, choices())
+
+
+@get("/api/contacts/photo")
+@monica
+def a_photo(req):
+    if not CONTACT_ID.fullmatch(req.arg("id")):
+        return req.send(404, b"no photo")
+    try:
+        kind, data = photo(req.arg("id"))
+    except KeyError:
+        return req.send(404, b"not a picture")
+    return req.send(200, data, kind, [("Cache-Control", "private, max-age=86400")])
+
+
 @get("/api/contacts/together")
 def with_you(req):
     """?part=mail|events|photos&name=&emails=a,b&tz=: you and this person."""
@@ -151,10 +183,11 @@ def card_change(req, what):
         return req.send_json(502, {"error": f"Can't reach the address book ({str(e)[:120]})"})
 
 
-def monica_change(req, what):
-    """create, update, delete, field-add, field-delete, note-add, note-delete: a change in Monica."""
+def monica_change(req, what, change=None):
+    """create, update, delete, field-add, field-delete, note-add, note-delete,
+    and more-save, more-delete, file-add (monica_more.py): a change in Monica."""
     try:
-        return req.send_json(200, contacts_write(what, req.body))
+        return req.send_json(200, change(req.body) if change else contacts_write(what, req.body))
     except LookupError:
         return req.send_json(409, {"error": "Monica isn't connected", "status": contacts_status()})
     except urllib.error.HTTPError as e:
@@ -169,3 +202,5 @@ for _what in ("card-save", "card-delete", "card-note-add"):
     post(f"/api/contacts/{_what}", body=CHANGE)(functools.partial(card_change, what=_what))
 for _what in ("create", "update", "delete", "field-add", "field-delete", "note-add", "note-delete"):
     post(f"/api/contacts/{_what}", body=CHANGE)(functools.partial(monica_change, what=_what))
+for _what, _change in (("more-save", more_save), ("more-delete", more_delete), ("file-add", file_add)):
+    post(f"/api/contacts/{_what}", body=FILES * 4 // 3 + CHANGE if _what == "file-add" else CHANGE)(functools.partial(monica_change, what=_what, change=_change))

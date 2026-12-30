@@ -8,7 +8,7 @@
 // phones…), their birthday, what you know about them and your notes; new,
 // edit and delete, all written back to Monica (starring is only on Monica's
 // own pages: its API can't), so its own pages and
-// apps have them too.
+// apps have them too. The rest it knows about someone: contacts-more.js.
 // Uses $, el, svg, api, toast, showLock, openWindow, closeWindow,
 // registerWindow, toggleWindow, sideToggle, confirmDialog.
 "use strict";
@@ -227,9 +227,10 @@ async function ctPersonPage(page, id) {
     ctShow({ kind: "home" }, true);
   });
   const sub = [p.nickname && `“${p.nickname}”`, [p.job, p.company].filter(Boolean).join(" at ")].filter(Boolean).join(" · ");
+  const more = cmParts(p, { card: false, known: true });
   const head = el("header", { class: "mu-head ct-head" }, ctAvatar(p, "big"),
     el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
-    el("div", { class: "ct-actions" }, edit, del));
+    el("div", { class: "ct-actions" }, cmAddButton(), edit, del));
 
   // How to reach them: emails and phones as links, the rest as text.
   const href = (f) => (f.kind === "email" || /mail/i.test(f.type) ? `mailto:${f.value}` : f.kind === "phone" || /phone/i.test(f.type) ? `tel:${f.value.replace(/\s/g, "")}`
@@ -242,8 +243,9 @@ async function ctPersonPage(page, id) {
       ctShow({ kind: "person", id }, true);
     });
     const link = href(f);
-    return el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, f.type || f.kind),
-      link ? el("a", { href: link, target: link.startsWith("http") ? "_blank" : "", rel: "noopener noreferrer" }, f.value) : el("span", {}, f.value), x);
+    return menuOn(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, f.type || f.kind),
+      link ? el("a", { href: link, target: link.startsWith("http") ? "_blank" : "", rel: "noopener noreferrer" }, f.value) : el("span", {}, f.value), x),
+    () => [{ label: "Copy", run: () => copyText(f.value) }, { label: "Change…", run: () => cmEdit("fields", { id: f.id, way: f.typeId, value: f.value }) }, { label: "Remove", destructive: true, run: () => x.click() }]);
   });
   const kind = el("select", { class: "field-input ct-kind", "aria-label": "Kind" }, ...CT_KINDS.map(([k, label]) => el("option", { value: k }, label)));
   const value = el("input", { class: "field-input", type: "text", placeholder: "Add an email or phone", "aria-label": "Email or phone" });
@@ -262,8 +264,9 @@ async function ctPersonPage(page, id) {
     const when = new Date(p.birthday.yearUnknown ? 2000 : y, m - 1, d).toLocaleDateString([], { day: "numeric", month: "long", ...(p.birthday.yearUnknown ? {} : { year: "numeric" }) });
     about.push(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, "Birthday"), el("span", {}, when)));
   }
-  for (const a of p.addresses) about.push(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, "Address"), el("span", {}, a)));
-  if (p.tags.length) about.push(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, "Tags"), el("span", {}, p.tags.join(", "))));
+  // These two until the rest has come, which has them too, to change.
+  for (const a of p.addresses) more.about.append(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, "Address"), el("span", {}, a)));
+  if (p.tags.length) more.about.append(el("div", { class: "ct-field" }, el("span", { class: "ct-label" }, "Tags"), el("span", {}, p.tags.join(", "))));
   if (p.description) about.push(el("p", { class: "ct-description" }, p.description));
 
   const noteBox = el("textarea", { class: "field-input ct-note-input", rows: "3", placeholder: "A note: what you talked about, what to remember…" });
@@ -289,11 +292,13 @@ async function ctPersonPage(page, id) {
 
   page.replaceChildren(head,
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
-    ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []),
+    el("section", { class: "ct-section", ...(about.length || more.about.childElementCount ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about),
+    more.ahead, more.family, more.past,
     ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value)),
     el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
-    el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes),
-    ...(p.url ? [el("p", { class: "vd-dim ct-more" }, "The rest (relationships, reminders, gifts, activities) is in ", el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "Monica"), ".")] : []));
+    more.life, more.gifts, more.files,
+    el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes), more.say);
+  cmLoad(more);
 }
 
 // --------------------------------------------------- you and them
@@ -477,7 +482,7 @@ async function ctCardPage(page, id) {
     });
     if (p.monica?.description) notes.append(el("p", { class: "ct-description" }, p.monica.description));
     notes.append(box, el("div", { class: "ct-add-row" }, add));
-    if (!p.monica) notes.append(el("p", { class: "vd-dim" }, p.monicaError || "Not in Monica yet: the first note puts them there."));
+    if (!p.monica) notes.append(el("p", { class: "vd-dim" }, p.monicaError || "Not in Monica yet: the first note, or anything from Add, puts them there."));
     for (const n of p.monica?.notes || []) {
       const x = el("button", { type: "button", class: "ct-x", "aria-label": "Delete this note" }, svg(CT_ICONS.close));
       x.addEventListener("click", async () => {
@@ -488,13 +493,14 @@ async function ctCardPage(page, id) {
       });
       notes.append(el("div", { class: "ct-note" }, el("div", { class: "ct-note-top" }, el("span", { class: "vd-dim" }, n.at), x), el("p", {}, n.body)));
     }
-    if (p.monica?.url) notes.append(el("p", { class: "vd-dim ct-more" }, "The rest (relationships, reminders, gifts) is in ", el("a", { href: p.monica.url, target: "_blank", rel: "noopener noreferrer" }, "Monica"), "."));
   }
+  const more = cmParts(p, { card: true, known: Boolean(p.monica) });
   page.replaceChildren(el("header", { class: "mu-head ct-head" }, ctAvatar(p, "big"), el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
-    el("div", { class: "ct-actions" }, edit, del)),
-  el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim" }, "No number or email yet: Edit adds them.")])),
-  ...(about.length ? [el("section", { class: "ct-section" }, el("h2", {}, "About"), ...about)] : []),
-  ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), notes);
+    el("div", { class: "ct-actions" }, p.monicaOn ? cmAddButton() : "", edit, del)),
+  el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim cm-none" }, "No number or email yet: Edit adds them.")]), more.reach),
+  el("section", { class: "ct-section", ...(about.length ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about), more.ahead, more.family, more.past,
+  ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
+  cmLoad(more);
 }
 
 // New or edit: names, company, numbers and emails (with their labels),

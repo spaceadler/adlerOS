@@ -1279,7 +1279,19 @@ What you can do with it:
   it.
 - **Notes about people** are kept in Monica, a personal CRM. Connect it in
   Contacts with a token from Monica's Settings → API. Someone is added to
-  Monica with your first note about them.
+  Monica with the first thing you write down about them.
+- **Add**, at the top of a person's page, writes down more, with Monica:
+  something you did together, a call or a conversation, a reminder or a task,
+  a gift or a debt, someone around them, an event in their life, how you met,
+  what they eat, a pet, a tag, an address, another way to reach them, a photo
+  or a paper. Each part of the page shows once there's something in it.
+- Click a line to change it. A right click (a long press on a phone) has the
+  rest, like **Settled** for a debt, **Given** for a gift, and **Delete**.
+  A family member or friend opens their own page.
+- For **someone around them** pick one of your contacts, or type only a first
+  name, for a friend's children say. The other person's page has it too.
+- What you change on Monica's own pages shows here after a minute at most.
+  Starring someone, and how often to stay in touch, can only be set there.
 - Birthdays turn up in [Calendar](#calendar), in [Overview](#overview) and as a
   notification that morning.
 

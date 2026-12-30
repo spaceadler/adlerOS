@@ -94,7 +94,7 @@ const LAYERED = [
   },
   {
     id: "contacts", name: "Contacts", icon: "contacts", open: () => openContacts(),
-    adds: "your phone's address book, to look through and edit, the same as on your phone, and with Monica, your notes about people",
+    adds: "your phone's address book, to look through and edit, the same as on your phone, and with Monica, your notes and all else you know about people",
     alone: "keeps people as files in your storage's Contacts folder, or shows Monica's if Monica is connected",
   },
   {

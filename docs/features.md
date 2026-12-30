@@ -788,6 +788,11 @@ server, the one your phone keeps.
 - Names, numbers, emails, company, job, birthday, note and photo.
 - New, edit and delete, leaving the rest of a card as your phone wrote it.
 - Notes about people, kept in Monica.
+- **What you know of them**, with Monica: what you did together, calls and
+  conversations, reminders, tasks, gifts, debts, the people around them, events in their
+  life, how you met, food, pets, addresses, tags, photos and papers. **Add** puts one in,
+  a click changes it, and a right click has the rest.
+- Someone's family and friends open their own page.
 - Without an address book, the people in Monica alone.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.
