@@ -88,7 +88,7 @@ and the names at the top jump between them:
 **Open the checklist** at the end of the tour (or Alt+Space "getting started")
 opens a note called **Getting started** in Luna, with things to try: desktop
 mode, a setting, the App Store, importing your apps and connecting them, one
-thing to do in every app, logging in on your phone, and the other modes. Tick a
+thing to do in every app, what to set up on your phone, and the other modes. Tick a
 line and it's saved. Click a name and that app, setting or mode opens.
 
 adlerOS writes the note once, from the apps you have and what's connected at

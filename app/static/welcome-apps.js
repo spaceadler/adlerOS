@@ -129,6 +129,30 @@ const LAYERED = [
   },
 ];
 
+// What to do on your phone, in this order: the app to get, and what to do in
+// it. For what you have, with its address here (getting-started.js lists them too).
+const PHONE = [
+  { name: "Tailscale", about: "First of all, since everything else goes through it. Log in with the account this machine is on, and leave it on" },
+  { name: "adlerOS", about: "Open this address in your browser, log in, and add it to the home screen from the share menu. It opens like an app then", url: () => location.origin },
+  { name: "Immich", app: "immich", about: "Your photos back themselves up. Give it the server's address and log in, then pick the albums under Backup" },
+  { name: "Dawarich", app: "dawarich", about: "It sends where you are, for Places and Trips. It wants the server's address and the API key from Dawarich's Account page. Allow it your location always" },
+  { name: "Bitwarden", app: "vaultwarden", about: "Your passwords. On its login page, choose Self-hosted and give the address" },
+  { name: "Your calendars and contacts", app: "radicale", about: "On an iPhone, add a CalDAV and a CardDAV account in the settings. On Android, get DAVx5. Both want the address and your Radicale login" },
+  { name: "Home Assistant", app: "home-assistant", about: "The house's own app, which also tells it when you're home. Give it the address" },
+  { name: "Audiobookshelf", app: "audiobookshelf", about: "Books and podcasts to take along. You go on here where you stopped there" },
+  { name: "A Subsonic app", app: "navidrome", about: "Your music offline, from Navidrome. Symfonium or Substreamer are two of many. It wants the address and your login" },
+  { name: "Jellyfin", app: "jellyfin", about: "Films and shows, also to a TV. Give it the server's address" },
+];
+const phoneSteps = () => PHONE.map((p) => ({ ...p, url: p.app ? serviceApp(p.app)?.url : p.url?.() || "" })).filter((p) => !p.app || p.url);
+const welcomePhone = {
+  chapter: "The apps",
+  view: () => ({
+    title: "What to do on your phone",
+    body: [welcomeText("Get these from your phone's app store, in this order. adlerOS itself is a page and needs none of them, but they work in the background, which a page can't."),
+      el("ol", { class: "welcome-phone" }, ...phoneSteps().map((p) => el("li", {}, el("strong", {}, p.name), el("span", {}, `${p.about}.`), ...(p.url ? [el("code", {}, p.url)] : []))))],
+  }),
+};
+
 // What each one sits on: catalog/built-on.tsv says, through state.builtOn.
 for (const l of LAYERED) {
   Object.defineProperty(l, "apps", { get: () => (state.builtOn[l.id] || []).map((a) => a.id) });

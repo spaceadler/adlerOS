@@ -36,7 +36,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.26 to 2.31:
+New in 2.26 to 2.32:
 
 - **[Trips](#trips)**, the first of the optional apps: mark a time you were away, and where
   you were, the photos and everything else from it come together on one page.
@@ -874,6 +874,8 @@ What belongs together, linked across your apps.
   [spaceadler/homelab](https://github.com/spaceadler/homelab).
 - Finds the apps you already run, without moving or changing them.
 - Connects Music, Gallery and Documents for you, making the keys itself.
+- **What to do on your phone**, in the tour and the checklist: Tailscale first, then the phone apps
+  of what you have, each with the address to give it.
 - A **welcome tour** on the first login, in three parts to jump between: setting it up,
   every app by what it's for and whether it's connected, and a look around the screen. Open
   an app from it, and a button brings you back to the same page.

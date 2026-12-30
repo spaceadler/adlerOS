@@ -100,3 +100,8 @@ img.welcome-icon { width: 36px; height: 36px; }
 .collection-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .collection-choice.current { opacity: 0.6; }
 .collection-choice .faint { color: rgb(255 255 255 / 0.5); }
+.welcome-phone { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0 0 0 22px; font-size: 13.5px; line-height: 1.4; }
+.welcome-phone li::marker { color: rgb(255 255 255 / 0.5); }
+.welcome-phone strong { display: block; color: #fff; font-weight: 600; }
+.welcome-phone span { color: rgb(255 255 255 / 0.7); }
+.welcome-phone code { display: block; margin-top: 2px; font-size: 12.5px; user-select: all; overflow-wrap: anywhere; }

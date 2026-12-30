@@ -7,7 +7,7 @@
 // the same page. Seen once, it's remembered on the server.
 // Uses $, el, svg, api, toast, state, refresh, postAction, waitForJob, plateFor,
 // openStore, renderStore, store, openSettings, keyboardHelp, currentMode,
-// welcomeConnect, welcomeTopics, welcomeLinks, MODES, openGettingStarted.
+// welcomeConnect, welcomeTopics, welcomePhone, welcomeLinks, MODES, openGettingStarted.
 "use strict";
 
 const welcome = { steps: [], at: 0, spot: null, roots: "", busy: false, found: false, links: null };
@@ -24,7 +24,7 @@ async function openWelcome({ at = 0 } = {}) {
     const { body } = await api("/api/settings").catch(() => ({ body: null }));
     welcome.roots = (body?.config?.COMPOSE_ROOTS || "").split(":").filter(Boolean).join("\n");
   }
-  welcome.steps = [welcomeHello, state.mode === "standalone" ? welcomeFolders : welcomeCatalog, welcomeConnect, ...welcomeTopics, ...TOUR]
+  welcome.steps = [welcomeHello, state.mode === "standalone" ? welcomeFolders : welcomeCatalog, welcomeConnect, ...welcomeTopics, welcomePhone, ...TOUR]
     .filter((step) => !step.spot || document.querySelector(step.spot)?.getClientRects().length);
   welcome.found = false;
   welcomeLinks(true); // asked now, so they're in by the time they're shown
@@ -261,7 +261,7 @@ const TOUR = [
   },
   {
     spot: "#dock",
-    view: () => ({ title: "The dock", body: [welcomeText("What you use most, then All apps, which is always there. Drag an app in, or right-click one to take it out."),
+    view: () => ({ title: "The dock", body: [welcomeText("What you use most, up to 24 apps, then All apps. Drag an app in, or right-click one to take it out."),
       welcomeText("The App Store is where you start, stop, update and install apps, and read their logs.")] }),
   },
   {

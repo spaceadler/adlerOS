@@ -6,7 +6,7 @@
 // Its links are adleros: ones, which open something of adlerOS's own:
 // adleros:music, adleros:settings/wallpaper, adleros:mode/tv, adleros:store/import,
 // adleros:connect, adleros:welcome.
-// Uses api, toast, state, builtIns, TOPICS, TOPIC_LINK, LAYERED, welcomeLinks,
+// Uses api, toast, state, builtIns, TOPICS, TOPIC_LINK, LAYERED, phoneSteps, welcomeLinks,
 // layeredState, MODES, MODE_SAYS, setMode, openWelcome, goWelcome, welcomeConnect,
 // openStore, startImport, siteDialog, openSettings, openLuna, adler, mdRefreshIndex.
 "use strict";
@@ -85,9 +85,13 @@ ${layered.map(([l, s]) => startedTick(`${l.name} to ${l.over}`, s.ok)).join("\n"
 
 ${[...topics, ...(others.length ? [["The machine", others]] : [])].map(([title, lines]) => `### ${title}\n\n${lines.join("\n")}`).join("\n\n")}
 
+## On your phone
+
+${phoneSteps().map((p) => startedTick(`**${p.name}.** ${p.about}.${p.url ? ` \`${p.url}\`` : ""}`)).join("\n")}
+
 ## Away from this screen
 
-${[startedTick(`On your phone, open ${location.origin} and log in. Then add it to the home screen from the browser's share menu, and it opens like an app.`), ...modes].join("\n")}
+${modes.join("\n")}
 
 That's all of it. ${startedLink("The tour", "welcome")} is there whenever you want it again.
 `;
