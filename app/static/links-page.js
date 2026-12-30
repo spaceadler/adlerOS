@@ -1,18 +1,21 @@
-// Links: everything you've linked across your apps (links.js), on one page.
-// Map: things as dots, joined by their links. List: each thing with what it's
-// linked to. Numbers: how much there is, what goes with what, what most is
-// linked to, and events coming up that nothing is linked to yet.
-// Uses $, el, svg, api, toast, openMenu, confirmDialog, openModal, closeModal,
-// links.js, mdGraph, bigEvents, calGoTo, tdLine, winLoad, winSave,
-// registerWindow, openWindow, closeWindow, toggleWindow.
+// Links: everything you've linked across your apps (links.js), by subject. A
+// subject is a note with three links or more: a course, a job, an application.
+// Its page has what's coming up, what's to do, and its notes, papers, emails,
+// people and photos, also those linked to its events and tasks. All of them
+// are in the list, to search and unlink.
+// Uses $, el, svg, api, toast, openMenu, confirmDialog, links.js, bigEvents,
+// calGoTo, tkGoTo, rdButton, gaThumb, tdLine, tdTile, tdTime, tdYmd, tdDays,
+// winLoad, winSave, registerWindow, openWindow, closeWindow, toggleWindow.
 "use strict";
 
-const LP_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
+const LP_ICONS = { back: ["m15 18-6-6 6-6"], close: ["M18 6 6 18", "M6 6l12 12"], more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
 // One colour a kind, always the same one. The chips say which is which.
 const LP_COLOURS = { event: "#338ced", person: "#e76624", photo: "#00a888", document: "#d28e05", file: "#e24d8b", task: "#0aac23", note: "#9887ef", mail: "#eb6263" };
 const LP_MANY = { event: "Events", person: "Contacts", photo: "Photos", document: "Documents", file: "Files", task: "Tasks", note: "Notes", mail: "Emails" };
-const LP_VIEWS = { map: "Map", list: "List", numbers: "Numbers" };
-const lp = { links: [], things: new Map(), off: new Set(), view: "map", q: "", graph: null, built: false };
+const LP_VIEWS = { subjects: "Subjects", list: "List" };
+const LP_SUBJECT = 3; // links a note has to have
+const LP_AHEAD = 60, LP_SOON = 30; // days looked ahead, and for a subject to be among the first
+const lp = { links: [], things: new Map(), off: new Set(), view: "subjects", subject: null, q: "", events: null, tasks: [], built: false };
 const lpKey = (t) => `${t.kind}|${t.key}`;
 
 function openLinks() {
@@ -21,13 +24,13 @@ function openLinks() {
   lpLoad();
 }
 function toggleLinks() { toggleWindow("links", openLinks); }
-function closeLinks() { lp.graph?.stop(); lp.graph = null; closeWindow("links"); }
+function closeLinks() { closeWindow("links"); }
 
 function lpBuild() {
   if (lp.built) return;
   lp.built = true;
   const kept = winLoad("adleros.links", {});
-  lp.view = LP_VIEWS[kept.view] ? kept.view : "map";
+  lp.view = LP_VIEWS[kept.view] ? kept.view : "subjects";
   const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Links" }, svg(LP_ICONS.close));
   close.addEventListener("click", closeLinks);
   document.body.insertBefore(el("section", { id: "links", class: "sheet music-app links-app", "aria-label": "Links", hidden: "" },
@@ -45,28 +48,34 @@ async function lpLoad() {
     at.to.push({ ...other, link: l.id });
     lp.things.set(lpKey(me), at);
   }
+  if (!lp.events) $("lp-main").replaceChildren(el("p", { class: "td-none" }, "Looking…"));
+  const [events, tasks] = await Promise.all([bigEvents(LP_AHEAD).catch(() => null), lkGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(366)), tz: lkZone() })}`).catch(() => ({ tasks: [] }))]);
+  lp.away = !events;
+  lp.events = new Map();
+  for (const e of events || []) if (!lp.events.has(lkEvent(e).key)) lp.events.set(lkEvent(e).key, e); // when it's next
+  lp.tasks = tasks.tasks;
   lpDraw();
 }
 
 const lpShown = () => [...lp.things.values()].filter((t) => !lp.off.has(t.kind));
 
 function lpDraw() {
-  lp.graph?.stop();
-  lp.graph = null;
   const main = $("lp-main"), body = el("div", { class: `lp-body ${lp.view}` });
   const more = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(LP_ICONS.more));
   const matched = lp.links.filter((l) => l.role === "matched").length;
   more.addEventListener("click", () => { const r = more.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [{ label: "Look again", run: lpLoad }, ...(matched ? [{ label: `Remove the ${matched} matched for you…`, destructive: true, run: () => lpUnmatch(matched) }] : [])]); });
   const views = el("div", { class: "lp-views", role: "group", "aria-label": "Show as" }, ...Object.entries(LP_VIEWS).map(([id, name]) => {
     const b = el("button", { type: "button", "aria-pressed": String(lp.view === id) }, name);
-    b.addEventListener("click", () => { lp.view = id; winSave("adleros.links", { view: id }); lpDraw(); });
+    b.addEventListener("click", () => { lp.view = id; lp.subject = null; winSave("adleros.links", { view: id }); lpDraw(); });
     return b;
   }));
   const s = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-  main.replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("p", {}, `${s(lp.links.length, "link")} between ${s(lp.things.size, "thing")}`), el("h1", {}, "Links")), views, more), body);
+  const subject = lp.view === "subjects" && lp.subject && lp.things.get(lp.subject), back = el("button", { type: "button", class: "mu-icon", title: "All subjects", "aria-label": "All subjects" }, svg(LP_ICONS.back));
+  back.addEventListener("click", () => { lp.subject = null; lpDraw(); });
+  main.replaceChildren(el("header", { class: "td-head" }, subject ? back : "", el("div", {}, el("p", {}, subject ? s(subject.to.length, "link") : `${s(lp.links.length, "link")} between ${s(lp.things.size, "thing")}`), el("h1", { dir: "auto" }, subject ? subject.title : "Links")), views, more), body);
+  if (subject) return lpSubject(body, subject);
   if (!lp.links.length) return body.replaceChildren(el("p", { class: "td-none" }, "Nothing's linked yet. Use Linked on an event, a contact, a task or a document, or Links… in the menu of a note, a file, a photo or an email."));
-  if (lp.view !== "numbers") body.before(lpChips());
-  ({ map: lpMap, list: lpList, numbers: lpNumbers })[lp.view](body);
+  if (lp.view === "list") { body.before(lpChips()); lpList(body); } else lpSubjects(body);
 }
 
 // Which kinds are shown: a click hides one or brings it back.
@@ -80,26 +89,64 @@ function lpChips() {
   }));
 }
 
-function lpMap(body) {
-  const shown = new Set(lpShown().map(lpKey)), links = lp.links.map((l) => ({ source: lpKey(l.a), target: lpKey(l.b) })).filter((l) => shown.has(l.source) && shown.has(l.target));
-  const degree = {};
-  for (const l of links) for (const id of [l.source, l.target]) degree[id] = (degree[id] || 0) + 1;
-  const nodes = [...shown].filter((id) => degree[id]).map((id) => ({ id, kind: lp.things.get(id).kind, label: lp.things.get(id).title || LK_KINDS[lp.things.get(id).kind].name, degree: degree[id] }));
-  if (!nodes.length) return body.replaceChildren(el("p", { class: "td-none" }, "Nothing here is linked to each other. Show more kinds above."));
-  const box = el("div", { class: "md-graph" });
-  body.append(box);
-  lp.graph = mdGraph(box, { nodes, links }, { settings: { linkDistance: 160 }, colours: LP_COLOURS, say: "Click a dot for its links", open: (id) => lpThing(lp.things.get(id)) });
+// ------------------------------------------------------------ subjects
+
+// A note with only what a bigger one already has (a professor's, inside the
+// course's) is part of that one, not a subject by itself.
+function lpHubs() {
+  const all = [...lp.things.values()].filter((t) => t.kind === "note" && t.to.length >= LP_SUBJECT).sort((a, b) => b.to.length - a.to.length), hubs = [];
+  for (const t of all) if (!hubs.some((h) => { const has = new Set([lpKey(h), ...h.to.map(lpKey)]); return t.to.every((o) => has.has(lpKey(o))); })) hubs.push(t);
+  return hubs;
 }
 
-// One thing: what it's linked to, and the way to it.
-function lpThing(t) {
-  if (!t) return;
-  const done = el("button", { type: "button", class: "button-secondary" }, "Done"), go = el("button", { type: "button", class: "button-primary" }, "Open it");
-  // The map keeps its shape, unless a link was made or taken away here.
-  done.addEventListener("click", async () => { closeModal(); const now = await lkGet("/api/links/all").catch(() => null); if (now && now.links.length !== lp.links.length) lpLoad(); });
-  go.addEventListener("click", () => { closeModal(); lkOpen(t); });
-  openModal(el("div", { class: "dialog material lk-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Links" }, el("h2", { dir: "auto" }, t.title || LK_KINDS[t.kind].name), el("p", {}, LK_KINDS[t.kind].name),
-    el("div", { class: "lp-of" }, lkSection({ kind: t.kind, key: t.key, title: t.title, at: t.at })), el("div", { class: "dialog-actions" }, done, go)));
+// Everything about it: its own links, then what its events and tasks are
+// linked to. own: the link it has itself, which can be taken away.
+function lpAbout(t) {
+  const found = new Map(t.to.map((o) => [lpKey(o), { ...o, own: o.link }]));
+  for (const o of t.to) if (o.kind === "event" || o.kind === "task") for (const far of lp.things.get(lpKey(o))?.to || []) if (lpKey(far) !== lpKey(t) && !found.has(lpKey(far))) found.set(lpKey(far), { ...far, via: o.title });
+  return [...found.values()];
+}
+
+// Its events and tasks that have a day, the next first; late tasks on top.
+function lpAhead(things) {
+  return things.map((o) => {
+    if (o.kind === "event") { const e = lp.events.get(o.key); return e && { o, e, at: e.at }; }
+    if (o.kind === "task") { const task = lp.tasks.find((x) => String(x.id) === o.key); return task && { o, task, at: new Date(task.due) }; }
+    return null;
+  }).filter(Boolean).sort((a, b) => a.at - b.at);
+}
+const lpDays = (at) => Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+const lpWhen = (at) => { const n = lpDays(at); return n < 0 ? "Late" : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`; };
+const lpDate = (x) => { const day = x.at.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }); return x.task ? `Due ${day}` : x.e.allDay ? day : `${day}, ${tdTime(x.at)}`; };
+
+function lpSubjects(body) {
+  const hubs = lpHubs().map((t) => ({ t, ahead: lpAhead(lpAbout(t)) })), soon = hubs.filter((h) => h.ahead.length && lpDays(h.ahead[0].at) <= LP_SOON).sort((a, b) => a.ahead[0].at - b.ahead[0].at), rest = hubs.filter((h) => !soon.includes(h));
+  const card = ({ t, ahead }) => {
+    const b = el("button", { type: "button", class: "td-part lp-subject" }, el("b", { dir: "auto" }, t.title), ...ahead.slice(0, 2).map((x) => el("span", { class: "lp-next" }, el("span", { dir: "auto" }, x.o.title), el("i", {}, lpWhen(x.at)))), ahead.length ? "" : el("small", {}, `${t.to.length} links`));
+    b.addEventListener("click", () => { lp.subject = lpKey(t); lpDraw(); });
+    return b;
+  };
+  const part = (name, list) => (list.length ? [el("h2", { class: "lp-name" }, name), el("div", { class: "lp-cards" }, ...list.map(card))] : []);
+  body.append(...(lp.away ? [el("p", { class: "td-none" }, "Your calendar didn't answer, so events have no dates now.")] : []), ...part("Coming up", soon), ...part(soon.length ? "The rest" : "Subjects", rest),
+    ...(hubs.length ? [] : [el("p", { class: "td-none" }, "A note with three links or more shows up here as a subject. Link a course's or a project's note to its events, papers and emails.")]));
+  const bare = [...lp.events.values()].filter((e) => lpDays(e.at) <= 14 && !(e.href || "").includes("/adleros-birthdays/") && !lp.things.has(lpKey(lkEvent(e)))).slice(0, 8);
+  if (bare.length) body.append(el("h2", { class: "lp-name" }, "In the next two weeks, with nothing linked"), el("section", { class: "td-part" }, ...bare.map((e) => tdLine({ title: e.title || "(No title)", sub: lpDate({ e, at: e.at }), side: "Link…", run: () => lkPick(lkEvent(e), lpLoad) }))));
+}
+
+function lpSubject(body, t) {
+  const things = lpAbout(t), ahead = lpAhead(things), dated = new Set(ahead.map((x) => lpKey(x.o))), of = (...kinds) => things.filter((o) => kinds.includes(o.kind) && !dated.has(lpKey(o)));
+  const row = (o, side = o.via ? `With ${o.via}` : "") => lkRow(o, { side, run: () => lkOpen(o), remove: o.own ? async () => { if (await lkSend({ do: "remove", id: o.own })) lpLoad(); } : null });
+  const part = (name, rows, cls = "") => (rows.length ? [el("section", { class: `td-part ${cls}` }, el("h2", { class: "lp-name" }, name), ...rows)] : []);
+  const open = el("button", { type: "button", class: "chip-button" }, "Open the note"), link = el("button", { type: "button", class: "chip-button secondary" }, "Link something…"), next = ahead.find((x) => x.e);
+  open.addEventListener("click", () => lkOpen(t));
+  link.addEventListener("click", () => lkPick({ kind: t.kind, key: t.key, title: t.title, at: t.at }, lpLoad));
+  const photos = of("photo"), shown = photos.slice(0, 24), before = of("event");
+  body.append(el("div", { class: "lp-do" }, open, link), el("div", { class: "lp-parts" },
+    ...part("Coming up", [...ahead.slice(0, 12).map((x) => tdLine({ title: x.o.title, sub: lpDate(x), side: lpWhen(x.at), cls: lpDays(x.at) < 0 ? "late" : "", run: () => (x.e ? calGoTo(x.e) : tkGoTo(x.task)) })), ...(next ? [rdButton(next.e)] : [])], "lp-ahead"),
+    ...part("Tasks without a day, or done", of("task").map((o) => row(o))), ...part("Notes", of("note").map((o) => row(o))), ...part("Papers and files", of("document", "file").map((o) => row(o))),
+    ...part("Emails", of("mail").map((o) => row(o))), ...part("People", of("person").map((o) => row(o)))),
+  ...part(photos.length > shown.length ? `Photos (${shown.length} of ${photos.length})` : "Photos", shown.length ? [el("div", { class: "td-tiles photos" }, ...shown.map((o) => tdTile({ art: () => el("img", { src: gaThumb(o.key), alt: "", loading: "lazy" }), title: o.via || o.title, run: () => lkOpen(o) })))] : []),
+  ...(before.length ? [el("details", { class: "td-part lp-thing" }, el("summary", {}, el("span", { class: "lk-words" }, el("b", {}, lp.away ? "Events" : "Other events")), el("span", { class: "td-side" }, String(before.length))), ...before.map((o) => row(o)))] : []));
 }
 
 function lpList(body) {
@@ -126,31 +173,6 @@ function lpList(body) {
   find.addEventListener("input", () => { lp.q = find.value.trim(); draw(); });
   body.append(find, list);
   draw();
-}
-
-function lpNumbers(body) {
-  const card = (title, ...inside) => el("section", { class: "td-part lp-card" }, el("h2", {}, title), ...inside);
-  const things = [...lp.things.values()], pairs = {};
-  for (const l of lp.links) { const [a, b] = [l.a.kind, l.b.kind].sort((x, y) => Object.keys(LP_COLOURS).indexOf(x) - Object.keys(LP_COLOURS).indexOf(y)); pairs[`${a} ${b}`] = (pairs[`${a} ${b}`] || 0) + 1; }
-  const week = Date.now() / 1000 - 7 * 86400, made = (l) => new Date(String(l.made).replace(/(\d\d)(\d\d)$/, "$1:$2")).getTime() / 1000;
-  const tile = (n, about) => el("div", { class: "lp-tile" }, el("b", {}, n.toLocaleString()), el("span", {}, about));
-  // Bars: one measure, so one colour, with its number beside it.
-  const bars = (rows) => { const top = Math.max(...rows.map((r) => r[1])); return el("div", { class: "lp-bars" }, ...rows.map(([name, n, run]) => { const row = el(run ? "button" : "div", { class: "lp-bar", ...(run ? { type: "button" } : {}) }, el("span", { dir: "auto" }, name), el("i", {}, el("i", { style: `width: ${(n / top) * 100}%` })), el("b", {}, String(n))); if (run) row.addEventListener("click", run); return row; })); };
-  const most = things.sort((a, b) => b.to.length - a.to.length).slice(0, 10), kinds = Object.entries(pairs).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  const soon = card("Coming up, with nothing linked", el("p", { class: "td-none" }, "Looking…"));
-  body.append(el("div", { class: "lp-tiles" }, tile(lp.links.length, "links"), tile(things.length, "things linked"), tile(lp.links.filter((l) => made(l) > week).length, "new in 7 days"), tile(lp.links.filter((l) => l.role === "matched").length, "matched for you")),
-    el("div", { class: "lp-cards" }, card("Linked the most", bars(most.map((t) => [t.title || LK_KINDS[t.kind].name, t.to.length, () => lpThing(t)]))), card("What goes with what", bars(kinds.map(([k, n]) => { const [a, b] = k.split(" "); return [a === b ? `${LP_MANY[a]} together` : `${LP_MANY[a]} and ${LP_MANY[b].toLowerCase()}`, n]; }))), soon));
-  lpSoon(soon);
-}
-
-// Events in the next two weeks that have no link yet, to give them one.
-async function lpSoon(card) {
-  const say = (t) => card.replaceChildren(card.firstChild, el("p", { class: "td-none" }, t));
-  let events;
-  try { events = await bigEvents(14); } catch { return say("Your calendar didn't answer."); }
-  const seen = new Set(), bare = events.filter((e) => e.uid && !(e.href || "").includes("/adleros-birthdays/") && !lp.things.has(`event|${e.uid}`) && !seen.has(e.uid) && seen.add(e.uid)).slice(0, 12);
-  if (!bare.length) return say(events.length ? "Everything in the next two weeks is linked to something." : "Nothing's on in the next two weeks.");
-  card.replaceChildren(card.firstChild, ...bare.map((e) => tdLine({ title: e.title || "(No title)", sub: e.at.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }), side: "Link…", run: () => lkPick(lkEvent(e), lpLoad) })));
 }
 
 async function lpUnmatch(n) {

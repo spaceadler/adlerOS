@@ -1214,11 +1214,12 @@ about, a note to its lecture. Use **Linked** on a contact, event, task or
 document, or **Links…** in the menu of anything else, then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
-The **Links** app has all of them. **Map** draws them as dots joined by lines: drag to
-move round, the wheel zooms, and a click on a dot shows its links. The buttons above hide
-a kind or bring it back. **List** has every linked thing, the most linked first, to search
-and open. **Numbers** counts them, and lists what's coming up with nothing linked to it,
-so you can link it there.
+The **Links** app puts them together by **subject**. A note with three links or more is one:
+a course, a job, an application. What has something in the next 30 days comes first. Click
+one for its page: what's coming up and what's due, with **Get ready** for the next event,
+then its notes, papers, emails, people and photos, also those linked to its events and
+tasks. Below the subjects are the events of the next two weeks with nothing linked to them,
+so you can link them there. **List** has every linked thing, to search, open and unlink.
 
 ## Terminal
 

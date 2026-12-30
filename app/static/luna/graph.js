@@ -7,12 +7,10 @@
 // Uses el.
 "use strict";
 
-// colours: one for each kind, and say: a word at the top (the Links page, where
-// every dot opens).
-function mdGraph(box, data, { settings = {}, current = null, colours = null, say = "", open }) {
+function mdGraph(box, data, { settings = {}, current = null, open }) {
   const canvas = el("canvas", { class: "md-graph-canvas" });
   const filter = el("input", { class: "field-input md-graph-filter", type: "search", placeholder: "Filter the graph", spellcheck: "false" });
-  const count = el("span", { class: "md-graph-count" }, say || `${data.nodes.length} notes, ${data.links.length} links`);
+  const count = el("span", { class: "md-graph-count" }, `${data.nodes.length} notes, ${data.links.length} links`);
   box.replaceChildren(canvas, el("div", { class: "md-graph-bar" }, filter, count));
   const ctx = canvas.getContext("2d");
   const size = Math.sqrt(data.nodes.length + 1) * 40;
@@ -36,7 +34,6 @@ function mdGraph(box, data, { settings = {}, current = null, colours = null, say
   const groups = (data.groups || []).map((g) => ({ ...g, test: groupTest(g.query) }));
   const colour = (n) => {
     if (n.id === current) return accent;
-    if (colours) return colours[n.kind] || "#b8b8c4";
     for (const g of groups) if (g.test(n)) return `#${(g.color?.rgb ?? 0x8b7cf6).toString(16).padStart(6, "0")}`;
     return n.kind === "tag" ? "#4ade80" : n.kind === "attachment" ? "#e2c044" : n.kind === "unresolved" ? "#6b6b76" : "#b8b8c4";
   };
@@ -195,7 +192,7 @@ function mdGraph(box, data, { settings = {}, current = null, colours = null, say
     drag = null;
     if (!d) return;
     if (d.n) d.n.fixed = false;
-    if (d.n && !d.moved && (colours || d.n.kind === "note" || d.n.kind === "unresolved" || d.n.kind === "tag")) open(d.n.id, e.ctrlKey || e.metaKey);
+    if (d.n && !d.moved && (d.n.kind === "note" || d.n.kind === "unresolved" || d.n.kind === "tag")) open(d.n.id, e.ctrlKey || e.metaKey);
   });
   canvas.addEventListener("pointerleave", () => { hover = null; });
   canvas.addEventListener("wheel", (e) => {

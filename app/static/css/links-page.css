@@ -1,4 +1,4 @@
-/* Links (links-page.js): the map, the list and the numbers. */
+/* Links (links-page.js): the subjects, one subject's page, and the list. */
 .links-app { --mu-accent: #9887ef; }
 .lp-main { display: flex; flex-direction: column; gap: 14px; padding-bottom: 26px; }
 .lp-main > * { flex-shrink: 0; margin: 0; }
@@ -9,8 +9,6 @@
 .lp-chips button { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.1); color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; }
 .lp-chips button[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
 .lp-chips i { width: 9px; height: 9px; border-radius: 50%; }
-.lp-main > .lp-body.map { flex: 1; min-height: 320px; border-radius: 18px; background: rgb(0 0 0 / 0.28); overflow: hidden; }
-.lp-body.map .md-graph-canvas { touch-action: none; }
 .lp-find { width: min(360px, 100%); margin-bottom: 12px; }
 .lp-things { display: flex; flex-direction: column; gap: 6px; }
 .lp-thing { padding: 4px 8px; border-radius: 14px; }
@@ -20,20 +18,18 @@
 .lp-thing summary .lk-words { flex: 1; }
 .lp-thing .lk-row { margin-left: 22px; }
 .lp-open { margin-left: 22px; }
-.lp-of { max-height: min(50vh, 460px); overflow-y: auto; }
-.lp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.lp-tile { padding: 14px 16px; border-radius: 16px; background: rgb(255 255 255 / 0.07); }
-.lp-tile b { display: block; font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
-.lp-tile span { color: rgb(255 255 255 / 0.6); font-size: 13px; }
-.lp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.lp-card { padding: 14px 12px; }
-.lp-card h2 { margin: 0 6px 8px; color: rgb(255 255 255 / 0.85); font-size: 14px; font-weight: 700; }
-.lp-bar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 30px; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 2px 6px; border: 0; border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 13px; text-align: start; }
-button.lp-bar { cursor: pointer; }
-button.lp-bar:hover { background: rgb(255 255 255 / 0.08); }
-.lp-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lp-bar i { display: block; }
-.lp-bar i i { height: 8px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mu-accent); }
-.lp-bar b { color: rgb(255 255 255 / 0.75); font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
-:is(.lp-views button, .lp-chips button, .lp-thing summary, .lp-bar):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-@container today (max-width: 760px) { .lp-cards { grid-template-columns: minmax(0, 1fr); } }
+:is(.lp-views button, .lp-chips button, .lp-thing summary, .lp-subject):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.lp-name { margin: 0; padding: 2px 8px 8px; color: rgb(255 255 255 / 0.85); font-size: 14px; font-weight: 700; }
+.lp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 22px; }
+.lp-subject { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 0; color: #fff; font: inherit; text-align: start; cursor: pointer; }
+.lp-subject:hover { background: rgb(255 255 255 / 0.12); }
+.lp-subject b { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.lp-subject small { color: rgb(255 255 255 / 0.55); font-size: 12.5px; }
+.lp-next { display: flex; gap: 10px; color: rgb(255 255 255 / 0.7); font-size: 13px; }
+.lp-next span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-next i { flex-shrink: 0; font-style: normal; }
+.lp-do { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.lp-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; margin-bottom: 14px; }
+.lp-parts .rd-button { margin: 8px 8px 4px; }
+.lp-body > .td-part { margin-bottom: 14px; }
+@container today (max-width: 700px) { .lp-parts { grid-template-columns: minmax(0, 1fr); } }

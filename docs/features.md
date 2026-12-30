@@ -36,8 +36,8 @@ one, each still shows the files themselves. More in
 
 New in 1.5.0:
 
-- **[Links](#links)** on a page of their own: a map of what's joined to what, a list to search, and
-  the numbers.
+- **[Links](#links)** on a page of their own, by subject: a course, a job or a project with
+  everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
 
 New in 1.4.0:
@@ -697,10 +697,12 @@ What belongs together, linked across your apps.
 - Files and notes keep their links when they're renamed or moved in adlerOS, and
   mails when they go to another folder.
 - For an event that repeats, the link is on all of them.
-- **A page for all of them**, three ways: a **map** of dots to drag, zoom and click, with a
-  colour for each kind; a **list** of everything with what it's linked to, to search, open and
-  unlink; and **numbers**, with what's linked the most, what goes with what, and the events of the
-  next two weeks that nothing is linked to yet.
+- **A page by subject**: a note with three links or more, such as a course, a job or an
+  application. It shows what's coming up, with **Get ready** for the next event, and the
+  tasks, notes, papers, emails, people and photos, also those linked to its events and tasks.
+- The subjects with something in the next 30 days come first, and the events of the next two
+  weeks that nothing is linked to are below, to link there.
+- **A list** of everything linked, to search, open and unlink.
 
 ## AI
 
