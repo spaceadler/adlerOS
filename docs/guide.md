@@ -428,7 +428,7 @@ address and open somewhere, and phones mostly don't allow it.
 
 **Also by email**, in the same place, reaches you with adlerOS closed. It needs an account
 in **Mail**, which it's sent from, and goes to that account's own address unless you give
-another one. **Send a test** shows whether it arrives. Below it you choose which apps, and
+another one. **From** has the account's aliases too, so these can have an address of their own. **Send a test** shows whether it arrives. Below it you choose which apps, and
 **Only when adlerOS is closed** sends nothing while it's open on any device. What comes
 within a few seconds is one email, and there are at most 20 an hour, with the rest together
 in the next one. Smoke, gas, water and alarms don't wait for that. New email isn't on the

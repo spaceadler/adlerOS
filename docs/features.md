@@ -279,7 +279,7 @@ A bedside clock and photo frame, over whichever mode you were in.
   failed, a disk filling up, heat, and image updates.
 - Each app switched on or off, and how long before an event.
 - Pop-ups, a bell that collects them, and a click that goes to what it's about.
-- By email too, from an account in Mail to any address: which apps, only when adlerOS
+- By email too, from an account in Mail or one of its aliases, to any address: which apps, only when adlerOS
   is closed if you like, what comes together as one email, and a test.
 - Do Not Disturb.
 - Your browser's own notifications while adlerOS is in the background.

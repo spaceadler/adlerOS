@@ -41,18 +41,19 @@ state = {"error": "", "sent": 0}
 
 
 def note_settings():
-    """{on, account, to, apps, away}, whatever the file holds."""
+    """{on, account, from, to, apps, away}, whatever the file holds. from: which
+    of the account's addresses, its main one when empty."""
     got = (load_settings().get("alerts") or {}) if isinstance(load_settings().get("alerts"), dict) else {}
     got = got.get("mail") if isinstance(got.get("mail"), dict) else {}
     apps = got.get("apps")
-    return {"on": got.get("on") is True, "account": str(got.get("account") or ""), "to": str(got.get("to") or ""),
+    return {"on": got.get("on") is True, "account": str(got.get("account") or ""), "from": str(got.get("from") or ""), "to": str(got.get("to") or ""),
             "apps": [a for a in apps if a in TELLS] if isinstance(apps, list) else list(FIRST), "away": got.get("away") is True}
 
 
 def valid_note_settings(value):
-    if not isinstance(value, dict) or set(value) - {"on", "account", "to", "apps", "away"} or not all(isinstance(value.get(k, False), bool) for k in ("on", "away")):
+    if not isinstance(value, dict) or set(value) - {"on", "account", "from", "to", "apps", "away"} or not all(isinstance(value.get(k, False), bool) for k in ("on", "away")):
         return False
-    if not all(isinstance(value.get(k, ""), str) and len(value.get(k, "")) <= 320 for k in ("account", "to")):
+    if not all(isinstance(value.get(k, ""), str) and len(value.get(k, "")) <= 320 for k in ("account", "from", "to")):
         return False
     apps = value.get("apps", [])
     if not isinstance(apps, list) or not all(isinstance(a, str) and a in TELLS for a in apps):
@@ -65,7 +66,7 @@ def valid_note_settings(value):
 
 def note_state():
     """For Settings: what's chosen, what there is to choose, and how it went."""
-    return {**note_settings(), "accounts": [{"id": a["id"], "email": a["email"]} for a in accounts()], "tells": [{"id": k, "name": n, "tells": t} for k, (n, t, _) in TELLS.items()], **state}
+    return {**note_settings(), "accounts": [{"id": a["id"], "email": a["email"], "addresses": addresses(a)} for a in accounts()], "tells": [{"id": k, "name": n, "tells": t} for k, (n, t, _) in TELLS.items()], **state}
 
 
 def ours(message):
@@ -100,8 +101,10 @@ def send_notes(items):
     if not have:
         raise MailError("Mail has no account to send from.", 409)
     a = next((x for x in have if x["id"] == s["account"]), have[0])
+    # An alias taken off the account meanwhile: its main address instead.
+    own = next((x for x in addresses(a) if x.casefold() == s["from"].casefold()), a["email"])
     subject, text = write(items)
-    mail, sender, everyone = compose({**a, "sender": NAME}, {"to": s["to"] or a["email"], "subject": " ".join(subject.split())[:200], "text": text}, None)
+    mail, sender, everyone = compose({**a, "sender": NAME}, {"from": own, "to": s["to"] or a["email"], "subject": " ".join(subject.split())[:200], "text": text}, None)
     mail["Auto-Submitted"] = "auto-generated"  # so no out-of-office answers it
     refused = hand_over(a, sender, everyone, mail.as_bytes())
     if refused:

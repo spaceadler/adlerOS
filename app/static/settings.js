@@ -98,11 +98,14 @@ function alertsMail(a, save) {
     }
     const top = sw("Also by email", "For when adlerOS isn't in front of you. What comes together is one email.", () => m.on, async (on) => { const ok = await set({ on }); if (ok) draw(); return ok; });
     if (!m.on) return box.replaceChildren(top);
-    const from = el("select", { class: "field-input", "aria-label": "Send from" }, ...m.accounts.map((x) => el("option", { value: x.id }, x.email)));
-    from.value = m.accounts.some((x) => x.id === m.account) ? m.account : m.accounts[0].id;
-    const own = () => m.accounts.find((x) => x.id === from.value).email;
+    // Every address you write from: each account's own, then its aliases.
+    const all = m.accounts.flatMap((x) => x.addresses.map((address) => ({ account: x.id, address, main: x.email })));
+    const from = el("select", { class: "field-input", "aria-label": "Send from" }, ...all.map((x, i) => el("option", { value: i }, x.address)));
+    const mine = m.accounts.find((x) => x.id === m.account) || m.accounts[0], at = all.findIndex((x) => x.account === mine.id && x.address.toLowerCase() === m.from.toLowerCase());
+    from.value = String(at >= 0 ? at : all.findIndex((x) => x.account === mine.id));
+    const own = () => all[from.value].main;
     const to = el("input", { class: "field-input", type: "email", "aria-label": "Send to", placeholder: own(), value: m.to, spellcheck: "false", autocomplete: "off" });
-    from.addEventListener("change", async () => { if (await set({ account: from.value })) to.placeholder = own(); });
+    from.addEventListener("change", async () => { if (await set({ account: all[from.value].account, from: all[from.value].address })) to.placeholder = own(); });
     to.addEventListener("change", () => set({ to: to.value.trim() }));
     const test = el("button", { type: "button", class: "chip-button" }, "Send a test"), said = el("div", { class: "row-detail", role: "status" }, m.error ? `The last one didn't go. ${m.error}` : "");
     test.addEventListener("click", async () => {
