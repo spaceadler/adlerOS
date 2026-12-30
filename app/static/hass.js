@@ -272,7 +272,7 @@ function haDrawCard(d) {
   }
   const dots = el("button", { type: "button", class: "ha-dots", title: "More", "aria-label": `More: ${d.name}` }, svg(HA_ICONS.more));
   dots.addEventListener("click", () => { const r = dots.getBoundingClientRect(); haCardMenu(d, r.left, r.bottom + 4); });
-  const card = el("div", { class: `ha-card ha-${d.kind}${on ? " on" : ""}${dead ? " dead" : ""}`, "data-id": d.id }, el("div", { class: "ha-top" }, face, words, top || "", dots), ...more);
+  const card = el("div", { class: `ha-card ha-is-${d.kind}${on ? " on" : ""}${dead ? " dead" : ""}`, "data-id": d.id }, el("div", { class: "ha-top" }, face, words, top || "", dots), ...more);
   card.addEventListener("contextmenu", (e) => { if (e.target.closest("input, select")) return; e.preventDefault(); haCardMenu(d, e.clientX, e.clientY); });
   return card;
 }
