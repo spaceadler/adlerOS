@@ -143,26 +143,28 @@ function alertsMail() {
 const connectedState = (b) => (b.connected ? { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" }
   : b.found ? { label: "Not connected" } : { label: "Not installed", why: "Install it from the App Store, or give its address when you connect it." });
 const CONNECTIONS = {
-  navidrome: { path: "/api/music/navidrome", app: "Music", open: () => openMusic(), key: "NAVIDROME_USER and NAVIDROME_PASSWORD (your login)" },
-  immich: { path: "/api/gallery/status", app: "Gallery", open: () => openGallery(), key: "IMMICH_API_KEY (Immich: Account Settings, API Keys)" },
+  navidrome: { path: "/api/music/navidrome", own: "music", key: "NAVIDROME_USER and NAVIDROME_PASSWORD (your login)" },
+  immich: { path: "/api/gallery/status", own: "gallery", key: "IMMICH_API_KEY (Immich: Account Settings, API Keys)" },
   carto: { path: "/api/gallery/status", app: "Gallery's map", go: "Open Gallery", open: () => openGallery(), key: "CARTO_API_KEY (free: carto.com/basemaps/apikey)",
     state: (b) => (b.mapKey ? { ok: true, label: "Key set" } : { label: "No key", why: "The map's tiles say \"API key required\" until there's one." }) },
-  paperless: { path: "/api/paperless/status", app: "Documents", open: () => openDocuments(), key: "PAPERLESS_TOKEN (Paperless: My Profile, API Auth Token)" },
-  radicale: { path: "/api/calendar/status", app: "Calendar", open: () => openCalendar(), key: "CALDAV_USER and CALDAV_PASSWORD (your login)" },
-  vikunja: { path: "/api/tasks/status", app: "Tasks", open: () => openTasks(), key: "VIKUNJA_TOKEN, or VIKUNJA_USER and VIKUNJA_PASSWORD" },
-  jellyfin: { path: "/api/videos/status", app: "Videos", open: () => openVideos(), paste: "Open Videos and press Connect Jellyfin. It asks for a key, from Jellyfin's Dashboard, API Keys." },
+  paperless: { path: "/api/paperless/status", own: "documents", key: "PAPERLESS_TOKEN (Paperless: My Profile, API Auth Token)" },
+  radicale: { path: "/api/calendar/status", own: "calendar", key: "CALDAV_USER and CALDAV_PASSWORD (your login)" },
+  vikunja: { path: "/api/tasks/status", own: "tasks", key: "VIKUNJA_TOKEN, or VIKUNJA_USER and VIKUNJA_PASSWORD" },
+  jellyfin: { path: "/api/videos/status", own: "videos", paste: "Open Videos and press Connect Jellyfin. It asks for a key, from Jellyfin's Dashboard, API Keys." },
   audiobookshelf: { path: "/api/books/status", app: "Books and Podcasts", go: "Open Books", open: () => openBooks(), paste: "Open Books or Podcasts and press Connect Audiobookshelf. It asks for a key, from Audiobookshelf's Settings, API Keys." },
-  monica: { path: "/api/contacts/status", app: "Contacts", open: () => openContacts(), paste: "Open Contacts and paste a token from Monica's Settings, API." },
+  monica: { path: "/api/contacts/status", own: "contacts", paste: "Open Contacts and paste a token from Monica's Settings, API." },
   dawarich: { path: "/api/places/status", app: "Places", open: () => lbConnect(), go: "Connect", paste: "Press Connect and paste its API key, from Dawarich's Account page." },
-  miniflux: { path: "/api/news/status", app: "News", open: () => openNews(), paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
-  "home-assistant": { path: "/api/hass/status", app: "Home", open: () => openHass(), paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
-  mail: { path: "/api/mail/accounts", app: "Mail", open: () => openMail(), paste: "Open Mail and press Add an account.",
+  miniflux: { path: "/api/news/status", own: "news", paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
+  "home-assistant": { path: "/api/hass/status", own: "hass", paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
+  mail: { path: "/api/mail/accounts", own: "mail", paste: "Open Mail and press Add an account.",
     state: (b) => (b.accounts?.length ? { ok: true, label: `${b.accounts.length} account${b.accounts.length === 1 ? "" : "s"}` } : { label: "No accounts" }) },
   beszel: { path: "/api/widgets", app: "Machine numbers", go: "Open Live Usage", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
     state: (b) => { const s = b.data?.system || {}; return s.source === "beszel" ? { ok: true, label: "Connected" } : { label: { nologin: "Needs your login", refused: "Login refused", unreachable: "Not answering", nobeszel: "No Beszel", nosystem: "Not watching this machine" }[s.beszel?.error] || "Not connected", why: "CPU, memory, storage and temperature are measured by adlerOS meanwhile." }; } },
-  iptv: { path: "/api/iptv/settings", app: "Live TV", open: () => openIptv(), paste: "Open Live TV, then Playlists. It takes an M3U address, a .m3u file or free channels.",
+  iptv: { path: "/api/iptv/settings", own: "iptv", paste: "Open Live TV, then Playlists. It takes an M3U address, a .m3u file or free channels.",
     state: (b) => (b.playlists?.length ? { ok: true, label: `${b.playlists.length} playlist${b.playlists.length === 1 ? "" : "s"}` } : { label: "No playlists" }) },
 };
+// `own`: the app of adlerOS's it's for, which has its name and opens it.
+for (const svc of Object.values(CONNECTIONS)) if (svc.own) { const a = ownApp(svc.own); svc.app = a.name; svc.open = () => a.open(); }
 
 // What most status answers say, in words.
 function connectionState(svc, b) {
@@ -171,7 +173,7 @@ function connectionState(svc, b) {
   if (!b) return { label: "No answer" };
   if (b.ok) return { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" };
   const e = String(b.error || "");
-  if (/^no(app|navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it from the App Store (or give its address in the settings file)." };
+  if (/^no(app|navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it or import it in the App Store (or give its address in the settings file)." };
   if (/^no(key|token|login)$/.test(e) || (!b.configured && !e)) return { label: "Not connected" };
   if (e === "refused") return { label: "Refused", why: "The key or login it has was refused: make a new one." };
   if (e === "nocalendars") return { label: "No calendars", why: "Make one (your phone's calendar app can)." };
