@@ -34,9 +34,16 @@ one, each still shows the files themselves. More in
 
 ## Newest
 
+Since 1.5.0:
+
+- **[Your Year](#today)** to look back at: highlights, your music in full, chapters, each
+  month with its song and photos, and things you wrote.
+- Your notes as numbers for it: a Base, a value like "hours:: 3", or a ticked item.
+- **[Journal](#journal) in numbers**, with a year of days to click.
+- [Journal](#journal): right-click a part to lock it with a passphrase, or to delete it.
+
 New in 1.5.0:
 
-- [Journal](#journal): right-click a part to lock it with a passphrase, or to delete it.
 - **[Links](#links)** on a page of their own, by subject: a course, a job or a project with
   everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
@@ -387,6 +394,10 @@ Notes in vaults, Obsidian's way. An Obsidian vault works in both.
 - **New page** makes a page inside a page and links it.
 - Daily notes and templates.
 - **Bases** as tables and cards, with cells you can write in.
+- **In numbers:** your notes, words, ticked items and tags, and what each Base's properties
+  add up to.
+- "hours:: 3" or [mood:: good] in a note's text is a property too, and a Base can show how
+  many items a note has ticked and open.
 - Focus mode, for only the note.
 
 ## Documents
@@ -419,6 +430,8 @@ Your papers, from Paperless-ngx.
   themselves after 10 minutes.
 - A part you have, locked later: a right click on it encrypts its entries and removes the
   readable files, each one only after its encrypted copy was opened and compared.
+- **In numbers:** how often and how much you wrote, days in a row, a year as squares to
+  click, your parts, weekdays, months and tags, and your longest entry.
 - Changing the passphrase, and deleting a part, which goes to the Trash.
 - **What the day was:** beside an entry, that day's photos, places (from Dawarich),
   events, finished tasks and music, to write from. It's only shown there, never written
@@ -528,10 +541,23 @@ Your day on one page, gathered from your apps.
 - **Your Week:** what it was (photos, places, events, what you finished and listened
   to) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
-- **Your Year:** the same for a year, a card at a time: where your time went, your artist
-  and song, podcasts, books and films, photos, places, who you met, tasks you finished and
-  days you wrote. Make a playlist of what you played most, or save the last card as a
-  picture. A notification offers it in November, and search opens it (and any year
+- **Your Year:** a year to remember, a card at a time. Make a playlist of what you played
+  most, or save the last card as a picture. It has:
+  - **Highlights:** your most productive month and your quietest, the day with the most
+    photos, a song on repeat, the artist a month belonged to, how your music moved.
+  - **Your music:** hours, artists, songs, albums, genres, decades, times of the day,
+    playlists and radio. With Navidrome in the homelab, what you played in its other apps
+    counts too, also from before you had adlerOS.
+  - **Chapters:** what you've linked things to, like a course or an application, with its
+    dates, events and photos.
+  - **Your journal:** entries to read again, like the first one and the longest.
+  - **Month by month:** each with its song (and all of its music to play), photos, what
+    was on, what you finished and what you wrote.
+  - **What your notes keep track of:** each Base, with what its properties add up to.
+  - Photos, places, who you met, tasks, mail, documents, books, films, podcasts, articles
+    and where your time went.
+
+  A notification offers it in November, and search opens it (and any year
   before) at any time. It's put together on your machine and isn't kept.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.

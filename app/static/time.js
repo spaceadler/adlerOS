@@ -26,11 +26,11 @@ function ytFront() {
   return w?.app ? w.app.id : w?.dock || w?.icon || (id === "ga-photo" ? "gallery" : id === "viewer" ? "files" : /^pad/.test(id) ? "notepad" : id);
 }
 
-// What's playing: [{kind, item, title, by, of}].
+// What's playing: [{kind, item, title, by, of, list}] (list: the playlist a song is from).
 function ytPlaying() {
   const on = [];
   const id = typeof music !== "undefined" && !music.audio.paused && muCurrent(), s = id && muSong(id);
-  if (s) on.push(s.station ? { kind: "station", item: String(s.station), title: s.title, by: "", of: "" } : { kind: "song", item: id, title: s.title, by: (s.artists || []).join(", "), of: s.album || "" });
+  if (s) on.push(s.station ? { kind: "station", item: String(s.station), title: s.title, by: "", of: "" } : { kind: "song", item: id, title: s.title, by: (s.artists || []).join(", "), of: s.album || "", list: music.playlists.some((p) => p.name === music.from) ? music.from : "" });
   if (pc.np && !pc.audio.paused) on.push({ kind: pc.np.ep ? "podcast" : "book", item: `${pc.np.id}/${pc.np.ep || ""}`, title: pc.np.title, by: pc.np.author, of: pc.np.ep ? pc.np.show : "" });
   const v = vd.player;
   if (v && !v.video.paused) on.push({ kind: "video", item: String(v.item.id), title: v.item.name, by: "", of: v.item.series || "" });

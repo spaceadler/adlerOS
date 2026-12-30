@@ -37,3 +37,44 @@
 .yr-turn { background: rgb(255 255 255 / 0.16); color: #fff; }
 .yr-turn:disabled { opacity: 0.3; }
 @media (prefers-reduced-motion: reduce) { .yr-card { animation: none; } }
+/* Its music (year-music.js), highlights, chapters and months (year-months.js). */
+.yr-cover { flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px; background: rgb(255 255 255 / 0.12); object-fit: cover; }
+.yr-hero { display: flex; gap: 18px; align-items: center; width: 100%; }
+.yr-hero .yr-big { min-width: 0; font-size: 38px; }
+.yr-face { flex-shrink: 0; width: 112px; height: 112px; border-radius: 18px; object-fit: cover; box-shadow: 0 8px 26px rgb(0 0 0 / 0.35); }
+.yr-albums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.yr-albums .yr-cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; }
+.yr-albums b, .yr-albums small, .yr-song b, .yr-song small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yr-albums b { margin-top: 5px; font-size: 13px; }
+.yr-albums small, .yr-song small { color: rgb(255 255 255 / 0.75); font-size: 12px; }
+.yr-bars { display: grid; gap: 11px; width: 100%; padding: 0; list-style: none; }
+.yr-bars li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; }
+.yr-bars span { color: rgb(255 255 255 / 0.8); font-size: 13.5px; }
+.yr-bars i { grid-column: 1 / -1; height: 8px; border-radius: 0 4px 4px 0; background: rgb(255 255 255 / 0.9); }
+.yr-hours { display: flex; gap: 2px; align-items: flex-end; width: 100%; }
+.yr-hours div { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 114px; }
+.yr-hours i { border-radius: 3px 3px 0 0; background: rgb(255 255 255 / 0.9); }
+.yr-hours span { height: 18px; padding-top: 3px; border-top: 1px solid rgb(255 255 255 / 0.4); color: rgb(255 255 255 / 0.8); font-size: 12px; }
+.yr-rows { display: grid; gap: 7px; width: 100%; }
+.yr-row { display: flex; gap: 12px; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 14px; border: 0; border-radius: 13px; background: rgb(255 255 255 / 0.13); color: inherit; font: inherit; text-align: start; }
+.yr-row > span { flex: 1; min-width: 0; }
+.yr-row b, .yr-row small { display: block; overflow-wrap: anywhere; }
+.yr-row b { font-size: 16px; font-weight: 700; }
+.yr-row small { margin-top: 2px; color: rgb(255 255 255 / 0.82); font-size: 13.5px; }
+button.yr-row, .yr-entry, .yr-song { cursor: pointer; }
+button.yr-row:hover, .yr-entry:hover { background: rgb(255 255 255 / 0.2); }
+.yr-entry { box-sizing: border-box; width: 100%; padding: 16px 20px; border: 0; border-radius: 16px; background: rgb(255 255 255 / 0.13); color: inherit; font: inherit; text-align: start; }
+.yr-entry small { color: rgb(255 255 255 / 0.8); font-size: 13px; font-weight: 600; }
+.yr-entry p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.yr-sound { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; width: 100%; }
+.yr-sound p { flex: 1; min-width: 120px; margin: 0; color: rgb(255 255 255 / 0.82); font-size: 13.5px; }
+.yr-song { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 11px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.yr-song .yr-cover { grid-row: span 2; width: 48px; height: 48px; }
+.yr-song b { align-self: end; }
+.yr-eras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+@container year (min-width: 520px) { .yr-eras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.yr-eras button { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 13px; background: rgb(255 255 255 / 0.13); color: #fff; font: inherit; text-align: start; overflow: hidden; cursor: pointer; }
+.yr-eras img { width: 100%; height: 100%; object-fit: cover; }
+.yr-eras span { position: absolute; inset: auto 0 0; padding: 26px 10px 8px; background: linear-gradient(transparent, rgb(0 0 0 / 0.75)); }
+.yr-eras b, .yr-eras small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yr-eras small { font-size: 12px; opacity: 0.85; }

@@ -29,6 +29,7 @@ def database():
             PRIMARY KEY (day, hour, app, device)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS plays (at INTEGER, day TEXT, hour INTEGER, kind TEXT, item TEXT, title TEXT, by TEXT, of TEXT, seconds INTEGER,
             PRIMARY KEY (at, kind, item)) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS lists (day TEXT, name TEXT, seconds INTEGER, PRIMARY KEY (day, name)) WITHOUT ROWID;
         CREATE INDEX IF NOT EXISTS plays_day ON plays (day);""")
     return db
 
@@ -75,7 +76,7 @@ def whole(value, most):
 def told(beat):
     """What a page counted since it last told: {day, hour, device, apps:
     {app: [seconds, times opened]}, plays: [{at, kind, item, title, by, of,
-    seconds}]}. Answers how long the limited ones have had today."""
+    list: the playlist it's played from, seconds}]}. Answers how long the limited ones have had today."""
     now = prefs()
     if not now["on"]:
         return {"on": False, "today": {}}
@@ -96,6 +97,8 @@ def told(beat):
             text = [str(p.get(k) or "")[:300] for k in ("item", "title", "by", "of")]
             db.execute("INSERT INTO plays VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE SET seconds = seconds + excluded.seconds",
                        (whole(p.get("at"), 2 ** 40), day, hour, p["kind"], *text, whole(p["seconds"], 86400)))
+            if p["kind"] == "song" and isinstance(p.get("list"), str) and p["list"]:
+                db.execute("INSERT INTO lists VALUES (?,?,?) ON CONFLICT DO UPDATE SET seconds = seconds + excluded.seconds", (day, p["list"][:300], whole(p["seconds"], 86400)))
         today = dict(db.execute("SELECT app, sum(seconds) FROM spent WHERE day = ? GROUP BY app", (day,)))
     return {"on": True, "today": {a: today.get(a, 0) for a in now["limits"]}, "limits": now["limits"]}
 
@@ -113,6 +116,12 @@ def played(start, end):
     with opened() as db:
         rows = db.execute("SELECT at, day, hour, kind, item, title, by, of, seconds FROM plays WHERE day BETWEEN ? AND ? AND seconds >= 30 ORDER BY at", (day_of(start), day_of(end))).fetchall()
     return [dict(zip(("at", "day", "hour", "kind", "item", "title", "by", "of", "seconds"), r)) for r in rows]
+
+
+def listed(start, end):
+    """The seconds you played from each playlist."""
+    with opened() as db:
+        return dict(db.execute("SELECT name, sum(seconds) FROM lists WHERE day BETWEEN ? AND ? GROUP BY name", (day_of(start), day_of(end))))
 
 
 def advice(today):
@@ -167,5 +176,6 @@ def forget():
     with opened() as db:
         db.execute("DELETE FROM spent")
         db.execute("DELETE FROM plays")
+        db.execute("DELETE FROM lists")
         db.commit()
         db.execute("VACUUM")

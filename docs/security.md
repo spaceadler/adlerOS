@@ -327,6 +327,10 @@ shell inside its own container. It has no login unless you add one
   remove it): otherwise whoever had adlerOS could upload a compose file of
   their own and run it. Import shows you the compose file's text (not its
   `.env`).
+- **Your Year** opens Navidrome's database in the homelab, to read only, for
+  the plays of the user in `NAVIDROME_USER`. It also asks your other apps for
+  their counts. It isn't kept, beyond an hour in memory. Of your emails it
+  reads who they were to, and nothing of a locked journal part.
 - **Logs** show what an app's containers printed, which can include things
   apps log (addresses, usernames).
 - **Store apps** get new random passwords in their own `.env` (only you can

@@ -39,15 +39,20 @@ function lpBuild() {
   registerWindow("links", { title: "Links", close: closeLinks, hide: closeLinks, dock: "links", size: [980, 720] });
 }
 
-async function lpLoad() {
-  try { lp.links = (await lkGet("/api/links/all")).links; }
-  catch (e) { $("lp-main").replaceChildren(el("p", { class: "td-none" }, e.message)); return; }
+// Every link, and each thing with what it's linked to (Your Year's chapters too).
+function lpTake(links) {
+  lp.links = links;
   lp.things = new Map();
-  for (const l of lp.links) for (const [me, other] of [[l.a, l.b], [l.b, l.a]]) {
+  for (const l of links) for (const [me, other] of [[l.a, l.b], [l.b, l.a]]) {
     const at = lp.things.get(lpKey(me)) || { ...me, to: [] };
     at.to.push({ ...other, link: l.id });
     lp.things.set(lpKey(me), at);
   }
+}
+
+async function lpLoad() {
+  try { lpTake((await lkGet("/api/links/all")).links); }
+  catch (e) { $("lp-main").replaceChildren(el("p", { class: "td-none" }, e.message)); return; }
   if (!lp.events) $("lp-main").replaceChildren(el("p", { class: "td-none" }, "Looking…"));
   const [events, tasks] = await Promise.all([bigEvents(LP_AHEAD).catch(() => null), lkGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(366)), tz: lkZone() })}`).catch(() => ({ tasks: [] }))]);
   lp.away = !events;

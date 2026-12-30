@@ -1,6 +1,8 @@
 """Your Year: what a year was, from your apps, one part at a time (as Your
 Week does for seven days): where your time went, what you heard and watched,
-photos, places, people, what you finished and wrote. Worked out when it's
+photos, places, people, what you finished and wrote. "eras" in a part is what
+it has of each month, to remember it by. The music is year_music.py, and what
+other apps count year_apps.py. Worked out when it's
 opened and kept in memory for an hour; nothing leaves this machine."""
 import datetime as dt
 import threading
@@ -13,12 +15,14 @@ from features.calendar import calendar_events
 from features.carddav import carddav_state
 from features.dawarich import dawarich_json, places as places_between
 from features.gallery import gallery_asset_lite, immich_json
-from features.journal import sections
+from features.journal_numbers import numbers, remembered, streak
 from features.mail import accounts
 from features.tasks import tasks_done
 from features.time_spent import played, spent
+from features.year_apps import APPS
+from features.year_music import music
 
-KEPT, TOP, MIX = 3600, 5, 50
+KEPT, TOP, FEW = 3600, 5, 4  # FEW: of a month
 PAGES = 40  # of a thousand photos
 _lock = threading.Lock()
 _kept = {}  # (part, year, zone) -> (when, what)
@@ -34,16 +38,6 @@ def months(days):
     return [count[m] for m in range(1, 13)]
 
 
-def streak(days):
-    """The most days in a row among these."""
-    best = run = 0
-    before = None
-    for d in sorted({dt.date.fromisoformat(d) for d in days}):
-        run = run + 1 if before and (d - before).days == 1 else 1
-        best, before = max(best, run), d
-    return best
-
-
 def time(first, last, viewer):
     apps, days, hours = defaultdict(int), defaultdict(int), [0] * 24
     got = spent(first, last)
@@ -57,30 +51,28 @@ def time(first, last, viewer):
 
 
 def heard(first, last, viewer):
-    songs, artists, of, names = defaultdict(int), defaultdict(int), {k: defaultdict(int) for k in ("station", "podcast", "book", "video", "channel")}, {}
-    seconds, times, by_month = defaultdict(int), Counter(), defaultdict(lambda: defaultdict(int))
+    """What played besides songs: a podcast and a series by their own name,
+    not each episode's."""
+    of, seconds = {k: defaultdict(int) for k in ("station", "podcast", "book", "video", "channel")}, defaultdict(int)
     for p in played(first, last):
-        seconds[p["kind"]] += p["seconds"]
-        if p["kind"] == "song":
-            songs[p["item"]] += p["seconds"]
-            times[p["item"]] += 1
-            names[p["item"]] = {"title": p["title"], "by": p["by"]}
-            if p["by"]:
-                artists[p["by"]] += p["seconds"]
-                by_month[int(p["day"][5:7])][p["by"]] += p["seconds"]
-        else:
-            # A podcast and a series by their own name, not each episode's.
+        if p["kind"] != "song":
+            seconds[p["kind"]] += p["seconds"]
             of[p["kind"]][(p["of"] if p["kind"] in ("podcast", "video") else "") or p["title"]] += p["seconds"]
-    if not seconds:
-        return None
-    best = top(songs, MIX)
-    return {"seconds": dict(seconds), "songs": [{"item": i, **names[i], "times": times[i], "seconds": s} for i, s in best[:TOP]], "mix": [i for i, _ in best],
-            "different": len(songs), "artists": top(artists), "months": [(top(by_month[m], 1) or [[None]])[0][0] for m in range(1, 13)], **{k: top(v, 3) for k, v in of.items()}}
+    return {"seconds": dict(seconds), **{k: top(v) for k, v in of.items()}} if seconds else None
+
+
+def spread(assets):
+    """A few of a month's photos: favorites first, then from all over it."""
+    liked = [a for a in assets if a.get("isFavorite")]
+    rest = [a for a in assets if not a.get("isFavorite") and a.get("type") != "VIDEO"] or assets
+    both = liked[::max(1, len(liked) // FEW)][:FEW] + rest[::max(1, len(rest) // FEW)][:FEW]
+    return list({a["id"]: a for a in both}.values())[:FEW]
 
 
 def photos(first, last, viewer):
     start, end = dt.datetime.combine(dt.date.fromisoformat(first), dt.time(), viewer), dt.datetime.combine(dt.date.fromisoformat(last) + dt.timedelta(days=1), dt.time(), viewer)
-    page, days, towns, best, some, videos, asked = 1, Counter(), Counter(), [], {}, 0, 0
+    page, days, towns, best, some, videos, asked = 1, Counter(), Counter(), [], defaultdict(list), 0, 0
+    where = defaultdict(Counter)
     while page and asked < PAGES:
         asked += 1
         got = immich_json("search/metadata", body={"takenAfter": start.isoformat(), "takenBefore": (end - dt.timedelta(milliseconds=1)).isoformat(), "page": page, "size": 1000, "withExif": True, "order": "asc"}, method="POST")["assets"]
@@ -90,29 +82,34 @@ def photos(first, last, viewer):
                 continue
             days[day] += 1
             videos += a.get("type") == "VIDEO"
-            towns[(a.get("exifInfo") or {}).get("city") or ""] += 1
+            town = (a.get("exifInfo") or {}).get("city") or ""
+            towns[town] += 1
+            where[int(day[5:7])][town] += bool(town)
             if a.get("isFavorite") and len(best) < 200:
                 best.append(a)
-            some.setdefault(day[:7], a)  # one of each month, when there are few favorites
+            some[int(day[5:7])].append(a)
         page = int(got["nextPage"]) if got.get("nextPage") else 0
     if not days:
         return None
     towns.pop("", None)
-    shown = best[::max(1, len(best) // 12)][:12] if len(best) >= 6 else list(some.values())
-    return {"total": days.total(), "videos": videos, "months": months(days.elements()), "busiest": top(days, 1)[0], "towns": top(towns), "items": [gallery_asset_lite(a) for a in shown]}
+    eras = {m: {"total": len(a), "town": (top(where[m], 1) or [[""]])[0][0], "items": [gallery_asset_lite(x) for x in spread(a)]} for m, a in some.items()}
+    shown = best[::max(1, len(best) // 12)][:12] if len(best) >= 6 else [a[0] for a in some.values()]
+    return {"total": days.total(), "videos": videos, "months": months(days.elements()), "busiest": top(days, 1)[0], "towns": top(towns), "items": [gallery_asset_lite(a) for a in shown], "eras": eras}
 
 
 def places(first, last, viewer):
     start, end = (dt.datetime.combine(dt.date.fromisoformat(d), dt.time(), viewer) for d in (first, last))
-    been = defaultdict(int)
+    been, eras = defaultdict(int), defaultdict(lambda: defaultdict(int))
     for p in places_between(start, end + dt.timedelta(days=1)):
         been[p["name"]] += p["minutes"]
+        eras[dt.datetime.fromtimestamp(p["at"], viewer).month][p["name"]] += p["minutes"]
     got = dawarich_json("countries/visited_cities", {"start_at": first, "end_at": last})
     lands = [c for c in got.get("data") or [] if c.get("country")]
     towns = {c["city"] for land in lands for c in land.get("cities") or [] if c.get("city")}
     if not been and not towns:
         return None
-    return {"places": len(been), "top": top(been), "countries": sorted({c["country"] for c in lands}), "towns": len(towns)}
+    return {"places": len(been), "top": top(been), "countries": sorted({c["country"] for c in lands}), "towns": len(towns),
+            "eras": {m: {"places": len(n), "top": [k for k, _ in top(n, 3)]} for m, n in eras.items()}}
 
 
 def events(first, last, viewer):
@@ -128,7 +125,19 @@ def events(first, last, viewer):
     people, days = Counter(), Counter(e["start"][:10] for e in got)
     for e in got:
         people.update({names[p] for p in e.get("people") or () if p in names and p not in mine})
-    return {"total": len(got), "months": months(days.elements()), "busiest": top(days, 1)[0], "people": top(people)}
+    # What was only once is what a month is remembered by; what repeats is said once.
+    often, eras = Counter(e["title"].casefold() for e in got), {}
+    for e in got:
+        era = eras.setdefault(int(e["start"][5:7]), {"total": 0, "once": [], "often": Counter()})
+        era["total"] += 1
+        if often[e["title"].casefold()] == 1:
+            long = (dt.date.fromisoformat(e["end"][:10]) - dt.date.fromisoformat(e["start"][:10])).days
+            era["once"].append((-long, not e.get("location"), e["start"], e["title"]))
+        else:
+            era["often"][e["title"]] += 1
+    eras = {m: {"total": x["total"], "once": [[t, s[:10]] for _, _, s, t in sorted(sorted(x["once"])[:3], key=lambda y: y[2])], "often": top(x["often"], 1)} for m, x in eras.items()}
+    return {"total": len(got), "months": months(days.elements()), "busiest": top(days, 1)[0], "people": top(people), "eras": eras,
+            "often": top(Counter(e["title"] for e in got if often[e["title"].casefold()] > 1))}
 
 
 def tasks(first, last, viewer):
@@ -136,22 +145,26 @@ def tasks(first, last, viewer):
     done = tasks_done(start, end + dt.timedelta(days=1), pages=100)
     if not done:
         return None
-    days = Counter(dt.datetime.fromisoformat(t["doneAt"].replace("Z", "+00:00")).astimezone(viewer).date().isoformat() for t in done)
-    return {"total": len(done), "months": months(days.elements()), "busiest": top(days, 1)[0]}
+    days, eras = Counter(), defaultdict(list)
+    for t in done:
+        day = dt.datetime.fromisoformat(t["doneAt"].replace("Z", "+00:00")).astimezone(viewer).date().isoformat()
+        days[day] += 1
+        eras[int(day[5:7])].append(t["title"])
+    return {"total": len(done), "months": months(days.elements()), "busiest": top(days, 1)[0], "eras": {m: {"total": len(x), "some": x[-3:]} for m, x in eras.items()}}
 
 
 def journal(first, last, viewer):
-    """How many days you wrote and how much. A locked part isn't counted."""
-    days, words = [], 0
-    for part in sections()[3]:
-        for e in [] if part.get("lock") else part["entries"]:
-            if e["date"] and len(e["date"]) == 10 and first <= e["date"] <= last and not e["locked"]:
-                days.append(e["date"])
-                words += len(e["text"].split())
-    return {"days": len(set(days)), "words": words, "streak": streak(days), "months": months(set(days))} if days else None
+    """How often and how much you wrote, and entries to read again. A locked
+    part isn't in it."""
+    got = numbers(first, last)
+    if not got["entries"]:
+        return None
+    kept = ("entries", "words", "days", "streak", "months", "monthWords", "week", "parts", "tags", "says")
+    memories, eras = remembered(first, last)
+    return {**{k: got[k] for k in kept}, "memories": memories, "eras": eras}
 
 
-PARTS = {"time": time, "heard": heard, "photos": photos, "places": places, "events": events, "tasks": tasks, "journal": journal}
+PARTS = {"time": time, "music": music, "heard": heard, "photos": photos, "places": places, "events": events, "tasks": tasks, "journal": journal, **APPS}
 
 
 def year(part, number, zone):

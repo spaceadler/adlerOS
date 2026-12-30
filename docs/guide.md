@@ -719,6 +719,8 @@ vault**.
   A row that no longer fits the view's filters leaves it. The note's name,
   what's the file's (its folder, when it changed) and formulas aren't
   written in; nor are cards.
+- **In numbers**, the bars in the ribbon, counts the vault: notes, words, ticked
+  items, tags, and what each Base's properties add up to.
 - **Ctrl+O** finds (or makes) a note by name; the calendar button opens
   today's **daily note** (`daily-notes.json`'s folder, format and
   template), and a new one is linked on its folder's own note (`Diary`:
@@ -1060,13 +1062,36 @@ an app you haven't connected isn't there.
 - **On this day**: your photos from this day in other years, from Immich.
 - **Go on with**: the films, podcasts and books you're in the middle of.
 
+An event that's on several times is one line, with how often and when.
+
 Click a line to open that very thing, or a part's name for its app. It looks
 again every five minutes while it's open, or with the round arrow.
 
 **Your Week** opens from here too: what the week was, what's coming, and the
 tasks that have no time yet. A notification offers it on Sunday evening.
-**Your Year** is the same for a whole year, as cards you tap through. It's
-offered in November, and searching for "your year" opens it at any time.
+**Your Year** looks back on a whole year, as cards you tap through:
+highlights, your music, photos, chapters (what you've linked things to),
+entries from your journal, and each month by itself. A click opens the photo,
+the entry or the day. It's offered in November, and searching for "your year"
+opens it at any time.
+
+Its music comes from what you play here and from Navidrome's own log of what
+was played, in any of its apps. adlerOS reads that log from Navidrome's
+folder in the homelab and never writes to it. The log says when a song was
+played and not for how long, so the hours are the songs' lengths, or the time
+until the next one began.
+
+It counts what your notes keep track of too. There are three ways to write it:
+
+- **A Base.** Its notes are counted with their properties: a status is split
+  up, credits are added up, and grades or stars are averaged. With a date
+  among the properties, or notes named by their day, only that year's count.
+- **A value in the text:** `hours:: 3` on a line, or `[mood:: good]` inside
+  one. It's a property like any other, for your Bases too.
+- **A ticked item.** `- [x] Sent the form (closed 2026-12-30)` counts on the
+  day in it, or else on the day the note is named by. The same item in
+  several notes counts once. In a Base, `file.done` and `file.open` are how
+  many a note has.
 
 ## Your Time
 
@@ -1406,6 +1431,10 @@ so your storage, sync and backups only have unreadable files.
   stay, for you to put together.
 - It needs adlerOS on an https address, as browsers have the cryptography only
   there.
+
+**In numbers**, under the parts, is how often and how much you wrote. A click
+on a day in its year opens that day's entry. Locked parts aren't counted,
+here or in Your Year.
 
 ## News
 
