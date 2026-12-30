@@ -92,8 +92,8 @@ nothing. To use adlerOS properly, you pretty much need them:
 
 **Trips** is an extra and does without any app of its own. With AirTrail it shows your flights
 too, which is optional. **Mood** is one too, with Nomie's notes if you use it, **Recipes**
-needs Mealie, **Web** needs 4get, **Code** needs Gitea or Forgejo and **Torrents** needs
-qBittorrent.
+needs Mealie, **Web** needs 4get, **Code** needs Gitea or Forgejo,
+**Torrents** needs qBittorrent and **Sync** needs Syncthing.
 
 The App Store has some of them. Install the others from their own compose files, and
 adlerOS finds them in your folders like any other app.

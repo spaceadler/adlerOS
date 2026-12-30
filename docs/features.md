@@ -31,7 +31,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync)[That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
@@ -40,6 +40,8 @@ New in 2.9 to 2.12:
 
 - **[Torrents](#torrents)**, an optional app: your downloads in qBittorrent, with adding, limits and
   each file's priority.
+- **[Sync](#sync)**, an optional app: Syncthing's folders and devices, and its conflicts settled
+  with both versions beside each other.
 - **[Live TV with a TV guide and recordings](#live-tv)**, from ViniPlay: what's on now and next, the
   week ahead, and a program recorded with a click.
 - **[Contacts and the people in your photos](#contacts)**: somebody with the same name in Immich
@@ -334,6 +336,7 @@ A bedside clock and photo frame, over whichever mode you were in.
 - **Contacts:** birthdays.
 - **Podcasts** and **Videos:** new episodes and films.
 - **News:** a site that stopped working.
+- **Sync:** a folder that can't be synced, and a new device that asks.
 - **Home:** smoke, gas, water, an alarm going off and low batteries.
 - **The machine:** apps that stop answering or come back, jobs that finished or
   failed, a disk filling up, heat, and image updates.
@@ -934,6 +937,24 @@ Your downloads in qBittorrent, 4 or 5. An optional app.
 - **Delete** keeps the files, unless you tick that they go too.
 - **The overall speeds** with their limits, **slow mode** and the free space.
 - **Open in My Computer** for a finished one, when its folder is in the storage adlerOS shows.
+
+## Sync
+
+The folders Syncthing keeps the same on all your devices. An optional app.
+
+- **Folders** with how they are, how much is here, what's still missing, what can't be synced
+  and why, the last change and who has them.
+- **Devices**, connected or last seen, how each is reached (your network, Tailscale, the
+  internet or a relay), how fast it's going and how much each one has.
+- **Changes** lately, and on which device they were made.
+- **Conflicts:** the files two devices changed at once, both versions beside each other with
+  the differences marked. Keep one, and the other goes to the Trash.
+- Pause and resume a folder, a device or everything, and look for changes right away.
+- Add a device by its ID, and accept or ignore the devices and folders that ask.
+- Share a folder with a device, and set its name, which way it syncs, how old versions are kept
+  and what it ignores.
+- **Override** and **Revert** say whose changes they throw away before they do.
+- Taking a folder or a device out leaves the files where they are.
 
 ## Links
 

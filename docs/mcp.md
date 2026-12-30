@@ -72,6 +72,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/web` | `web_search` | |
 | `/mcp/code` | `code_repositories`, `code_read`, `code_commits`, `code_issues`, `code_lately` | `code_new_issue`, `code_comment` |
 | `/mcp/torrents` | `torrents_list`, `torrents_read` | `torrents_add`, `torrents_pause`, `torrents_resume` |
+| `/mcp/sync` | `sync_status`, `sync_folder`, `sync_changes`, `sync_conflicts` | `sync_rescan`, `sync_pause` |
 | `/mcp/machine` | `machine_status`, `machine_apps`, `machine_notifications` | |
 | `/mcp/mail` | `mail_list`, `mail_search`, `mail_read` | `mail_draft`, `mail_mark` |
 | `/mcp/journal` | `journal_entries`, `journal_search` | |
@@ -90,6 +91,7 @@ open tasks, or a note by its path.
 - Open a lock, a garage or a front door, or touch an alarm system.
 - Read hidden files, files named like a secret (`.env`, keys, passwords), Root, or a locked
   part of the journal. The journal is closed to the notes and files tools too.
+- Settle a sync conflict, or add, share or remove a folder or device in Syncthing.
 - Use the terminal, admin mode, maintenance, or your settings.
 
 Settings lists what was changed with your keys, and a key you remove stops working at once.

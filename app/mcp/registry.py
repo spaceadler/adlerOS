@@ -26,6 +26,7 @@ APPS = {
     "web": ("Web", "Searching the web, with your 4get"),
     "code": ("Code", "Your repositories in Gitea, private ones too, with their files, commits, issues and pull requests"),
     "torrents": ("Torrents", "What's in qBittorrent, how far it is and its files. It can add and pause, never delete"),
+    "sync": ("Sync", "The folders and devices in Syncthing, what changed and the conflicts. It can pause and rescan"),
     "machine": ("This machine", "Your apps, how the machine is doing, and notifications"),
     "mail": ("Mail", "Your email. It can write drafts and never sends"),
     "journal": ("Journal", "What you wrote, except in locked parts"),

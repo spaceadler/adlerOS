@@ -263,6 +263,12 @@ this server's address (a VPN around qBittorrent doesn't cover it). An address on
 lead into your own network. One in your own network works when you give it, and never when an AI does.
 Deleting files takes a tick of its own each time, and an AI can't delete at all.
 
+**Sync** keeps Syncthing's API key in `data/syncthing.json`, with the devices you ignore. That key
+may do everything in Syncthing, so it stays on the server, and neither the page nor an AI gets it.
+adlerOS changes one folder or one device at a time and never writes the whole configuration
+back. It can't set a command to run for old versions, and a folder in a new place needs admin
+mode, because Syncthing would write there whatever another device sends.
+
 **Web** sends what you search for to your own 4get, which asks the search engines. Pictures and
 the icons of your favourites are fetched by 4get, and a page you read by adlerOS, so a site sees
 your server and not your device. Both are only asked for addresses out on the internet, and a

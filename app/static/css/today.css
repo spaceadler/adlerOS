@@ -14,7 +14,7 @@ body:not(.wm) .td-tabs { max-width: calc(100% - 112px); }
 .td-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 20px; }
 .td-head > div { flex: 1; min-width: 220px; }
 /* Without tabs above it, the heading leaves the close button its corner. */
-body:not(.wm) .places-app .td-head, body:not(.wm) .recipes-app .td-head, body:not(.wm) .web-app .wb-bar, body:not(.wm) .mood-app .td-head, body:not(.wm) .code-app .td-head, body:not(.wm) .torrents-app .td-head, body:not(.wm) .hass-app .mu-head { padding-right: 44px; }
+body:not(.wm) .places-app .td-head, body:not(.wm) .recipes-app .td-head, body:not(.wm) .web-app .wb-bar, body:not(.wm) .mood-app .td-head, body:not(.wm) .code-app .td-head, body:not(.wm) .torrents-app .td-head, body:not(.wm) .sync-app .td-head, body:not(.wm) .hass-app .mu-head { padding-right: 44px; }
 .td-head p { margin: 0; color: rgb(255 255 255 / 0.6); font-size: 14px; }
 .td-head h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.025em; }
 .td-head .td-weather { color: #fff; font-size: 18px; font-weight: 600; line-height: 34px; }

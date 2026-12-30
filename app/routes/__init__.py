@@ -3,5 +3,5 @@ addresses as it's imported (web/router.py), so importing this imports
 them all."""
 from . import (books, calculator, calendar, car, code, contacts, documents, files, gallery, hass,  # noqa: F401
                home, iptv, jobs, journal, links, lookback, mail, mcp, mood, music, news, notes, places, podcasts,
-               radio, recipes, search, session, settings, tasks, terminal, time_spent, today, torrents, trips, videos,
+               radio, recipes, search, session, settings, sync, tasks, terminal, time_spent, today, torrents, trips, videos,
                websearch)

@@ -959,6 +959,19 @@
       "keywords": "connect login password torrents downloads magnet qbittorrent"
     },
     {
+      "id": "conn-syncthing",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "restart",
+      "title": "Sync: Syncthing",
+      "description": "The folders you keep the same on all your devices. Sync needs it.",
+      "control": {
+        "type": "connection",
+        "service": "syncthing"
+      },
+      "keywords": "connect key folders devices synchronize syncthing"
+    },
+    {
       "id": "ai",
       "category": "ai",
       "icon": "key",

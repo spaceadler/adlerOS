@@ -430,6 +430,7 @@ ones pop up at the top right for a few seconds. Your apps tell you about:
 | Podcasts | new episodes in Audiobookshelf |
 | Videos | new films and episodes in Jellyfin |
 | News | a site you follow that stopped working |
+| Sync | a folder that can't be synced, and a new device that asks |
 | Home | smoke, gas, water, an alarm going off, and batteries running low |
 
 Morning is from 8:00, in the time zone of the device you last used. More than
@@ -1459,6 +1460,44 @@ name, set it under **More → Where the downloads are**, like `/user/Media/New`.
 
 **Slow mode** uses the lower limits set in qBittorrent, under Speed. While it's on, **Speed limits**
 in the menu changes those.
+
+## Sync
+
+Sync needs Syncthing. Copy its API key from Syncthing's page, under **Actions, Settings,
+General**, and paste it under **Settings → Connections → Syncthing**. If Syncthing isn't among
+your apps on this machine, Sync asks for its address too. An https address with Syncthing's
+own certificate isn't accepted, so give the http one.
+
+**A new device** has to be added on both sides. Copy this one's ID under **Devices** and add it
+over there, then add that one here, or accept it once it asks. Compare the ID before you do. If
+they don't find each other, give the address, like `tcp://100.64.0.2:22000`.
+
+**Ignoring a device** is remembered by adlerOS, because Syncthing has no way to ask that of it
+without its whole configuration being written again. Syncthing's own page can still show the
+device. The menu at the top takes it back. A folder you ignore is ignored in Syncthing itself.
+
+**A folder that's new here** needs admin mode, since it can go anywhere Syncthing may write.
+Where it goes is a path as Syncthing sees it, so in a container that's the path inside it.
+
+**Conflicts.** Syncthing keeps one version under the file's name and puts the other beside it,
+with `sync-conflict` in its name. Sync lists the ones in folders that My Computer shows. It knows
+them by the marker Syncthing leaves in each folder. **Keep this one** gives a version the file's
+name and moves the other to the Trash. Your other devices follow, and they have no Trash unless
+the folder keeps old versions there. In Root it needs admin mode, like every change there.
+
+**Which way a folder syncs:**
+
+| Way | What happens |
+|---|---|
+| Both ways | Changes go out and come in |
+| Only sends | What others change isn't taken over. **Override** makes them like this device again |
+| Only receives | What's changed here stays here. **Revert** makes this device like the others again |
+
+Override and Revert throw changes away for good, and say so first. **Pause everything** pauses all
+devices, and **Resume everything** also resumes the ones you had paused before.
+
+**Changes** go back to when Syncthing started, because it doesn't keep them longer. A command of
+your own for old versions can only be set in Syncthing.
 
 ## Links
 

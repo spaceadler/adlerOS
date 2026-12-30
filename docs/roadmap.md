@@ -30,6 +30,7 @@ and maintained by the people who make it:
 | Web (an extra) | 4get |
 | Code (an extra) | Gitea or Forgejo |
 | Torrents (an extra) | qBittorrent |
+| Sync (an extra) | Syncthing |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

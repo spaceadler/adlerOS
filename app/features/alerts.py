@@ -27,6 +27,7 @@ from features.mail import MailError, accounts, arrived
 from features.news import news_feeds, news_on
 from features.notes_mail import note_settings, ours, valid_note_settings
 from features.notifications import notify
+from features.syncthing import syncthing, troubles
 from features.tasks import tasks_read
 from features.videos import jf_conn, jf_json, jf_user
 
@@ -319,6 +320,14 @@ def check_news():
                       for g in news_feeds()["categories"] for f in g["feeds"] if f["problem"]})
 
 
+def check_sync():
+    if not all(syncthing()):
+        return
+    folders, devices = troubles()
+    standing("sync", {**{f"folder|{i}": lambda name=name, why=why: notify("sync", f"{name} isn't syncing", why[:200], "app:sync") for i, name, why in folders},
+                      **{f"device|{d['id']}": lambda d=d: notify("sync", f"{d['name']} wants to sync with you", "Open Sync to accept or ignore it.", "app:sync") for d in devices}})
+
+
 def check_home():
     if not all(hass()):
         return
@@ -384,6 +393,7 @@ ALERTS = {
     "podcasts": (check_podcasts, 900, "Podcasts", "New episodes"),
     "videos": (check_videos, 900, "Videos", "New films and episodes in Jellyfin"),
     "news": (check_news, 3600, "News", "A site you follow that stopped working"),
+    "sync": (check_sync, 300, "Sync", "A folder that can't be synced, and a new device that asks"),
     "documents": (check_documents, 600, "Documents", "A new paper with a day to pay, cancel or answer by"),
     "week": (check_week, 300, "Your Week", "Sunday evening: the week that was, and the one that's coming"),
     "year": (check_year, 600, "Your Year", "In November: the year, to look back on"),

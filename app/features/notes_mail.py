@@ -24,6 +24,7 @@ TELLS = {
     "podcasts": ("Podcasts", "New episodes", ("podcasts",)),
     "videos": ("Videos", "New films and episodes", ("videos",)),
     "news": ("News", "A site that stopped working", ("news",)),
+    "sync": ("Sync", "A folder that can't be synced, and a new device that asks", ("sync",)),
     "week": ("Your Week and Your Year", "When one is ready", ("week", "year")),
     "done": ("Finished jobs", "Backups and updates that went well, and updates that wait", ("job-done", "updates")),
 }
