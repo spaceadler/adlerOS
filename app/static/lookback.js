@@ -32,15 +32,15 @@ const LB_PARTS = {
 };
 
 // Fills a box with the parts as they come. Gives how many had something.
-async function lbFill(box, from, to, week) {
-  const slots = Object.fromEntries(Object.keys(LB_PARTS).map((p) => [p, el("section", { class: "td-part", hidden: "" })]));
+async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PARTS)) {
+  const slots = Object.fromEntries(parts.map((p) => [p, el("section", { class: "td-part", hidden: "" })]));
   box.replaceChildren(...Object.values(slots));
-  const got = await Promise.all(Object.entries(LB_PARTS).map(async ([part, draw]) => {
-    const body = await lbAsk(part, from, to), made = body && draw(body, week);
+  const got = await Promise.all(parts.map(async (part) => {
+    const body = await lbAsk(part, from, to), made = body && LB_PARTS[part](body, week);
     if (made) { slots[part].append(el("h2", { class: "lb-title" }, made[0]), ...made.slice(1)); slots[part].hidden = false; }
     return [part, body, Boolean(made)];
   }));
-  if (!got.some(([, , any]) => any)) box.append(el("p", { class: "td-none" }, week ? "Your apps have nothing from that week." : "Your apps have nothing from that day."));
+  if (!got.some(([, , any]) => any)) box.append(el("p", { class: "td-none" }, none || (week ? "Your apps have nothing from that week." : "Your apps have nothing from that day.")));
   if (got.some(([part, body]) => part === "places" && body === null)) lbOfferPlaces(box);
 }
 
@@ -72,9 +72,7 @@ function openWeek() {
       el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })), close, el("main", { class: "td-main", id: "lb-main", tabindex: "-1" })), $("modal"));
     registerWindow("week", { title: "Your Week", close: () => closeWindow("week"), hide: () => closeWindow("week"), icon: "today", size: [900, 760] });
   }
-  // From Friday on this week, before that the last one.
-  const now = new Date(), monday = lbMonday(now);
-  lb.monday = [5, 6, 0].includes(now.getDay()) ? monday : lbPlus(monday, -7);
+  lb.monday = lbMonday(new Date()); // the week you're in
   openWindow("week");
   lbWeek();
 }
@@ -82,10 +80,11 @@ function openWeek() {
 async function lbWeek() {
   const ask = ++lb.ask, from = lb.monday, to = lbPlus(from, 6), now = new Date(), day = (d) => d.toLocaleDateString([], { day: "numeric", month: "long" });
   const nav = (label, icon, off, n) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label, ...(off ? { disabled: "" } : {}) }, svg(icon)); b.addEventListener("click", () => { lb.monday = lbPlus(lb.monday, n); lbWeek(); }); return b; };
-  const was = el("div", { class: "td-parts lb-week" }), next = el("div", { class: "td-parts lb-week" }), latest = lbPlus(from, 14) > now;
-  $("lb-main").replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("p", {}, `${day(from)} – ${day(to)}`), el("h1", {}, "Your Week")), nav("The week before", LB_ICONS.left, false, -7), nav("The week after", LB_ICONS.right, lbPlus(from, 7) > now, 7)),
-    was, ...(latest ? [el("h2", { class: "lb-next" }, "What's coming"), next] : []));
-  lbFill(was, tdYmd(from), tdYmd(to), true);
+  const was = el("div", { class: "td-parts lb-week" }), next = el("div", { class: "td-parts lb-week" }), latest = lbPlus(from, 7) > now;
+  $("lb-main").replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("p", {}, `${day(from)} – ${day(to)}`), el("h1", {}, "Your Week")), nav("The week before", LB_ICONS.left, false, -7), nav("The week after", LB_ICONS.right, latest, 7)),
+    ...(latest ? [el("h2", { class: "lb-next" }, "So far")] : []), was, ...(latest ? [el("h2", { class: "lb-next" }, "What's coming"), next] : []));
+  // This week up to today: from tomorrow on it's in what's coming.
+  lbFill(was, tdYmd(from), tdYmd(latest ? now : to), true, latest ? "Your apps have nothing from this week yet." : "");
   if (latest) lbComing(next, ask);
 }
 
