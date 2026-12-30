@@ -19,7 +19,9 @@ workspace. **Music, Gallery and Documents** are a layer over Navidrome,
 Immich and Paperless-ngx: they ask those apps (with a login or key you make
 in each) and show what they know in one place, the same way. They don't
 replace them or change them, and need them for the rich parts; without
-one, each still shows the files themselves. More in
+one, each still shows the files themselves. So none of them is required, but
+**installing them is strongly recommended**: to use adlerOS properly, you pretty
+much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 [the guide](guide.md#how-it-fits).
 
 ## Contents
@@ -34,30 +36,38 @@ one, each still shows the files themselves. More in
 
 ## Newest
 
-Since 1.5.0:
+New in 2.17 to 2.25:
+
+- **[Settings](#settings)** in pages: a list down the side, pages inside pages, and every
+  service adlerOS connects to with how to connect it.
+- **[Your Time](#your-time)** by day, week, month and year, as a page of Overview, with
+  Live TV on a TV and in the car counted too.
+- **[That day](#that-day)**: what your other apps have from a day, now in Calendar, Gallery,
+  Voice Memos, Contacts and Documents too, and with your calculations, voice memos, the
+  channels you watched and what your home did in it.
+- **[Calculator](#calculator)** keeps every calculation with its day, and has a page in Your Year.
+- A new [welcome tour](#installing-and-running-it), shorter and with every app in it, and a
+  Getting started checklist to tick off in Luna.
+- The installer offers the apps that adlerOS's own apps show first.
+- Weeks start on the day your browser's language says, everywhere.
+
+New in 2.7 to 2.16:
 
 - **[Places](#places)**: where you've been, by day and by place, from the points your phone
   sends to Dawarich.
 - **[Overview](#overview)**: your day, week, month and year, your time and your links, in one app.
-- **[Your Time](#your-time)** by day, week, month and year, as a page of Overview.
-- **[That day](#that-day)**: what your other apps have from a day, now in Calendar, Gallery,
-  Voice Memos, Contacts and Documents too.
 - **[Your Month](#overview)**: a month from its first day to its last, to see what's in it
   before it starts.
 - **[Your Year](#overview)** to look back at: highlights, your music in full, chapters, each
   month with its song and photos, and things you wrote.
-- A new [welcome tour](#installing-and-running-it), shorter and with every app in it.
 - Your notes as numbers for it: a Base, a value like "hours:: 3", or a ticked item.
-- **[Journal](#journal) in numbers**, with a year of days to click.
-- [Journal](#journal): right-click a part to lock it with a passphrase, or to delete it.
-
-New in 1.5.0:
-
+- **[Journal](#journal) in numbers**, with a year of days to click. Right-click a part to lock it
+  with a passphrase, or to delete it.
 - **[Links](#links)** on a page, by subject: a course, a job or a project with
   everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
 
-New in 1.4.0:
+New in 2.0 to 2.6:
 
 - **[AI](#ai):** an AI app of yours can use your calendar, notes, tasks and the rest over MCP.
 - **[Your Year](#overview)** in November: your year as cards you tap through, from what you
@@ -604,7 +614,8 @@ Screen Time, with something to do about it.
 ## That day
 
 What your other apps have from a day, folded away until you open it: photos, places, events,
-finished tasks, what you listened to and watched, and app use.
+finished tasks, what you listened to and watched, voice memos, calculations, what your
+home did, and app use.
 
 - Beside a [journal](#journal) entry.
 - Under a day in [Calendar](#calendar), and under the day you pick in its month on a phone.

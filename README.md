@@ -87,7 +87,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v1.5.0-brightgreen)
+![Status](https://img.shields.io/badge/Status-v2.25.2-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)
@@ -156,7 +156,7 @@ One compose file holding two apps becomes two apps, each starting and stopping o
 | **Home** | Desktop with widgets, a magnifying dock, All apps, search (Alt+Space or `/`), notifications, a first-login welcome and tour |
 | **Manage** | The App Store (start, stop, restart, update, logs, delete, install), import of apps it didn't find, websites as apps, Live Usage |
 | **Work** | Desktop mode (windows you drag and snap), My Computer, Notepad, Luna (Obsidian-style notes), a terminal, Firefox from the store |
-| **Your data** | Music (Navidrome), Gallery (Immich), Documents (Paperless), Tasks (Vikunja), Calendar and Contacts (CalDAV, CardDAV), News (Miniflux): each works on your own files without its app |
+| **Your data** | Music (Navidrome), Gallery (Immich), Documents (Paperless), Tasks (Vikunja), Calendar and Contacts (CalDAV, CardDAV), News (Miniflux): each works on your own files without its app, but the apps are **strongly recommended**: to use adlerOS properly, you pretty much need them |
 | **AI** | Your own AI app can use all of it over MCP, with a key for the apps you pick ([AI (MCP)](docs/mcp.md)) |
 | **Control** | Keyboard first, so a TV and a keyboard are enough (`?` for keys); admin mode, behind your password, for restart, shut down and deletes |
 
