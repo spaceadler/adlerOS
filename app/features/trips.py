@@ -97,11 +97,14 @@ def one(trip_id):
 
 
 def towns_in(first, last, viewer):
-    """The towns of that time, the one you were in longest first."""
+    """The towns of that time, the one you were in longest first. Where you
+    live isn't one of them, unless you were nowhere else."""
     a, z = (int(dt.datetime.combine(d, dt.time(), viewer).timestamp()) for d in (dt.date.fromisoformat(first), dt.date.fromisoformat(last) + dt.timedelta(days=1)))
     with opened() as db:
         rows = db.execute("SELECT p.town, p.country, sum(min(s.stop, ?) - max(s.start, ?)) FROM stays s JOIN places p ON p.id = s.place"
                           " WHERE s.stop > ? AND s.start < ? AND p.hidden = 0 AND p.town != '' GROUP BY p.town, p.country ORDER BY 3 DESC", (z, a, a, z)).fetchall()
+        homes = {tuple(r) for r in db.execute("SELECT town, country FROM places WHERE kind = 'home'")}
+    rows = [r for r in rows if tuple(r[:2]) not in homes] or rows
     return [r[0] for r in rows], sorted({r[1] for r in rows if r[1]})
 
 
