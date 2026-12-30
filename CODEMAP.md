@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `6743d8a` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `829ce21` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,9 +15,9 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_features_mail_py["app/features/mail.py · 65"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
@@ -39,7 +39,7 @@ flowchart LR
     n_app_features_alerts_py -->|1| n_app_ical_py
 ```
 
-(198 smaller files not drawn.)
+(202 smaller files not drawn.)
 
 ## Hubs
 
@@ -48,18 +48,18 @@ The most connected functions: where a change reaches furthest.
 | Function | Where | Called by | Calls |
 |---|---|---|---|
 | `locate()` | `app/features/files.py:81` | 57 | 2 |
-| `write_private()` | `app/core/util.py:13` | 55 | 0 |
-| `get()` | `app/mcp/ask.py:66` | 41 | 1 |
-| `install_setting()` | `app/core/settings.py:50` | 36 | 1 |
+| `write_private()` | `app/core/util.py:13` | 56 | 0 |
+| `get()` | `app/mcp/ask.py:66` | 42 | 1 |
+| `install_setting()` | `app/core/settings.py:50` | 37 | 1 |
 | `calendar_write()` | `app/features/calendar.py:177` | 1 | 30 |
 | `Failed` | `app/mcp/ask.py:13` | 30 | 0 |
 | `MailError` | `app/features/mail.py:49` | 29 | 0 |
 | `load_settings()` | `app/core/settings.py:18` | 29 | 0 |
 | `installed_apps()` | `app/features/apps.py:83` | 24 | 3 |
+| `short()` | `app/mcp/shared.py:48` | 26 | 0 |
 | `tkShow()` | `app/static/tasks.js:197` | 19 | 7 |
 | `ask()` | `app/features/news_local.py:587` | 1 | 24 |
 | `good()` | `app/features/mail.py:305` | 24 | 1 |
-| `short()` | `app/mcp/shared.py:48` | 25 | 0 |
 | `choose()` | `app/features/mail.py:313` | 22 | 2 |
 | `place_path()` | `app/features/files.py:103` | 23 | 0 |
 
@@ -74,10 +74,10 @@ flowchart LR
     n_app_features_mail_mailerror["MailError"]
     n_app_core_settings_load_settings["load_settings()"]
     n_app_features_apps_installed_apps["installed_apps()"]
+    n_app_mcp_shared_short["short()"]
     n_app_static_tasks_tkshow["tkShow()"]
     n_app_features_news_local_ask["ask()"]
     n_app_features_mail_good["good()"]
-    n_app_mcp_shared_short["short()"]
     n_app_features_mail_choose["choose()"]
     n_app_features_files_place_path["place_path()"]
     n_app_features_mail_good --> n_app_features_mail_mailerror
@@ -534,13 +534,11 @@ flowchart LR
 
 ### `app/features/dawarich.py`
 
-- `dawarich()` L18 → `install_setting()`, `installed_apps()`
-- `dawarich_json()` L32 → `dawarich()`
-- `dawarich_status()` L42 → `dawarich()`, `dawarich_json()`
-- `dawarich_connect()` L56 → `dawarich_status()`, `dawarich_json()`, `write_private()`
-- `moment()` L68
-- `places()` L73 → `dawarich_json()`, `moment()`
-- `last_seen()` L86 → `dawarich_json()`
+- `dawarich()` L17 → `install_setting()`, `installed_apps()`
+- `dawarich_json()` L31 → `dawarich()`
+- `dawarich_status()` L41 → `dawarich()`, `dawarich_json()`
+- `dawarich_connect()` L55 → `dawarich_status()`, `dawarich_json()`, `write_private()`
+- `last_seen()` L67 → `dawarich_json()`
 
 ### `app/features/deadlines.py`
 
@@ -806,7 +804,8 @@ flowchart LR
 - `links_with()` L88 → `load()`
 - `links_unmatch()` L92 → `load()`, `write_private()`
 - `links_gone()` L101 → `load()`, `same()`, `write_private()`
-- `links_moved()` L111 → `load()`, `write_private()`
+- `links_became()` L111 → `load()`, `same()`, `write_private()`
+- `links_moved()` L127 → `load()`, `write_private()`
 
 ### `app/features/local_media.py`
 
@@ -825,7 +824,7 @@ flowchart LR
 - `events()` L26 → `calendar_events()`, `is_birthdays()`
 - `tasks()` L31 → `span()`, `tasks_done()`
 - `photos()` L36 → `span()`, `immich_json()`, `gallery_asset_lite()`
-- `places()` L48 → `places()`, `span()`
+- `places()` L48 → `span()`, `between()`
 - `heard()` L57 → `played()`
 - `time()` L72 → `spent()`
 - `lookback()` L82 → `named_zone()`, `span()`
@@ -1201,6 +1200,33 @@ flowchart LR
 - `picture_type()` L16
 - `keep_picture()` L27 → `place_host()`
 
+### `app/features/places.py`
+
+- `database()` L43
+- `opened` L57
+- `.__enter__()` L60 → `database()`
+- `.__exit__()` L69
+- `metres()` L78
+- `stays_in()` L85 → `metres()`
+- `centre()` L90
+- `leave()` L93 → `centre()`, `metres()`
+- `work_out()` L119 → `stays_in()`, `metres()`
+- `fetch()` L139 → `dawarich_json()`
+- `refresh()` L161 → `opened`, `fetch()`, `work_out()`, `towns()`
+- `photos()` L183 → `immich_json()`
+- `towns()` L195 → `opened`, `photos()`, `metres()`
+- `places_keeper()` L215 → `dawarich()`, `refresh()`
+- `called()` L228
+- `nights_in()` L232
+- `places_all()` L243 → `opened`, `nights_in()`, `called()`
+- `path_length()` L268 → `metres()`
+- `day()` L272 → `opened`, `path_length()`, `called()`
+- `place()` L298 → `opened`, `metres()`, `photos()`, `called()`
+- `events_at()` L318 → `named_zone()`, `opened`, `calendar_events()`
+- `change()` L338 → `opened`
+- `merge()` L354 → `opened`
+- `between()` L366 → `dawarich()`, `refresh()`, `opened`, `called()`
+
 ### `app/features/plans.py`
 
 - `ends()` L11
@@ -1455,11 +1481,11 @@ flowchart LR
 - `heard()` L53 → `played()`, `top()`
 - `spread()` L64
 - `photos()` L72 → `immich_json()`, `gallery_asset_lite()`, `spread()`, `top()`, `months()`
-- `places()` L100 → `places()`, `dawarich_json()`, `top()`
-- `events()` L115 → `is_birthdays()`, `calendar_events()`, `carddav_state()`, `accounts()`, `top()`, `months()`
-- `tasks()` L143 → `tasks_done()`, `months()`, `top()`
-- `journal()` L156 → `numbers()`, `remembered()`
-- `year()` L170 → `named_zone()`
+- `places()` L100 → `between()`, `top()`
+- `events()` L116 → `is_birthdays()`, `calendar_events()`, `carddav_state()`, `accounts()`, `top()`, `months()`
+- `tasks()` L144 → `tasks_done()`, `months()`, `top()`
+- `journal()` L157 → `numbers()`, `remembered()`
+- `year()` L171 → `named_zone()`
 
 ### `app/features/year_apps.py`
 
@@ -1634,11 +1660,11 @@ flowchart LR
 - `linkable()` L235 → `Failed`, `may_see()`
 - `links_of()` L247 → `linkable()`, `get()`
 - `end()` L259 → `get()`, `projects()`, `Failed`, `tz()`
-- `links_add()` L281 → `linkable()`, `post()`, `end()`
-- `links_remove()` L288 → `post()`
-- `clock_alarms()` L295 → `clock_get()`, `short()`
-- `clock_add_alarm()` L301 → `Failed`, `clock_get()`, `clock_set()`, `now_ms()`
-- `now_ms()` L313
+- `links_add()` L283 → `linkable()`, `post()`, `end()`
+- `links_remove()` L290 → `post()`
+- `clock_alarms()` L297 → `clock_get()`, `short()`
+- `clock_add_alarm()` L303 → `Failed`, `clock_get()`, `clock_set()`, `now_ms()`
+- `now_ms()` L315
 
 ### `app/mcp/tools_read.py`
 
@@ -1672,29 +1698,31 @@ flowchart LR
 
 ### `app/mcp/tools_rest.py`
 
-- `photos_search()` L16 → `Failed`, `post()`, `near()`, `short()`
-- `photos_look()` L24 → `picture()`, `Failed`
-- `library()` L33 → `get()`, `Failed`
-- `music_search()` L41 → `library()`, `short()`
-- `music_playlists()` L51 → `get()`, `library()`
-- `music_make_playlist()` L56 → `library()`, `Failed`, `post()`, `short()`
-- `film()` L66 → `short()`
-- `media_going_on()` L72 → `get()`, `film()`, `short()`
-- `media_search()` L91 → `get()`, `film()`, `short()`
-- `can()` L110
-- `home_devices()` L118 → `get()`, `Failed`, `short()`, `can()`
-- `home_do()` L130 → `get()`, `Failed`, `can()`, `post()`
-- `machine_status()` L143 → `get()`
-- `machine_apps()` L149 → `get()`, `short()`
-- `machine_notifications()` L156 → `get()`, `short()`
-- `you_time()` L163 → `get()`, `day()`
-- `you_look_back()` L175 → `day()`, `parts()`
-- `you_year()` L181 → `parts()`
-- `parts()` L185 → `get()`, `tz()`
-- `today()` L199 → `near()`, `tz()`, `moment_now()`, `day()`, `get()`, `unread()`
-- `moment_now()` L213 → `now()`
-- `unread()` L218 → `get()`, `tz()`, `short()`
-- `search_everything()` L224 → `get()`, `tz()`, `may_see()`
+- `photos_search()` L17 → `Failed`, `post()`, `near()`, `short()`
+- `photos_look()` L25 → `picture()`, `Failed`
+- `library()` L34 → `get()`, `Failed`
+- `music_search()` L42 → `library()`, `short()`
+- `music_playlists()` L52 → `get()`, `library()`
+- `music_make_playlist()` L57 → `library()`, `Failed`, `post()`, `short()`
+- `film()` L67 → `short()`
+- `media_going_on()` L73 → `get()`, `film()`, `short()`
+- `media_search()` L92 → `get()`, `film()`, `short()`
+- `can()` L111
+- `home_devices()` L119 → `get()`, `Failed`, `short()`, `can()`
+- `home_do()` L131 → `get()`, `Failed`, `can()`, `post()`
+- `machine_status()` L144 → `get()`
+- `machine_apps()` L150 → `get()`, `short()`
+- `machine_notifications()` L157 → `get()`, `short()`
+- `you_time()` L164 → `get()`, `day()`
+- `you_look_back()` L176 → `day()`, `parts()`
+- `moment()` L181 → `near()`
+- `you_places()` L186 → `get()`, `day()`, `short()`, `tz()`, `moment()`
+- `you_year()` L193 → `parts()`
+- `parts()` L197 → `get()`, `tz()`
+- `today()` L211 → `near()`, `tz()`, `moment_now()`, `day()`, `get()`, `unread()`
+- `moment_now()` L225 → `now()`
+- `unread()` L230 → `get()`, `tz()`, `short()`
+- `search_everything()` L236 → `get()`, `tz()`, `may_see()`
 
 ### `app/musictags.py`
 
@@ -1931,11 +1959,9 @@ flowchart LR
 
 ### `app/routes/lookback.py`
 
-- `asked()` L13
-- `part()` L26 → `lookback()`, `asked()`
-- `a_year()` L34 → `year()`, `asked()`
-- `status()` L42 → `dawarich_status()`
-- `connect()` L47 → `dawarich_connect()`
+- `asked()` L12
+- `part()` L25 → `lookback()`, `asked()`
+- `a_year()` L33 → `year()`, `asked()`
 
 ### `app/routes/mail.py`
 
@@ -2015,6 +2041,17 @@ flowchart LR
 - `rename()` L44 → `vault_rename()`
 - `list_note()` L54 → `vault_list_note()`
 - `choose_vault()` L64 → `load_settings()`, `locate()`, `good_name()`, `place_path()`, `save_settings()`, `vault_list()`
+
+### `app/routes/places.py`
+
+- `viewer()` L14 → `named_zone()`
+- `everything()` L19 → `dawarich()`, `refresh()`, `places_all()`, `asked()`, `viewer()`
+- `one_day()` L31 → `day()`, `asked()`, `viewer()`
+- `one()` L37 → `place()`, `asked()`, `viewer()`
+- `events()` L43 → `events_at()`, `asked()`
+- `changed()` L49 → `merge()`, `links_became()`, `change()`
+- `status()` L66 → `install_setting()`, `dawarich_status()`
+- `connect()` L71 → `dawarich_connect()`
 
 ### `app/routes/podcasts.py`
 
@@ -2113,8 +2150,8 @@ flowchart LR
 
 ### `app/server.py`
 
-- `Server` L49
-- `main()` L56 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
+- `Server` L50
+- `main()` L57 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
 
 ### `app/static/ai.js`
 
@@ -2724,10 +2761,10 @@ flowchart LR
 - `openDrawer()` L16 → `renderDrawer()`
 - `closeDrawer()` L30 → `drawerOpen()`
 - `drawerMatches()` L38
-- `builtIns()` L79
-- `builtInTile()` L81 → `closeDrawer()`
-- `renderLibrary()` L100 → `closeDrawer()`, `builtIns()`
-- `renderDrawer()` L132 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
+- `builtIns()` L80
+- `builtInTile()` L82 → `closeDrawer()`
+- `renderLibrary()` L101 → `closeDrawer()`, `builtIns()`
+- `renderDrawer()` L133 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
 
 ### `app/static/files.js`
 
@@ -2973,19 +3010,19 @@ flowchart LR
 - `appById()` L10
 - `computerName()` L25
 - `nameChanged()` L30 → `buildDock()`
-- `pinFor()` L66 → `appById()`
-- `phoneLayout()` L70
-- `bounce()` L72
-- `fixedDockItem()` L82 → `bounce()`
-- `builtinDockItem()` L97 → `bounce()`
-- `pinnedDockItem()` L113 → `builtinDockItem()`, `bounce()`
-- `dockKeyFor()` L131
-- `buildDock()` L132 → `phoneLayout()`, `dockKeyFor()`
-- `isPinned()` L179
-- `setPinned()` L182 → `buildDock()`
-- `dockDims()` L204 → `phoneLayout()`
-- `sizeDock()` L219 → `dockDims()`
-- `magnify()` L230 → `phoneLayout()`, `dockDims()`
+- `pinFor()` L67 → `appById()`
+- `phoneLayout()` L71
+- `bounce()` L73
+- `fixedDockItem()` L83 → `bounce()`
+- `builtinDockItem()` L98 → `bounce()`
+- `pinnedDockItem()` L114 → `builtinDockItem()`, `bounce()`
+- `dockKeyFor()` L132
+- `buildDock()` L133 → `phoneLayout()`, `dockKeyFor()`
+- `isPinned()` L181
+- `setPinned()` L184 → `buildDock()`
+- `dockDims()` L206 → `phoneLayout()`
+- `sizeDock()` L221 → `dockDims()`
+- `magnify()` L232 → `phoneLayout()`, `dockDims()`
 
 ### `app/static/home/grid.js`
 
@@ -3283,16 +3320,17 @@ flowchart LR
 - `lkNote()` L22 → `lkName()`
 - `lkFile()` L23 → `lkName()`, `lkNote()`
 - `lkDocument()` L24
-- `lkPhoto()` L25
-- `lkMail()` L27
-- `lkGet()` L33
-- `lkSend()` L39
-- `lkOpen()` L47 → `lkGet()`, `lkZone()`, `lkName()`
-- `lkRow()` L60
-- `lkSection()` L75 → `lkGet()`, `lkOpen()`, `lkRow()`, `lkSend()`, `lkPick()`
-- `lkDialog()` L96 → `lkSection()`
-- `lkInside()` L114 → `lkGet()`, `lkZone()`
-- `lkPick()` L117 → `lkMail()`, `lkSend()`, `lkRow()`
+- `lkPlace()` L25
+- `lkPhoto()` L26
+- `lkMail()` L28
+- `lkGet()` L34
+- `lkSend()` L40
+- `lkOpen()` L48 → `lkGet()`, `lkZone()`, `lkName()`
+- `lkRow()` L62
+- `lkSection()` L77 → `lkGet()`, `lkOpen()`, `lkRow()`, `lkSend()`, `lkPick()`
+- `lkDialog()` L98 → `lkSection()`
+- `lkInside()` L117 → `lkGet()`, `lkZone()`
+- `lkPick()` L120 → `lkMail()`, `lkSend()`, `lkRow()`
 
 ### `app/static/lookback.js`
 
@@ -3990,6 +4028,37 @@ flowchart LR
 - `homeTouchStart()` L114
 - `homeTouchMove()` L120
 
+### `app/static/places-map.js`
+
+- `wrMap()` L10
+- `fit()` L29
+- `draw()` L40 → `fit()`
+- `zoom()` L70 → `draw()`
+
+### `app/static/places.js`
+
+- `openPlaces()` L17 → `wrBuild()`, `wrLoad()`
+- `closePlaces()` L25
+- `togglePlaces()` L26
+- `wrBuild()` L28
+- `wrAsk()` L38
+- `wrFar()` L39
+- `wrDate()` L40
+- `wrTimes()` L41
+- `wrButton()` L42
+- `wrChange()` L43
+- `wrLoad()` L49 → `wrEmpty()`, `wrAsk()`, `wrDraw()`
+- `wrEmpty()` L62 → `wrButton()`
+- `wrHead()` L70
+- `wrDraw()` L79 → `wrHead()`
+- `wrDot()` L86 → `wrGo()`
+- `wrGo()` L87 → `wrDraw()`
+- `wrDay()` L89 → `wrFar()`, `wrDate()`, `wrGo()`, `wrHead()`, `wrButton()`, `wrDot()`, `wrAsk()`
+- `wrPlaces()` L117 → `wrDate()`, `wrGo()`, `wrTimes()`, `wrHead()`, `wrDot()`
+- `wrPlace()` L131 → `wrDraw()`, `wrAsk()`, `wrChange()`, `wrButton()`, `wrMerge()`, `wrDate()`, `wrTimes()`, `wrHead()`, `wrDot()`, `wrBars()`
+- `wrBars()` L166
+- `wrMerge()` L172 → `wrChange()`, `wrFar()`, `wrTimes()`
+
 ### `app/static/plan.js`
 
 - `plSend()` L14 → `plTodo()`
@@ -4388,13 +4457,14 @@ flowchart LR
 - `ytDays()` L166
 - `ytLoad()` L168 → `ytDays()`, `ytDay()`
 - `ytSum()` L180
-- `ytDraw()` L182 → `ytDay()`, `ytSum()`, `ytLoad()`, `ytLong()`, `ytButton()`, `ytBars()`, `ytIcon()`, `ytName()`, `ytLimitMenu()`
-- `ytButton()` L215
-- `ytBars()` L219
-- `ytTip()` L230 → `ytButton()`, `ytLimitMenu()`, `ytName()`, `ytLong()`
-- `ytLimitMenu()` L238 → `ytStart()`, `ytLong()`, `ytName()`
-- `ytSwitch()` L251 → `ytLoad()`
-- `ytForget()` L257 → `ytLoad()`
+- `ytDraw()` L182 → `ytDay()`, `ytSum()`, `ytLoad()`, `ytLong()`, `ytButton()`, `ytBars()`, `ytIcon()`, `ytName()`, `ytLimitMenu()`, `ytWhere()`
+- `ytWhere()` L217 → `ytLong()`
+- `ytButton()` L225
+- `ytBars()` L229
+- `ytTip()` L240 → `ytButton()`, `ytLimitMenu()`, `ytName()`, `ytLong()`
+- `ytLimitMenu()` L248 → `ytStart()`, `ytLong()`, `ytName()`
+- `ytSwitch()` L261 → `ytLoad()`
+- `ytForget()` L267 → `ytLoad()`
 
 ### `app/static/today.js`
 
