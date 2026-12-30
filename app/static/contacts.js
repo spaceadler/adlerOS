@@ -383,13 +383,13 @@ function ctConnectPage(page) {
   page.append(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Monica"))));
   const box = el("div", { class: "vd-connect" });
   page.append(box);
-  if (ctOnline()) {
+  if (s.ok) {
     const off = el("button", { type: "button", class: "mu-button secondary" }, "Disconnect");
     off.addEventListener("click", async () => {
       const got = await ctPost("connect", { token: "" });
       if (got?.ok) { toast("Disconnected."); await ctLoad(); }
     });
-    box.append(el("p", {}, `Connected${s.user ? ` as ${s.user}` : ""}. Your contacts are Monica's: what you change here, its own pages have too.`), off);
+    box.append(el("p", {}, `Connected${s.user ? ` as ${s.user}` : ""}. ${ctDav() ? "It keeps your notes about people, and all else you know of them" : "Your contacts are Monica's"}: what you change here, its own pages have too.`), off);
     return;
   }
   const why = s.error === "nomonica" ? "Contacts keeps your people in Monica, a personal CRM. Install it from the App Store (or set MONICA_URL in the settings file if it runs elsewhere), then come back here."
