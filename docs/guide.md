@@ -55,37 +55,26 @@ Settings.
 <!-- screenshot: the welcome asking where the compose folders are -->
 ![The welcome](screenshots/welcome.webp)
 
-The first time anyone logs in, adlerOS welcomes you, in a few steps:
+The first time anyone logs in, adlerOS welcomes you. The tour has three parts,
+and the names at the top jump between them:
 
-1. **What adlerOS is**: a roof over your homelab (or the Docker apps on this
-   machine), not a replacement for any of it ([How it fits](#how-it-fits)).
-2. **Your apps.** On its own it asks **where your containers are**: the
-   folders holding your compose files, one per line (filled in with what
-   `install.sh` was told). **Look for apps** sets them and looks there while
-   you watch, then says what it found, collection by collection; it only
-   reads them. In a homelab it shows instead **the apps you can add**: the
-   catalog's, by collection, each with a button to its App Store card.
-3. **Make your accounts**: every app keeps its own, so open each one once
-   it's installed and make yours (the first is usually its admin). adlerOS
-   doesn't sign in to your apps or change what's in them.
-4. **Your storage, as a desktop**: what My Computer makes of the storage
-   folder, with a button to open it.
-5. **Ready as they are**: adlerOS's apps that need nothing else (Luna,
-   Journal, Notepad, Calculator, Voice Memos, Clock, Live TV), each with a
-   button to open it.
-6. **Apps on top of your apps**: the ones over another app, like Music on
-   Navidrome, News on Miniflux and Home on Home Assistant, each with whether
-   it's connected, asked as you look.
-7. **Connecting them**: for each one that isn't, the steps from where it is
-   (install the app, make your account, make the login or key, put it in the
-   settings file or paste it in the app), and what it shows meanwhile. **Check again** asks again.
-   Or let the installer do it, in a terminal: `./install.sh --connect` in
-   adlerOS's folder (in a homelab, `./install.sh` in the homelab's), which
-   makes each key with your login, and the admin where an app has none yet.
-8. A short look around: your apps, the dock, search, the bell, and where the
-   rest is.
+- **Set it up.** On its own, adlerOS asks **where your containers are**: the
+  folders holding your compose files, one per line (filled in with what
+  `install.sh` was told). **Look for apps** looks there while you watch, and only
+  reads them. In a homelab it shows **the apps you can add** instead. Then
+  **Connect your apps** lists the ones that aren't connected yet, like Music with
+  Navidrome or Places with Dawarich. Click one for the steps from where it is, and
+  for what it does meanwhile. **Check again** asks again. The installer can do some
+  of it, in a terminal: `./install.sh --connect` in adlerOS's folder (in a homelab,
+  `./install.sh` in the homelab's).
+- **The apps.** Everything adlerOS brings, by what it's for: your day, notes and
+  files, listening and watching, and the rest. Each has a line on what it does,
+  whether it's connected, and a button to open it. **Back to the tour**, at the
+  bottom of the screen, brings you back to the same page.
+- **Look around.** Your apps, the dock, search, the bell, the five modes, and
+  where to change how it looks, the keys and AI.
 
-**Skip the tour** (or Escape) ends it; it doesn't come back by itself, but
+**Skip the tour** (or Escape) ends it. It doesn't come back by itself, but
 **Settings → Welcome tour** (or Alt+Space "welcome") shows it again.
 
 ## The desktop

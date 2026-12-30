@@ -43,6 +43,7 @@ Since 1.5.0:
   before it starts.
 - **[Your Year](#overview)** to look back at: highlights, your music in full, chapters, each
   month with its song and photos, and things you wrote.
+- A new [welcome tour](#installing-and-running-it), shorter and with every app in it.
 - Your notes as numbers for it: a Base, a value like "hours:: 3", or a ticked item.
 - **[Journal](#journal) in numbers**, with a year of days to click.
 - [Journal](#journal): right-click a part to lock it with a passphrase, or to delete it.
@@ -794,8 +795,9 @@ What belongs together, linked across your apps.
   [spaceadler/homelab](https://github.com/spaceadler/homelab).
 - Finds the apps you already run, without moving or changing them.
 - Connects Music, Gallery and Documents for you, making the keys itself.
-- A **welcome tour** on the first login: where your apps are, making your
-  accounts, your storage, the apps that are ready, and connecting the others.
+- A **welcome tour** on the first login, in three parts to jump between: setting it up,
+  every app by what it's for and whether it's connected, and a look around the screen. Open
+  an app from it, and a button brings you back to the same page.
 - HTTPS behind a reverse proxy, reading your apps' names from Nginx Proxy
   Manager.
 - Wallpapers, icons, widgets, settings, actions and store apps that you can add
