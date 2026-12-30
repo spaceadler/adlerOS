@@ -45,7 +45,7 @@ const KEY_GROUPS = [
   { scope: "music", title: "Music", keys: [["play", ["Space"], "Play or pause"], ["heart", ["l"], "A heart on the song"], ["search", ["Ctrl+f"], "Search"]] },
   { scope: "podcasts", title: "Podcasts", keys: [["play", ["Space"], "Play or pause"]] },
   { scope: "news", title: "News", keys: [["next", ["j"], "The next article"], ["prev", ["k"], "The one before"], ["star", ["s"], "Star it"], ["read", ["m"], "Read, or unread"], ["original", ["v"], "The original page"]] },
-  { scope: "year", title: "Your Year", keys: [["prev", ["ArrowLeft"], "The card before"], ["next", ["ArrowRight"], "The next card"]] },
+  { scope: "year", title: "Wrapped", keys: [["prev", ["ArrowLeft"], "The card before"], ["next", ["ArrowRight"], "The next card"]] },
   { scope: "journal", title: "Journal", keys: [["prev", ["ArrowLeft"], "The entry before"], ["next", ["ArrowRight"], "The next entry"]] },
   { scope: "documents", title: "Documents", keys: [["search", ["Ctrl+f"], "Search"], ["delete", ["Delete"], "Delete"]] },
   { scope: "gallery", title: "Gallery", keys: [["search", ["Ctrl+f"], "Search"]] },

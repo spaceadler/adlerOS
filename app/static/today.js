@@ -1,5 +1,5 @@
 // Overview: your day on one page, gathered from your apps, with your week,
-// month and year, your time and your links a button away. What's on, what's
+// month and year, your time and your links as its other tabs. What's on, what's
 // due, whose birthday it is, new mail and news, how the house is, this day in
 // other years, and what you were in the middle of. Each part is asked for by
 // itself and drawn as it comes; one whose app isn't set up isn't there, and
@@ -11,15 +11,41 @@
 
 const TD_EVERY = 5 * 60 * 1000; // looked at again this often while it's open
 const TD_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], refresh: ["M20 11a8 8 0 1 0-2.3 6.3", "M20 5v6h-6"] };
-const td = { built: false, ask: 0, at: 0, day: "" };
+const td = { built: false, tab: "day", ask: 0, at: 0, day: "" };
 
-async function openToday() {
-  tdBuild();
-  openWindow("today");
+// Its tabs, each a page of its own that draws into its own part of the window
+// (id): Your Day here, Your Week (lookback.js), Your Month (month.js), Your
+// Year (year-view.js), Your Time (time.js) and Links (links-page.js).
+const TD_TABS = {
+  day: { name: "Your Day", id: "td-main", open: () => openToday() },
+  week: { name: "Your Week", id: "lb-main", open: () => openWeek() },
+  month: { name: "Your Month", id: "mo-main", open: () => openMonth() },
+  year: { name: "Your Year", id: "yv-main", open: () => openYear() },
+  time: { name: "Your Time", id: "yt-main", cls: "yt-main time-app", open: () => openTime() },
+  links: { name: "Links", id: "lp-main", cls: "lp-main links-app", open: () => openLinks() },
+};
+const tdOn = (tab) => isOpen("today") && td.tab === tab;
+
+function openToday() {
+  tdTab("day");
   tdLoad();
 }
 function toggleToday() { toggleWindow("today", () => openToday()); }
 function closeToday() { closeWindow("today"); }
+
+// The window, on one of its tabs. Filling it is the page's own work.
+function tdTab(tab) {
+  tdBuild();
+  td.tab = tab;
+  for (const [id, t] of Object.entries(TD_TABS)) {
+    $(t.id).hidden = id !== tab;
+    const b = $("td-tabs").querySelector(`[data-tab="${id}"]`);
+    b.setAttribute("aria-selected", String(id === tab));
+    b.tabIndex = id === tab ? 0 : -1;
+    if (id === tab) b.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
+  openWindow("today");
+}
 
 function tdBuild() {
   if (td.built) return;
@@ -28,26 +54,25 @@ function tdBuild() {
   close.addEventListener("click", closeToday);
   const again = el("button", { type: "button", class: "mu-icon", title: "Look again", "aria-label": "Look again" }, svg(TD_ICONS.refresh));
   again.addEventListener("click", () => tdLoad());
-  const week = el("button", { type: "button", class: "chip-button" }, "Your week");
-  week.addEventListener("click", () => openWeek());
-  const month = el("button", { type: "button", class: "chip-button" }, "Your month");
-  month.addEventListener("click", () => openMonth());
-  // Your year has its button from November until the end of January.
-  const year = el("button", { type: "button", class: "chip-button", ...([10, 11, 0].includes(new Date().getMonth()) ? {} : { hidden: "" }) }, "Your year");
-  year.addEventListener("click", () => openYear());
-  const spent = el("button", { type: "button", class: "chip-button" }, "Your time");
-  spent.addEventListener("click", () => openTime());
-  const links = el("button", { type: "button", class: "chip-button" }, "Links");
-  links.addEventListener("click", () => openLinks());
-  const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Overview", hidden: "" },
+  const tabs = el("div", { class: "td-tabs", id: "td-tabs", role: "tablist", "aria-label": "Overview" }, ...Object.entries(TD_TABS).map(([id, t]) => {
+    const b = el("button", { type: "button", role: "tab", "data-tab": id, "aria-controls": t.id }, t.name);
+    b.addEventListener("click", () => t.open());
+    return b;
+  }));
+  tabs.addEventListener("keydown", (e) => {
+    const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key], ids = Object.keys(TD_TABS), to = ids[ids.indexOf(td.tab) + dir];
+    if (!dir || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (to) { TD_TABS[to].open(); tabs.querySelector(`[data-tab="${to}"]`).focus(); }
+  });
+  const pages = Object.entries(TD_TABS).map(([id, t]) => el("main", { class: `td-main ${t.cls || ""}`.trim(), id: t.id, role: "tabpanel", "aria-label": t.name, tabindex: "-1", hidden: "" },
+    ...(id === "day" ? [el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), again), el("div", { class: "td-parts", id: "td-parts" })] : [])));
+  document.body.insertBefore(el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Overview", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
-    close,
-    el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
-      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, month, year, spent, links, again),
-      el("div", { class: "td-parts", id: "td-parts" })));
-  document.body.insertBefore(section, $("modal"));
-  registerWindow("today", { title: "Overview", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
-  setInterval(() => { if (isOpen("today") && !document.hidden && Date.now() - td.at > TD_EVERY) tdLoad(); }, 30000);
+    close, el("div", { class: "td-pages" }, tabs, ...pages)), $("modal"));
+  registerWindow("today", { title: "Overview", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 780] });
+  setInterval(() => { if (tdOn("day") && !document.hidden && Date.now() - td.at > TD_EVERY) tdLoad(); }, 30000);
 }
 
 // ------------------------------------------------------------ its parts
@@ -269,7 +294,7 @@ function tdShow(part, nodes) {
   const box = $("td-parts"), old = box.querySelector(`[data-part="${part.id}"]`);
   if (!nodes) return old?.remove();
   const icon = part.icon ?? part.id;
-  const name = el("button", { type: "button", class: "td-name", disabled: part.open ? null : "" }, icon ? el("img", { src: `/api/dock-icon/${icon}`, alt: "" }) : "", part.title);
+  const name = el("button", { type: "button", class: "td-name", ...(part.open ? {} : { disabled: "" }) }, icon ? el("img", { src: `/api/dock-icon/${icon}`, alt: "" }) : "", part.title);
   if (part.open) name.addEventListener("click", part.open);
   const card = el("section", { class: `td-part${part.wide ? " wide" : ""}`, "data-part": part.id, "aria-label": part.title }, el("h2", {}, name), ...nodes);
   if (old) return old.replaceWith(card);

@@ -3,26 +3,18 @@
 // week what's on, what's due and whose birthday it is, with what each event is
 // linked to. A month that has begun also has what it was so far. The arrows
 // go to other months, ahead too.
-// Uses $, el, svg, api, openWindow, closeWindow, registerWindow, tdLine,
+// Uses $, el, svg, api, tdTab, tdLine,
 // tdSame, tdYmd, tdTime, calGoTo, tkGoTo, ctGoTo, lkZone,
 // lkEvent, lbFill, lbMonday, lbPlus, LB_ICONS, LB_PARTS.
 "use strict";
 
 const MO_OFTEN = 3; // times in a month: what repeats, not what's special
-const mo = { built: false, first: null, ask: 0 };
+const mo = { first: null, ask: 0 };
 
-function openMonth() {
-  if (!mo.built) {
-    mo.built = true;
-    const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Your Month" }, svg(LB_ICONS.close));
-    close.addEventListener("click", () => closeWindow("month"));
-    document.body.insertBefore(el("section", { id: "month", class: "sheet music-app today-app", "aria-label": "Your Month", hidden: "" },
-      el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })), close, el("main", { class: "td-main", id: "mo-main", tabindex: "-1" })), $("modal"));
-    registerWindow("month", { title: "Your Month", close: () => closeWindow("month"), hide: () => closeWindow("month"), icon: "today", size: [980, 780] });
-  }
-  const now = new Date();
-  mo.first = new Date(now.getFullYear(), now.getMonth(), 1);
-  openWindow("month");
+// at: a day in the month to show, else it's the one you're in.
+function openMonth(at = new Date()) {
+  mo.first = new Date(at.getFullYear(), at.getMonth(), 1);
+  tdTab("month");
   moLoad();
 }
 

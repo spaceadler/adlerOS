@@ -1,4 +1,4 @@
-// Your Year: a year from your apps, a card at a time (features/year.py):
+// Wrapped: a year from your apps, a card at a time (features/year.py):
 // its highlights, music (year-music.js), photos, places, people, what you
 // finished and wrote, the chapters, and each month (year-months.js), and what
 // your notes keep track of (notes-numbers.js), and what Calculator, Voice
@@ -22,14 +22,14 @@ const yrMany = (n, one, many = `${one}s`) => `${yrNumber(n)} ${n === 1 ? one : m
 const yrDate = (ymd) => new Date(`${ymd}T00:00`).toLocaleDateString([], { day: "numeric", month: "long" });
 const yrMonth = (i, how = "long") => new Date(2026, i, 1).toLocaleDateString([], { month: how });
 
-function openYear(year) {
+function openWrapped(year) {
   if (!yr.built) {
     yr.built = true;
-    const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Your Year" }, svg(YR_ICONS.close));
+    const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Wrapped" }, svg(YR_ICONS.close));
     close.addEventListener("click", () => closeWindow("year"));
-    document.body.insertBefore(el("section", { id: "year", class: "sheet music-app year-app", "aria-label": "Your Year", hidden: "" },
+    document.body.insertBefore(el("section", { id: "year", class: "sheet music-app year-app", "aria-label": "Wrapped", hidden: "" },
       el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })), close, el("main", { class: "yr-main", id: "yr-main", tabindex: "-1" })), $("modal"));
-    registerWindow("year", { title: "Your Year", close: () => closeWindow("year"), hide: () => closeWindow("year"), icon: "today", size: [560, 820] });
+    registerWindow("year", { title: "Wrapped", close: () => closeWindow("year"), hide: () => closeWindow("year"), icon: "today", size: [560, 820] });
     registerNav("year", (dir) => yrGo(dir));
     $("year").addEventListener("keydown", (e) => {
       const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -111,11 +111,11 @@ function yrMonths(values, word) {
 }
 
 function yrFirst(failed) {
-  const now = new Date(), going = yr.year === now.getFullYear(), other = (y) => yrButton(String(y), () => openYear(y));
+  const now = new Date(), going = yr.year === now.getFullYear(), other = (y) => yrButton(String(y), () => openWrapped(y));
   return [yrSay(going ? "So far" : "Looking back"), yrBig(`Your ${yr.year}`),
     yrSay(yr.cards.length > 1 ? "What your apps have from it. It's put together on your own machine and goes nowhere." : "Your apps have nothing from this year."),
     failed.length ? yrSay(`Didn't answer: ${failed.map((p) => YR_NAMES[p]).join(", ")}.`) : null,
-    el("div", { class: "yr-years" }, other(yr.year - 1), yr.year < now.getFullYear() ? other(yr.year + 1) : null)];
+    el("div", { class: "yr-years" }, other(yr.year - 1), ...(yr.year < now.getFullYear() ? [other(yr.year + 1)] : []))];
 }
 
 // When most of it was, in words: the hours of the day in four parts.

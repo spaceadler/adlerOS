@@ -13,7 +13,7 @@
 
 const LB_KEY = "adleros.lookback"; // whether a day's look-back is open, on this device
 const LB_ICONS = { left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"], close: ["M18 6 6 18", "M6 6l12 12"] };
-const lb = { built: false, monday: null, ask: 0 };
+const lb = { monday: null, ask: 0 };
 
 const lbAsk = async (part, from, to) => { const { status, body } = await api(`/api/lookback?${new URLSearchParams({ part, from, to, tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : status === 409 ? null : undefined; };
 const lbDay = (at) => new Date(at).toLocaleDateString([], { weekday: "short" });
@@ -84,16 +84,8 @@ const lbMonday = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.ge
 const lbPlus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 function openWeek() {
-  if (!lb.built) {
-    lb.built = true;
-    const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Your Week" }, svg(LB_ICONS.close));
-    close.addEventListener("click", () => closeWindow("week"));
-    document.body.insertBefore(el("section", { id: "week", class: "sheet music-app today-app", "aria-label": "Your Week", hidden: "" },
-      el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })), close, el("main", { class: "td-main", id: "lb-main", tabindex: "-1" })), $("modal"));
-    registerWindow("week", { title: "Your Week", close: () => closeWindow("week"), hide: () => closeWindow("week"), icon: "today", size: [900, 760] });
-  }
   lb.monday = lbMonday(new Date()); // the week you're in
-  openWindow("week");
+  tdTab("week");
   lbWeek();
 }
 
@@ -153,7 +145,7 @@ function lbConnect() {
     if (status !== 200) { error.textContent = body?.error || "adlerOS can't be reached."; return; }
     closeModal();
     toast("Dawarich is connected.");
-    if (isOpen("week")) lbWeek();
+    if (tdOn("week")) lbWeek();
     if (isOpen("places")) wrLoad();
   });
   openModal(el("div", { class: "dialog material", role: "dialog", "aria-modal": "true", "aria-label": "Connect Dawarich" }, el("h2", {}, "Connect Dawarich"), el("p", {}, "Dawarich keeps where you've been, on your own machine. Its API key is in Dawarich under Account. adlerOS makes your days and places from it, and uses where you are for when to leave for an event."), form));

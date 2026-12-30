@@ -13,7 +13,7 @@
 const YT_TICK = 5000, YT_TELL = 60000, YT_AWAY = 120000; // away: this long without a touch
 const YT_LIMITS = [15, 30, 45, 60, 90, 120, 180, 240];
 const YT_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"], more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
-const yt = { built: false, on: true, apps: {}, plays: new Map(), front: "", last: 0, told: 0, touched: Date.now(), limits: {}, today: {}, more: {}, warned: {}, span: "week", at: null, data: null };
+const yt = { on: true, apps: {}, plays: new Map(), front: "", last: 0, told: 0, touched: Date.now(), limits: {}, today: {}, more: {}, warned: {}, span: "week", at: null, data: null };
 
 // ---------------------------------------------------------- counting
 
@@ -145,27 +145,14 @@ function ytStop(app, limit) {
 
 // o: { span: "day", "week", "month" or "year", at: a day in it }.
 function openTime(o = {}) {
-  ytBuild();
   Object.assign(yt, { span: YT_SPANS[o.span] ? o.span : "week", at: ytMidnight(o.at) });
-  openWindow("time");
+  tdTab("time");
   ytTell().then(ytLoad);
 }
-function closeTime() { closeWindow("time"); }
 
 const ytName = (app) => ({ tv: "TV", car: "Car", time: "Your Time" })[app] || (BUILT_IN.find((b) => ownWindow(b) === app) || ownApp(app))?.name || appById(app)?.name || app;
 const ytLong = (s) => { const m = Math.round(s / 60); return m < 1 ? (s ? "under a minute" : "0 min") : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
 const ytIcon = (app) => { const a = appById(app); return a ? el("span", { class: "app-icon yt-icon" }, plateFor(a)) : el("img", { class: "yt-icon", src: ownIcon((BUILT_IN.find((b) => ownWindow(b) === app) || ownApp(app))?.id || "time"), alt: "" }); };
-
-function ytBuild() {
-  if (yt.built) return;
-  yt.built = true;
-  const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Your Time" }, svg(YT_ICONS.close));
-  close.addEventListener("click", closeTime);
-  document.body.insertBefore(el("section", { id: "time", class: "sheet music-app time-app", "aria-label": "Your Time", hidden: "" },
-    el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
-    close, el("main", { class: "td-main yt-main", id: "yt-main", tabindex: "-1" })), $("modal"));
-  registerWindow("time", { title: "Your Time", close: closeTime, hide: closeTime, icon: "today", size: [820, 760] });
-}
 
 const ytMidnight = (day) => { const d = day ? new Date(`${day}T00:00`) : new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const ytSay = (d, how) => d.toLocaleDateString([], how);
@@ -286,7 +273,7 @@ async function ytSwitch() {
   const { status, body } = await api("/api/time/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on: !yt.on }) }).catch(() => ({ status: 0 }));
   if (status !== 200) return toast("That didn't work.");
   Object.assign(yt, { on: body.on, apps: {}, plays: new Map() });
-  if (isOpen("time")) ytLoad();
+  if (tdOn("time")) ytLoad();
 }
 async function ytForget() {
   if (!await confirmDialog({ title: "Clear everything counted?", body: "The time in your apps and what you listened to and watched, on every device. The files and apps themselves aren't touched.", button: "Clear", destructive: true })) return;

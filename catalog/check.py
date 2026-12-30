@@ -64,6 +64,15 @@ for path in scripts:
     if name != "own-apps.js" and "/static/dock/" in scripts[path]:
         say(name, "an icon by its file: ownIcon(id) also knows the ones you put in icons/")
 
+# The scripts share one page, so a name can be a function in one of them only.
+where = {}
+for path, code in scripts.items():
+    for fn in re.findall(r"^(?:async )?function (\w+)\(", code, re.M):
+        where.setdefault(fn, []).append(path.relative_to(STATIC).as_posix())
+for fn, files in where.items():
+    if len(files) > 1 and not any("calculator/" in f or "worker" in f for f in files):
+        say(", ".join(files), f"{fn}() is a function twice, and the last one wins")
+
 # the services under them
 rows = [l.split("\t") for l in read("catalog/built-on.tsv").splitlines() if l and not l.startswith("#")]
 for r in rows:

@@ -15,27 +15,14 @@ const LP_MANY = { event: "Events", person: "Contacts", photo: "Photos", document
 const LP_VIEWS = { subjects: "Subjects", list: "List" };
 const LP_SUBJECT = 3; // links a note has to have
 const LP_AHEAD = 60, LP_SOON = 30; // days looked ahead, and for a subject to be among the first
-const lp = { links: [], things: new Map(), off: new Set(), view: "subjects", subject: null, q: "", events: null, tasks: [], built: false };
+const lp = { links: [], things: new Map(), off: new Set(), view: "subjects", subject: null, q: "", events: null, tasks: [] };
 const lpKey = (t) => `${t.kind}|${t.key}`;
 
 function openLinks() {
-  lpBuild();
-  openWindow("links");
-  lpLoad();
-}
-function closeLinks() { closeWindow("links"); }
-
-function lpBuild() {
-  if (lp.built) return;
-  lp.built = true;
   const kept = winLoad("adleros.links", {});
-  lp.view = LP_VIEWS[kept.view] ? kept.view : "subjects";
-  const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Links" }, svg(LP_ICONS.close));
-  close.addEventListener("click", closeLinks);
-  document.body.insertBefore(el("section", { id: "links", class: "sheet music-app links-app", "aria-label": "Links", hidden: "" },
-    el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
-    close, el("main", { class: "td-main lp-main", id: "lp-main", tabindex: "-1" })), $("modal"));
-  registerWindow("links", { title: "Links", close: closeLinks, hide: closeLinks, icon: "today", size: [980, 720] });
+  if (!lp.events && !lp.subject) lp.view = LP_VIEWS[kept.view] ? kept.view : "subjects";
+  tdTab("links");
+  lpLoad();
 }
 
 // Every link, and each thing with what it's linked to (Your Year's chapters too).
