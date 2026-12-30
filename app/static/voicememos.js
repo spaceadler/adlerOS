@@ -191,7 +191,8 @@ function vmPlayer(m) {
   });
   const more = button("more", "More", (e) => { const r = e.currentTarget.getBoundingClientRect(); vmMenu(m, r.left, r.bottom + 4); });
   return el("div", { class: "vm-player" }, wave, el("div", { class: "vm-times" }, el("span", { id: "vm-now" }, "0:00"), el("span", { id: "vm-left" })),
-    el("div", { class: "vm-buttons" }, speed, button("back", "15 seconds back", () => vmGo(vm.audio.currentTime - 15)), button("play", "Play", vmPlay, "vm-play"), button("on", "15 seconds on", () => vmGo(vm.audio.currentTime + 15)), more));
+    el("div", { class: "vm-buttons" }, speed, button("back", "15 seconds back", () => vmGo(vm.audio.currentTime - 15)), button("play", "Play", vmPlay, "vm-play"), button("on", "15 seconds on", () => vmGo(vm.audio.currentTime + 15)), more),
+    lbThatDay(tdYmd(new Date(m.mtime * 1000)), { skip: ["memos"], keep: "memos" }) || "");
 }
 function vmPlay() {
   if (vm.rec) return toast("Stop recording first.");

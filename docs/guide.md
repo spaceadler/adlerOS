@@ -1098,6 +1098,14 @@ an app gives it a daily limit. What it counts stays on your machine, and its
 menu stops the counting or clears it. Overview shows today's, and Your Week,
 Your Month and Your Year the time in theirs.
 
+## That day
+
+A photo, a recording, a paper, a day in Calendar, a journal entry and each time you
+met someone have a line that opens what your other apps have from that day:
+where you were, what was on, what you finished, listened to and used. It only
+shows it; nothing is written into those apps. It stays open in an app once
+you've opened it there.
+
 ## Mail
 
 Your email, from the servers it's on: open it from All apps, the dock, or

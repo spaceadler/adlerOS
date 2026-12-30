@@ -573,7 +573,18 @@ function calAgenda(day, events) {
     row.addEventListener("click", (e) => { e.stopPropagation(); calShowEvent(ev, row); });
     box.append(row);
   }
+  const was = calThatDay(day);
+  if (was) box.append(was);
   return box;
+}
+
+// What else that day had (lookback.js), under a day. The same one while the
+// calendar's drawn again, so it stays open and nothing's asked for twice; today's
+// is made anew after a while.
+function calThatDay(d) {
+  const day = calYmd(d), kept = cal.was;
+  if (!kept || kept.day !== day || (day === calYmd(new Date()) && Date.now() - kept.at > 300000)) cal.was = { day, at: Date.now(), box: lbThatDay(day, { title: day === calYmd(new Date()) ? "The rest of today, from your apps" : "The rest of this day, from your apps", skip: ["events"], keep: "calendar" }) };
+  return cal.was.box;
 }
 
 // ------------------------------------------------------- a day, a week
@@ -694,6 +705,8 @@ function calTimeGrid(main, events, n, keepScroll) {
   body.append(cols);
   scroll.append(body);
   box.append(head, allday, scroll);
+  const was = n === 1 && calThatDay(first);
+  if (was) box.append(was);
   main.replaceChildren(box);
   calNowLine();
   // Where the day starts: as it was, else an hour before now (today), else 7:00.

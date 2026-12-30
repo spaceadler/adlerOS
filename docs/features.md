@@ -29,7 +29,7 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
@@ -40,6 +40,8 @@ Since 1.5.0:
   sends to Dawarich.
 - **[Overview](#overview)**: your day, week, month and year, your time and your links, in one app.
 - **[Your Time](#your-time)** by day, week, month and year, as a page of Overview.
+- **[That day](#that-day)**: what your other apps have from a day, now in Calendar, Gallery,
+  Voice Memos, Contacts and Documents too.
 - **[Your Month](#overview)**: a month from its first day to its last, to see what's in it
   before it starts.
 - **[Your Year](#overview)** to look back at: highlights, your music in full, chapters, each
@@ -593,6 +595,19 @@ Screen Time, with something to do about it.
 - What you listened to and watched, for looking back.
 - Kept on your own machine only. Counting can be stopped, and everything counted
   cleared, from its menu.
+
+## That day
+
+What your other apps have from a day, folded away until you open it: photos, places, events,
+finished tasks, what you listened to and watched, and app use.
+
+- Beside a [journal](#journal) entry.
+- Under a day in [Calendar](#calendar), and under the day you pick in its month on a phone.
+- In a photo's info in [Gallery](#gallery), for the day it was taken.
+- Under a recording in [Voice Memos](#voice-memos), for the day you made it.
+- In [Contacts](#contacts), under each time you met someone.
+- Beside a paper in [Documents](#documents), for the day it arrived.
+- It leaves out what the page already has, and stays open in that app once you open it.
 
 ## Mail
 

@@ -319,7 +319,7 @@ function ctTogether(p, emails) {
     if (!got || !(got.next.length || got.last.length)) return;
     touch(got.lastAt, "at an event");
     const line = (e) => row(lkEvent(e), day(new Date(e.allDay ? `${e.start}T00:00` : e.start)), () => calGoTo(e));
-    put(slots[0], got.times ? `Events (${got.times} so far)` : "Events", ...[...got.next, ...got.last].map(line));
+    put(slots[0], got.times ? `Events (${got.times} so far)` : "Events", ...got.next.map(line), ...got.last.flatMap((e) => [line(e), lbThatDay(e.allDay ? e.start.slice(0, 10) : tdYmd(new Date(e.start)), { title: "The rest of that day" }) || ""]));
   });
   if (emails.length) ask("mail").then((got) => {
     if (!got?.items.length) return;

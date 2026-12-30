@@ -524,6 +524,7 @@ async function docDocView(page, id) {
       ...(notes.length ? [el("div", { class: "doc-irow" }, el("span", { class: "doc-ilabel" }, "Notes"), ...notes)] : []),
       dates,
       lkSection(lkDocument(d)),
+      d.added ? lbThatDay(tdYmd(new Date(d.added)), { title: "The day it arrived, from your apps", keep: "documents" }) || "" : "",
       content)));
   docDeadlines(d, dates);
 }
@@ -663,5 +664,6 @@ function docLocalDoc(page, path) {
     el("aside", { class: "doc-info" }, row("File", x.name), row("Size", bytes(x.size)),
       row(x.number ? "Added" : "Changed", new Date(x.mtime * 1000).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })),
       ...(x.archive ? [row("Shown", "Paperless's searchable PDF of it")] : []),
-      el("div", { class: "doc-irow" }, where))));
+      el("div", { class: "doc-irow" }, where),
+      (x.number && lbThatDay(tdYmd(new Date(x.mtime * 1000)), { title: "The day it arrived, from your apps", keep: "documents" })) || "")));
 }

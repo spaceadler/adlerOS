@@ -755,7 +755,8 @@ async function gaRenderInfo() {
     row("Camera", [e.make, e.model].filter(Boolean).join(" "), e.lensModel ? el("small", {}, e.lensModel) : "", exposure ? el("small", {}, exposure) : ""),
     row("Place", place, Number.isFinite(e.latitude) && Number.isFinite(e.longitude) ? el("small", {}, `${e.latitude.toFixed(5)}, ${e.longitude.toFixed(5)}`) : ""),
     ...(people.length ? [el("div", { class: "ga-irow" }, el("span", { class: "ga-ilabel" }, "People"), el("div", { class: "ga-chips" }, ...people))] : []),
-    el("div", { class: "ga-irow" }, el("span", { class: "ga-ilabel" }, "Albums"), albumsBox));
+    el("div", { class: "ga-irow" }, el("span", { class: "ga-ilabel" }, "Albums"), albumsBox),
+    lbThatDay(String(a.localDateTime || "").slice(0, 10), { skip: ["photos"], keep: "gallery" }) || "");
   const albums = await gaGet(`albums-of/${a.id}`).catch(() => []);
   if (gallery.viewer !== v || v.asset !== a) return;
   albumsBox.replaceChildren(...(albums.length ? albums.map((al) => {

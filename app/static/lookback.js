@@ -1,4 +1,5 @@
-// Looking back: beside a journal entry, what your apps have from that day
+// Looking back: beside a journal entry, a photo, a memo, a paper, a day in
+// Calendar and when you met someone, what your apps have from that day
 // (photos, places, events, tasks you finished, what you listened to); and
 // Your Week, the same for a week, with what's coming and still to plan. Only
 // shown: nothing is written into your journal. A locked part of the journal
@@ -48,13 +49,23 @@ async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PAR
 
 // o: the open entry (journal.js). Null for a locked part's, and a month's.
 function lbBeside(o) {
-  if (o.locked || o.sealed || o.part.lock || !/^\d{4}-\d\d-\d\d$/.test(o.date || "") || o.part.monthly || o.date > tdYmd(new Date())) return null;
-  const inside = el("div", { class: "lb-parts" });
-  const box = el("details", { class: "lb-day" }, el("summary", {}, o.date === tdYmd(new Date()) ? "What today was, from your apps" : "What this day was, from your apps"), inside);
+  if (o.locked || o.sealed || o.part.lock || o.part.monthly) return null;
+  return lbThatDay(o.date, { title: o.date === tdYmd(new Date()) ? "What today was, from your apps" : "What this day was, from your apps", keep: "open" });
+}
+
+// A day from your other apps, folded away until you open it: beside a journal
+// entry, a photo, a memo, a paper, a day in Calendar, and when you met someone.
+// skip: the parts the page has already. keep: the name it's remembered by, open
+// or not, on this device. Null for a day that's still to come.
+function lbThatDay(day, { title = "That day, from your apps", skip = [], keep = "" } = {}) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || day > tdYmd(new Date())) return null;
+  const inside = el("div", { class: "lb-parts" }), box = el("details", { class: "lb-day" }, el("summary", {}, title), inside);
   let asked = false;
-  const fill = () => { if (box.open && !asked) { asked = true; lbFill(inside, o.date, o.date, false); } };
-  box.addEventListener("toggle", () => { winSave(LB_KEY, { open: box.open }); fill(); });
-  if (winLoad(LB_KEY, {}).open) { box.open = true; fill(); }
+  const fill = () => { if (box.open && !asked) { asked = true; lbFill(inside, day, day, false, skip.length ? "Your other apps have nothing from that day." : "", Object.keys(LB_PARTS).filter((p) => !skip.includes(p))); } };
+  box.addEventListener("toggle", () => { if (keep) winSave(LB_KEY, { ...winLoad(LB_KEY, {}), [keep]: box.open }); fill(); });
+  // Enter and Space are its own, not the app's around it (a player, a photo's keys).
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
+  if (keep && winLoad(LB_KEY, {})[keep]) { box.open = true; fill(); }
   return box;
 }
 
