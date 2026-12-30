@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 
 from core.settings import local_address
-from features.apps import installed_apps
+from features.apps import service_app
 
 
 
@@ -32,7 +32,7 @@ def image_updates():
     """The images Cup says have a newer version, cached for CUP_TTL seconds;
     None when Cup isn't installed or doesn't answer. Cup's API has moved
     between versions, so v3, v2 and the old /json are all understood."""
-    cup = next((a for a in installed_apps() if a["id"] == "cup"), None)
+    cup = service_app("cup")
     if not cup:
         return None
     now = time.monotonic()

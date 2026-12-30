@@ -61,7 +61,7 @@ async function wrLoad() {
 
 function wrEmpty(status) {
   $("wr-main").replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("h1", {}, "Places"))), el("div", { class: "td-part wr-empty" },
-    el("p", {}, status.error === "noapp" ? "Your phone tells Dawarich where it is, and adlerOS makes your days and places from that. Install Dawarich from the App Store, then its app on your phone."
+    el("p", {}, status.error === "noapp" ? "Your phone tells Dawarich where it is, and adlerOS makes your days and places from that. " + (storeHas("dawarich") ? "Install Dawarich from the App Store, then its app on your phone." : "Install Dawarich, import it in the App Store, then put its app on your phone.")
       : status.configured ? "Dawarich is connected and has no points yet. Set its address and key in its app on your phone, and your first day shows up here."
         : "Dawarich is installed. With its API key adlerOS makes your days and places from what your phone sends it."),
     ...(status.error === "nokey" ? [wrButton("Connect Dawarich", lbConnect)] : [wrButton("Look again", wrLoad)])));

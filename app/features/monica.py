@@ -6,11 +6,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
+from core.config import DATA
+from core.settings import service_url
 from core.util import write_private
-from features.apps import installed_apps
-
 
 
 # Contacts: the people in Monica (a personal CRM), read and written through
@@ -27,11 +25,7 @@ def monica_conn():
         saved = json.loads(CONTACTS_KEY_FILE.read_text())
     except (OSError, ValueError):
         saved = None
-    url = install_setting("MONICA_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "monica" or a.get("known") == "monica"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("MONICA_URL", "monica")
     token = saved.get("token") if isinstance(saved, dict) else None
     return url, token if isinstance(token, str) and token else None
 

@@ -8,7 +8,7 @@ import threading
 
 from core.config import HOMELAB_ENV, HOMELAB_MODE, OWNER_NAME, SETTINGS_FILE, STANDALONE_ENV
 from core.util import read_env_file, write_private
-from features.apps import installed_apps
+from features.apps import service_app
 
 
 
@@ -40,10 +40,9 @@ def search_url():
     chosen = load_settings().get("searchUrl")
     if chosen:
         return chosen
-    apps = {a["id"]: a for a in installed_apps()}
     for app_id, path in (("4get", "/web?s={QUERY}"), ("searxng", "/search?q={QUERY}")):
-        if apps.get(app_id, {}).get("url"):
-            return apps[app_id]["url"].rstrip("/") + path
+        if (service_app(app_id) or {}).get("url"):
+            return service_app(app_id)["url"].rstrip("/") + path
     return "https://duckduckgo.com/?q={QUERY}"
 
 
@@ -53,10 +52,23 @@ def install_setting(key, default=""):
     return (env.get(key) or default).strip()
 
 
+def tailnet_address():
+    """This machine's own address, from the settings file; "" when it isn't there."""
+    return install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
+
+
 def local_address():
     """This machine, as adlerOS reaches its apps: its Tailscale address (TS_IP
     in a homelab, ADLEROS_HOST standalone), never loopback."""
-    return (install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")) or socket.gethostname()
+    return tailnet_address() or socket.gethostname()
+
+
+def service_url(setting, *ids):
+    """Where a service is: at `setting` (IMMICH_URL) in the settings file, else
+    this machine at its app's port. None when it's neither."""
+    url, app = install_setting(setting).rstrip("/"), service_app(*ids)
+    host = tailnet_address()
+    return url or (f"http://{host}:{app['port']}" if host and app and app.get("port") else None)
 
 
 # Renamed ids, in what was saved under the old (adlermd: Luna, since 2026-10-24):

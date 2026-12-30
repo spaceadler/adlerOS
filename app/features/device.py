@@ -13,10 +13,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from core.config import BACKUPS, DATA, HOMELAB_MODE, HOST_OS_RELEASE
-from core.settings import install_setting
+from core.config import BACKUPS, DATA, HOST_OS_RELEASE
+from core.settings import install_setting, service_url
 from core.util import read_env_file
-from features.apps import installed_apps
 from features.files import PLACES
 
 
@@ -56,11 +55,7 @@ GIB = 1024 ** 3
 
 
 def beszel_conn():
-    url = install_setting("BESZEL_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "beszel"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else ""
+    url = service_url("BESZEL_URL", "beszel") or ""
     return url, install_setting("BESZEL_EMAIL"), install_setting("BESZEL_PASSWORD")
 
 

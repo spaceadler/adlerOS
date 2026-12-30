@@ -5,10 +5,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
-from features.apps import installed_apps
-
+from core.config import DATA
+from core.settings import install_setting, service_url
 
 
 # Tasks: your to-dos as Vikunja has them (projects, each a list and a board
@@ -29,11 +27,7 @@ TASK_FIELDS = ("title", "description", "done", "due", "priority", "labels", "rep
 
 def vikunja():
     """(api url, token or (user, password)), or (url or None, None)."""
-    url = install_setting("VIKUNJA_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "vikunja"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("VIKUNJA_URL", "vikunja")
     token = install_setting("VIKUNJA_TOKEN")
     user, password = install_setting("VIKUNJA_USER"), install_setting("VIKUNJA_PASSWORD")
     return (url + "/api/v1") if url else None, (token or ((user, password) if user and password else None))

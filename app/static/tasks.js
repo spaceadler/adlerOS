@@ -179,7 +179,7 @@ function tkRenderSideNow() {
   };
   const add = el("button", { type: "button", class: "tk-nav-item tk-nav-add" }, svg(TK_ICONS.plus), el("span", {}, "New project"));
   add.addEventListener("click", tkNewProject);
-  const app = typeof appById === "function" ? appById("vikunja") : null;
+  const app = serviceApp("vikunja");
   const out = tk.status?.ok && app ? el("button", { type: "button", class: "tk-nav-item tk-nav-out" }, svg(TK_ICONS.open), el("span", {}, "Open Vikunja")) : null;
   out?.addEventListener("click", () => openApp(app));
   const top = tk.projects.filter((p) => !p.parent);

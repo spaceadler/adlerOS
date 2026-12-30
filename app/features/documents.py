@@ -7,10 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import HOMELAB_MODE
-from core.settings import install_setting
-from features.apps import installed_apps
-
+from core.settings import install_setting, service_url
 
 
 # Documents: your papers as Paperless-ngx has them (titles, correspondents,
@@ -28,11 +25,7 @@ _paperless = {"version": None}
 
 def paperless():
     """(url, token), or (url or None, None) when there's no token."""
-    url = install_setting("PAPERLESS_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] in ("paperless-ngx", "paperless")), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("PAPERLESS_URL", "paperless-ngx", "paperless")
     return url, install_setting("PAPERLESS_TOKEN") or None
 
 

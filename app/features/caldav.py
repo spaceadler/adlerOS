@@ -11,11 +11,8 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 
 import ical
-
-from core.config import HOMELAB_MODE
-from core.settings import install_setting
+from core.settings import install_setting, service_url
 from features import dav_folder
-from features.apps import installed_apps
 
 
 # Calendar: your calendars as your CalDAV server has them (Radicale, in a
@@ -48,11 +45,7 @@ def caldav():
 
 def caldav_server():
     """(url, (user, password)), or (url or None, None) without a login."""
-    url = install_setting("CALDAV_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "radicale"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("CALDAV_URL", "radicale")
     user, password = install_setting("CALDAV_USER"), install_setting("CALDAV_PASSWORD")
     return url, ((user, password) if user and password else None)
 

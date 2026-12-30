@@ -13,12 +13,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
+from core.config import DATA
+from core.settings import install_setting, service_url
 from core.util import write_private
-from features.apps import installed_apps
 from features.music import MUSIC_FRESH, _music
-
 
 
 # Navidrome (same music folder): what Music plays shows up there too, now
@@ -33,13 +31,9 @@ def navidrome():
     user, password = install_setting("NAVIDROME_USER"), install_setting("NAVIDROME_PASSWORD")
     if not user or not password:
         return None
-    url = install_setting("NAVIDROME_URL").rstrip("/")
+    url = service_url("NAVIDROME_URL", "navidrome")
     if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "navidrome"), None)
-        if not host or not app or not app.get("port"):
-            return None
-        url = f"http://{host}:{app['port']}"
+        return None
     return url, user, password
 
 

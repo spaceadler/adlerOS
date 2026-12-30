@@ -10,13 +10,11 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
+from core.config import DATA
+from core.settings import install_setting, service_url
 from core.util import write_private
-from features.apps import installed_apps
 from features.files import locate, places_on
 from features.podcasts_local import pods_natural
-
 
 
 #
@@ -41,11 +39,7 @@ def jf_conn():
         saved = json.loads(VIDEOS_KEY_FILE.read_text())
     except (OSError, ValueError):
         saved = None
-    url = install_setting("JELLYFIN_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "jellyfin" or a.get("known") == "jellyfin"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("JELLYFIN_URL", "jellyfin")
     return url, saved if isinstance(saved, dict) and saved.get("token") else None
 
 

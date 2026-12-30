@@ -6,10 +6,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import HOMELAB_MODE
-from core.settings import install_setting
-from features.apps import installed_apps
-
+from core.settings import install_setting, service_url
 
 
 # Gallery: your photos as Immich has them (the timeline, albums, people,
@@ -29,11 +26,7 @@ GALLERY_CHANGE = ("asset.update", "asset.delete", "albumAsset.create", "album.cr
 
 def immich():
     """(url, key), or (url or None, None) when there's no key."""
-    url = install_setting("IMMICH_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "immich"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("IMMICH_URL", "immich")
     return url, install_setting("IMMICH_API_KEY") or None
 
 

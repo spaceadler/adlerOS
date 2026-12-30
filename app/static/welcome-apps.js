@@ -50,9 +50,9 @@ const welcomeTopics = TOPICS.map((t) => ({
   view: () => ({
     title: t.title,
     body: [welcomeText(t.text),
-      el("div", { class: "welcome-apps" }, ...t.apps.map(([id, about]) => [BUILT_IN.find((b) => b.id === id), about]).filter(([b]) => b).map(([b, about]) => {
+      el("div", { class: "welcome-apps" }, ...t.apps.map(([id, about]) => [ownApp(id), about]).filter(([b]) => b).map(([b, about]) => {
         const over = LAYERED.find((l) => l.id === (TOPIC_LINK[b.id] || b.id));
-        return el("div", { class: "welcome-app" }, el("img", { class: "welcome-icon", src: `/static/dock/${b.id}.svg`, alt: "" }),
+        return el("div", { class: "welcome-app" }, el("img", { class: "welcome-icon", src: ownIcon(b.id), alt: "" }),
           el("span", { class: "welcome-app-text" }, el("strong", {}, b.name), el("span", { class: "welcome-wrap" }, about), ...(over ? [welcomeChip(over)] : [])), welcomeOpenButton(b.name, b.open));
       })), ...(t.more ? [welcomeText(t.more)] : [])],
   }),
@@ -127,6 +127,8 @@ const LAYERED = [
 // What each one sits on: catalog/built-on.tsv says, through state.builtOn.
 for (const l of LAYERED) {
   Object.defineProperty(l, "apps", { get: () => (state.builtOn[l.id] || []).map((a) => a.id) });
+  Object.defineProperty(l, "takes", { get: () => state.builtOn[l.id]?.[0].takes }); // a key, a token or your login
+  Object.defineProperty(l, "address", { get: () => state.builtOn[l.id]?.[0].address });
   if (!l.over) Object.defineProperty(l, "over", { get: () => state.builtOn[l.id]?.[0].name || "its app" });
 }
 
@@ -150,14 +152,13 @@ function welcomeLinks(again = false) {
   return welcome.links;
 }
 
-// What each one takes, and the answers that mean it isn't there or has none yet.
-const WELCOME_TAKES = { gallery: "key", videos: "key", books: "key", news: "key", places: "key", documents: "token", tasks: "token", hass: "token", music: "login", calendar: "login", contacts: "login" };
+// The answers that mean it isn't there or has none yet.
 const WELCOME_ABSENT = ["noapp", "noimmich", "nopaperless", "novikunja", "nojellyfin", "noabs", "noserver"], WELCOME_BARE = ["nokey", "notoken", "nologin"];
 
 // Where one stands: connected, or the step it's at (0 install the app, 1 make
 // your account and a key, 2 a key it refused, 3 not answering).
 function layeredState(l, st) {
-  const takes = WELCOME_TAKES[l.id], absent = { at: 0, label: `No ${l.over}` }, bare = { at: 1, label: takes === "login" ? "Needs your login" : `Needs a ${takes}` }, silent = { at: 3, label: "Not answering" };
+  const takes = l.takes, absent = { at: 0, label: `No ${l.over}` }, bare = { at: 1, label: takes === "login" ? "Needs your login" : `Needs a ${takes}` }, silent = { at: 3, label: "Not answering" };
   if (st.ok) return { ok: true, label: "Connected" };
   if (l.id === "mail") return st.error ? silent : { at: 1, label: "Needs an account" };
   if (st.error === "refused") return { at: 2, label: `${takes[0].toUpperCase()}${takes.slice(1)} refused` };
@@ -167,7 +168,7 @@ function layeredState(l, st) {
   if (st.error === "nobook") return { at: 3, label: "No address book" };
   if (l.id === "news" || l.id === "hass") return st.error ? silent : st.found ? bare : absent;
   if (st.configured) return silent;
-  if (l.id === "music") return state.apps.some((a) => l.apps.includes(a.id)) ? bare : absent;
+  if (l.id === "music") return serviceApp(...l.apps) ? bare : absent;
   return l.id === "tasks" || l.id === "calendar" ? bare : silent;
 }
 
@@ -186,7 +187,7 @@ function welcomeHow(l, s, st) {
   const perms = (st.permissions || []).map((p) => el("code", {}, p));
   const file = settingsFile();
   const own = ["news", "hass"].includes(l.id); // the address can go in the app's own window
-  const install = own ? `Install ${l.over} from the App Store. If it runs elsewhere, give its address in ${l.name}, with the ${l.id === "news" ? "key" : "token"}.` : `Install ${l.over} (the App Store has it), or if it runs elsewhere, put its address in ${file} as ${{ music: "NAVIDROME_URL", gallery: "IMMICH_URL", documents: "PAPERLESS_URL", calendar: "CALDAV_URL", contacts: "CARDDAV_URL", tasks: "VIKUNJA_URL", videos: "JELLYFIN_URL", books: "ABS_URL", places: "DAWARICH_URL" }[l.id]}=…${l.id === "calendar" ? " (any CalDAV server's)" : l.id === "contacts" ? " (any CardDAV server's)" : ""}`;
+  const install = own ? `Install ${l.over} from the App Store. If it runs elsewhere, give its address in ${l.name}, with the ${l.id === "news" ? "key" : "token"}.` : `Install ${l.over} ${storeHas(l.apps[0]) ? "(the App Store has it)" : "and import it in the App Store"}, or if it runs elsewhere, put its address in ${file} as ${l.address}=…${l.id === "calendar" ? " (any CalDAV server's)" : l.id === "contacts" ? " (any CardDAV server's)" : ""}`;
   // A homelab's install.sh makes Paperless's admin itself.
   const account = state.mode !== "standalone" && l.id === "documents"
     ? "Log in to Paperless as admin: install.sh made the account, with the password PAPERLESS_ADMIN_PASSWORD in containers/productivity/paperless-ngx/.env."
@@ -227,7 +228,7 @@ function welcomeHow(l, s, st) {
     else items[items.length - 1].append(step); // the permissions, under their line
   }
   return el("details", { class: "welcome-how" },
-    el("summary", {}, el("img", { class: "welcome-icon", src: `/static/dock/${l.icon}.svg`, alt: "" }), el("span", { class: "welcome-app-text" }, el("strong", {}, `${l.name}, on ${l.over}`)), el("span", { class: "welcome-state" }, s.label)),
+    el("summary", {}, el("img", { class: "welcome-icon", src: ownIcon(l.icon), alt: "" }), el("span", { class: "welcome-app-text" }, el("strong", {}, `${l.name}, on ${l.over}`)), el("span", { class: "welcome-state" }, s.label)),
     el("p", { class: "welcome-alone" }, `Shows ${l.adds}. Without it, ${l.name} ${l.id === "books" ? l.alone.replace("reads and plays", "read and play") : l.alone}.`),
     el("ol", { class: "welcome-steps" }, ...items),
     welcomeOpenButton(l.name, l.open, `Open ${l.name}`));
@@ -244,7 +245,7 @@ const welcomeConnect = {
       const done = states.filter(([, s]) => s.ok).map(([l]) => l.name), todo = states.filter(([, s]) => !s.ok);
       // Gallery connected, but its map has no key: that one step on its own.
       const map = links.gallery?.ok && !links.gallery.mapKey
-        ? [el("details", { class: "welcome-how" }, el("summary", {}, el("img", { class: "welcome-icon", src: "/static/dock/gallery.svg", alt: "" }), el("span", { class: "welcome-app-text" }, el("strong", {}, "Gallery's map")), el("span", { class: "welcome-state" }, "Needs a key")), el("ol", { class: "welcome-steps" }, el("li", {}, welcomeMapKey())))]
+        ? [el("details", { class: "welcome-how" }, el("summary", {}, el("img", { class: "welcome-icon", src: ownIcon("gallery"), alt: "" }), el("span", { class: "welcome-app-text" }, el("strong", {}, "Gallery's map")), el("span", { class: "welcome-state" }, "Needs a key")), el("ol", { class: "welcome-steps" }, el("li", {}, welcomeMapKey())))]
         : [];
       box.replaceChildren(
         ...(done.length ? [el("p", { class: "welcome-done" }, todo.length ? `Connected already: ${new Intl.ListFormat("en").format(done)}.` : "All of them are connected. There's nothing to do here.")] : []),

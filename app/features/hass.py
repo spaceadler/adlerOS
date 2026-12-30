@@ -10,10 +10,10 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
+from core.config import DATA
+from core.settings import install_setting, service_url
 from core.util import write_private
-from features.apps import installed_apps
+
 
 HASS_FILE = DATA / "home-assistant.json"
 FAVOURITES = DATA / "home-favourites.json"
@@ -86,9 +86,7 @@ def hass():
 
 def found_hass():
     """Home Assistant among your apps, by its port here."""
-    host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-    app = next((a for a in installed_apps() if a["id"] == "home-assistant" or a.get("known") == "home-assistant"), None)
-    return f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    return service_url("HOMEASSISTANT_URL", "home-assistant")
 
 
 def ask_open(method, path, body=None, timeout=20, conn=None):

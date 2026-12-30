@@ -10,10 +10,8 @@ import urllib.parse
 import urllib.request
 from html import unescape as html_unescape
 
-from core.config import DATA, HOMELAB_MODE, SESSION_SECRET
-from core.settings import install_setting
-from features.apps import installed_apps
-
+from core.config import DATA, SESSION_SECRET
+from core.settings import install_setting, service_url
 
 
 # Podcasts: your audiobooks and podcasts as Audiobookshelf has them (where
@@ -48,11 +46,7 @@ def abs_conn():
         saved = json.loads(PODS_KEY_FILE.read_text())
     except (OSError, ValueError):
         saved = {}
-    url = install_setting("ABS_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if a["id"] == "audiobookshelf" or a.get("known") == "audiobookshelf"), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("ABS_URL", "audiobookshelf")
     return url, (saved.get("token") if isinstance(saved, dict) else None) or install_setting("ABS_TOKEN") or None
 
 

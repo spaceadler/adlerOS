@@ -7,21 +7,23 @@
 #   own   the app of adlerOS's (its id in app/static/drawer.js, BUILT_IN)
 #   app   the app under it (its id in known-apps.tsv and the homelab's catalog)
 #   name  what that one is called
+#   address  the setting for where it runs, if it isn't among your apps here
+#   takes    what connects it: a key, a token or your login
 #
 # An app of adlerOS's with two has the main one first.
 #
-# own	app	name
-music	navidrome	Navidrome
-gallery	immich	Immich
-places	dawarich	Dawarich
-documents	paperless-ngx	Paperless-ngx
-calendar	radicale	Radicale
-contacts	radicale	Radicale
-contacts	monica	Monica
-tasks	vikunja	Vikunja
-videos	jellyfin	Jellyfin
-podcasts	audiobookshelf	Audiobookshelf
-books	audiobookshelf	Audiobookshelf
-news	miniflux	Miniflux
-hass	home-assistant	Home Assistant
-live-usage	beszel	Beszel
+# own	app	name	address	takes
+music	navidrome	Navidrome	NAVIDROME_URL	login
+gallery	immich	Immich	IMMICH_URL	key
+places	dawarich	Dawarich	DAWARICH_URL	key
+documents	paperless-ngx	Paperless-ngx	PAPERLESS_URL	token
+calendar	radicale	Radicale	CALDAV_URL	login
+contacts	radicale	Radicale	CARDDAV_URL	login
+contacts	monica	Monica	MONICA_URL	token
+tasks	vikunja	Vikunja	VIKUNJA_URL	token
+videos	jellyfin	Jellyfin	JELLYFIN_URL	key
+podcasts	audiobookshelf	Audiobookshelf	ABS_URL	key
+books	audiobookshelf	Audiobookshelf	ABS_URL	key
+news	miniflux	Miniflux	MINIFLUX_URL	key
+hass	home-assistant	Home Assistant	HOMEASSISTANT_URL	token
+live-usage	beszel	Beszel	BESZEL_URL	login

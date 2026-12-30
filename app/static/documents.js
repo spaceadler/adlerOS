@@ -169,7 +169,7 @@ function docRenderSide() {
   group("Types", m?.types.filter((t) => t.document_count), (t) => item(t.name, "all", { type: t.id }, t.document_count, null, { kind: "type", id: t.id, name: t.name }), 8, "allTypes");
   const add = el("button", { type: "button", class: "doc-nav doc-nav-add" }, svg(DOC_ICONS.add), el("span", {}, "Add documents"));
   add.addEventListener("click", docAdd);
-  const app = typeof appById === "function" ? appById("paperless-ngx") || appById("paperless") : null;
+  const app = serviceApp("paperless-ngx", "paperless");
   const out = app ? el("button", { type: "button", class: "doc-nav doc-nav-out" }, svg(DOC_ICONS.open), el("span", {}, "Open Paperless")) : null;
   out?.addEventListener("click", () => openApp(app));
   nav.replaceChildren(...parts, ...(docs.status?.ok ? [item("Deleted", "trash", { trash: true }), add] : []), ...(out ? [out] : []));
@@ -592,7 +592,7 @@ function docLocalNote() {
     : s.error === "nopaperless" ? "These are the documents in your Documents folder, as they are."
       : s.error === "refused" ? "Paperless didn't take the token, so these are the files as they are."
         : "Paperless isn't answering, so these are the files as they are.";
-  const how = s.error === "nopaperless" ? "With Paperless-ngx (the App Store has it), they'd be read, named and tagged, and found by what they say."
+  const how = s.error === "nopaperless" ? `With Paperless-ngx${storeHas("paperless-ngx") ? " (the App Store has it)" : ""}, they'd be read, named and tagged, and found by what they say.`
     : s.error === "notoken" ? "Connect Documents to Paperless and they'll have their names and tags here, and you can search what they say."
       : s.error === "refused" ? "A new token (Paperless → My Profile → API Auth Token) fixes it."
         : "When it's running again (the App Store starts it), they'll have their names, tags and search back.";

@@ -6,21 +6,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core.config import DATA, HOMELAB_MODE
-from core.settings import install_setting
+from core.config import DATA
+from core.settings import install_setting, service_url
 from core.util import write_private
-from features.apps import installed_apps
+
 
 KEY_FILE = DATA / "dawarich.json"
 
 
 def dawarich():
     """(url or None, key or None)."""
-    url = install_setting("DAWARICH_URL").rstrip("/")
-    if not url:
-        host = install_setting("TS_IP") if HOMELAB_MODE else install_setting("ADLEROS_HOST")
-        app = next((a for a in installed_apps() if "dawarich" in (a["id"], a.get("known"))), None)
-        url = f"http://{host}:{app['port']}" if host and app and app.get("port") else None
+    url = service_url("DAWARICH_URL", "dawarich")
     try:
         key = json.loads(KEY_FILE.read_text()).get("key")
     except (OSError, ValueError, AttributeError):

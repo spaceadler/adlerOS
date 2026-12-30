@@ -29,7 +29,8 @@ def read_catalog():
 
 def built_on():
     """Which app of adlerOS's shows what's in which of yours (catalog/built-on.tsv):
-    {"music": [{"id": "navidrome", "name": "Navidrome"}]}, the main one first."""
+    {"music": [{"id": "navidrome", "name": "Navidrome", "address": "NAVIDROME_URL",
+    "takes": "login"}]}, the main one first."""
     pairs = {}
     try:
         lines = BUILT_ON.read_text().splitlines()
@@ -37,9 +38,15 @@ def built_on():
         return pairs
     for line in lines:
         fields = line.split("\t")
-        if len(fields) == 3 and not line.startswith("#"):
-            pairs.setdefault(fields[0], []).append({"id": fields[1], "name": fields[2]})
+        if len(fields) == 5 and not line.startswith("#"):
+            pairs.setdefault(fields[0], []).append(dict(zip(("id", "name", "address", "takes"), fields[1:])))
     return pairs
+
+
+def service_app(*ids):
+    """The app of yours that is this service (immich), whatever it was called
+    when it was imported: by its id, or by the known app it was found to be."""
+    return next((a for a in installed_apps() if a["id"] in ids or a.get("known") in ids), None)
 
 
 def registry_apps(installed=True):

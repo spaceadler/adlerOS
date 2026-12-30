@@ -76,7 +76,7 @@ function docThingMenu(t) {
 // Anywhere else: what the app itself does.
 function docAppMenu() {
   const connected = Boolean(docs.status?.ok), sorts = connected ? DOC_SORTS : DOC_LOCAL_SORTS, key = connected ? "sort" : "localSort";
-  const app = typeof appById === "function" ? appById("paperless-ngx") || appById("paperless") : null;
+  const app = serviceApp("paperless-ngx", "paperless");
   return [
     ...(connected || docs.local?.found ? [{ label: "Add documents…", run: docAdd }] : []),
     ...(connected ? [{ label: docs.prefs.mode === "grid" ? "Show as a list" : "Show as a grid", run: docSwitchMode }] : []),

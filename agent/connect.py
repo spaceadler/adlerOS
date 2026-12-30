@@ -106,8 +106,11 @@ class Install:
                 app = json.loads(f.read_text())
             except (OSError, ValueError):
                 continue
-            if app.get("installed", True) and app.get("port") and f.parent.name not in self.apps:
-                self.apps[f.parent.name] = {"port": int(app["port"]), "folder": None}
+            if app.get("installed", True) and app.get("port"):
+                # By the known app it is too: Immich imported as "Photos" is still Immich.
+                for name in (f.parent.name, app.get("known")):
+                    if name and name not in self.apps:
+                        self.apps[name] = {"port": int(app["port"]), "folder": None}
 
     def env(self, key):
         return read_env(self.settings).get(key, "")

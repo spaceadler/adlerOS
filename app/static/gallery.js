@@ -142,7 +142,7 @@ function gaRenderSide() {
   }
 }
 
-const gaImmichApp = () => (typeof appById === "function" ? appById("immich") : null);
+const gaImmichApp = () => serviceApp("immich");
 
 function gaKeys(e) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("ga-search").focus(); }
@@ -1193,7 +1193,7 @@ function gaLocalNote() {
     : s.error === "noimmich" ? "These are the photos in your Gallery folder, as they are."
       : s.error === "refused" ? "Immich didn't take the key, so these are the files as they are."
         : "Immich isn't answering, so these are the files as they are.";
-  const how = s.error === "noimmich" ? "With Immich (the App Store has it): albums, the people and places in them, a map, search by what's in them, and HEIC photos everywhere."
+  const how = s.error === "noimmich" ? `With Immich${storeHas("immich") ? " (the App Store has it)" : ""}: albums, the people and places in them, a map, search by what's in them, and HEIC photos everywhere.`
     : "Connect Gallery to Immich for albums, people, places, the map, favorites, search by what's in them, and HEIC photos in every browser.";
   const more = el("button", { type: "button", class: "ga-link ga-note-link" }, "How");
   more.addEventListener("click", () => gaShow({ kind: "connect" }));
