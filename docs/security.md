@@ -224,6 +224,12 @@ minute. Changing your password doesn't end the keys, so remove those yourself.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.
+**Calculator** keeps every calculation with its day and result in `data/calculator.db`,
+readable only by you, for your days and Your Year. **Clear history** in it clears them.
+**Home** keeps how often each light, switch or door went on or open and for how long, by
+the day, in `data/house.db`, also only yours. Motion and people aren't counted. **Voice
+memos** are looked back on by their files' names and times, and nothing about them is kept.
+None of it leaves the machine.
 **Places** keeps the points your phone sent, the places in them and the names you gave, in
 `data/places.db`, readable only by you. The points come from Dawarich, asked by the server
 with its API key (`data/dawarich.json`, also only yours), which the page never gets. Towns

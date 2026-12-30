@@ -517,6 +517,7 @@ Films, series and documentaries, from Jellyfin or your folders.
   storage, or iptv-org's free channels by country.
 - Groups, favorites and search.
 - Up and Down to change the channel.
+- Which channels you watched, for how long and when, in your days and Your Year.
 - Streams come through adlerOS, so they play on an https page too.
 
 ## Gallery
@@ -553,7 +554,7 @@ and your [links](#links) a button away.
   birthday it is, with how much each event is linked to. A month that has begun also has
   what it was so far.
 - **Your Week:** the one you're in: what it was so far (photos, places, events, what you finished and listened
-  to) and what's coming, with the tasks that have no time yet, to plan there. A
+  to, Live TV, memos, calculations, your home) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
 - **Your Year:** a year to remember, a card at a time. Make a playlist of what you played
   most, or save the last card as a picture. It has:

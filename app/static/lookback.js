@@ -1,12 +1,14 @@
 // Looking back: beside a journal entry, a photo, a memo, a paper, a day in
 // Calendar and when you met someone, what your apps have from that day
-// (photos, places, events, tasks you finished, what you listened to); and
+// (photos, places, events, tasks you finished, what you listened to and
+// watched, voice memos, calculations, what your home did); and
 // Your Week, the same for a week, with what's coming and still to plan. Only
 // shown: nothing is written into your journal. A locked part of the journal
 // doesn't show it.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
 // tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytLines,
-// calGoTo, tkGoTo, plDialog, gaOpen, openGallery, winLoad, winSave.
+// calGoTo, tkGoTo, plDialog, gaOpen, openGallery, rdMemo, cuAgain, openHass,
+// openIptv, winLoad, winSave.
 "use strict";
 
 const LB_KEY = "adleros.lookback"; // whether a day's look-back is open, on this device
@@ -15,6 +17,9 @@ const lb = { built: false, monday: null, ask: 0 };
 
 const lbAsk = async (part, from, to) => { const { status, body } = await api(`/api/lookback?${new URLSearchParams({ part, from, to, tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : status === 409 ? null : undefined; };
 const lbDay = (at) => new Date(at).toLocaleDateString([], { weekday: "short" });
+
+const lbAt = (at, week) => { const d = new Date(at * 1000); return [week && lbDay(d), tdTime(d)].filter(Boolean).join(" "); };
+const LB_DID = { door: "Opened", window: "Opened", cover: "Opened", valve: "Opened", lock: "Unlocked", media_player: "Played", vacuum: "Cleaned", lawn_mower: "Mowed" }; // the rest went on
 
 // Each part: its title and rows, or null when there's nothing. week: with
 // the day beside each.
@@ -28,7 +33,11 @@ const LB_PARTS = {
   events: (got, week) => got.items.length && ["Events", ...tdEvents(got.items, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), run: () => calGoTo(e) }), week ? 40 : 20)],
   tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
-    ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos(), channel: () => openIptv() }[p.kind] }))],
+    ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos() }[p.kind] }))],
+  tv: (got) => got.items.length && ["Live TV", ...got.items.slice(0, 6).map((c) => tdLine({ title: c.title, sub: c.times > 1 ? `${c.times} times` : "", side: ytLong(c.seconds), run: () => openIptv() }))],
+  memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],
+  calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: c.said ? `${c.text} = ${c.said}` : c.text, sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],
+  home: (got) => got.items.length && ["At home", ...got.items.slice(0, 6).map((d) => tdLine({ title: d.name, sub: `${LB_DID[d.kind] || "On"} ${d.times === 1 ? "once" : `${d.times} times`}`, side: d.seconds >= 60 ? ytLong(d.seconds) : "", run: () => openHass() }))],
   time: (got, week, from) => got.seconds >= 300 && [`In adlerOS (${ytLong(got.seconds)})`, ...ytLines(got.apps, week ? 5 : 3, { span: !week ? "day" : got.days > 7 ? "month" : "week", at: from })],
 };
 

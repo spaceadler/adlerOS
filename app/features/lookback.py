@@ -5,6 +5,7 @@ import datetime as dt
 from collections import defaultdict
 
 import ical
+from features import calculations, channels, house_days, memos
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.gallery import gallery_asset_lite, immich_json
@@ -55,9 +56,11 @@ def places(first, last, viewer):
 
 
 def heard(first, last, viewer):
-    """What you listened to and watched, the longest first."""
+    """What you listened to and watched, the longest first. Live TV is by itself."""
     by = defaultdict(lambda: {"seconds": 0, "times": 0})
     for p in played(first, last):
+        if p["kind"] == "channel":
+            continue
         one = by[(p["kind"], p["of"] if p["kind"] == "podcast" and p["of"] else p["item"])]
         one.update({k: p[k] for k in ("kind", "item", "title", "by", "of")}, seconds=one["seconds"] + p["seconds"], times=one["times"] + 1)
     items = sorted(by.values(), key=lambda p: -p["seconds"])
@@ -76,7 +79,7 @@ def time(first, last, viewer):
     return {"seconds": sum(apps.values()), "days": (dt.date.fromisoformat(last) - dt.date.fromisoformat(first)).days + 1, "apps": sorted(apps.items(), key=lambda x: -x[1])[:5]}
 
 
-PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "time": time}
+PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "tv": channels.days, "memos": memos.days, "calculator": calculations.days, "home": house_days.days, "time": time}
 
 
 def lookback(part, first, last, zone):

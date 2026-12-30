@@ -109,7 +109,7 @@ async function wrDay() {
   none ? el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing on this day."), ...(d.before ? [wrButton(`Go to ${wrDate(d.before)}`, () => go(tdYmd(new Date(d.before * 1000))))] : []))
     : el("div", { class: "wr-two" }, el("div", {}, line, el("p", { class: "td-none" }, [`${spots.size} ${spots.size === 1 ? "place" : "places"}`, d.metres >= 300 && `${wrFar(d.metres)} on the way`].filter(Boolean).join(", "))), wrMap({ dots: [...spots.values()].sort((a, b) => b.seconds - a.seconds).map((s) => wrDot(s, s.seconds >= 7200 ? 20 : 14)), path: d.path, key: wr.status?.mapKey })),
   more);
-  if (!none) lbFill(more, wr.day, wr.day, false, " ", ["events", "photos"]);
+  if (!none) lbFill(more, wr.day, wr.day, false, " ", ["events", "photos", "tv", "memos", "calculator", "home"]);
 }
 
 // -------------------------------------------------------------- every place
