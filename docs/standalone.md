@@ -69,6 +69,29 @@ Immich (say) later. `--no-host` skips the helper: adlerOS shows your apps, but c
 or stop them. Running it again is safe: it keeps the password and the apps it
 knows, and adds new ones.
 
+## The apps to have with it
+
+adlerOS doesn't require any app. It's **strongly recommended** to run the ones its own
+apps show, though, because without them those do much less, and Places and Home show
+nothing. To use adlerOS properly, you pretty much need them:
+
+| In adlerOS | Install |
+|---|---|
+| Music | Navidrome |
+| Gallery | Immich |
+| Documents | Paperless-ngx |
+| Calendar, Contacts | Radicale (or any CalDAV server), and Monica for notes about people |
+| Tasks | Vikunja |
+| Videos | Jellyfin |
+| Podcasts, Books | Audiobookshelf |
+| News | Miniflux |
+| Places | Dawarich |
+| Home | Home Assistant |
+| Live Usage | Beszel |
+
+The App Store has some of them. Install the others from their own compose files, and
+adlerOS finds them in your folders like any other app.
+
 ## How it finds your apps
 
 Every compose file in your compose folders, and in the folders up to three

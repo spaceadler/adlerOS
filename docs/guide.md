@@ -34,6 +34,11 @@ without one, each still shows the files themselves, and says what
 connecting adds. **Open Immich** and **Open Paperless**, in their sides,
 are a click away for the rest.
 
+**Install them, if you can.** adlerOS runs without any of the apps its own sit on
+(Navidrome, Immich, Paperless-ngx, Radicale, Vikunja, Jellyfin and the rest, all in
+the [roadmap](roadmap.md)). But they're where most of what it does comes from, so to
+use it properly you pretty much need them.
+
 So: make your account in each app you install, as you would without
 adlerOS, then give Music, Gallery and Documents the login or key they ask
 for (each one's section below says how, and so does the welcome).

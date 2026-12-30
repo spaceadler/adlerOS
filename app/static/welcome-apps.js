@@ -255,6 +255,7 @@ const welcomeConnect = {
       title: "Connect your apps",
       body: [
         welcomeText("Many of adlerOS's apps show what's in an app you run, like Music with Navidrome. Your data stays in that app, with its own accounts, and what you do here happens there too. Click one to see how to connect it. You can do this any time, and Settings → Connections has the list."),
+        welcomeText("adlerOS runs without them, but installing the ones below is strongly recommended. They're where most of what it does comes from, so to use adlerOS properly you pretty much need them."),
         box,
         el("details", { class: "welcome-fold" }, el("summary", {}, "Let the installer do some of it"), welcomeText(state.mode === "standalone"
           ? "Run ./install.sh --connect in adlerOS's folder, in a terminal. It connects Music, Gallery and Documents with your login, and makes the admin where one has none yet."
