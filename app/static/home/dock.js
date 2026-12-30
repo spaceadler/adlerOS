@@ -13,7 +13,7 @@ function appById(id) {
 // The app of yours that is this service (immich), whatever you called it.
 const serviceApp = (...ids) => state.apps.find((a) => ids.includes(a.id) || ids.includes(a.known));
 // Whether the App Store here can install it, so nothing promises what it can't.
-const storeHas = (id) => state.available.some((a) => a.id === id);
+const storeHas = (id) => (state.available || []).some((a) => a.id === id);
 
 // The dock, like a Mac's: what you pin (your apps and adlerOS's own, in any
 // order), then what's open that isn't pinned, a divider, and All apps. adlerOS's icons come from /api/dock-icon, so ./icons can
