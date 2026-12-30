@@ -20,6 +20,7 @@ import urllib.request
 from core.config import DATA
 from core.settings import install_setting, service_url
 from core.util import write_private
+from features.links import links_gone
 from features.files import PLACES, locate, place_host, place_on, place_path
 from features.outside import open_outside
 
@@ -453,6 +454,8 @@ def _change(given):
         asked("torrents/addTags" if yes(given.get("on"), "on") else "torrents/removeTags", {**them, "tags": name})
     elif do == "delete":
         asked("torrents/delete", {**them, "deleteFiles": str(yes(given.get("files"), "files")).lower()})
+        for i in ids:
+            links_gone("torrent", i)
     elif do == "file":
         files = given.get("files")
         if not isinstance(files, list) or not files or not all(type(n) is int and n >= 0 for n in files) or given.get("priority") not in (0, 1, 6, 7):

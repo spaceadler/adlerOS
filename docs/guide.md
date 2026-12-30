@@ -1506,8 +1506,8 @@ your own for old versions can only be set in Syncthing.
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's
-about, a note to its lecture. Use **Linked** on a contact, event, task or
-document, or **Links…** in the menu of anything else, then search for the other
+about, a note to its lecture. Use **Linked** on a contact, event, task,
+document or torrent, or **Links…** in the menu of anything else, then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
 Linked the wrong thing? Press **Undo** in the message that says so. Later, right-click the
@@ -1740,6 +1740,8 @@ What you can do in it:
 
 - **Follow a site** takes a site's address and finds its feed. It also imports
   the OPML file another reader exports.
+- The list has a small picture for each article that has one. A picture a feed sends
+  beside its words, as for a video, is above the article.
 - **Whole article** fetches the original for feeds that only carry a summary.
   News remembers it for that feed.
 - Right-click a feed to rename it, move it, mark it read or stop following it.

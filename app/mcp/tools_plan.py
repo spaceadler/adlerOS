@@ -270,7 +270,7 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 # ---------------------------------------------------------------- links
 
-SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code"}
+SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents"}
 
 
 def linkable(key, kind, its_key):
@@ -280,10 +280,10 @@ def linkable(key, kind, its_key):
         raise Failed(f"this key can't see that {kind}")
 
 
-KEYS = "an event's uid, a task's, person's, document's, photo's, place's or trip's id, a note's or file's path, a repository's owner/name, an issue's owner/name#number, a mail's link id, a web page's address"
+KEYS = "an event's uid, a task's, person's, document's, photo's, place's, trip's or torrent's id, a note's or file's path, a repository's owner/name, an issue's owner/name#number, a mail's link id, a web page's address"
 
 
-@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers, photos, places, trips, web pages, repositories and issues.",
+@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers, photos, places, trips, web pages, repositories, issues and torrents.",
       kind=("text", f"What it is: {', '.join(KINDS)}"), of=("text", f"Which one: {KEYS}"))
 def links_of(key, kind, of):
     linkable(key, kind, of)
@@ -320,6 +320,8 @@ def end(kind, its_key, title):
     elif kind == "issue":
         repo, _, n = its_key.partition("#")
         title = get("/api/code/issue", repo=repo, n=n)["title"]
+    elif kind == "torrent":
+        title = get("/api/torrents/one", id=its_key)["name"]
     elif kind in ("note", "file"):
         title = its_key.rsplit("/", 1)[-1].removesuffix(".md" if kind == "note" else "")
     return {"kind": kind, "key": its_key, "title": title or kind, "at": at}

@@ -38,6 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.13:
 
+- **Torrents in [Links](#links)**: what you're downloading, tied to the task, note or event it's for.
 - **Pictures in [News](#news)**: in the list, and above an article whose feed sends one beside its words.
 - **Buckets you drag** by their top into your order, on a board in [Tasks](#tasks).
 - **Maps that grow** over their whole window with a button, in Places, Trips and Gallery.
@@ -972,8 +973,8 @@ The folders Syncthing keeps the same on all your devices. An optional app.
 What belongs together, linked across your apps.
 
 - Contacts, events, tasks, notes, mails, documents, photos, files, places, trips,
-  web pages, repositories and issues, each to any other.
-- **Linked** on a contact, an event, a task and a document, and **Links…** in the
+  web pages, repositories, issues and torrents, each to any other.
+- **Linked** on a contact, an event, a task, a document and a torrent, and **Links…** in the
   menu of the rest.
 - Picking the other end by searching all your apps at once.
 - A link shows at both its ends, and a click opens the other one in its app.

@@ -9,7 +9,7 @@
 
 const LK_KINDS = {
   person: { icon: "contacts", name: "Contact" }, event: { icon: "calendar", name: "Event" }, task: { icon: "tasks", name: "Task" }, note: { icon: "luna", name: "Note" },
-  mail: { icon: "mail", name: "Email" }, document: { icon: "documents", name: "Document" }, photo: { icon: "gallery", name: "Photo" }, place: { icon: "places", name: "Place" }, trip: { icon: "trips", name: "Trip" }, file: { icon: "files", name: "File" }, page: { icon: "web", name: "Web page" }, repo: { icon: "code", name: "Repository" }, issue: { icon: "code", name: "Issue" },
+  mail: { icon: "mail", name: "Email" }, document: { icon: "documents", name: "Document" }, photo: { icon: "gallery", name: "Photo" }, place: { icon: "places", name: "Place" }, trip: { icon: "trips", name: "Trip" }, file: { icon: "files", name: "File" }, page: { icon: "web", name: "Web page" }, repo: { icon: "code", name: "Repository" }, issue: { icon: "code", name: "Issue" }, torrent: { icon: "torrents", name: "Torrent" },
 };
 const lkZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const lkName = (path) => path.split("/").pop();
@@ -28,6 +28,7 @@ const lkPage = (p) => ({ kind: "page", key: p.url, title: p.title || p.url, at: 
 const lkRepo = (r) => ({ kind: "repo", key: r.name, title: r.name.split("/")[1], at: {} });
 // A pull request too: Gitea counts both together.
 const lkIssue = (i) => ({ kind: "issue", key: `${i.repo}#${i.n}`, title: i.title, at: {} });
+const lkTorrent = (t) => ({ kind: "torrent", key: t.id, title: t.name, at: {} });
 const lkPhoto = (id, name) => ({ kind: "photo", key: id, title: name || "A photo", at: {} });
 // A mail's number changes when it's moved: its Message-ID is what it's known by.
 async function lkMail(m) {
@@ -73,6 +74,7 @@ async function lkOpen(t) {
     else if (t.kind === "page") openWeb({ page: { url: t.key, title: t.title } });
     else if (t.kind === "repo") openCode({ repo: t.key });
     else if (t.kind === "issue") { const [repo, n] = t.key.split("#"); openCode({ repo, n: Number(n) }); }
+    else if (t.kind === "torrent") openTorrents({ id: t.key });
     else if (t.kind === "document") { await openDocuments(); docShow({ kind: "doc", id: Number(t.key) }); }
     else if (t.kind === "photo") { await openGallery(); gaOpen({ list: [{ id: t.key, isImage: true }] }, t.key); }
     else openEntry({ name: lkName(t.key), dir: t.at.kind === "folder", kind: t.at.kind || "file", size: 0 }, t.key);
@@ -137,13 +139,14 @@ const LK_LOOK = {
   page: async (q) => (await lkGet("/api/web/start")).favourites.filter((p) => `${p.title} ${p.url}`.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((p) => [lkPage(p), wbHost(p.url)]),
   repo: async (q) => (await lkGet("/api/code/repos")).repos.filter((r) => r.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((r) => [lkRepo(r), r.about]),
   issue: async (q) => (await lkGet(`/api/code/issues?${new URLSearchParams({ q, kind: "both", state: "all" })}`)).issues.slice(0, 6).map((i) => [lkIssue(i), `${i.repo} #${i.n}`]),
+  torrent: async (q) => (await lkGet("/api/torrents")).torrents.filter((t) => t.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((t) => [lkTorrent(t), bytes(t.size)]),
   file: async (q) => (await lkGet(`/api/files/search?q=${encodeURIComponent(q)}`)).items.filter((f) => !f.dir && !/\.md$/i.test(f.name)).slice(0, 6).map((f) => [lkFile(f.path, f.kind), f.path.split("/").slice(2, -1).join("/")]),
 };
 const lkInside = async (where, q, say) => (await lkGet(`/api/search/inside?${new URLSearchParams({ in: where, q, tz: lkZone() })}`)).items.map(say);
 
 // Looking for the other end; picking one makes the link. then: after it.
 function lkPick(me, then) {
-  const input = el("input", { class: "field-input wide-input", type: "search", placeholder: "A person, place, trip, event, task, note, email, document, file, favourite page or issue", spellcheck: "false", autocomplete: "off", "aria-label": "Look for it" });
+  const input = el("input", { class: "field-input wide-input", type: "search", placeholder: "A person, place, trip, event, task, note, email, document, file, favourite page, issue or torrent", spellcheck: "false", autocomplete: "off", "aria-label": "Look for it" });
   const results = el("div", { class: "lk-results" });
   const cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", closeModal);

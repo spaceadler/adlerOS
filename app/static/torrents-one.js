@@ -2,7 +2,7 @@
 // what can be done to it, here and by a right click in the list.
 // Uses el, api, toast, bytes, duration, menuOn, copyText, openFiles, computerName, lkGet, qb,
 // qbGo, qbLeft, qbPlaceDialog, qbTop, qbBar, qbSays, qbRates, qbSpeed, qbChange, qbField, qbInput, qbLimit,
-// qbLimitOf, gtButton, gtMore, gtDialog, moMany.
+// qbLimitOf, gtButton, gtMore, gtDialog, moMany, lkItem, lkTorrent, lkSection.
 "use strict";
 
 const QB_FILE = [[0, "Skip"], [1, "Normal"], [6, "High"], [7, "Highest"]];
@@ -16,7 +16,7 @@ function qbMenu(t) {
     !t.done && (speed.queueing ? { label: "Place in the queue", items: [queue("First", "top"), queue("Earlier", "up"), queue("Later", "down"), queue("Last", "bottom")] } : { label: "Place in the queue", muted: true, run: () => toast("Queueing is off in qBittorrent, so all of them run at once.") }),
     { label: "Category", items: [{ label: "None", checked: !t.category, run: () => toCategory("") }, ...categories.map((c) => ({ label: c.name, checked: t.category === c.name, run: () => toCategory(c.name) })), { label: "New category…", run: () => qbNew("New category", toCategory) }] },
     { label: "Tags", items: [...tags.map((x) => ({ label: x, checked: t.tags.includes(x), run: () => toTag(x, !t.tags.includes(x)) })), { label: "New tag…", run: () => qbNew("New tag", (name) => toTag(name, true)) }] },
-    { label: "Limits…", run: () => qbLimits(t) }, { label: "Check its files again", run: () => qbChange({ do: "recheck", ids }) }, t.magnet && { label: "Copy the magnet link", run: () => copyText(t.magnet) }, { label: "Delete…", destructive: true, run: () => qbDelete(t) }].filter(Boolean);
+    { label: "Limits…", run: () => qbLimits(t) }, { label: "Check its files again", run: () => qbChange({ do: "recheck", ids }) }, lkItem(lkTorrent(t)), t.magnet && { label: "Copy the magnet link", run: () => copyText(t.magnet) }, { label: "Delete…", destructive: true, run: () => qbDelete(t) }].filter(Boolean);
 }
 
 async function qbShow(t) {
@@ -109,5 +109,5 @@ function qbOne(first) {
     trackers.replaceChildren(...t.trackers.map((x) => menuOn(el("div", { class: "td-line qb-file" }, el("span", { class: "td-words" }, el("b", { dir: "auto" }, x.url), el("small", { dir: "auto" }, [QB_TRACKER[x.state], x.seeds >= 0 && !x.found && `${x.seeds} have it`, x.peers >= 0 && !x.found && `${x.peers} getting it`, x.says].filter(Boolean).join(" · ")))), () => [{ label: x.found ? "Copy the name" : "Copy the address", run: () => copyText(x.url) }])));
   };
   const part = (title, ...what) => el("section", { class: "td-part gt-rows" }, title instanceof Node ? title : el("h2", { class: "lb-title" }, title), ...what);
-  return [[head, el("div", { class: "qb-top" }, bar, rates), part(count, files), part("Numbers", facts), part("Trackers", trackers)], fresh];
+  return [[head, el("div", { class: "qb-top" }, bar, rates), part(count, files), part("Numbers", facts), part("Trackers", trackers), el("div", { class: "td-part" }, lkSection(lkTorrent(first)))], fresh];
 }
