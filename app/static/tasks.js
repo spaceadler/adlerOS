@@ -416,15 +416,50 @@ function tkBoard(project) {
     const more = el("button", { type: "button", class: "tk-icon tk-col-more", "aria-label": `${b.title}: its menu` }, svg(TK_ICONS.more));
     more.addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, tkBucketMenu(project, b)); });
     const cards = el("div", { class: "tk-cards" }, ...b.tasks.map((t) => tkCard(t)));
-    const col = el("section", { class: `tk-column${project.doneBucket === b.id ? " done-col" : ""}`, "data-id": b.id },
-      el("div", { class: "tk-col-head" }, title, more), cards, tkAddRow(project, b));
+    const head = el("div", { class: "tk-col-head", draggable: "true" }, title, more);
+    const col = el("section", { class: `tk-column${project.doneBucket === b.id ? " done-col" : ""}`, "data-id": b.id }, head, cards, tkAddRow(project, b));
     tkDropColumn(col, cards, project, b);
+    tkDragColumn(board, col, head, project, b);
     board.append(col);
   }
   const add = el("button", { type: "button", class: "tk-add-col" }, svg(TK_ICONS.plus), el("span", {}, "Add a bucket"));
   add.addEventListener("click", () => tkNewBucket(project));
   board.append(add);
+  board.addEventListener("dragover", (e) => {
+    const mine = tk.draggingCol;
+    if (!mine) return;
+    e.preventDefault();
+    const over = e.target.closest(".tk-column");
+    if (!over || over === mine) return;
+    const r = over.getBoundingClientRect();
+    const spot = e.clientX < r.left + r.width / 2 ? over : over.nextSibling;
+    if (spot !== mine && spot !== mine.nextSibling) board.insertBefore(mine, spot);
+  });
+  board.addEventListener("drop", (e) => { if (tk.draggingCol) e.preventDefault(); });
   return board;
+}
+
+// A bucket, dragged by its top to another place in the row.
+function tkDragColumn(board, col, head, project, bucket) {
+  let was = null;
+  head.addEventListener("dragstart", (e) => {
+    was = col.nextSibling;
+    e.dataTransfer.setData("text/x-adleros-bucket", bucket.id);
+    e.dataTransfer.effectAllowed = "move";
+    const r = col.getBoundingClientRect();
+    e.dataTransfer.setDragImage?.(col, e.clientX - r.left, e.clientY - r.top);
+    tk.draggingCol = col;
+    col.classList.add("dragging");
+  });
+  head.addEventListener("dragend", async (e) => {
+    tk.draggingCol = null;
+    col.classList.remove("dragging");
+    if (e.dataTransfer?.dropEffect === "none") return board.insertBefore(col, was); // dropped nowhere: back as it was
+    if (col.nextSibling === was) return;
+    const got = await tkSend({ action: "bucket-move", project: project.id, id: bucket.id, before: col.nextElementSibling?.dataset.id || null });
+    if (!got) return tkShow(tk.view);
+    for (const b of tk.buckets || []) b.position = got.positions[b.id] ?? b.position;
+  });
 }
 
 function tkCard(t) {

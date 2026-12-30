@@ -38,6 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.13:
 
+- **Buckets you drag** by their top into your order, on a board in [Tasks](#tasks).
 - **Maps that grow** over their whole window with a button, in Places, Trips and Gallery.
 - **[Every app in Overview](#overview)**: your day, week, month and year and Wrapped have your
   commits, pull requests, recipes, mood, trips, torrents, synced files and the rest too.
@@ -767,7 +768,7 @@ so your phone has them too.
 Your to-dos, from Vikunja.
 
 - Today, Upcoming and your projects.
-- Each project as a list or a board, with cards you drag between buckets.
+- Each project as a list or a board, with cards you drag between buckets, and buckets you drag into your order.
 - Due dates, priorities, labels, repeats and notes.
 - **Plan it:** the next free hours in your calendar, for as long as it takes.
 - Search, and a key for everything.

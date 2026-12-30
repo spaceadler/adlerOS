@@ -331,10 +331,27 @@ def tasks_by_id(ids):
         return {t["id"]: t for t in pool.map(ask, ids) if t}
 
 
+def bucket_places(buckets, moved, before):
+    """{id: position} of what changes when a bucket goes before another (or
+    last): its own, halfway between its neighbours, or everyone's when
+    there's no room between them."""
+    row = sorted(buckets, key=lambda b: b.get("position") or 0)
+    mine = next((b for b in row if b["id"] == moved), None)
+    rest = [b for b in row if b["id"] != moved]
+    at = len(rest) if before is None else next((i for i, b in enumerate(rest) if b["id"] == before), None)
+    if mine is None or at is None:
+        raise KeyError("no such bucket")
+    left = (rest[at - 1].get("position") or 0) if at else 0
+    right = (rest[at].get("position") or 0) if at < len(rest) else left + 131072
+    if right - left > 0.01:
+        return {moved: (left + right) / 2}
+    return {b["id"]: (i + 1) * 65536 for i, b in enumerate([*rest[:at], mine, *rest[at:]])}
+
+
 def tasks_write(body):
     """A change: task-create, task-update, task-delete, task-move (to a
     bucket, a place), project-create/update/delete, bucket-create/update/
-    delete, label-create."""
+    move/delete, label-create."""
     action = body.get("action")
     if not isinstance(action, str):
         raise ValueError("action")
@@ -409,7 +426,7 @@ def tasks_write(body):
     if action == "project-delete":
         vk("DELETE", f"/projects/{vk_id(body.get('id'), 'project')}")
         return {"ok": True}
-    if action in ("bucket-create", "bucket-update", "bucket-delete"):
+    if action in ("bucket-create", "bucket-update", "bucket-move", "bucket-delete"):
         pid = vk_id(body.get("project"), "project")
         project = next((p for p in vk_projects() if p["id"] == str(pid)), None)
         if not project or not project["board"]:
@@ -424,7 +441,15 @@ def tasks_write(body):
         if action == "bucket-delete":
             vk("DELETE", f"{base}/{bid}")
             return {"ok": True}
-        current = next((b for b in vk("GET", base) or [] if b["id"] == bid), None)
+        have = vk("GET", base) or []
+        if action == "bucket-move":
+            before = vk_id(body["before"], "bucket") if body.get("before") else None
+            changed = bucket_places(have, bid, before)
+            for b in have:
+                if b["id"] in changed:
+                    vk("POST", f"{base}/{b['id']}", {**{k: v for k, v in b.items() if k != "tasks"}, "position": changed[b["id"]]})
+            return {"positions": {str(k): v for k, v in changed.items()}}
+        current = next((b for b in have if b["id"] == bid), None)
         if not current:
             raise KeyError("no such bucket")
         current.pop("tasks", None)
@@ -545,7 +570,7 @@ def tasks_write_local(data, action, body):
         data["projects"] = [p for p in data["projects"] if p["id"] != pid]
         data["tasks"] = [t for t in data["tasks"] if t["project"] != pid]
         return {"ok": True}
-    if action in ("bucket-create", "bucket-update", "bucket-delete"):
+    if action in ("bucket-create", "bucket-update", "bucket-move", "bucket-delete"):
         p = find("projects", body.get("project"))
         if not p:
             raise KeyError("no such project")
@@ -557,6 +582,11 @@ def tasks_write_local(data, action, body):
             p["buckets"].append(b)
             return {"bucket": b}
         b = next((x for x in p["buckets"] if x["id"] == str(body.get("id"))), None)
+        if b and action == "bucket-move":
+            changed = bucket_places(p["buckets"], b["id"], str(body["before"]) if body.get("before") else None)
+            for x in p["buckets"]:
+                x["position"] = changed.get(x["id"], x.get("position", 0))
+            return {"positions": changed}
         if not b:
             raise KeyError("no such bucket")
         if action == "bucket-delete":

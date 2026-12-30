@@ -1267,7 +1267,8 @@ missing, labels too), and the file's put aside as `tasks-moved-…json`.
   tick one off (it goes; **Show done** shows them); drag them into your
   order. Or as a **Board** (B): Vikunja's kanban, its buckets side by side
   (To-Do, Doing, Done, yours: **Add a bucket**, double-click one's name to
-  rename it); drag cards between them. A card in Done is done.
+  rename it); drag cards between them, or a whole bucket by its top to
+  another place in the row. A card in Done is done.
 - Click a task to open it beside the list: its name, when it's **due**
   (a day, a time if you like), its **priority**, **labels** (+ Label makes
   one), how it **repeats** (every day, week, month, year, or so many

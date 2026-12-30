@@ -73,8 +73,9 @@ body:not(.wm) .tk-head { padding-right: 44px; }
 .tk-column { display: flex; flex: 0 0 270px; flex-direction: column; max-height: 100%; padding: 8px; border-radius: 14px; background: rgb(255 255 255 / 0.06); }
 .tk-column.drop { background: color-mix(in srgb, var(--tk-accent) 16%, rgb(255 255 255 / 0.06)); }
 .tk-column.done-col .tk-col-title { color: var(--tk-accent); }
-.tk-col-head { display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; }
-.tk-col-title { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; cursor: default; }
+.tk-column.dragging { opacity: 0.45; }
+.tk-col-head { cursor: grab; display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; }
+.tk-col-title { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; cursor: grab; }
 .tk-cards { display: flex; flex-direction: column; gap: 6px; min-height: 12px; }
 .tk-card { --c: transparent; display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border-left: 3px solid var(--c); border-radius: 9px; background: rgb(0 0 0 / 0.28); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); outline: none; cursor: grab; }
 .tk-card:hover { background: rgb(0 0 0 / 0.36); }
