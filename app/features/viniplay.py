@@ -210,6 +210,33 @@ def _iso(seconds):
     return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+# ViniPlay records with ffmpeg told to connect again at a stream's end. On an
+# HLS channel (.m3u8) that reads its playlist for ever and never records. Such a
+# channel is recorded with a copy of your recording profile without it: a job
+# keeps the profile that's active when it's made, so ours is active for a moment.
+AT_END, PROFILE = re.compile(r"-reconnect_at_eof\s+1\s*"), "adleros-hls"
+_profile = threading.Lock()
+
+
+def _schedule(path, body, hls):
+    if not hls:
+        return asked(path, "POST", body)
+    with _profile:
+        dvr = (asked("/api/save/settings", "POST", {}).get("settings") or {}).get("dvr") or {}
+        yours = dvr.get("activeRecordingProfileId")
+        profiles = [p for p in dvr.get("recordingProfiles") or [] if isinstance(p, dict)]
+        active = next((p for p in profiles if p.get("id") == yours), None)
+        if not active or not AT_END.search(active.get("command") or ""):
+            return asked(path, "POST", body)
+        ours = {"id": PROFILE, "name": "HLS channels, from adlerOS", "command": AT_END.sub("", active["command"]), "isDefault": False}
+        dvr["recordingProfiles"] = [p for p in profiles if p.get("id") != PROFILE] + [ours]
+        try:
+            asked("/api/save/settings", "POST", {"dvr": {**dvr, "activeRecordingProfileId": PROFILE}})
+            return asked(path, "POST", body)
+        finally:
+            asked("/api/save/settings", "POST", {"dvr": {**dvr, "activeRecordingProfileId": yours}})
+
+
 def record(channel, start, stop):
     """Records a channel from one time to another: the program that's then, by
     its name, with ViniPlay's minutes before and after, else just the time."""
@@ -217,12 +244,12 @@ def record(channel, start, stop):
     if not (stop > now and stop > start and stop - start <= 12 * 3600 and start < now + 30 * 86400):
         raise ValueError("Those times can't be recorded.")
     program = next((p for p in shows(channel["tvg"], start, stop) if p[0] == start and p[1] == stop), None)
-    body = {"channelId": channel["tvg"], "channelName": channel["name"]}
+    body, hls = {"channelId": channel["tvg"], "channelName": channel["name"]}, ".m3u8" in channel["url"].lower()
     try:
         if program:
-            got = asked("/api/dvr/schedule", "POST", {**body, "programTitle": program[2] or channel["name"], "programStart": _iso(start), "programStop": _iso(stop)})
+            got = _schedule("/api/dvr/schedule", {**body, "programTitle": program[2] or channel["name"], "programStart": _iso(start), "programStop": _iso(stop)}, hls)
         else:
-            got = asked("/api/dvr/schedule/manual", "POST", {**body, "startTime": _iso(max(start, now)), "endTime": _iso(stop)})
+            got = _schedule("/api/dvr/schedule/manual", {**body, "startTime": _iso(max(start, now)), "endTime": _iso(stop)}, hls)
     except urllib.error.HTTPError as e:
         if e.code != 409:
             raise
