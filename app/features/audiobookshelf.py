@@ -132,6 +132,8 @@ def abs_library():
         for it in got.get("results") or []:
             media = it.get("media") or {}
             md = media.get("metadata") or {}
+            if kind == "book" and not (media.get("duration") or media.get("numTracks") or media.get("numAudioFiles")):
+                continue  # only an ebook: that's in Books
             items.append({"id": it["id"], "kind": kind, "title": md.get("title") or "", "author": md.get("authorName") or md.get("author") or "",
                           "duration": media.get("duration") or 0, "cover": bool(media.get("coverPath")), "added": (it.get("addedAt") or 0) / 1000,
                           "count": media.get("numEpisodes") or media.get("numChapters") or media.get("numTracks") or 0, "library": lib["id"]})
