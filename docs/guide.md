@@ -1317,6 +1317,12 @@ What you can do with it:
 
 - **You and them**, on a person's page, has the mails between you, the events
   with them and the photos they're in.
+- **Their photos** come from Immich. Somebody with the same name there is taken for the same
+  person. If it isn't, click the picture at the top of their page: **Find them in the photos…**
+  or **Somebody else in the photos…** picks another face, and **Not them in the photos** links
+  none. A right click in the list has the same. Nothing changes in Immich.
+- In [Gallery](#gallery), a person's page has **Open their contact**, or **Link a contact…** if
+  there isn't one yet.
 
 Without an address book, Contacts shows the people in Monica alone.
 
@@ -1333,6 +1339,9 @@ key (in Dawarich, under Account).
 - **From, to** shows a longer time, like a semester: set the two dates, or pick this
   month, the last three, this year or last year. It has the towns you were in, one
   after the other, the places by how long you were there, and every day by month.
+- **Your photos** fill in what the phone didn't send. The towns they were taken in show
+  too, and the spots are dots on the map. If a jammed GPS signal put one at an airport while
+  another photo minutes away was elsewhere, it's left out. Immich's own data stays as it is.
 - **Places** lists them all. Under **Which places are these?** are the ones to
   name. Click one, take a name that's offered or type your own, pick what kind
   of place it is, and save.

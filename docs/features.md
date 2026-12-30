@@ -40,6 +40,14 @@ New in 2.26 to 2.37:
 
 - **[Live TV with a TV guide and recordings](#live-tv)**, from ViniPlay: what's on now and next, the
   week ahead, and a program recorded with a click.
+- **[Contacts and the people in your photos](#contacts)**: somebody with the same name in Immich
+  is the same person, with their face and their photos.
+- **[Your photos know where you were](#places)**: Places and Trips use where they were taken,
+  also from before Dawarich, and leave out the ones a jammed GPS put somewhere else.
+- **[Contacts with all that Monica knows](#contacts)**: what you did together, calls, reminders,
+  gifts, family and more, each to add and change.
+- **[Web](#web)**, an optional app: search with your own 4get and read what you find.
+- **[Code](#code)**, an optional app: your repositories, commits and issues from Gitea.
 - **A right-click menu in every app**, by a long press on a phone, an iPhone too.
 - **[Unlink](#links)** wherever a link shows, and Undo right after making or removing one.
 - **[Recipes](#recipes)**, an optional app: cook from what's in Mealie, plan the week and tick
@@ -805,6 +813,10 @@ server, the one your phone keeps.
 - Without an address book, the people in Monica alone.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.
+- **Who they are in Immich:** somebody with the same name in your photos is linked by
+  itself. Click their picture to pick another face or say it isn't them.
+- A contact without a picture has their face from Immich, and a person in
+  [Gallery](#gallery) opens their contact.
 
 ## Places
 
@@ -822,6 +834,8 @@ Dawarich, and adlerOS works out the rest by itself.
   from where your nights are. The town comes from your own photos nearby.
 - **A place's page:** its visits, the days and hours you're usually there, the photos taken
   there, the events, and what you've linked it to.
+- **From your photos too:** a time shows the towns your photos were taken in, also from
+  before you had Dawarich. Ones a jammed GPS signal put at an airport are left out.
 - Two that are really one can be joined, and one you'd rather not see can be hidden from
   every app.
 - [Your Week](#overview), [Your Month](#overview), [Your Year](#overview),
@@ -839,7 +853,7 @@ nothing of its own, and it waits in All apps until you pin it.
   each day with what was on and what you wrote, recordings, what you listened to and
   watched, what you finished.
 - **Trips it noticed:** days far from home, at places you don't usually go to, offer
-  themselves. One click marks them.
+  themselves, also from your photos alone. One click marks them.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.
   From two months before, it's in [Your Day](#overview).
 - **Your flights**, once AirTrail is connected in Settings.

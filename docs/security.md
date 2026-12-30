@@ -224,6 +224,9 @@ minute. Changing your password doesn't end the keys, so remove those yourself.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.
+**Places** keeps where and when each photo with a place was taken, from Immich, in
+`data/places.db`, and **Contacts** which person in Immich a contact is, in
+`data/contacts-faces.json`. Both are readable only by you.
 **Calculator** keeps every calculation with its day and result in `data/calculator.db`,
 readable only by you, for your days and Your Year. **Clear history** in it clears them.
 **Home** keeps how often each light, switch or door went on or open and for how long, by
