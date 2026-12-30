@@ -89,6 +89,9 @@ nothing. To use adlerOS properly, you pretty much need them:
 | Home | Home Assistant |
 | Live Usage | Beszel |
 
+**Trips** is an extra and does without any app of its own. With AirTrail it shows your flights
+too, which is optional.
+
 The App Store has some of them. Install the others from their own compose files, and
 adlerOS finds them in your folders like any other app.
 

@@ -245,6 +245,9 @@ looked up are kept in `data/addresses.json`, readable only by you.
 **Links** between your things are in `data/links.json`: their names and where they
 are, not what's in them.
 
+**Trips** keeps each trip's name, days, note and list in `data/trips.json`, and AirTrail's key,
+if you connect it, in `data/airtrail.json`. Both are readable by adlerOS's user only.
+
 **Music's stations** are addresses you added (data/radio-stations.json).
 The server opens only those: a station's stream (or its playlist, to find
 the stream) is fetched and passed to your browser as it comes, so an

@@ -6,12 +6,12 @@
 // Uses $, el, svg, api, tdTab, tdLine, tdYmd, tdSame, calGoTo, tkGoTo, lkZone,
 // lbPlus, moMany, moStart, moDay, moOften, openMonth, openTime, openWrapped,
 // openMusic, openGallery, openPlaces, openTasks, openJournal, openVideos,
-// openPodcasts, openBooks, ytLong, ytName, LB_ICONS, CAL_FIRST.
+// openPodcasts, openBooks, openTrips, ytLong, ytName, LB_ICONS, CAL_FIRST.
 "use strict";
 
 const YV_FEW = 5; // lines of a month, before the rest is a button
 const YV_OFTEN = 6; // times in a year: what repeats, not what stands out
-const YV_PARTS = ["time", "music", "photos", "places", "tasks", "journal", "videos", "heard", "books"];
+const YV_PARTS = ["time", "music", "photos", "places", "trips", "tasks", "journal", "videos", "heard", "books"];
 const yv = { year: 0, ask: 0 };
 
 // No year after this one: nothing is in it yet but birthdays.
@@ -97,6 +97,7 @@ const YV_CARDS = {
   music: (g) => ["Music", () => openMusic(), [ytLong(g.seconds), `${moMany(g.plays, "play")} of ${moMany(g.different, "song")}`], ...yvTop(g.artists, ytLong)],
   photos: (g) => ["Gallery", () => openGallery(), [moMany(g.total, "photo and video", "photos and videos")], ...yvTop(g.towns, (n) => String(n))],
   places: (g) => ["Places", () => openPlaces(), [moMany(g.places, "place"), g.countries.join(", ")], ...yvTop(g.top, (n) => ytLong(n * 60))],
+  trips: (g) => ["Trips", () => openTrips(), [moMany(g.total, "trip"), `${moMany(g.days, "day")} away`], ...g.longest.slice(0, 3).map(([title, n]) => [title, "", moMany(n, "day")])],
   tasks: (g) => ["Tasks", () => openTasks(), [`${moMany(g.total, "thing")} finished`, g.busiest ? `Most on ${new Date(`${g.busiest[0]}T00:00`).toLocaleDateString([], { day: "numeric", month: "long" })}` : ""]],
   journal: (g) => ["Journal", () => openJournal(), [`${moMany(g.words || 0, "word")}`, moMany((g.parts || []).reduce((n, p) => n + p.entries, 0), "entry", "entries")]],
   videos: (g) => ["Videos", () => openVideos(), [[g.films && moMany(g.films, "film"), g.episodes && moMany(g.episodes, "episode")].filter(Boolean).join(", ") || "Watched", ytLong(g.seconds)], ...yvTop(g.series, (n) => String(n))],

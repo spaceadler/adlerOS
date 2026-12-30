@@ -75,8 +75,11 @@ for fn, files in where.items():
 
 # the services under them
 rows = [l.split("\t") for l in read("catalog/built-on.tsv").splitlines() if l and not l.startswith("#")]
+extras = {a["id"] for a in own if a.get("optional")}
 for r in rows:
-    if len(r) != 5:
+    if (len(r) == 6) != (r[0] in extras):
+        say("built-on.tsv", f"{r[0]} is optional in one list and not in the other")
+    if len(r) != 5 and r[5:] != ["optional"]:
         say("built-on.tsv", f"a row with {len(r)} columns: {r[0]}")
         continue
     if r[0] not in ids:
@@ -84,7 +87,7 @@ for r in rows:
 known = {l.split("\t")[1] for l in read("catalog/known-apps.tsv").splitlines() if l and not l.startswith("#")}
 differ("known-apps.tsv", known & {r[1] for r in rows}, {r[1] for r in rows}, "service")
 layered = set(re.findall(r'^    id: "([\w-]+)"', read("app/static/welcome-apps.js").split("const LAYERED", 1)[1].split("\n];", 1)[0], re.M))
-differ("welcome-apps.js LAYERED", layered - {"mail"}, {r[0] for r in rows} - {"podcasts", "live-usage"}, "app over a service")
+differ("welcome-apps.js LAYERED", layered - {"mail"}, {r[0] for r in rows if len(r) == 5} - {"podcasts", "live-usage"}, "app over a service")
 connected = set(re.findall(r'^  "?([\w-]+)"?: \{ path:', read("app/static/settings.js").split("const CONNECTIONS", 1)[1].split("\n};", 1)[0], re.M))
 differ("settings.js CONNECTIONS", {"paperless-ngx" if c == "paperless" else c for c in connected} - {"carto", "mail", "iptv"}, {r[1] for r in rows}, "service")
 python = {p: p.read_text() for p in [*(ROOT / "app").rglob("*.py"), *(ROOT / "agent").glob("*.py")]}

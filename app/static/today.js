@@ -153,6 +153,11 @@ const TD_PARTS = [
     const soon = events.find((e) => !e.allDay && e.at > new Date() && e.at - new Date() < 3 * 3600000);
     return [...(soon ? [tdLine({ title: `Get ready for ${soon.title || "it"}`, sub: `In ${tdUntil(soon.at)}`, cls: "td-plan", run: () => rdOpen(soon) })] : []), ...(now.length ? tdEvents(now, line, 8) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...tdEvents(next, line, 4)] : [])];
   } },
+  { id: "trips", title: "Trips", open: () => openTrips(), async load() {
+    const got = await tdGet(`/api/trips?${new URLSearchParams({ tz: tdZone() })}`), today = tdYmd(new Date()), soon = tdYmd(tdDays(60));
+    const next = (got?.trips || []).filter((t) => t.to >= today && t.from <= soon).reverse().slice(0, 3);
+    return next.length ? next.map((t) => { const left = t.list.filter((x) => !x.done).length; return tdLine({ title: t.title, sub: [tpDates(t), left && `${left} to do`].filter(Boolean).join(" · "), side: tpWhen(t), run: () => openTrips({ id: t.id }) }); }) : null;
+  } },
   { id: "tasks", title: "Tasks", open: () => openTasks(), async load() {
     const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);
     if (!got) return null;

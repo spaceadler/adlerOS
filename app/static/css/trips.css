@@ -1,0 +1,37 @@
+/* Trips (trips.js): cards with a photo, and a trip's page. */
+.trips-app { --mu-accent: #ffb057; --ga-accent: #ffb057; }
+.trips-app .td-head .button-primary { flex: none; width: auto; min-height: 34px; padding: 0 16px; }
+.tp-small { margin-left: 10px; color: rgb(255 255 255 / 0.5); font-size: 13px; font-weight: 500; }
+.tp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.tp-card { position: relative; display: flex; align-items: flex-end; min-height: 170px; padding: 0; overflow: hidden; border: 0; border-radius: 18px; background: linear-gradient(160deg, #b8643a, #5d2b3f); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.tp-photo { position: absolute; inset: 0; background-position: center; background-size: cover; transition: transform 0.35s; }
+.tp-card:hover .tp-photo { transform: scale(1.04); }
+.tp-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tp-words { position: relative; display: flex; flex-direction: column; gap: 1px; width: 100%; min-width: 0; padding: 36px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / 0.72)); }
+.tp-words b { overflow: hidden; font-size: 17px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tp-words small { color: rgb(255 255 255 / 0.82); font-size: 12.5px; }
+.tp-idea { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; }
+.tp-idea .td-words { flex: 1; min-width: 170px; }
+.tp-dates { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.tp-dates input { flex: 1; min-width: 0; }
+.tp-strip { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+.tp-strip button { flex: 0 0 170px; height: 128px; padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: rgb(255 255 255 / 0.08); cursor: pointer; }
+.tp-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tp-strip button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.tp-own { margin-bottom: 14px; }
+.tp-note { box-sizing: border-box; width: calc(100% - 12px); margin: 4px 6px 2px; padding: 9px 11px; border-radius: 10px; resize: vertical; }
+.tp-todo { display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.tp-todo label { display: flex; flex: 1; align-items: center; gap: 9px; min-width: 0; min-height: 32px; font-size: 14px; cursor: pointer; }
+.tp-todo span { overflow-wrap: anywhere; }
+.tp-todo.done span { opacity: 0.5; text-decoration: line-through; }
+.tp-add { padding: 4px 6px 2px; }
+.tp-add input { box-sizing: border-box; width: 100%; }
+.tp-flights { margin-bottom: 14px; }
+.tp-days { padding: 4px 8px; }
+.tp-day { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 4px 14px; padding: 8px 0; }
+.tp-day + .tp-day { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.tp-day > div { min-width: 0; }
+.tp-at { display: block; padding: 0 8px; color: rgb(255 255 255 / 0.6); font-size: 12.5px; }
+.tp-pen { width: 11px; color: var(--mu-accent); font-style: normal; }
+.tp-was:not(:empty) { margin-bottom: 14px; }
+@container today (max-width: 760px) { .tp-day { grid-template-columns: minmax(0, 1fr); } .tp-strip button { flex-basis: 130px; height: 100px; } }

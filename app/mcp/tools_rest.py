@@ -195,6 +195,22 @@ def you_places(key, **a):
     return {"places": [{**short(p, "id", "says", "kind", "town", "country", "visits"), "hours": round(p["seconds"] / 3600), "last": moment(p["last"])} for p in get("/api/places", tz=tz())["places"] if not p["hidden"]][:100]}
 
 
+@tool("you", "you_trips", "Trips", "The trips and days out marked in adlerOS, with their days, towns, note and list, and times that look like one but aren't marked.")
+def you_trips(key, **a):
+    got = get("/api/trips", tz=tz())
+    return {"trips": [short(t, "id", "title", "from", "to", "towns", "countries", "note", "list") for t in got["trips"]][:200], "maybe": got["maybe"]}
+
+
+@tool("you", "you_trip_mark", "Mark a trip", "Marks a time as a trip or a day out, or changes one. Its page then shows where you were, the photos and the rest by itself.", change=True,
+      title_=("text", "Its name, like a town or an occasion. Needed for a new one"), from_=("day", "Its first day"), to_=("day", "Its last day. The first when left out"), note_=("text", "A note"), id_=("text", "A trip's id, to change that one"))
+def you_trip_mark(key, **a):
+    given = {k: a[k] for k in ("title", "from", "to", "note") if a.get(k)}
+    if not a.get("id") and "from" in given:
+        given.setdefault("to", given["from"])
+    made = post("/api/trips/change", **{"do": "edit" if a.get("id") else "add", **({"id": a["id"]} if a.get("id") else {}), **given})["trip"]
+    return short(made, "id", "title", "from", "to", "note")
+
+
 @tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents, Live TV, voice memos, the calculator, your home.", year=("number", "Like 2026"))
 def you_year(key, year):
     return parts(key, YEARS, "/api/year", year=year)

@@ -38,8 +38,8 @@ def built_on():
         return pairs
     for line in lines:
         fields = line.split("\t")
-        if len(fields) == 5 and not line.startswith("#"):
-            pairs.setdefault(fields[0], []).append(dict(zip(("id", "name", "address", "takes"), fields[1:])))
+        if len(fields) in (5, 6) and not line.startswith("#"):
+            pairs.setdefault(fields[0], []).append(dict(zip(("id", "name", "address", "takes", "tier"), fields[1:])))
     return pairs
 
 

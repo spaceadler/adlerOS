@@ -123,7 +123,9 @@ yours. One tab-separated line per pair:
 music	navidrome	Navidrome
 ```
 
-The app of adlerOS's, the id of the one under it, and its name. The welcome tour
+The app of adlerOS's, the id of the one under it, and its name. A sixth column that says
+`optional` is for the extras, like Trips: the installer offers their app without
+recommending it. The welcome tour
 and the getting started checklist read it, and so does
 [spaceadler/homelab](https://github.com/spaceadler/homelab)'s `install.sh`, which
 starts a new homelab with these apps ticked. If an app of adlerOS's has two, the

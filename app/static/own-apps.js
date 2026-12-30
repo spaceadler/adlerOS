@@ -13,6 +13,8 @@
 //   window    its window's id, if that isn't its own id
 //   admin     only in admin mode
 //   dock      false: not in a new install's dock (which has the rest, A to Z)
+//   optional  one of the extras: not in that dock either, and the installer offers the
+//             app under it without recommending it (catalog/built-on.tsv)
 //
 // The list is JSON, since the server reads this file too.
 "use strict";
@@ -31,6 +33,7 @@ const OWN_APPS = [
   {"id": "gallery", "name": "Gallery", "about": "Your photos and videos, from Immich", "keywords": "gallery photos pictures images videos albums people faces memories camera immich", "open": "openGallery", "page": "adleros-watch"},
   {"id": "today", "name": "Overview", "about": "Your day on one page, with your week, month and year, your time and your links", "keywords": "overview today day your day summary agenda morning brief dashboard now weather birthdays unread due", "open": "openToday", "page": "adleros-day"},
   {"id": "places", "name": "Places", "about": "Where you've been, by day and by place", "keywords": "places map location history timeline where been visits trips dawarich google maps gps", "open": "openPlaces", "page": "adleros-day"},
+  {"id": "trips", "name": "Trips", "about": "Your trips and days out, with all your apps have from them", "keywords": "trips travel journeys holiday vacation days out ausflug flights packing itinerary trek airtrail", "open": "openTrips", "page": "adleros-day", "optional": true},
   {"id": "mail", "name": "Mail", "about": "Your email accounts, from their own servers", "keywords": "mail email inbox messages letters imap purelymail icloud gmail", "open": "openMail", "page": "adleros-day"},
   {"id": "calendar", "name": "Calendar", "about": "Your calendars, from Radicale (CalDAV)", "keywords": "calendar events schedule agenda day week month meetings appointments radicale caldav", "open": "openCalendar", "page": "adleros-day"},
   {"id": "tasks", "name": "Tasks", "about": "Your to-dos, from Vikunja: lists and boards", "keywords": "tasks todo to-do list kanban board projects vikunja due reminders checklist lists", "open": "openTasks", "page": "adleros-day"},

@@ -25,7 +25,7 @@ from features.year_music import music
 
 KEPT, TOP, FEW = 3600, 5, 4  # FEW: of a month
 PAGES = 40  # of a thousand photos
-AT_ONCE = ("tv", "memos", "calculator")  # quick to count and yours to clear: never from memory
+AT_ONCE = ("tv", "memos", "calculator", "trips")  # quick to count and yours to clear: never from memory
 _lock = threading.Lock()
 _kept = {}  # (part, year, zone) -> (when, what)
 

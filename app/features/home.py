@@ -74,8 +74,8 @@ def own_apps():
 # adlerOS's own, pinned (and unpinned, moved about) like any app; in the dock
 # from the start, in this order, until you take them out.
 BUILTIN_PINS = tuple(f"adleros:{a['id']}" for a in own_apps())
-# A new dock: all of them A to Z, but the few that say no (own-apps.js).
-DOCK_FIRST = tuple(f"adleros:{a['id']}" for a in sorted(own_apps(), key=lambda a: a["name"].casefold()) if a.get("dock", True))[:DOCK_MAX_PINS]
+# A new dock: all of them A to Z, but the extras and the few that say no (own-apps.js).
+DOCK_FIRST = tuple(f"adleros:{a['id']}" for a in sorted(own_apps(), key=lambda a: a["name"].casefold()) if a.get("dock", True) and not a.get("optional"))[:DOCK_MAX_PINS]
 DOCK_SEED = 2  # 1: My Computer and the Terminal pinned; 2: the App Store, Settings and Live Usage too
 
 

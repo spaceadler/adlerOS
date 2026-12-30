@@ -31,7 +31,7 @@ def part(req):
 
 @get("/api/year")
 def a_year(req):
-    """?part=time|music|heard|photos|places|events|tasks|journal|notes|videos|books|news|mail|documents|tv|memos|calculator|home&year=&tz=: {found}, null when there's nothing."""
+    """?part=time|music|heard|photos|places|events|tasks|journal|notes|videos|books|news|mail|documents|tv|memos|calculator|home|trips&year=&tz=: {found}, null when there's nothing."""
     if req.arg("part") not in YEAR_PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: year(req.arg("part"), int(req.arg("year")), req.arg("tz")[:64]))

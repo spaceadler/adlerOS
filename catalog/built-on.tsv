@@ -11,8 +11,10 @@
 #   takes    what connects it: a key, a token or your login
 #
 # An app of adlerOS's with two has the main one first.
+#   tier     empty: recommended, since an app of adlerOS's is little without it.
+#            optional: for one of the extras, offered and not ticked
 #
-# own	app	name	address	takes
+# own	app	name	address	takes	tier
 music	navidrome	Navidrome	NAVIDROME_URL	login
 gallery	immich	Immich	IMMICH_URL	key
 places	dawarich	Dawarich	DAWARICH_URL	key
@@ -27,3 +29,4 @@ books	audiobookshelf	Audiobookshelf	ABS_URL	key
 news	miniflux	Miniflux	MINIFLUX_URL	key
 hass	home-assistant	Home Assistant	HOMEASSISTANT_URL	token
 live-usage	beszel	Beszel	BESZEL_URL	login
+trips	airtrail	AirTrail	AIRTRAIL_URL	key	optional

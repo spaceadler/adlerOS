@@ -35,6 +35,11 @@ const TOPICS = [
     apps: [["hass", "Lights, heating, sensors and cameras, room by room", "Turn a light off from here"], ["news", "The sites you follow, without the noise", "Follow a site you read anyway"], ["phone", "Call someone in your contacts, or a number", "Put someone you call often in the favorites"], ["clock", "Alarms, timers, a stopwatch and world clocks", "Set a timer for your tea"],
       ["calculator", "A plain one, a scientific one and a graphing one", "Draw a graph of sin(x)"], ["voice-memos", "Recorded in the browser, kept as sound files", "Record ten seconds of anything"]],
   },
+  {
+    title: "If you want them",
+    text: "Extras. Nothing else needs them, and they wait in All apps, not in the dock.",
+    apps: [["trips", "Your trips and days out, each with all your apps have from it", "Mark a time you were away, and see what comes together"]],
+  },
 ];
 // Two of them share one connection.
 const TOPIC_LINK = { podcasts: "books" };

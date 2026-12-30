@@ -6,7 +6,7 @@
 // Uses $, el, svg, api, toast, openWindow, closeWindow, toggleWindow, registerWindow,
 // openMenu, openModal, closeModal, winLoad, winSave, wrMap, tdLine, tdYmd,
 // tdTime, tdDays, lkGet, lkZone, lkPlace, lkSection, lbPlus, lbFill, lbConnect,
-// ytLong, ytBars, LB_ICONS, calGoTo, openGallery, gaOpen.
+// ytLong, ytBars, tpEdit, LB_ICONS, calGoTo, openGallery, gaOpen.
 "use strict";
 
 const WR_KINDS = { home: "Home", work: "Work", study: "Study", people: "People", food: "Food and drink", shop: "Shopping", sport: "Sport", travel: "Travel", other: "Other" };
@@ -126,7 +126,7 @@ async function wrRange() {
   const pick = (label, value, change) => { const i = el("input", { type: "date", class: "field-input wr-date", value, max: today, "aria-label": label }); i.addEventListener("change", () => { if (i.value) change(i.value); }); return i; };
   const now = new Date(), quick = [["This month", tdYmd(new Date(now.getFullYear(), now.getMonth(), 1)), today], ["Last 3 months", tdYmd(last), today], ["This year", `${now.getFullYear()}-01-01`, today], ["Last year", `${now.getFullYear() - 1}-01-01`, `${now.getFullYear() - 1}-12-31`]];
   const chips = el("div", { class: "lp-chips wr-quick" }, ...quick.map(([name, a, b]) => { const c = wrButton(name, () => set(a, b), ""); c.setAttribute("aria-current", String(wr.from === a && wr.to === b)); return c; }));
-  const head = (small) => wrHead(between(wr.from, wr.to), small, pick("From", wr.from, (v) => set(v, wr.to)), el("span", { class: "wr-to" }, "to"), pick("To", wr.to, (v) => set(wr.from, v)));
+  const head = (small) => wrHead(between(wr.from, wr.to), small, pick("From", wr.from, (v) => set(v, wr.to)), el("span", { class: "wr-to" }, "to"), pick("To", wr.to, (v) => set(wr.from, v)), wrButton("Mark as a trip", () => tpEdit({ title: "", from: wr.from, to: wr.to, note: "", list: [] })));
   if (!$("wr-main").querySelector(".wr-quick")) $("wr-main").replaceChildren(head("Looking…"), chips);
   const d = await wrAsk("/range", { from: wr.from, to: wr.to });
   if (ask !== wr.ask) return;

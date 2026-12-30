@@ -23,6 +23,7 @@ and maintained by the people who make it:
 | Journal | the notes in your storage |
 | News | Miniflux |
 | Places | Dawarich |
+| Trips (an extra) | nothing, and AirTrail for your flights |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the
