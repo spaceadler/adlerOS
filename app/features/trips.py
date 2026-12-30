@@ -18,7 +18,7 @@ from core.util import stamp, write_private
 from features.gallery import immich_json
 from features.links import links_gone
 from features.places import metres, opened, places_all
-from features.shots import taken, towns_seen, whole
+from features import shots
 from features.year import PARTS, top
 
 TRIPS_FILE = DATA / "trips.json"
@@ -106,7 +106,7 @@ def towns_in(first, last, viewer):
         rows = db.execute("SELECT p.town, p.country, sum(min(s.stop, ?) - max(s.start, ?)) FROM stays s JOIN places p ON p.id = s.place"
                           " WHERE s.stop > ? AND s.start < ? AND p.hidden = 0 AND p.town != '' GROUP BY p.town, p.country ORDER BY 3 DESC", (z, a, a, z)).fetchall()
         homes = {tuple(r) for r in db.execute("SELECT town, country FROM places WHERE kind = 'home'")}
-    rows = [r for r in rows if tuple(r[:2]) not in homes] or rows or towns_seen(first, last, homes)
+    rows = [r for r in rows if tuple(r[:2]) not in homes] or rows or shots.towns_seen(first, last, homes)
     return [r[0] for r in rows], sorted({r[1] for r in rows if r[1]})
 
 
@@ -136,7 +136,7 @@ def maybe(viewer, taken):
     # The days your phone sent nothing: far away by several photos, somewhere
     # you don't often take any. A photo stands for an hour of being there.
     spot, stayed = lambda r: (round(r[3] * 4), round(r[4] * 4)), {dt.datetime.fromtimestamp(s, viewer).date().isoformat() for s, _, _ in rows}
-    for r in taken("1990-01-01", today):
+    for r in shots.taken("1990-01-01", today):
         if min(metres(r[3:5], h) for h in homes) <= FAR:
             continue
         been[spot(r)].add(r[2])
@@ -177,7 +177,7 @@ def trips(viewer):
 
 def where(trip_id, viewer):
     trip = one(trip_id)
-    return whole(trip["from"], trip["to"], viewer)
+    return shots.whole(trip["from"], trip["to"], viewer)
 
 
 def part(trip_id, name, viewer):

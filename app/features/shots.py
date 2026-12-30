@@ -7,17 +7,23 @@ A phone can be wrong about where it is, by hundreds of kilometres where its
 signal is disturbed, and then every photo lands on the same faraway spot. You
 can't be at two places minutes apart, so those give themselves away
 (wrong_ones), and they're left out."""
+import bisect
 import datetime as dt
+import json
 import sqlite3
 import time
 from collections import Counter, defaultdict
 
+from core.config import DATA
 from features.gallery import immich_json
 from features.places import DAY, HOUR, NEAR, metres, opened, stretch
 
-APART = 30000        # metres: a spot of its own, to tell the wrong ones
+APART = 10000        # metres: a spot of its own, to tell the wrong ones
 FAST = 250           # metres a second: more than a plane, so one of the two is wrong
 AROUND = 2 * DAY     # how near in time a contradiction counts
+JAMMED = DATA / "jammed.json"  # [[lat, lon]] of airports where jammers put a phone. Yours to fill in, and it works without
+DRIFT = 25000        # metres around those that it wanders
+OFTEN = 60           # days at a spot, and it's one of yours
 SPOT = 400           # metres: one dot on the map
 TABLE = """CREATE TABLE IF NOT EXISTS shots (id TEXT PRIMARY KEY, at INTEGER, day TEXT, lat REAL, lon REAL, town TEXT, country TEXT, wrong INTEGER DEFAULT 0);
            CREATE INDEX IF NOT EXISTS shots_day ON shots (day);
@@ -36,6 +42,13 @@ def line(a):
     return (str(a["id"]), at, day, lat, lon, e.get("city") or "", e.get("country") or "") if (lat or lon) and len(day) == 10 else None
 
 
+def jammed():
+    try:
+        return [(float(lat), float(lon)) for lat, lon in json.loads(JAMMED.read_text())]
+    except (OSError, ValueError, TypeError):
+        return []
+
+
 def spots_of(rows):
     """Each photo's spot, a number: those within APART of each other share one."""
     middles, out = [], []
@@ -51,31 +64,32 @@ def spots_of(rows):
 def wrong_ones(rows):
     """The ids of photos that say they're where you can't have been. `rows` in
     the order they were taken. Of two spots minutes apart, the wrong one is
-    that which contradicts several others, else the one you're at less."""
-    spots, clashes = spots_of(rows), []
+    around an airport that jammers are known to put phones at, else that which
+    contradicts the most others, else the one you're at less. One you're at
+    all the time (OFTEN) isn't wrong."""
+    known = jammed()
+    airport = [next((-1 - i for i, j in enumerate(known) if metres(j, r[3:5]) <= DRIFT), None) for r in rows]
+    spots, clashes = [s if a is None else a for s, a in zip(spots_of(rows), airport)], []
     for i in range(1, len(rows)):
         a, b = spots[i - 1], spots[i]
         if a != b and metres(rows[i - 1][3:5], rows[i][3:5]) > FAST * max(60, rows[i][1] - rows[i - 1][1]):
             clashes.append((rows[i][1], a, b))
-    if not clashes:
-        return set()
-    days = defaultdict(set)
+    days, against = defaultdict(set), defaultdict(set)
     for spot, r in zip(spots, rows):
         days[spot].add(r[2])
-    wrong, first = set(), 0
+    for _, a, b in clashes:
+        against[a].add(b)
+        against[b].add(a)
+    doubt = lambda spot: (spot < 0, len(days[spot]) < OFTEN, len(against[spot]), -len(days[spot]))
+    when = defaultdict(list)  # when each spot was the wrong one of two
+    for at, a, b in clashes:
+        when[max(a, b, key=doubt)].append(at)
+    out = set()
     for spot, r in zip(spots, rows):
-        while first < len(clashes) and clashes[first][0] < r[1] - AROUND:
-            first += 1
-        against = defaultdict(set)
-        for at, a, b in clashes[first:]:
-            if at > r[1] + AROUND:
-                break
-            against[a].add(b)
-            against[b].add(a)
-        mine = against.get(spot)
-        if mine and all((len(mine), -len(days[spot])) > (len(against[o]), -len(days[o])) for o in mine):
-            wrong.add(r[0])
-    return wrong
+        i = bisect.bisect_left(when[spot], r[1] - AROUND) if spot in when else 0
+        if spot in when and i < len(when[spot]) and when[spot][i] <= r[1] + AROUND:
+            out.add(r[0])
+    return out
 
 
 def refresh_shots():
@@ -104,7 +118,7 @@ def refresh_shots():
         db.executemany("DELETE FROM shots WHERE id = ?", gone)
         db.executemany("INSERT OR REPLACE INTO shots (id, at, day, lat, lon, town, country) VALUES (?, ?, ?, ?, ?, ?, ?)", rows.values())
         db.executemany("INSERT OR REPLACE INTO shots_asked VALUES (?, ?)", [("new", now), *([("all", now)] if whole else [])])
-        if rows or gone:
+        if rows or gone:  # what's wrong may change with every new one
             every = db.execute("SELECT id, at, day, lat, lon FROM shots ORDER BY at, id").fetchall()
             db.execute("UPDATE shots SET wrong = 0")
             db.executemany("UPDATE shots SET wrong = 1 WHERE id = ?", [(i,) for i in wrong_ones(every)])
