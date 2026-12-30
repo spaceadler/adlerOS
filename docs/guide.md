@@ -189,7 +189,7 @@ any of adlerOS's in `icons/` ([customizing](customizing.md#dock-icons)).
 ![Desktop mode](screenshots/desktop-mode.webp)
 
 For a computer with a mouse: windows side by side, like any desktop. Switch it
-on in **Settings → Desktop mode**, Alt+Space "desktop mode", or right-click the
+on in **Settings → Modes and windows**, Alt+Space "desktop mode", or right-click the
 desktop. It's kept in that browser only, so the TV can stay on the home screen
 while the laptop uses desktop mode. It's for computers: a phone never has it
 (held upright, it gets the iPhone-style layout instead), and a browser window
@@ -367,7 +367,7 @@ apple-touch-icon or favicon), else a letter.
 Its App Store card says *Website*; **Remove** takes it away (the site isn't
 touched). Nothing runs for it.
 
-A few things need **admin mode** (Settings → System): deleting apps, and
+A few things need **admin mode** (Settings → Admin and terminal): deleting apps, and
 stopping, restarting or updating core apps (DNS, your reverse proxy, the
 password manager), since your network and logins depend on them. Without
 it, their cards only offer Start and Logs.
@@ -430,11 +430,11 @@ at home stays on the screen until you close it. **Settings**, **Notifications**
 switches each app on or off and sets how long before an event.
 
 adlerOS has to be open to show a pop-up. To get them while you're in another
-tab or program, turn on **Notifications while adlerOS is in the background**
-in Settings. That one is your browser's own, so it needs adlerOS on an https
+tab or program, turn on **When adlerOS is in the background** on the
+same page. That one is your browser's own, so it needs adlerOS on an https
 address and open somewhere, and phones mostly don't allow it.
 
-**Also by email**, in the same place, reaches you with adlerOS closed. It needs an account
+**By email**, a page inside that one, reaches you with adlerOS closed. It needs an account
 in **Mail**, which it's sent from, and goes to that account's own address unless you give
 another one. **From** has the account's aliases too, so these can have an address of their own. **Send a test** shows whether it arrives. Below it you choose which apps, and
 **Only when adlerOS is closed** sends nothing while it's open on any device. What comes
@@ -457,24 +457,37 @@ Opening the panel marks them read; click one to go where it's about.
 <!-- screenshot: Settings -->
 ![Settings](screenshots/settings.webp)
 
-On the left, a small picture of this device's screen in the mode it's in
-(the home screen's first page, the desktop with its windows, the TV's or
-the car's), then the machine at a glance (its address, or in a homelab its domain
-and Tailscale address, uptime, apps) and its storage, memory, CPU and
-temperature. On the right, the settings, filtered by the tabs
-or the search box:
+The pages are down the left, yours first, and the one you pick is on the
+right. A line with a chevron opens a page inside it, and the button beside
+that page's title goes back (so do the mouse's side buttons). In a narrow
+window or on a phone you get the list first, then the page. The search box over the
+list looks through all of them and says which page each setting is on.
 
-- **Account:** your name, **Notifications**, **Birthdays in the
-  calendar**, the password (other browsers are
-  logged out when it changes), the wallpaper, **Desktop mode** (on a
-  computer), the **Welcome tour**, and where web searches go.
-- **This machine** (or **Homelab**): its address and compose folders, and
+- **You and this machine**, under your name: a picture of this device's screen
+  in the mode it's in, the machine at a glance (its address, or in a homelab
+  its domain and Tailscale address, uptime, apps) and its storage, memory, CPU
+  and temperature. Your name, the password (other browsers are logged out when
+  it changes), **Log out**, **Restart adlerOS** (adlerOS alone: your apps keep
+  running, and the page reloads when it's back), **Restart** and **Shut down**
+  for the machine, and the **Welcome tour**. **About this machine** has its
+  processor, system and the rest.
+- **Appearance:** the wallpaper, the glass effect and how much of the
+  wallpaper shows through windows.
+- **Modes and windows:** this device's mode, whether apps open in a window or
+  a tab, and what desktop mode does with its windows, dock and menu bar.
+- **Notifications:** which apps tell you things, **By email**, and while
+  adlerOS is in the background.
+- **Calendar and time:** birthdays in the calendar, when to leave, and
+  Overview when you wake up.
+- **Keyboard and search:** every shortcut, and where web searches go.
+- **Connections:** the services adlerOS's own apps sit on, each with its state
+  and a page that says how to connect it.
+- **AI:** keys for AI apps, below.
+- **Address and apps** (or **Homelab**): its address and compose folders, and
   *Look for new apps* (standalone); the domain, timezone, HTTPS and storage
   folder (homelab).
-- **System:** **Admin mode**, updating, the **Terminal**, the device,
-  **Restart adlerOS** (adlerOS alone: your apps keep running, and the page
-  reloads when it's back), and **Restart** and **Shut down** for the
-  machine.
+- **Updates** (or **Updates and backup**): the version you have, updating, and
+  in a homelab a backup of every app.
 - **Maintenance:** your homelab's maintenance scripts (backing up the
   containers or the Notes vault, updating and cleaning the system and the
   containers, or everything at once), once
@@ -485,6 +498,7 @@ or the search box:
   admin mode on or off. A time adlerOS missed (it was restarting, or another
   job was running) still runs within 3 hours; later than that it waits for
   the next one, and a notification says so.
+- **Admin and terminal:** **Admin mode**, and the **Terminal** while it's on.
 
 **Admin mode** is off until you switch it on, which asks for your password:
 
@@ -498,7 +512,7 @@ that browser only (another device turns it on for itself) until you switch
 it off or log out, or for 12 hours: then it switches itself off, and a
 terminal you had keeps running for when it's back on.
 
-**AI (MCP)**, under Connections, makes a key that lets an AI app use your
+**AI (MCP)**, on the AI page, makes a key that lets an AI app use your
 calendar, notes, tasks and the rest, like one with a model on your own
 computer. You pick the apps and whether it may change things. How to connect
 one, and what it can never do, is in [AI (MCP)](mcp.md).
@@ -1305,8 +1319,8 @@ so you can link them there. **List** has every linked thing, to search, open and
 <!-- screenshot: the Terminal window running htop -->
 ![Terminal](screenshots/terminal.webp)
 
-A shell on this machine, as you, in a window: the dock, **Settings → System →
-Terminal**, Alt+Space "terminal", or `t`. It's there only in admin mode: with admin
+A shell on this machine, as you, in a window: the dock, **Settings → Admin and
+terminal**, Alt+Space "terminal", or `t`. It's there only in admin mode: with admin
 mode off it's not in the dock, All apps, search or Settings. It's also off
 unless it's switched on *on the machine itself* (`ADLEROS_TERMINAL=on`, see
 [standalone](standalone.md#settings-in-env) or [homelab](homelab.md)). It asks

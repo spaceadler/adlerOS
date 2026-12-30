@@ -303,12 +303,15 @@ A bedside clock and photo frame, over whichever mode you were in.
 
 ## Settings
 
-- Searchable, by category, with a small picture of your screen in the mode
-  it's in.
-- Your name, password, wallpaper, web search, mode and window layout.
+- Pages in a list down the side, with your name and this machine first, and
+  pages inside the fuller ones. On a phone it's the list, then the page.
+- One search over all of them that says which page each setting is on.
+- A small picture of your screen in the mode it's in.
+- Your name, password, wallpaper, glass, web search, mode and window layout.
+- **Notifications** on a page of their own, by email too.
 - **Connections:** every app that adlerOS's own apps sit on, whether it's
-  connected, and how to connect it.
-- The machine: processor, system, uptime, load, memory, storage and
+  connected, and a page for each that says how to connect it.
+- **About this machine:** processor, system, uptime, load, memory, storage and
   temperature, from Beszel if you connect it.
 - **Admin mode**, for what could break something.
 - Updating adlerOS, restarting it alone, and restarting or shutting down the

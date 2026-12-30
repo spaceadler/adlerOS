@@ -1,5 +1,8 @@
-// Settings: a window over the desktop, after umbrelOS's settings sheet.
-// The rows come from settings-catalog.json; anything that changes the
+// Settings: a window over the desktop, laid out like the Mac's: its pages down
+// the left side (yours first), one page on the right, and pages inside those
+// (a line with a chevron). In a narrow window or on a phone it's the list,
+// then the page. The pages and their rows come from settings-catalog.json (its
+// _about says how to add one); anything that changes the
 // machine is an action from scripts/agent/actions.json, carried out by the
 // homelab helper on the host while this page shows its progress.
 // Uses $, el, svg, api, toast and state from home/.
@@ -30,13 +33,17 @@ const ICONS = {
   terminal: ["m4 17 6-6-6-6", "M12 19h8"],
   link: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1", "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"],
   monitor: ["M3 4h18v12H3z", "M8 20h8", "M12 16v4"],
+  mail: ["M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "m2.5 7.5 9.5 6 9.5-6"],
+  logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "m16 17 5-5-5-5", "M21 12H9"],
+  sparkle: ["M12 3l1.9 5.6a2 2 0 0 0 1.3 1.3L21 12l-5.8 2.1a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.6a2 2 0 0 0-1.3-1.3L3 12l5.8-2.1a2 2 0 0 0 1.3-1.3z"],
+  chevron: ["m9 6 6 6-6 6"],
 };
 
 // What an "open" row opens.
 // What turning a device-switch row on or off does, beyond keeping it.
 const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v) };
-const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp() };
+const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout() };
 
 // Named read-only values for "info" rows.
 const FORMATTERS = {
@@ -45,6 +52,7 @@ const FORMATTERS = {
   processor: (d) => [d.device.model, d.device.cpus && `${d.device.cpus} cores`, d.device.arch].filter(Boolean).join(" · ") || "–",
   system: (d) => [d.device.os, d.device.kernel && `Linux ${d.device.kernel}`].filter(Boolean).join("\n") || "–", // a line each
   hostname: (d) => d.device.hostname || "–",
+  alertsMail: (d) => (d.alerts.mail.on ? "On" : "Off"),
   uptime: (d) => duration(d.device.uptime),
   load: (d) => (d.device.load == null ? "–" : `${d.device.load.toFixed(2)} (1 min)${d.device.cpus ? `, ${Math.round((100 * d.device.load) / d.device.cpus)}% of the cores` : ""}`),
   memory: (d) => (d.device.memory ? `${bytes(d.device.memory.used)} of ${bytes(d.device.memory.total)} (${Math.round((100 * d.device.memory.used) / d.device.memory.total)}%)` : "–"),
@@ -57,14 +65,15 @@ const FORMATTERS = {
 
 // What each app may tell you (features/alerts.py's list), on or off, and how
 // long before an event.
+async function saveAlerts(a, change) {
+  const { status, body } = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alerts: change }) }).catch(() => ({ status: 0 }));
+  if (status !== 200) { toast(body?.error || "Couldn't save that."); return false; }
+  Object.assign(a, change);
+  return true;
+}
 function alertsRow(textBlock) {
   const a = settings.data.alerts;
-  const save = async (change) => {
-    const { status, body } = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alerts: change }) }).catch(() => ({ status: 0 }));
-    if (status !== 200) { toast(body?.error || "Couldn't save that."); return false; }
-    Object.assign(a, change);
-    return true;
-  };
+  const save = (change) => saveAlerts(a, change);
   textBlock.append(el("div", { class: "alert-list" }, ...a.apps.map((app) => {
     const sw = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(!a.off.includes(app.id)), "aria-label": app.name }, el("span"));
     sw.addEventListener("click", async () => { if (await save({ off: a.off.includes(app.id) ? a.off.filter((x) => x !== app.id) : [...a.off, app.id] })) sw.setAttribute("aria-checked", String(!a.off.includes(app.id))); });
@@ -76,12 +85,13 @@ function alertsRow(textBlock) {
       words.append(lead);
     }
     return el("div", { class: "alert-row" }, words, sw);
-  })), alertsMail(a, save));
+  })));
 }
 
 // The same by email (features/notes_mail.py): from which account, to whom,
 // which of them, and a test.
-function alertsMail(a, save) {
+function alertsMail() {
+  const a = settings.data.alerts, save = (change) => saveAlerts(a, change);
   const m = a.mail, box = el("div", { class: "alert-list alert-mail" });
   const set = async (change) => { const ok = await save({ mail: change }); a.mail = ok ? Object.assign(m, change) : m; return ok; };
   const sw = (name, tells, on, run) => {
@@ -126,69 +136,88 @@ function alertsMail(a, save) {
 
 // ------------------------------------------------------------ connections
 
-// The services adlerOS's own apps sit on: each one's state, asked when the
-// row is drawn, and what to do about it. Most read a key from the settings
+// The services adlerOS's own apps sit on: a line each with its state, asked
+// when it's drawn, and a page of its own that says how to connect it. Most read a key from the settings
 // file (settingsFile()); Videos, Books, Podcasts, Contacts and Mail take theirs
 // pasted in the app.
+const connectedState = (b) => (b.connected ? { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" }
+  : b.found ? { label: "Not connected" } : { label: "Not installed", why: "Install it from the App Store, or give its address when you connect it." });
 const CONNECTIONS = {
   navidrome: { path: "/api/music/navidrome", app: "Music", open: () => openMusic(), key: "NAVIDROME_USER and NAVIDROME_PASSWORD (your login)" },
   immich: { path: "/api/gallery/status", app: "Gallery", open: () => openGallery(), key: "IMMICH_API_KEY (Immich: Account Settings, API Keys)" },
-  carto: { path: "/api/gallery/status", app: "Gallery's map", open: () => openGallery(), key: "CARTO_API_KEY (free: carto.com/basemaps/apikey)",
+  carto: { path: "/api/gallery/status", app: "Gallery's map", go: "Open Gallery", open: () => openGallery(), key: "CARTO_API_KEY (free: carto.com/basemaps/apikey)",
     state: (b) => (b.mapKey ? { ok: true, label: "Key set" } : { label: "No key", why: "The map's tiles say \"API key required\" until there's one." }) },
   paperless: { path: "/api/paperless/status", app: "Documents", open: () => openDocuments(), key: "PAPERLESS_TOKEN (Paperless: My Profile, API Auth Token)" },
   radicale: { path: "/api/calendar/status", app: "Calendar", open: () => openCalendar(), key: "CALDAV_USER and CALDAV_PASSWORD (your login)" },
   vikunja: { path: "/api/tasks/status", app: "Tasks", open: () => openTasks(), key: "VIKUNJA_TOKEN, or VIKUNJA_USER and VIKUNJA_PASSWORD" },
-  jellyfin: { path: "/api/videos/status", app: "Videos", open: () => openVideos(), paste: "Videos: Connect Jellyfin (a key from its Dashboard, API Keys)" },
-  audiobookshelf: { path: "/api/books/status", app: "Books and Podcasts", open: () => openBooks(), paste: "Books or Podcasts: Connect Audiobookshelf (a key from its Settings, API Keys)" },
-  monica: { path: "/api/contacts/status", app: "Contacts", open: () => openContacts(), paste: "Contacts: a token from Monica's Settings, API" },
-  dawarich: { path: "/api/places/status", app: "Places", open: () => lbConnect(), paste: "Open here: paste its API key (Dawarich: Account)" },
-  mail: { path: "/api/mail/accounts", app: "Mail", open: () => openMail(), paste: "Mail: Add an account",
+  jellyfin: { path: "/api/videos/status", app: "Videos", open: () => openVideos(), paste: "Open Videos and press Connect Jellyfin. It asks for a key, from Jellyfin's Dashboard, API Keys." },
+  audiobookshelf: { path: "/api/books/status", app: "Books and Podcasts", go: "Open Books", open: () => openBooks(), paste: "Open Books or Podcasts and press Connect Audiobookshelf. It asks for a key, from Audiobookshelf's Settings, API Keys." },
+  monica: { path: "/api/contacts/status", app: "Contacts", open: () => openContacts(), paste: "Open Contacts and paste a token from Monica's Settings, API." },
+  dawarich: { path: "/api/places/status", app: "Places", open: () => lbConnect(), go: "Connect", paste: "Press Connect and paste its API key, from Dawarich's Account page." },
+  miniflux: { path: "/api/news/status", app: "News", open: () => openNews(), paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
+  "home-assistant": { path: "/api/hass/status", app: "Home", open: () => openHass(), paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
+  mail: { path: "/api/mail/accounts", app: "Mail", open: () => openMail(), paste: "Open Mail and press Add an account.",
     state: (b) => (b.accounts?.length ? { ok: true, label: `${b.accounts.length} account${b.accounts.length === 1 ? "" : "s"}` } : { label: "No accounts" }) },
-  beszel: { path: "/api/widgets", app: "Machine numbers", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
+  beszel: { path: "/api/widgets", app: "Machine numbers", go: "Open Live Usage", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
     state: (b) => { const s = b.data?.system || {}; return s.source === "beszel" ? { ok: true, label: "Connected" } : { label: { nologin: "Needs your login", refused: "Login refused", unreachable: "Not answering", nobeszel: "No Beszel", nosystem: "Not watching this machine" }[s.beszel?.error] || "Not connected", why: "CPU, memory, storage and temperature are measured by adlerOS meanwhile." }; } },
-  iptv: { path: "/api/iptv/settings", app: "Live TV", open: () => openIptv(), paste: "Live TV: Playlists (an M3U address, a .m3u file, or free channels)",
+  iptv: { path: "/api/iptv/settings", app: "Live TV", open: () => openIptv(), paste: "Open Live TV, then Playlists. It takes an M3U address, a .m3u file or free channels.",
     state: (b) => (b.playlists?.length ? { ok: true, label: `${b.playlists.length} playlist${b.playlists.length === 1 ? "" : "s"}` } : { label: "No playlists" }) },
 };
 
 // What most status answers say, in words.
 function connectionState(svc, b) {
-  if (svc.state) return svc.state(b || {});
+  if (typeof b?.local === "string") return { label: "Files in your storage", why: "It works without a server. With one, your phone has the same." };
+  if (svc.state && !(svc.state === connectedState && (!b || b.error))) return svc.state(b || {});
   if (!b) return { label: "No answer" };
-  if (typeof b.local === "string") return { label: "Files in your storage", why: "It works without a server. With one, your phone has the same." };
   if (b.ok) return { ok: true, label: b.user ? `Connected as ${b.user}` : "Connected" };
   const e = String(b.error || "");
   if (/^no(app|navidrome|immich|paperless|server|vikunja|jellyfin|abs|monica)$/.test(e)) return { label: "Not installed", why: "Install it from the App Store (or give its address in the settings file)." };
-  if (/^no(key|token)$/.test(e) || (!b.configured && !e)) return { label: "Not connected" };
+  if (/^no(key|token|login)$/.test(e) || (!b.configured && !e)) return { label: "Not connected" };
   if (e === "refused") return { label: "Refused", why: "The key or login it has was refused: make a new one." };
   if (e === "nocalendars") return { label: "No calendars", why: "Make one (your phone's calendar app can)." };
   return { label: "Not answering", why: b.url ? `Nothing at ${b.url}: is it running?` : "Is it running?" };
 }
 
-function connectionRow(c, textBlock, control) {
-  const svc = CONNECTIONS[c.service];
+// Asked once for each drawing of the page, though two may share an answer.
+function connectionAsk(row) {
+  const svc = CONNECTIONS[row.control.service];
+  settings.asked[svc.path] ||= api(svc.path).then(({ status, body }) => (status === 200 ? body : null), () => null);
+  return settings.asked[svc.path].then((b) => connectionState(svc, b));
+}
+function connectionChip(row) {
   const chip = el("span", { class: "conn-state" }, "Asking…");
+  connectionAsk(row).then((st) => { chip.textContent = st.label; chip.classList.toggle("ok", Boolean(st.ok)); });
+  return chip;
+}
+
+// On the service's own page: its state, and a way into what uses it.
+function connectionRow(row, textBlock, control) {
+  const svc = CONNECTIONS[row.control.service];
   const detail = el("div", { class: "row-detail" });
-  const open = el("button", { type: "button", class: "chip-button" }, "Open");
+  const open = el("button", { type: "button", class: "chip-button" }, svc.go || `Open ${svc.app}`);
   open.addEventListener("click", () => { closeSettings(); svc.open(); });
   textBlock.append(detail);
-  control.append(chip, open);
-  api(svc.path).then(({ status, body }) => (status === 200 ? body : null), () => null).then((b) => {
-    const st = connectionState(svc, b);
-    chip.textContent = st.label;
-    chip.classList.toggle("ok", Boolean(st.ok));
-    detail.textContent = st.ok ? "" : [st.why, svc.paste ? (svc.paste.startsWith("Open ") ? `${svc.paste}.` : `Connect it in ${svc.paste}.`) : `In ${settingsFile()}: ${svc.key}.`].filter(Boolean).join(" ");
-  });
+  control.append(connectionChip(row), open);
+  connectionAsk(row).then((st) => { detail.textContent = st.ok ? "" : st.why || ""; });
+}
+function connectionHow(row) {
+  const svc = CONNECTIONS[row.control.service];
+  return [el("h3", { class: "group-title" }, "How to connect it"), el("div", { class: "group" }, el("div", { class: "row conn-how" },
+    svc.paste || `In ${settingsFile()}, set ${svc.key}${settingsThen()}.`))];
 }
 
 const settings = {
   catalog: null,
   data: null,
-  filter: "all",
+  page: "you", // the page you're on, and the subpage of it (null: none)
+  sub: null,
+  view: "list", // where there's room for one of them: the "list" of pages, or the "page"
   query: "",
   pending: {}, // homelab.env key -> new value, not applied yet
   live: [], // functions that refresh the parts of rows that change on their own
   timer: null,
-  back: [], // the categories you looked at before (the mouse's back button), and after
+  asked: {}, // the connections' answers, for this drawing of the page
+  back: [], // the pages you looked at before (the mouse's back button), and after
   fwd: [],
 };
 
@@ -237,25 +266,25 @@ async function loadCatalog() {
 
 // --------------------------------------------------------- open / close
 
-async function openSettings(rowId) {
+// id: a row (its page opens, and the row lights up), a page or a subpage.
+async function openSettings(id) {
   await loadCatalog();
-  if (!isOpen("settings")) Object.assign(settings, { back: [], fwd: [] });
+  const again = isOpen("settings");
+  if (!again) Object.assign(settings, { back: [], fwd: [] });
   openWindow("settings");
   // #settings in the address: a reload comes back here, and it can be linked.
-  history.replaceState(null, "", rowId ? `#settings/${rowId}` : "#settings");
+  history.replaceState(null, "", id ? `#settings/${id}` : "#settings");
   if (!(await loadSettings())) return;
-  settings.query = "";
-  $("settings-search").value = "";
-  if (rowId) settingsFilter("all");
-  renderFilters();
-  renderRows();
   clearInterval(settings.timer);
   settings.timer = setInterval(() => { if (!document.hidden) refreshLive(); }, 5000);
-  if (rowId) {
-    const row = $(`row-${rowId}`);
-    row?.scrollIntoView({ block: "center", behavior: "smooth" });
-    row?.classList.add("flash");
-  }
+  renderNav();
+  const to = settingsPlace(id);
+  settingsGo(to || { page: settings.page, sub: settings.sub, view: again ? settings.view : "list" }, { keep: again });
+  if (!to) return;
+  history.replaceState(null, "", `#settings/${id}`);
+  const row = $(`row-${id}`);
+  row?.scrollIntoView({ block: "center", behavior: "smooth" });
+  row?.classList.add("flash");
 }
 
 function closeSettings() {
@@ -308,7 +337,7 @@ async function refreshLive() {
   if (await loadSettings()) settings.live.forEach((update) => update(settings.data));
 }
 
-// --------------------------------------------------------- owner column
+// ------------------------------------------ your page: the machine at a glance
 
 // The preview in desktop mode: the menu bar, then the desktop as it is,
 // scaled down: its icons and widgets and the windows
@@ -386,8 +415,7 @@ function renderSide() {
 
   const first = (d.name || "").split(/\s+/)[0];
   $("owner-name").textContent = first ? `${first}’s` : "";
-  // Restart and Shut down are only offered in admin mode.
-  document.querySelectorAll(".side-buttons [data-row]").forEach((b) => { b.hidden = !d.admin; });
+  navOwner();
 
   // A homelab: its domain and Tailscale address; on its own: its address.
   const summary = [
@@ -431,57 +459,208 @@ function categoryLabel(c) {
   return (settings.data?.mode || state.mode) === "standalone" && c.labelStandalone ? c.labelStandalone : c.label;
 }
 
-function renderFilters() {
-  const tabs = [{ id: "all", label: "All" }, ...settings.catalog.categories.map((c) => ({ ...c, label: categoryLabel(c) }))];
-  $("settings-filters").replaceChildren(...tabs.map((t) => {
-    const b = el("button", { type: "button", class: "filter", role: "tab", "aria-selected": String(settings.filter === t.id) }, t.label);
-    b.addEventListener("click", () => {
-      settingsFilter(t.id);
-      renderFilters();
-      renderRows();
-    });
-    return b;
-  }));
+const pageOf = (id) => settings.catalog.categories.find((c) => c.id === id);
+const pageRows = (id) => settings.catalog.rows.filter((r) => r.category === id && forMode(r));
+// The subpage a row is on: the one the catalog names, or a connection's own.
+const subOf = (row) => row.subpage || (row.control?.type === "connection" ? row.id : null);
+function subPage(page, id) {
+  const row = settings.catalog.rows.find((r) => r.id === id && subOf(r) === id);
+  return row ? { id, label: row.title, icon: row.icon, description: row.description, row } : page.subpages?.find((x) => x.id === id);
+}
+// Where a row is, in words, for search: "Notifications › By email".
+function settingsWhere(row) {
+  const page = pageOf(row.category);
+  return [categoryLabel(page), row.subpage ? subPage(page, row.subpage).label : ""].filter(Boolean).join(" › ");
 }
 
-// A category, and back and forward through the ones you've looked at (the
+// The page a row, page or subpage is on. A row that isn't shown here (another
+// kind of install, a phone, admin mode off) still leads to its page.
+function settingsPlace(id) {
+  if (!id) return null;
+  const row = settings.catalog.rows.find((r) => r.id === id);
+  if (row) return { page: row.category, sub: forMode(row) ? subOf(row) : null };
+  if (pageOf(id)) return { page: id, sub: null };
+  const page = settings.catalog.categories.find((c) => c.subpages?.some((x) => x.id === id));
+  return page ? { page: page.id, sub: id } : null;
+}
+
+// Whether there's only room for the list or the page (css/settings.css).
+function settingsNarrow() {
+  return [$("settings-side"), $("settings-main"), $("settings-nav")].some((n) => getComputedStyle(n).display === "none");
+}
+
+// To a page, and back and forward through the ones you've looked at (the
 // mouse's side buttons).
-function settingsFilter(id) {
-  if (id === settings.filter) return;
-  settings.back = [...settings.back, settings.filter].slice(-50);
-  settings.fwd = [];
-  settings.filter = id;
+function settingsGo({ page, sub = null, view = "page" }, { keep = true } = {}) {
+  const from = { page: settings.page, sub: settings.sub, view: settings.view };
+  const narrow = settingsNarrow();
+  const moved = from.page !== page || from.sub !== sub || (narrow && from.view !== view);
+  if (keep && moved) {
+    // Going up to where you came from is going back.
+    const last = settings.back.at(-1);
+    if (last && last.page === page && last.sub === sub && last.view === view) settings.back.pop();
+    else settings.back = [...settings.back, from].slice(-50);
+    settings.fwd = [];
+  }
+  Object.assign(settings, { page, sub, view, query: "" });
+  $("settings-search").value = "";
+  history.replaceState(null, "", view === "list" ? "#settings" : `#settings/${sub || page}`);
+  const top = $("settings-body").scrollTop;
+  if (narrow && from.view === "list" && view === "page") settings.listTop = top;
+  renderRows();
+  $("settings-main").scrollTop = 0;
+  $("settings-body").scrollTop = narrow && view === "list" ? settings.listTop || 0 : 0;
+  // What you pressed may be out of sight now: the keyboard goes on from here.
+  if (moved && narrow) (view === "list" ? $("settings-nav").querySelector(`[data-page="${page}"]`) : $("settings-title"))?.focus({ preventScroll: true });
 }
 registerNav("settings", (dir) => {
   const to = (dir < 0 ? settings.back : settings.fwd).pop();
   if (to === undefined) return;
-  (dir < 0 ? settings.fwd : settings.back).push(settings.filter);
-  settings.filter = to;
-  renderFilters();
-  renderRows();
+  (dir < 0 ? settings.fwd : settings.back).push({ page: settings.page, sub: settings.sub, view: settings.view });
+  settingsGo(to, { keep: false });
 });
 
-function matches(row) {
-  if (!forMode(row)) return false;
-  if (settings.filter !== "all" && row.category !== settings.filter) return false;
-  const q = settings.query.trim().toLowerCase();
-  if (!q) return true;
-  return [row.title, row.description, row.keywords || ""].join(" ").toLowerCase().includes(q);
+// The button over a page: out of a subpage to its page, from there to the list.
+function settingsUp() {
+  if (settings.sub) {
+    const from = settings.sub;
+    settingsGo({ page: settings.page });
+    $(`row-${from}`)?.focus({ preventScroll: true });
+  } else settingsGo({ page: settings.page, view: "list" });
 }
+
+// ------------------------------------------------------------- the list
+
+function renderNav() {
+  const groups = [];
+  for (const c of settings.catalog.categories) {
+    if (!pageRows(c.id).length) continue;
+    const mine = c === settings.catalog.categories[0];
+    const b = el("button", { type: "button", class: mine ? "nav-item nav-owner" : "nav-item", "data-page": c.id },
+      mine ? el("span", { class: "nav-face", "aria-hidden": "true" }) : pageIcon(c),
+      mine ? el("span", { class: "nav-words" }, el("b", { dir: "auto" }), el("small", {}, categoryLabel(c))) : el("span", { class: "nav-words" }, categoryLabel(c)));
+    b.addEventListener("click", () => settingsGo({ page: c.id }));
+    if (!groups.length || groups.at(-1).block !== c.block) groups.push({ block: c.block, items: [] });
+    groups.at(-1).items.push(b);
+  }
+  $("settings-nav").replaceChildren(...groups.map((g) => el("div", { class: "nav-group" }, ...g.items)));
+  navOwner();
+}
+function pageIcon(c) {
+  return el("span", { class: "nav-icon", style: `--tint: ${c.tint}` }, icon(c.icon));
+}
+function navOwner() {
+  const b = $("settings-nav").querySelector(".nav-owner");
+  if (!b) return;
+  const name = (settings.data.name || "").trim();
+  b.querySelector(".nav-face").replaceChildren(name ? [...name][0].toUpperCase() : icon("user"));
+  b.querySelector("b").textContent = name || "adlerOS";
+}
+// Up and down go through the list; Tab goes on to the page.
+$("settings-nav").addEventListener("keydown", (e) => {
+  const step = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[e.key];
+  if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const all = [...$("settings-nav").querySelectorAll(".nav-item")];
+  const at = Math.max(0, Math.min(all.length - 1, all.indexOf(document.activeElement) + step));
+  e.preventDefault();
+  all[at].focus();
+});
+
+// ------------------------------------------------------------ the page
 
 function renderRows() {
   settings.live = [];
-  const container = $("settings-rows");
-  const nodes = [];
-  for (const category of settings.catalog.categories) {
-    const rows = settings.catalog.rows.filter((r) => r.category === category.id && matches(r));
-    if (!rows.length) continue;
-    nodes.push(el("h3", { class: "group-title" }, categoryLabel(category)));
-    nodes.push(el("div", { class: "group" }, ...rows.map(buildRow)));
-  }
-  if (!nodes.length) nodes.push(el("p", { class: "no-results" }, "No settings match."));
-  container.replaceChildren(...nodes);
+  settings.asked = {};
+  const q = settings.query.trim().toLowerCase();
+  const page = pageOf(settings.page), sub = settings.sub && subPage(page, settings.sub);
+  $("settings-body").dataset.view = q ? "search" : settings.view;
+  $("settings-title").textContent = q ? "Search" : sub ? sub.label : categoryLabel(page);
+  // Back: always out of a subpage; to the list only where it isn't beside the page.
+  const back = $("settings-back");
+  back.hidden = Boolean(q);
+  back.classList.toggle("to-list", !sub);
+  back.setAttribute("aria-label", `Back to ${sub ? categoryLabel(page) : "all settings"}`);
+  $("settings-nav").querySelectorAll(".nav-item").forEach((b) => {
+    if (!q && b.dataset.page === page.id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  // Your page starts with the machine at a glance; how it looks, with its picture.
+  const mine = !q && !sub && page === settings.catalog.categories[0];
+  $("settings-glance").hidden = $("usage-cards").hidden = !mine;
+  $("settings-hero").hidden = !mine && (Boolean(q || sub) || !["look", "modes"].includes(page.id));
+  const nodes = q ? searchNodes(q) : pageNodes(page, sub);
+  if (!nodes.length) nodes.push(el("p", { class: "no-results" }, q ? "No settings match." : "Nothing here on this device."));
+  $("settings-rows").replaceChildren(...nodes);
   updateApplyBar();
+}
+
+function pageNodes(page, sub) {
+  const groups = new Map(), linked = new Set();
+  for (const row of pageRows(page.id)) {
+    const on = subOf(row);
+    if (sub ? on !== sub.id : linked.has(on)) continue;
+    const name = sub ? "" : row.group || "";
+    if (!groups.has(name)) groups.set(name, []);
+    if (sub || !on) groups.get(name).push(buildRow(row));
+    else { linked.add(on); groups.get(name).push(subLink(page, subPage(page, on))); }
+  }
+  const nodes = [...groups].flatMap(([name, rows]) => [name ? el("h3", { class: "group-title" }, name) : "", el("div", { class: "group" }, ...rows)]).filter(Boolean);
+  return sub?.row ? [...nodes, ...connectionHow(sub.row)] : nodes;
+}
+
+// A line that leads to a page: its icon and words, what it says now, a chevron.
+function linkRow({ id, face, title, description, says, to }) {
+  const b = el("button", { type: "button", class: "row row-link", ...(id ? { id: `row-${id}` } : {}) },
+    el("span", { class: "row-text" }, face, el("span", {}, el("span", { class: "row-title" }, title), el("span", { class: "row-description" }, description || ""))),
+    el("span", { class: "row-control" }, says || "", el("span", { class: "row-chevron" }, icon("chevron"))));
+  b.addEventListener("click", () => settingsGo(to));
+  return b;
+}
+function subLink(page, sub) {
+  let says = "";
+  if (sub.row) says = connectionChip(sub.row);
+  else if (sub.value) {
+    says = el("span", { class: "row-value" });
+    const update = (data) => { says.textContent = String(lookup(sub.value, data)); };
+    update(settings.data);
+    settings.live.push(update);
+  }
+  return linkRow({ id: sub.id, face: el("span", { class: "row-icon" }, icon(sub.icon)), title: sub.label, description: sub.description, says, to: { page: page.id, sub: sub.id } });
+}
+
+// Every word of the search, somewhere in what's said.
+const saysAll = (q, ...said) => q.split(/\s+/).every((word) => said.join(" ").toLowerCase().includes(word));
+const matches = (row, q) => forMode(row) && saysAll(q, row.title, row.description, row.keywords || "");
+
+// The pages with that name, then the rows, each under the page it's on.
+function searchNodes(q) {
+  const cats = settings.catalog.categories.filter((c) => pageRows(c.id).length);
+  const pages = cats.filter((c) => saysAll(q, categoryLabel(c), c.keywords || ""))
+    .map((c) => linkRow({ face: pageIcon(c), title: categoryLabel(c), to: { page: c.id } }));
+  const nodes = pages.length ? [el("h3", { class: "group-title" }, "Pages"), el("div", { class: "group" }, ...pages)] : [];
+  const found = new Map();
+  for (const c of cats) {
+    for (const row of pageRows(c.id).filter((r) => matches(r, q))) {
+      const where = settingsWhere(row);
+      if (!found.has(where)) found.set(where, []);
+      found.get(where).push(row);
+    }
+  }
+  for (const [where, rows] of found) {
+    const page = pageOf(rows[0].category), to = { page: page.id, sub: rows[0].subpage || null };
+    const go = el("button", { type: "button" }, where);
+    go.addEventListener("click", () => settingsGo(to));
+    nodes.push(el("h3", { class: "group-title" }, go),
+      el("div", { class: "group" }, ...rows.map((r) => (subOf(r) === r.id ? subLink(page, subPage(page, r.id)) : buildRow(r)))));
+  }
+  return nodes;
+}
+
+// What needs admin mode says so, and turns it on.
+function adminNote(what) {
+  const b = el("button", { type: "button", class: "text-link" }, "Turn on admin mode");
+  b.addEventListener("click", adminDialog);
+  return el("div", { class: "row-detail locked" }, b, ` to ${what}.`);
 }
 
 function buildRow(row) {
@@ -573,6 +752,8 @@ function buildRow(row) {
     aiRow(textBlock, control);
   } else if (c.type === "alerts") {
     alertsRow(textBlock);
+  } else if (c.type === "alerts-mail") {
+    textBlock.append(alertsMail());
   } else if (c.type === "liquid") {
     // This device's, like the transparency: Off, or how much glass.
     const say = (v) => (v <= 0 ? "Off" : v >= 1 ? "Max" : `${Math.round(v * 100)}%`);
@@ -602,11 +783,11 @@ function buildRow(row) {
     b.addEventListener("click", () => OPENERS[c.target]?.());
     if (row.admin && !d.admin) {
       b.disabled = true;
-      textBlock.append(el("div", { class: "row-detail locked" }, "Turn on admin mode (above) to use this."));
+      textBlock.append(adminNote("use this"));
     }
     control.append(b);
   } else if (c.type === "connection") {
-    connectionRow(c, textBlock, control);
+    connectionRow(row, textBlock, control);
   } else if (c.type === "maint-setup") {
     maintSetupRow(textBlock, control);
   } else if (c.type === "maint") {
@@ -616,7 +797,7 @@ function buildRow(row) {
     b.addEventListener("click", () => runAction(row));
     if (row.admin && !d.admin) {
       b.disabled = true;
-      textBlock.append(el("div", { class: "row-detail locked" }, "Turn on admin mode (above) to use this."));
+      textBlock.append(adminNote("use this"));
     }
     control.append(b);
     if (c.detail === "backups") {
@@ -769,6 +950,7 @@ function maintWhen(t) {
 function maintSetupRow(textBlock, control) {
   const detail = el("div", { class: "row-detail" }, "Checking…");
   textBlock.append(detail);
+  if (!settings.data.admin) textBlock.append(adminNote("run or schedule these"));
   maintLoad();
   Promise.all([maint.statusP, maint.checkP]).then(([status, check]) => {
     if (!check?.ok) {
@@ -803,7 +985,7 @@ function maintTaskRow(row, c, textBlock, control) {
   start.addEventListener("click", () => maintRun(row, c));
   if (!settings.data.admin) {
     start.disabled = plan.disabled = true;
-    textBlock.append(el("div", { class: "row-detail locked" }, "Turn on admin mode (Settings → System) to run it or schedule it."));
+    if (settings.query) textBlock.append(adminNote("run or schedule it")); // on its page, the first line says it for all
   }
   control.append(plan, logs, start);
   maintLoad().then((status) => {
@@ -851,7 +1033,7 @@ function maintWhenThere(t) {
 }
 
 function maintScheduleDialog(row, c) {
-  if (!settings.data.admin) return toast("Turn on admin mode in Settings → System first.");
+  if (!settings.data.admin) return toast("Turn on admin mode first: Settings → Admin and terminal.");
   const now = maint.status?.tasks.find((x) => x.task === c.task)?.schedule || {};
   const pick = (label, options, value) => {
     const select = el("select", { class: "field-input", "aria-label": label }, ...options.map(([v, text]) => el("option", { value: String(v) }, text)));
@@ -919,7 +1101,7 @@ function maintScheduleDialog(row, c) {
 }
 
 async function maintRun(row, c) {
-  if (!settings.data.admin) return toast("Turn on admin mode in Settings → System first.");
+  if (!settings.data.admin) return toast("Turn on admin mode first: Settings → Admin and terminal.");
   const body = `${row.description}${c.down ? " The page reconnects when adlerOS is back; the job carries on meanwhile." : ""}`;
   const choices = [{ label: "Cancel", value: null }];
   if (c.volumes) choices.push({ label: "Also delete unused volumes", value: "volumes", kind: "destructive" });
@@ -956,7 +1138,7 @@ async function maintLogs(title, task) {
 
 async function runAction(row) {
   const c = row.control;
-  if (row.admin && !settings.data.admin) return toast("Turn on admin mode in Settings → System first.");
+  if (row.admin && !settings.data.admin) return toast("Turn on admin mode first: Settings → Admin and terminal.");
   if (c.confirm) {
     const ok = await confirmDialog({ ...c.confirm, destructive: c.destructive });
     if (!ok) return;
@@ -975,7 +1157,7 @@ async function startAction(action, params, opts) {
     toast("Something else is still running; here it is.");
     return jobDialog(result.body.job, {});
   }
-  if (result.status === 403 && result.body?.admin) return toast("That needs admin mode: Settings → System → Admin mode.");
+  if (result.status === 403 && result.body?.admin) return toast("That needs admin mode: Settings → Admin and terminal.");
   if (result.status !== 202) return toast(result.body?.error || "That didn't work.");
   jobDialog(result.body, opts);
 }
@@ -1010,6 +1192,7 @@ function showAdmin(on) {
   state.admin = on;
   if (settings.data) {
     settings.data.admin = on;
+    renderNav();
     renderRows();
     renderSide();
   }
@@ -1222,11 +1405,11 @@ function waitForRestart(note) {
 // Settings rows as search results, so search finds "timezone" or "back up".
 function settingsSearchResults(query) {
   if (!settings.catalog || !query) return [];
-  const q = query.toLowerCase();
+  const q = query.trim().toLowerCase();
   return settings.catalog.rows
-    .filter((r) => forMode(r) && [r.title, r.description, r.keywords || ""].join(" ").toLowerCase().includes(q))
+    .filter((r) => matches(r, q))
     .slice(0, 4)
-    .map((r) => ({ type: "setting", row: r }));
+    .map((r) => ({ type: "setting", row: r, sub: settingsWhere(r) }));
 }
 
 // ------------------------------------------------------------- wiring
@@ -1236,13 +1419,7 @@ $("settings-search").addEventListener("input", (e) => {
   settings.query = e.target.value;
   renderRows();
 });
-$("side-logout").addEventListener("click", confirmLogout);
-document.querySelectorAll(".side-buttons [data-row]").forEach((b) => {
-  b.addEventListener("click", () => {
-    const row = settings.catalog?.rows.find((r) => r.id === b.dataset.row);
-    if (row) runAction(row);
-  });
-});
+$("settings-back").addEventListener("click", settingsUp);
 $("apply-discard").addEventListener("click", discardPending);
 $("apply-ok").addEventListener("click", applyPending);
 // Escape closes the topmost thing: a dialog, then the settings window.
@@ -1253,7 +1430,9 @@ document.addEventListener("keydown", (e) => {
     closeModal();
   } else if (isActive("settings") && $("search").hidden && $("menu").hidden && $("confirm").hidden) {
     e.stopImmediatePropagation();
-    closeSettings();
+    if (!settings.query) return closeSettings();
+    settings.query = $("settings-search").value = "";
+    renderRows();
   }
 }, true);
 registerWindow("settings", { title: "Settings", close: closeSettings, dock: "settings", size: [1100, 780] });

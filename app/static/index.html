@@ -238,27 +238,27 @@
     <button class="sheet-close" id="settings-close" type="button" aria-label="Close settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
-    <div class="sheet-body">
-      <aside class="settings-side">
-        <div class="preview" id="settings-preview" aria-hidden="true"></div>
-        <h2 class="owner"><span id="owner-name"></span><span class="faint">adlerOS</span></h2>
-        <dl class="summary" id="settings-summary"></dl>
-        <div class="side-buttons">
-          <button type="button" class="chip-button" id="side-logout">Log out</button>
-          <button type="button" class="chip-button" data-row="restart">Restart</button>
-          <button type="button" class="chip-button destructive" data-row="shutdown">Shut down</button>
+    <div class="sheet-body settings-body" id="settings-body" data-view="list">
+      <div class="settings-side" id="settings-side">
+        <label class="settings-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="settings-search" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off">
+        </label>
+        <nav class="settings-nav" id="settings-nav" aria-label="Settings"></nav>
+      </div>
+      <div class="settings-main" id="settings-main">
+        <header class="settings-head">
+          <button type="button" class="settings-back" id="settings-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <h2 id="settings-title" tabindex="-1"></h2>
+        </header>
+        <div class="settings-hero" id="settings-hero" hidden>
+          <div class="preview" id="settings-preview" aria-hidden="true"></div>
+          <div class="settings-glance" id="settings-glance">
+            <p class="owner"><span id="owner-name"></span><span class="faint">adlerOS</span></p>
+            <dl class="summary" id="settings-summary"></dl>
+          </div>
         </div>
-        <hr class="separator">
-        <div class="usage" id="usage-cards"></div>
-      </aside>
-      <div class="settings-main">
-        <div class="settings-rail">
-          <div class="filters" id="settings-filters" role="tablist" aria-label="Categories"></div>
-          <label class="settings-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="settings-search" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off">
-          </label>
-        </div>
+        <div class="usage" id="usage-cards" hidden></div>
         <div class="settings-rows" id="settings-rows"></div>
       </div>
     </div>

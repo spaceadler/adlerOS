@@ -106,9 +106,4 @@
 }
 /* The same steps as the screen widths above, as the window widths they make. */
 @container sheet (min-width: 718px) { .sheet-body { padding: 48px 40px 140px; } }
-@container sheet (min-width: 904px) {
-  .sheet-body { grid-template-columns: 286px minmax(0, 1fr); align-items: start; overflow: hidden; padding: 48px 40px 0; }
-  .settings-side, .settings-main { height: 100%; overflow-y: auto; padding-bottom: 140px; scrollbar-width: none; }
-  .settings-side::-webkit-scrollbar, .settings-main::-webkit-scrollbar { display: none; }
-}
 @container sheet (min-width: 1160px) { .sheet-body { padding-inline: 60px; } }

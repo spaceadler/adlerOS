@@ -1,7 +1,12 @@
 {
   "_about": [
     "The Settings page, as data: add a row here to add a setting.",
-    "category: one of the categories below. icon: a name from ICONS in settings.js.",
+    "categories: the pages down Settings' left side. id (a row may have the same id only if it's on that page), label",
+    "  (labelStandalone: on its own), icon and tint (a colour), block (a gap goes between two blocks), keywords.",
+    "  The first one is yours: it's drawn with your name.",
+    "  subpages: pages inside it, each a line with a chevron: id, label, icon, description, value (shown on the line, as for info).",
+    "category: the page a row is on. subpage: the subpage of it, if it's in one. group: a heading on the page over it and those with",
+    "  the same. A connection's row gets a subpage of its own. icon: a name from ICONS in settings.js.",
     "control.type:",
     "  setting-text  edits one of the home screen's own settings (key), saved at once",
     "  setting-switch one of adlerOS's own settings (key), on or off, saved at once",
@@ -14,12 +19,13 @@
     "                formatter from FORMATTERS in settings.js",
     "  connection    one service adlerOS's apps sit on (service: a key of CONNECTIONS in settings.js): its state, live, and how to connect it",
     "  admin         the admin mode switch (asks for the password to turn on)",
-    "  open          a button opening one of adlerOS's windows (target: terminal)",
+    "  open          a button that opens something (target: one of OPENERS in settings.js)",
     "  glass         the window transparency slider (this device's)",
     "  liquid        how much liquid glass, Max to Off (this device's)",
     "  open-apps     window or new tab for apps on the home screen (this device's)",
     "  tiling        floating or tiling windows in desktop mode (this computer's)",
     "  alerts        which apps notify you, and how long before an event",
+    "  alerts-mail   the same by email",
     "  device-switch an on/off kept in this browser (key; off: true for off at first)",
     "admin: true on a row: it only works while admin mode is on.",
     "mode: \"homelab\" or \"standalone\" on a row: only shown in that kind of install.",
@@ -27,39 +33,126 @@
   ],
   "categories": [
     {
-      "id": "account",
-      "label": "Account"
+      "id": "you",
+      "label": "You and this machine",
+      "icon": "user",
+      "tint": "#8e8e93",
+      "block": 0,
+      "keywords": "account profile system general about",
+      "subpages": [
+        {
+          "id": "about",
+          "label": "About this machine",
+          "icon": "cpu",
+          "description": "Its processor, system, memory, storage and temperature.",
+          "value": "hostname"
+        }
+      ]
     },
     {
-      "id": "appearance",
-      "label": "Appearance"
+      "id": "look",
+      "label": "Appearance",
+      "icon": "image",
+      "tint": "#32ade6",
+      "block": 1,
+      "keywords": "look theme background"
     },
     {
-      "id": "device",
-      "label": "This device"
+      "id": "modes",
+      "label": "Modes and windows",
+      "icon": "windows",
+      "tint": "#5e5ce6",
+      "block": 1,
+      "keywords": "this device desktop home screen tv car phone"
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "icon": "bell",
+      "tint": "#ff453a",
+      "block": 1,
+      "keywords": "alerts",
+      "subpages": [
+        {
+          "id": "by-email",
+          "label": "By email",
+          "icon": "mail",
+          "description": "For when adlerOS isn't in front of you.",
+          "value": "alertsMail"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "label": "Calendar and time",
+      "icon": "clock",
+      "tint": "#ff9f0a",
+      "block": 1,
+      "keywords": "day morning"
+    },
+    {
+      "id": "keys",
+      "label": "Keyboard and search",
+      "icon": "keyboard",
+      "tint": "#8e8e93",
+      "block": 1,
+      "keywords": "typing"
     },
     {
       "id": "connections",
-      "label": "Connections"
+      "label": "Connections",
+      "icon": "link",
+      "tint": "#30b158",
+      "block": 2,
+      "keywords": "services apps servers"
+    },
+    {
+      "id": "ai",
+      "label": "AI",
+      "icon": "sparkle",
+      "tint": "#bf5af2",
+      "block": 2,
+      "keywords": "artificial intelligence"
     },
     {
       "id": "homelab",
       "label": "Homelab",
-      "labelStandalone": "This machine"
+      "labelStandalone": "Address and apps",
+      "icon": "network",
+      "tint": "#0a84ff",
+      "block": 3,
+      "keywords": "server network"
     },
     {
-      "id": "system",
-      "label": "System"
+      "id": "updates",
+      "label": "Updates and backup",
+      "labelStandalone": "Updates",
+      "icon": "download",
+      "tint": "#30b158",
+      "block": 3,
+      "keywords": "upgrade version"
     },
     {
       "id": "maintenance",
-      "label": "Maintenance"
+      "label": "Maintenance",
+      "icon": "archive",
+      "tint": "#ac8e68",
+      "block": 3,
+      "keywords": "scripts"
+    },
+    {
+      "id": "admin",
+      "label": "Admin and terminal",
+      "icon": "shield",
+      "tint": "#64748b",
+      "block": 3,
+      "keywords": "security system"
     }
   ],
   "rows": [
     {
       "id": "name",
-      "category": "account",
+      "category": "you",
       "icon": "user",
       "title": "Name",
       "description": "Used in the welcome.",
@@ -73,7 +166,7 @@
     },
     {
       "id": "password",
-      "category": "account",
+      "category": "you",
       "icon": "key",
       "title": "Password",
       "description": "The password for this home screen.",
@@ -83,8 +176,242 @@
       }
     },
     {
+      "id": "logout",
+      "category": "you",
+      "icon": "logout",
+      "title": "Log out",
+      "description": "Of this browser. Your other devices stay logged in.",
+      "keywords": "sign out leave lock",
+      "control": {
+        "type": "open",
+        "target": "logout",
+        "label": "Log out"
+      }
+    },
+    {
+      "id": "device",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "cpu",
+      "title": "Processor",
+      "description": "This machine's processor, its cores and architecture.",
+      "control": {
+        "type": "info",
+        "value": "processor"
+      },
+      "keywords": "device cpu model cores arm"
+    },
+    {
+      "id": "device-os",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "terminal",
+      "title": "Operating system",
+      "description": "The host's system and kernel.",
+      "control": {
+        "type": "info",
+        "value": "system"
+      },
+      "keywords": "os linux kernel debian version"
+    },
+    {
+      "id": "device-name",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "network",
+      "title": "Hostname",
+      "description": "This machine's name on your network.",
+      "control": {
+        "type": "info",
+        "value": "hostname"
+      },
+      "keywords": "name host"
+    },
+    {
+      "id": "device-uptime",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "clock",
+      "title": "Up for",
+      "description": "Since the machine last started.",
+      "control": {
+        "type": "info",
+        "value": "uptime"
+      },
+      "keywords": "uptime boot"
+    },
+    {
+      "id": "device-load",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "cpu",
+      "title": "Load",
+      "description": "Processes waiting for the CPU, averaged over a minute.",
+      "control": {
+        "type": "info",
+        "value": "load"
+      },
+      "keywords": "load average busy"
+    },
+    {
+      "id": "device-memory",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "cpu",
+      "title": "Memory",
+      "description": "In use now, of all of it.",
+      "control": {
+        "type": "info",
+        "value": "memory"
+      },
+      "keywords": "ram memory"
+    },
+    {
+      "id": "device-disk",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "drive",
+      "title": "Storage",
+      "description": "Free on the disk your homelab is on.",
+      "control": {
+        "type": "info",
+        "value": "disk"
+      },
+      "keywords": "disk space free"
+    },
+    {
+      "id": "device-temp",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "power",
+      "title": "Temperature",
+      "description": "The processor's. Above 80 °C, a notification says so.",
+      "control": {
+        "type": "info",
+        "value": "temperature"
+      },
+      "keywords": "heat hot temperature"
+    },
+    {
+      "id": "device-source",
+      "category": "you",
+      "subpage": "about",
+      "group": "This machine",
+      "icon": "link",
+      "title": "Where the numbers come from",
+      "description": "Who measures CPU, memory, storage and temperature: Beszel when adlerOS has its login (in Connections), else adlerOS.",
+      "control": {
+        "type": "info",
+        "value": "source"
+      },
+      "keywords": "beszel stats source"
+    },
+    {
+      "id": "restart-adleros",
+      "category": "you",
+      "group": "This machine",
+      "icon": "restart",
+      "title": "Restart adlerOS",
+      "mode": "standalone",
+      "description": "Restarts adlerOS itself, not the machine: your apps keep running. It comes back with its .env as it is now.",
+      "keywords": "reload restart adleros home screen container env",
+      "control": {
+        "type": "action",
+        "action": "restart-adleros",
+        "label": "Restart",
+        "confirm": {
+          "title": "Restart adlerOS?",
+          "body": "adlerOS is away for a few seconds; your apps keep running. The page reloads when it's back.",
+          "button": "Restart"
+        }
+      }
+    },
+    {
+      "id": "restart-adleros-homelab",
+      "category": "you",
+      "group": "This machine",
+      "icon": "restart",
+      "title": "Restart adlerOS",
+      "mode": "homelab",
+      "description": "Restarts adlerOS itself, not the machine: your apps keep running.",
+      "keywords": "reload restart adleros home screen container",
+      "control": {
+        "type": "action",
+        "action": "restart-adleros-homelab",
+        "label": "Restart",
+        "confirm": {
+          "title": "Restart adlerOS?",
+          "body": "adlerOS is away for a few seconds; your apps keep running. The page reloads when it's back.",
+          "button": "Restart"
+        }
+      }
+    },
+    {
+      "id": "restart",
+      "category": "you",
+      "group": "This machine",
+      "icon": "restart",
+      "title": "Restart",
+      "description": "Restarts the machine. Every app comes back on its own.",
+      "keywords": "reboot",
+      "control": {
+        "type": "action",
+        "action": "reboot",
+        "label": "Restart",
+        "confirm": {
+          "title": "Restart now?",
+          "body": "Every app is unavailable for a minute or two while the machine restarts.",
+          "button": "Restart"
+        }
+      },
+      "admin": true
+    },
+    {
+      "id": "shutdown",
+      "category": "you",
+      "group": "This machine",
+      "icon": "power",
+      "title": "Shut down",
+      "description": "Turns the machine off. Starting it again needs someone at the machine.",
+      "keywords": "power off turn off",
+      "control": {
+        "type": "action",
+        "action": "shutdown",
+        "label": "Shut down",
+        "destructive": true,
+        "confirm": {
+          "title": "Shut down?",
+          "body": "Every app goes offline until the machine is switched back on by hand.",
+          "button": "Shut down"
+        }
+      },
+      "admin": true
+    },
+    {
+      "id": "welcome",
+      "category": "you",
+      "group": "Help",
+      "icon": "compass",
+      "title": "Welcome tour",
+      "description": "The first-login welcome again: where your apps are (and, on its own, where your compose folders are), and a look around.",
+      "keywords": "welcome tour intro introduction help guide first start compose folders find apps",
+      "control": {
+        "type": "open",
+        "target": "welcome",
+        "label": "Show"
+      }
+    },
+    {
       "id": "wallpaper",
-      "category": "appearance",
+      "category": "look",
       "icon": "image",
       "title": "Wallpaper",
       "description": "Add your own: put images in your storage's Other/Wallpapers folder (WALLPAPER_DIR in adlerOS's settings picks another).",
@@ -94,8 +421,19 @@
       }
     },
     {
+      "id": "liquid",
+      "category": "look",
+      "icon": "image",
+      "title": "Glass effect",
+      "description": "How much liquid glass the dock, the menu bar, menus, dialogs and widgets get: Max for all of it, lower for less blur and shine, Off for none (solid, and much lighter work for a slow machine like a Raspberry Pi). In Chrome and other Chromium browsers, near Max, the glass also bends what's behind it. Just this device.",
+      "keywords": "liquid glass blur frosted performance slow raspberry pi effects shine refraction",
+      "control": {
+        "type": "liquid"
+      }
+    },
+    {
       "id": "glass",
-      "category": "appearance",
+      "category": "look",
       "icon": "image",
       "title": "Window transparency",
       "description": "How much of the wallpaper shows through adlerOS's own windows, from 0.00 (solid) to 1.00, on the home screen and in desktop mode; your apps' pages stay solid. A window shows the desktop behind it, never another window. Just this device.",
@@ -105,30 +443,8 @@
       }
     },
     {
-      "id": "liquid",
-      "category": "appearance",
-      "icon": "image",
-      "title": "Glass",
-      "description": "How much liquid glass the dock, the menu bar, menus, dialogs and widgets get: Max for all of it, lower for less blur and shine, Off for none (solid, and much lighter work for a slow machine like a Raspberry Pi). In Chrome and other Chromium browsers, near Max, the glass also bends what's behind it. Just this device.",
-      "keywords": "liquid glass blur frosted performance slow raspberry pi effects shine refraction",
-      "control": {
-        "type": "liquid"
-      }
-    },
-    {
-      "id": "open-apps",
-      "category": "device",
-      "icon": "windows",
-      "title": "Open apps",
-      "description": "On the home screen: in a window here, like the terminal, or in a new tab. In desktop mode apps always get windows of their own; an app that won't be shown inside another page opens in a tab either way. Just this device.",
-      "keywords": "open apps window tab new tab redirect browser kiosk raspberry pi here",
-      "control": {
-        "type": "open-apps"
-      }
-    },
-    {
       "id": "desktop-mode",
-      "category": "device",
+      "category": "modes",
       "icon": "windows",
       "title": "Mode",
       "description": "How adlerOS looks on this device. Home screen: your apps on pages, like a phone's. Desktop: windows side by side that you move and resize, and your Desktop folder (for a computer, or a phone turned sideways). TV: big tiles for a television, worked with a remote or the arrow keys. Car: for a phone on a car mount, what's playing with big controls, and Navigate (Google Maps). Each device keeps its own.",
@@ -138,8 +454,20 @@
       }
     },
     {
+      "id": "open-apps",
+      "category": "modes",
+      "icon": "windows",
+      "title": "Open apps",
+      "description": "On the home screen: in a window here, like the terminal, or in a new tab. In desktop mode apps always get windows of their own; an app that won't be shown inside another page opens in a tab either way. Just this device.",
+      "keywords": "open apps window tab new tab redirect browser kiosk raspberry pi here",
+      "control": {
+        "type": "open-apps"
+      }
+    },
+    {
       "id": "tiling",
-      "category": "device",
+      "category": "modes",
+      "group": "In desktop mode",
       "device": "computer",
       "icon": "windows",
       "title": "Window layout",
@@ -150,69 +478,9 @@
       }
     },
     {
-      "id": "alerts",
-      "category": "account",
-      "icon": "bell",
-      "title": "Notifications",
-      "description": "What your apps tell you about, under the bell and as a pop-up. One that isn't connected stays quiet. By email too, if you like. The same on every device.",
-      "keywords": "notify notification alert reminder remind event calendar task due overdue mail email birthday episode bell",
-      "control": {
-        "type": "alerts"
-      }
-    },
-    {
-      "id": "birthdays",
-      "category": "account",
-      "icon": "user",
-      "title": "Birthdays in the calendar",
-      "description": "Your contacts' birthdays as all-day events, in a calendar of their own called Birthdays, updated once a day. Your phone's calendar has them too. Off takes them out again.",
-      "keywords": "birthday birthdays contacts calendar carddav caldav all-day event yearly",
-      "control": {
-        "type": "setting-switch",
-        "key": "birthdays"
-      }
-    },
-    {
-      "id": "morning",
-      "category": "device",
-      "icon": "bell",
-      "title": "Today when you wake up",
-      "description": "Stopping the morning's first alarm (from 4:00 to noon) opens Today: what's on, what's due, the weather. Just this browser.",
-      "keywords": "morning brief alarm wake up today clock",
-      "control": {
-        "type": "device-switch",
-        "key": "adleros.morning"
-      }
-    },
-    {
-      "id": "leave",
-      "category": "account",
-      "icon": "compass",
-      "title": "When to leave",
-      "description": "For an event with an address, when to go, from where Dawarich last saw you or from Home in Car mode's places. To work it out, the address and where you are go to OpenStreetMap's servers, or to your own if the settings file has GEOCODE_URL and ROUTE_URL.",
-      "keywords": "leave travel time commute route directions car bike walk event place address location",
-      "control": {
-        "type": "setting-choice",
-        "key": "leave",
-        "options": [["", "Off"], ["car", "By car"], ["bike", "By bike"], ["foot", "On foot"]]
-      }
-    },
-    {
-      "id": "os-notes",
-      "category": "device",
-      "icon": "bell",
-      "title": "Notifications while adlerOS is in the background",
-      "description": "Shown by this device itself when you're in another tab or program. adlerOS has to be open somewhere in this browser, on its https address. Just this browser.",
-      "keywords": "notify notification desktop browser push system background tab",
-      "control": {
-        "type": "device-switch",
-        "key": "adleros.osNotes",
-        "off": true
-      }
-    },
-    {
       "id": "dock-hide",
-      "category": "device",
+      "category": "modes",
+      "group": "In desktop mode",
       "device": "computer",
       "icon": "monitor",
       "title": "Hide the dock",
@@ -225,21 +493,9 @@
       }
     },
     {
-      "id": "land-style",
-      "category": "device",
-      "icon": "monitor",
-      "title": "A phone on its side",
-      "description": "Assisted: no menu bar, two floating bars down the left, and an app fills the screen beside them. Desktop: desktop mode as a computer has it, with the menu bar and windows to drag. Just this phone.",
-      "keywords": "phone landscape sideways sideway rotate turned desktop mode windows assisted layout menu bar",
-      "control": {
-        "type": "device-choice",
-        "key": "adleros.landStyle",
-        "options": [["assisted", "Assisted"], ["desktop", "Desktop"]]
-      }
-    },
-    {
       "id": "menu-lyrics",
-      "category": "device",
+      "category": "modes",
+      "group": "In desktop mode",
       "device": "computer",
       "icon": "music",
       "title": "Lyrics in the menu bar",
@@ -251,8 +507,121 @@
       }
     },
     {
+      "id": "land-style",
+      "category": "modes",
+      "group": "On a phone",
+      "icon": "monitor",
+      "title": "A phone on its side",
+      "description": "Assisted: no menu bar, two floating bars down the left, and an app fills the screen beside them. Desktop: desktop mode as a computer has it, with the menu bar and windows to drag. Just this phone.",
+      "keywords": "phone landscape sideways sideway rotate turned desktop mode windows assisted layout menu bar",
+      "control": {
+        "type": "device-choice",
+        "key": "adleros.landStyle",
+        "options": [
+          [
+            "assisted",
+            "Assisted"
+          ],
+          [
+            "desktop",
+            "Desktop"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alerts",
+      "category": "notifications",
+      "icon": "bell",
+      "title": "Which apps notify you",
+      "description": "What your apps tell you about, under the bell and as a pop-up. One that isn't connected stays quiet. The same on every device.",
+      "keywords": "notify notification alert reminder remind event calendar task due overdue mail email birthday episode bell",
+      "control": {
+        "type": "alerts"
+      }
+    },
+    {
+      "id": "alerts-mail",
+      "category": "notifications",
+      "subpage": "by-email",
+      "icon": "mail",
+      "title": "Notifications by email",
+      "description": "What your apps tell you, sent to you from an account in Mail.",
+      "keywords": "notify notification alert email mail send",
+      "control": {
+        "type": "alerts-mail"
+      }
+    },
+    {
+      "id": "os-notes",
+      "category": "notifications",
+      "icon": "bell",
+      "title": "When adlerOS is in the background",
+      "description": "Shown by this device itself when you're in another tab or program. adlerOS has to be open somewhere in this browser, on its https address. Just this browser.",
+      "keywords": "notify notification desktop browser push system background tab",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.osNotes",
+        "off": true
+      }
+    },
+    {
+      "id": "birthdays",
+      "category": "calendar",
+      "icon": "user",
+      "title": "Birthdays in the calendar",
+      "description": "Your contacts' birthdays as all-day events, in a calendar of their own called Birthdays, updated once a day. Your phone's calendar has them too. Off takes them out again.",
+      "keywords": "birthday birthdays contacts calendar carddav caldav all-day event yearly",
+      "control": {
+        "type": "setting-switch",
+        "key": "birthdays"
+      }
+    },
+    {
+      "id": "leave",
+      "category": "calendar",
+      "icon": "compass",
+      "title": "When to leave",
+      "description": "For an event with an address, when to go, from where Dawarich last saw you or from Home in Car mode's places. To work it out, the address and where you are go to OpenStreetMap's servers, or to your own if the settings file has GEOCODE_URL and ROUTE_URL.",
+      "keywords": "leave travel time commute route directions car bike walk event place address location",
+      "control": {
+        "type": "setting-choice",
+        "key": "leave",
+        "options": [
+          [
+            "",
+            "Off"
+          ],
+          [
+            "car",
+            "By car"
+          ],
+          [
+            "bike",
+            "By bike"
+          ],
+          [
+            "foot",
+            "On foot"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "morning",
+      "category": "calendar",
+      "icon": "bell",
+      "title": "Overview when you wake up",
+      "description": "Stopping the morning's first alarm (from 4:00 to noon) opens Overview: what's on, what's due, the weather. Just this browser.",
+      "keywords": "morning brief alarm wake up today clock overview",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.morning"
+      }
+    },
+    {
       "id": "keyboard",
-      "category": "account",
+      "category": "keys",
       "icon": "keyboard",
       "title": "Keyboard shortcuts",
       "description": "Every shortcut, and a click to put it on another key or take its key away. The same on every device.",
@@ -264,21 +633,8 @@
       }
     },
     {
-      "id": "welcome",
-      "category": "account",
-      "icon": "compass",
-      "title": "Welcome tour",
-      "description": "The first-login welcome again: where your apps are (and, on its own, where your compose folders are), and a look around.",
-      "keywords": "welcome tour intro introduction help guide first start compose folders find apps",
-      "control": {
-        "type": "open",
-        "target": "welcome",
-        "label": "Show"
-      }
-    },
-    {
       "id": "web-search",
-      "category": "account",
+      "category": "keys",
       "icon": "search",
       "title": "Web search",
       "description": "Where every web search goes: the search bar, the desktop's search widget, and Search (Alt+Space) when you pick Search the web. {QUERY} becomes what you typed. It opens in the Firefox app here when you have it, else in a tab.",
@@ -289,6 +645,212 @@
         "placeholder": "https://duckduckgo.com/?q={QUERY}",
         "maxLength": 500
       }
+    },
+    {
+      "id": "conn-navidrome",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "music",
+      "title": "Music: Navidrome",
+      "description": "Your songs, playlists and plays. Without it, Music plays your music folder itself.",
+      "control": {
+        "type": "connection",
+        "service": "navidrome"
+      },
+      "keywords": "connect key token login api navidrome"
+    },
+    {
+      "id": "conn-immich",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "image",
+      "title": "Gallery: Immich",
+      "description": "Albums, people, places, the map and search. Without it, Gallery shows the photos in your storage.",
+      "control": {
+        "type": "connection",
+        "service": "immich"
+      },
+      "keywords": "connect key token login api immich"
+    },
+    {
+      "id": "conn-carto",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "compass",
+      "title": "Gallery's map: CARTO",
+      "description": "The map's tiles come from CARTO, which wants a key (free).",
+      "control": {
+        "type": "connection",
+        "service": "carto"
+      },
+      "keywords": "connect key token login api carto"
+    },
+    {
+      "id": "conn-jellyfin",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "monitor",
+      "title": "Videos: Jellyfin",
+      "description": "Films and series with where you stopped. Without it, Videos plays your Media folders.",
+      "control": {
+        "type": "connection",
+        "service": "jellyfin"
+      },
+      "keywords": "connect key token login api jellyfin"
+    },
+    {
+      "id": "conn-audiobookshelf",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "music",
+      "title": "Books and Podcasts: Audiobookshelf",
+      "description": "Audiobooks, books and podcasts with where you got to; one key for both.",
+      "control": {
+        "type": "connection",
+        "service": "audiobookshelf"
+      },
+      "keywords": "connect key token login api audiobookshelf"
+    },
+    {
+      "id": "conn-iptv",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "monitor",
+      "title": "Live TV: playlists",
+      "description": "The channels Live TV shows: M3U playlists from your provider, files, or free channels.",
+      "control": {
+        "type": "connection",
+        "service": "iptv"
+      },
+      "keywords": "connect key token login api iptv"
+    },
+    {
+      "id": "conn-miniflux",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "globe",
+      "title": "News: Miniflux",
+      "description": "Your feeds, and what you have read, the same as on your phone. Without it, News keeps them in your storage.",
+      "control": {
+        "type": "connection",
+        "service": "miniflux"
+      },
+      "keywords": "connect key token login api feeds rss reader"
+    },
+    {
+      "id": "conn-radicale",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "clock",
+      "title": "Calendar: Radicale (CalDAV)",
+      "description": "Your calendars, shared with your phone. Any CalDAV server works (CALDAV_URL).",
+      "control": {
+        "type": "connection",
+        "service": "radicale"
+      },
+      "keywords": "connect key token login api radicale"
+    },
+    {
+      "id": "conn-vikunja",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "shield",
+      "title": "Tasks: Vikunja",
+      "description": "Projects, lists and boards, the same as on your phone. Without it, Tasks keeps them in adlerOS.",
+      "control": {
+        "type": "connection",
+        "service": "vikunja"
+      },
+      "keywords": "connect key token login api vikunja"
+    },
+    {
+      "id": "conn-monica",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "user",
+      "title": "Contacts: Monica",
+      "description": "The people in your life: how to reach them, birthdays, notes.",
+      "control": {
+        "type": "connection",
+        "service": "monica"
+      },
+      "keywords": "connect key token login api monica"
+    },
+    {
+      "id": "conn-mail",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "user",
+      "title": "Mail: your accounts",
+      "description": "Purelymail, iCloud or any IMAP server, as many accounts as you have.",
+      "control": {
+        "type": "connection",
+        "service": "mail"
+      },
+      "keywords": "connect email account login password imap purelymail icloud"
+    },
+    {
+      "id": "conn-paperless",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "archive",
+      "title": "Documents: Paperless-ngx",
+      "description": "Titles, tags, correspondents and search inside every page. Without it, Documents shows the files.",
+      "control": {
+        "type": "connection",
+        "service": "paperless"
+      },
+      "keywords": "connect key token login api paperless"
+    },
+    {
+      "id": "conn-dawarich",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "compass",
+      "title": "Places: Dawarich",
+      "description": "Where your phone's points come from: for your days and places, and when to leave for an event.",
+      "control": {
+        "type": "connection",
+        "service": "dawarich"
+      },
+      "keywords": "connect key token login api dawarich location places map history"
+    },
+    {
+      "id": "conn-home-assistant",
+      "category": "connections",
+      "group": "Home and this machine",
+      "icon": "power",
+      "title": "Home: Home Assistant",
+      "description": "Your lights, heating, sensors and the rest of your home.",
+      "control": {
+        "type": "connection",
+        "service": "home-assistant"
+      },
+      "keywords": "connect key token login api smart home lights devices"
+    },
+    {
+      "id": "conn-beszel",
+      "category": "connections",
+      "group": "Home and this machine",
+      "icon": "cpu",
+      "title": "Machine numbers: Beszel",
+      "description": "CPU, memory, storage and temperature for the widgets, Live Usage and here, as Beszel measures them.",
+      "control": {
+        "type": "connection",
+        "service": "beszel"
+      },
+      "keywords": "connect key token login api beszel"
+    },
+    {
+      "id": "ai",
+      "category": "ai",
+      "icon": "key",
+      "title": "AI (MCP)",
+      "description": "Let an AI app use your calendar, notes, tasks, mail and the rest, like one with a model on your own computer. Each gets a key of its own, for what you pick.",
+      "control": {
+        "type": "ai"
+      },
+      "keywords": "ai mcp model context protocol llm local ollama lm studio claude assistant agent key token tools"
     },
     {
       "id": "domain",
@@ -400,58 +962,20 @@
       }
     },
     {
-      "id": "admin",
-      "category": "system",
-      "icon": "shield",
-      "title": "Admin mode",
-      "description": "Lets you restart and shut down this machine, delete apps, use the terminal, and stop, restart or update core apps (Pi-hole, your proxy, Vaultwarden). Off until you turn it on, in each browser for itself, and off again by itself after 12 hours.",
-      "keywords": "administrator sudo power delete danger advanced",
+      "id": "version",
+      "category": "updates",
+      "icon": "download",
+      "title": "Version",
+      "description": "The adlerOS on this machine.",
+      "keywords": "release number about",
       "control": {
-        "type": "admin"
+        "type": "info",
+        "value": "version"
       }
     },
     {
-      "id": "backup",
-      "category": "system",
-      "icon": "archive",
-      "title": "Back up now",
-      "description": "Copies every app's settings and data into backup/. Apps pause while it runs.",
-      "keywords": "backup copy save restore",
-      "control": {
-        "type": "action",
-        "action": "backup",
-        "label": "Back up",
-        "detail": "backups",
-        "confirm": {
-          "title": "Back up now?",
-          "body": "Each running app stops while its data is copied, then starts again. Usually a few minutes.",
-          "button": "Back up"
-        }
-      },
-      "mode": "homelab"
-    },
-    {
-      "id": "update",
-      "category": "system",
-      "icon": "download",
-      "title": "Update homelab",
-      "description": "Gets the latest version of this repository, re-runs install.sh, and restarts adlerOS.",
-      "keywords": "upgrade git pull new version",
-      "control": {
-        "type": "action",
-        "action": "update",
-        "label": "Update",
-        "confirm": {
-          "title": "Update your homelab?",
-          "body": "Pulls the latest version and re-applies it. Apps whose settings changed restart.",
-          "button": "Update"
-        }
-      },
-      "mode": "homelab"
-    },
-    {
       "id": "update-adleros",
-      "category": "system",
+      "category": "updates",
       "icon": "download",
       "title": "Update adlerOS",
       "mode": "standalone",
@@ -469,203 +993,43 @@
       }
     },
     {
-      "id": "terminal",
-      "category": "system",
-      "icon": "terminal",
-      "title": "Terminal",
-      "admin": "hide",
-      "description": "A shell on this machine, in a window. Only here in admin mode, and off unless ADLEROS_TERMINAL=on on the machine.",
-      "keywords": "shell console ssh bash command line",
-      "control": {
-        "type": "open",
-        "target": "terminal",
-        "label": "Open"
-      }
-    },
-    {
-      "id": "device",
-      "category": "system",
-      "icon": "cpu",
-      "title": "Processor",
-      "description": "This machine's processor, its cores and architecture.",
-      "control": {
-        "type": "info",
-        "value": "processor"
-      },
-      "keywords": "device cpu model cores arm"
-    },
-    {
-      "id": "device-os",
-      "category": "system",
-      "icon": "terminal",
-      "title": "Operating system",
-      "description": "The host's system and kernel.",
-      "control": {
-        "type": "info",
-        "value": "system"
-      },
-      "keywords": "os linux kernel debian version"
-    },
-    {
-      "id": "device-name",
-      "category": "system",
-      "icon": "network",
-      "title": "Hostname",
-      "description": "This machine's name on your network.",
-      "control": {
-        "type": "info",
-        "value": "hostname"
-      },
-      "keywords": "name host"
-    },
-    {
-      "id": "device-uptime",
-      "category": "system",
-      "icon": "clock",
-      "title": "Up for",
-      "description": "Since the machine last started.",
-      "control": {
-        "type": "info",
-        "value": "uptime"
-      },
-      "keywords": "uptime boot"
-    },
-    {
-      "id": "device-load",
-      "category": "system",
-      "icon": "cpu",
-      "title": "Load",
-      "description": "Processes waiting for the CPU, averaged over a minute.",
-      "control": {
-        "type": "info",
-        "value": "load"
-      },
-      "keywords": "load average busy"
-    },
-    {
-      "id": "device-memory",
-      "category": "system",
-      "icon": "cpu",
-      "title": "Memory",
-      "description": "In use now, of all of it.",
-      "control": {
-        "type": "info",
-        "value": "memory"
-      },
-      "keywords": "ram memory"
-    },
-    {
-      "id": "device-disk",
-      "category": "system",
-      "icon": "drive",
-      "title": "Storage",
-      "description": "Free on the disk your homelab is on.",
-      "control": {
-        "type": "info",
-        "value": "disk"
-      },
-      "keywords": "disk space free"
-    },
-    {
-      "id": "device-temp",
-      "category": "system",
-      "icon": "power",
-      "title": "Temperature",
-      "description": "The processor's. Above 80 °C, a notification says so.",
-      "control": {
-        "type": "info",
-        "value": "temperature"
-      },
-      "keywords": "heat hot temperature"
-    },
-    {
-      "id": "device-source",
-      "category": "system",
-      "icon": "link",
-      "title": "Numbers from",
-      "description": "Who measures CPU, memory, storage and temperature: Beszel when adlerOS has its login (Connections), else adlerOS.",
-      "control": {
-        "type": "info",
-        "value": "source"
-      },
-      "keywords": "beszel stats source"
-    },
-    {
-      "id": "restart-adleros",
-      "category": "system",
-      "icon": "restart",
-      "title": "Restart adlerOS",
-      "mode": "standalone",
-      "description": "Restarts adlerOS itself, not the machine: your apps keep running. It comes back with its .env as it is now.",
-      "keywords": "reload restart adleros home screen container env",
+      "id": "update",
+      "category": "updates",
+      "icon": "download",
+      "title": "Update homelab",
+      "description": "Gets the latest version of this repository, re-runs install.sh, and restarts adlerOS.",
+      "keywords": "upgrade git pull new version",
       "control": {
         "type": "action",
-        "action": "restart-adleros",
-        "label": "Restart",
+        "action": "update",
+        "label": "Update",
         "confirm": {
-          "title": "Restart adlerOS?",
-          "body": "adlerOS is away for a few seconds; your apps keep running. The page reloads when it's back.",
-          "button": "Restart"
-        }
-      }
-    },
-    {
-      "id": "restart-adleros-homelab",
-      "category": "system",
-      "icon": "restart",
-      "title": "Restart adlerOS",
-      "mode": "homelab",
-      "description": "Restarts adlerOS itself, not the machine: your apps keep running.",
-      "keywords": "reload restart adleros home screen container",
-      "control": {
-        "type": "action",
-        "action": "restart-adleros-homelab",
-        "label": "Restart",
-        "confirm": {
-          "title": "Restart adlerOS?",
-          "body": "adlerOS is away for a few seconds; your apps keep running. The page reloads when it's back.",
-          "button": "Restart"
-        }
-      }
-    },
-    {
-      "id": "restart",
-      "category": "system",
-      "icon": "restart",
-      "title": "Restart",
-      "description": "Restarts the machine. Every app comes back on its own.",
-      "keywords": "reboot",
-      "control": {
-        "type": "action",
-        "action": "reboot",
-        "label": "Restart",
-        "confirm": {
-          "title": "Restart now?",
-          "body": "Every app is unavailable for a minute or two while the machine restarts.",
-          "button": "Restart"
+          "title": "Update your homelab?",
+          "body": "Pulls the latest version and re-applies it. Apps whose settings changed restart.",
+          "button": "Update"
         }
       },
-      "admin": true
+      "mode": "homelab"
     },
     {
-      "id": "shutdown",
-      "category": "system",
-      "icon": "power",
-      "title": "Shut down",
-      "description": "Turns the machine off. Starting it again needs someone at the machine.",
-      "keywords": "power off turn off",
+      "id": "backup",
+      "category": "updates",
+      "icon": "archive",
+      "title": "Back up now",
+      "description": "Copies every app's settings and data into backup/. Apps pause while it runs.",
+      "keywords": "backup copy save restore",
       "control": {
         "type": "action",
-        "action": "shutdown",
-        "label": "Shut down",
-        "destructive": true,
+        "action": "backup",
+        "label": "Back up",
+        "detail": "backups",
         "confirm": {
-          "title": "Shut down?",
-          "body": "Every app goes offline until the machine is switched back on by hand.",
-          "button": "Shut down"
+          "title": "Back up now?",
+          "body": "Each running app stops while its data is copied, then starts again. Usually a few minutes.",
+          "button": "Back up"
         }
       },
-      "admin": true
+      "mode": "homelab"
     },
     {
       "id": "maintenance",
@@ -696,6 +1060,7 @@
     {
       "id": "maint-backup",
       "category": "maintenance",
+      "group": "Back up",
       "icon": "archive",
       "title": "Back up",
       "description": "Stops your containers, archives containers/ into backup/containers/ (the last 7 kept), and starts them again (zz-script_backup.sh). adlerOS is offline meanwhile.",
@@ -710,6 +1075,7 @@
     {
       "id": "maint-notes-backup",
       "category": "maintenance",
+      "group": "Back up",
       "icon": "archive",
       "title": "Back up the notes",
       "description": "Packs your Notes vault (storage/Notes) into backup/notes/ (the last 7 kept), and skips it when nothing changed since the last one (zv-notes_backup.sh). Nothing stops meanwhile.",
@@ -723,6 +1089,7 @@
     {
       "id": "maint-system-update",
       "category": "maintenance",
+      "group": "Update",
       "icon": "download",
       "title": "Update the system",
       "description": "apt full-upgrade, then autoremove and clean (zx-system_updater.sh). A Docker update restarts every container; a new kernel needs a restart.",
@@ -734,21 +1101,9 @@
       }
     },
     {
-      "id": "maint-system-cleanup",
-      "category": "maintenance",
-      "icon": "archive",
-      "title": "Clean up the system",
-      "description": "Packages nothing needs, leftover configs, apt's cache and an old journal go (yy-system_cleanup.sh).",
-      "keywords": "apt autoremove clean journal schedule automatic daily weekly monthly",
-      "admin": true,
-      "control": {
-        "type": "maint",
-        "task": "system-cleanup"
-      }
-    },
-    {
       "id": "maint-container-update",
       "category": "maintenance",
+      "group": "Update",
       "icon": "download",
       "title": "Update the containers",
       "description": "New images for the stacks that are on, and the changed ones recreated (zy-script_updater.sh). adlerOS may restart with them.",
@@ -760,8 +1115,23 @@
       }
     },
     {
+      "id": "maint-system-cleanup",
+      "category": "maintenance",
+      "group": "Clean up",
+      "icon": "archive",
+      "title": "Clean up the system",
+      "description": "Packages nothing needs, leftover configs, apt's cache and an old journal go (yy-system_cleanup.sh).",
+      "keywords": "apt autoremove clean journal schedule automatic daily weekly monthly",
+      "admin": true,
+      "control": {
+        "type": "maint",
+        "task": "system-cleanup"
+      }
+    },
+    {
       "id": "maint-container-cleanup",
       "category": "maintenance",
+      "group": "Clean up",
       "icon": "archive",
       "title": "Clean up the containers",
       "description": "Stacks put as homelab-stacks.conf has them, and unused images, networks and build cache pruned (xz-script_cleanup.sh).",
@@ -774,171 +1144,29 @@
       }
     },
     {
-      "id": "conn-navidrome",
-      "category": "connections",
-      "icon": "music",
-      "title": "Music: Navidrome",
-      "description": "Your songs, playlists and plays. Without it, Music plays your music folder itself.",
-      "control": {
-        "type": "connection",
-        "service": "navidrome"
-      },
-      "keywords": "connect key token login api navidrome"
-    },
-    {
-      "id": "conn-immich",
-      "category": "connections",
-      "icon": "image",
-      "title": "Gallery: Immich",
-      "description": "Albums, people, places, the map and search. Without it, Gallery shows the photos in your storage.",
-      "control": {
-        "type": "connection",
-        "service": "immich"
-      },
-      "keywords": "connect key token login api immich"
-    },
-    {
-      "id": "conn-carto",
-      "category": "connections",
-      "icon": "compass",
-      "title": "Gallery's map: CARTO",
-      "description": "The map's tiles come from CARTO, which wants a key (free).",
-      "control": {
-        "type": "connection",
-        "service": "carto"
-      },
-      "keywords": "connect key token login api carto"
-    },
-    {
-      "id": "conn-paperless",
-      "category": "connections",
-      "icon": "archive",
-      "title": "Documents: Paperless-ngx",
-      "description": "Titles, tags, correspondents and search inside every page. Without it, Documents shows the files.",
-      "control": {
-        "type": "connection",
-        "service": "paperless"
-      },
-      "keywords": "connect key token login api paperless"
-    },
-    {
-      "id": "conn-radicale",
-      "category": "connections",
-      "icon": "clock",
-      "title": "Calendar: Radicale (CalDAV)",
-      "description": "Your calendars, shared with your phone. Any CalDAV server works (CALDAV_URL).",
-      "control": {
-        "type": "connection",
-        "service": "radicale"
-      },
-      "keywords": "connect key token login api radicale"
-    },
-    {
-      "id": "conn-vikunja",
-      "category": "connections",
+      "id": "admin",
+      "category": "admin",
       "icon": "shield",
-      "title": "Tasks: Vikunja",
-      "description": "Projects, lists and boards, the same as on your phone. Without it, Tasks keeps them in adlerOS.",
+      "title": "Admin mode",
+      "description": "Lets you restart and shut down this machine, delete apps, use the terminal, and stop, restart or update core apps (Pi-hole, your proxy, Vaultwarden). Off until you turn it on, in each browser for itself, and off again by itself after 12 hours.",
+      "keywords": "administrator sudo power delete danger advanced",
       "control": {
-        "type": "connection",
-        "service": "vikunja"
-      },
-      "keywords": "connect key token login api vikunja"
+        "type": "admin"
+      }
     },
     {
-      "id": "conn-jellyfin",
-      "category": "connections",
-      "icon": "monitor",
-      "title": "Videos: Jellyfin",
-      "description": "Films and series with where you stopped. Without it, Videos plays your Media folders.",
+      "id": "terminal",
+      "category": "admin",
+      "icon": "terminal",
+      "title": "Terminal",
+      "admin": "hide",
+      "description": "A shell on this machine, in a window. Only here in admin mode, and off unless ADLEROS_TERMINAL=on on the machine.",
+      "keywords": "shell console ssh bash command line",
       "control": {
-        "type": "connection",
-        "service": "jellyfin"
-      },
-      "keywords": "connect key token login api jellyfin"
-    },
-    {
-      "id": "conn-audiobookshelf",
-      "category": "connections",
-      "icon": "music",
-      "title": "Books and Podcasts: Audiobookshelf",
-      "description": "Audiobooks, books and podcasts with where you got to; one key for both.",
-      "control": {
-        "type": "connection",
-        "service": "audiobookshelf"
-      },
-      "keywords": "connect key token login api audiobookshelf"
-    },
-    {
-      "id": "conn-monica",
-      "category": "connections",
-      "icon": "user",
-      "title": "Contacts: Monica",
-      "description": "The people in your life: how to reach them, birthdays, notes.",
-      "control": {
-        "type": "connection",
-        "service": "monica"
-      },
-      "keywords": "connect key token login api monica"
-    },
-    {
-      "id": "conn-dawarich",
-      "category": "connections",
-      "icon": "compass",
-      "title": "Places: Dawarich",
-      "description": "Where your phone's points come from: for your days and places, and when to leave for an event.",
-      "control": {
-        "type": "connection",
-        "service": "dawarich"
-      },
-      "keywords": "connect key token login api dawarich location places map history"
-    },
-    {
-      "id": "ai",
-      "category": "connections",
-      "icon": "key",
-      "title": "AI (MCP)",
-      "description": "Let an AI app use your calendar, notes, tasks, mail and the rest, like one with a model on your own computer. Each gets a key of its own, for what you pick.",
-      "control": {
-        "type": "ai"
-      },
-      "keywords": "ai mcp model context protocol llm local ollama lm studio claude assistant agent key token tools"
-    },
-    {
-      "id": "conn-mail",
-      "category": "connections",
-      "icon": "user",
-      "title": "Mail: your accounts",
-      "description": "Purelymail, iCloud or any IMAP server, as many accounts as you have.",
-      "control": {
-        "type": "connection",
-        "service": "mail"
-      },
-      "keywords": "connect email account login password imap purelymail icloud"
-    },
-    {
-      "id": "conn-beszel",
-      "category": "connections",
-      "icon": "cpu",
-      "title": "Machine numbers: Beszel",
-      "description": "CPU, memory, storage and temperature for the widgets, Live Usage and here, as Beszel measures them.",
-      "control": {
-        "type": "connection",
-        "service": "beszel"
-      },
-      "keywords": "connect key token login api beszel"
-    },
-    {
-      "id": "conn-iptv",
-      "category": "connections",
-      "icon": "monitor",
-      "title": "Live TV: playlists",
-      "description": "The channels Live TV shows: M3U playlists from your provider, files, or free channels.",
-      "control": {
-        "type": "connection",
-        "service": "iptv"
-      },
-      "keywords": "connect key token login api iptv"
+        "type": "open",
+        "target": "terminal",
+        "label": "Open"
+      }
     }
   ]
 }

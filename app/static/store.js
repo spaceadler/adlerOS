@@ -215,7 +215,7 @@ async function appAction(app, action) {
   const { status, body } = await postAction(action, { app: app.id });
   if (status === 401) return showLock();
   if (status === 409) return toast(`Wait for "${body?.job?.label || "the current job"}" to finish first.`);
-  if (status === 403 && body?.admin) return toast("That needs admin mode: Settings → System → Admin mode.");
+  if (status === 403 && body?.admin) return toast("That needs admin mode: Settings → Admin and terminal.");
   if (status !== 202 || !body) return toast(body?.error || "That didn't work.");
   store.busy[app.id] = { action, job: body };
   renderStore();
@@ -281,7 +281,7 @@ function renderStore() {
   if (store.error) nodes.push(el("p", { class: "store-error" }, store.error));
   if (!state.admin) {
     const core = state.apps.filter((a) => (a.home || a.genre) === "core").map((a) => a.name);
-    nodes.push(el("p", { class: "store-admin-note" }, `Deleting apps${core.length ? `, and stopping, restarting or updating ${core.join(", ")} (what your network needs),` : ""} needs admin mode: Settings → System → Admin mode.`));
+    nodes.push(el("p", { class: "store-admin-note" }, `Deleting apps${core.length ? `, and stopping, restarting or updating ${core.join(", ")} (what your network needs),` : ""} needs admin mode: Settings → Admin and terminal.`));
   }
   for (const g of groups) {
     if (store.filter !== "all" && store.filter !== g.id) continue;
