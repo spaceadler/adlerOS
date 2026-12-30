@@ -57,7 +57,7 @@ function noteBanners(fresh) {
   let box = $("note-banners");
   if (!box) document.body.append(box = el("div", { id: "note-banners", class: "note-banners", role: "status" }));
   for (const n of fresh.slice(0, BANNERS).reverse()) {
-    const open = el("button", { type: "button", class: `note ${n.kind}` }, el("span", { class: `note-icon${noteApp(n.kind) ? " app" : ""}` }, noteIcon(n)),
+    const open = el("button", { type: "button", class: `note ${n.kind}` }, el("span", { class: `note-icon${noteApp(n.kind) ? " own" : ""}` }, noteIcon(n)),
       el("span", { class: "note-text" }, el("span", { class: "note-title", dir: "auto" }, n.title), n.body ? el("span", { class: "note-body", dir: "auto" }, n.body) : ""));
     const shut = el("button", { type: "button", class: "note-shut", "aria-label": "Close" }, svg(["M18 6 6 18", "m6 6 12 12"]));
     const banner = el("div", { class: "note-banner material" }, open, shut), away = () => banner.remove();
@@ -134,7 +134,7 @@ function renderNotes() {
   }
   list.replaceChildren(...notes.items.map((n) => {
     const item = el("button", { type: "button", class: `note ${n.kind}${n.read ? "" : " unread"}` },
-      el("span", { class: `note-icon${noteApp(n.kind) ? " app" : ""}` }, noteIcon(n)),
+      el("span", { class: `note-icon${noteApp(n.kind) ? " own" : ""}` }, noteIcon(n)),
       el("span", { class: "note-text" }, el("span", { class: "note-title" }, n.title),
         n.body ? el("span", { class: "note-body" }, n.body) : "",
         el("span", { class: "note-time" }, ago(n.time))));

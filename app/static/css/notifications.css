@@ -75,10 +75,11 @@
 .note-title { font-size: 13px; font-weight: 600; }
 .note-body { font-size: 12px; color: rgb(255 255 255 / 0.65); }
 .note-time { font-size: 11px; color: rgb(255 255 255 / 0.4); }
-/* An app's own icon has its shape already. */
-.note-icon.app, .nc-icon.app { background: none !important; }
-.note-icon.app img { width: 30px; height: 30px; }
-.nc-icon.app img { width: 100%; height: 100%; }
+/* An app's own icon has its shape already. (Not .app: that's a tile on the
+   home screen, with a tile's height.) */
+.note-icon.own, .nc-icon.own { background: none !important; }
+.note-icon.own img { width: 30px; height: 30px; }
+.nc-icon.own img { width: 100%; height: 100%; }
 /* New ones, popped up at the top right. */
 .note-banners { position: fixed; top: calc(max(16px, env(safe-area-inset-top)) + 40px); right: 16px; z-index: 300; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .note-banner { position: relative; border-radius: 20px; pointer-events: auto; animation: note-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both; }
