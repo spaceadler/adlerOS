@@ -7,7 +7,7 @@
 // the same page. Seen once, it's remembered on the server.
 // Uses $, el, svg, api, toast, state, refresh, postAction, waitForJob, plateFor,
 // openStore, renderStore, store, openSettings, keyboardHelp, currentMode,
-// welcomeConnect, welcomeTopics, welcomeLinks.
+// welcomeConnect, welcomeTopics, welcomeLinks, MODES, openGettingStarted.
 "use strict";
 
 const welcome = { steps: [], at: 0, spot: null, roots: "", busy: false, found: false, links: null };
@@ -243,6 +243,16 @@ const welcomeCatalog = {
 
 // ---------------------------------------------------------- a look around
 
+// The ways to use it (windows.js, MODES): what each is, and what to try in it
+// (for the checklist, getting-started.js).
+const MODE_SAYS = {
+  home: { about: "Your apps in pages, on any device" },
+  desktop: { about: "For a computer: windows you drag, snap and tile, across ten workspaces" },
+  tv: { about: "Big, for a remote or the arrow keys", try: "Open adlerOS on a TV or a big screen, and get to a film with only the arrow keys and Enter" },
+  car: { about: "For a phone on the dashboard: music and the road", try: "Have a look at it on your phone before you drive" },
+  standby: { about: "A screen on its side as a clock, a photo frame and a glance at your day", try: "Lay your phone on its side next to your bed tonight" },
+};
+
 const TOUR = [
   {
     spot: "#grid-area",
@@ -267,7 +277,7 @@ const TOUR = [
     view: () => ({
       title: "Five ways to use it",
       body: [welcomeText("Each device keeps its own. You're in the marked one."),
-        el("ul", { class: "welcome-modes" }, ...[["home", "Home screen", "Your apps in pages, on any device"], ["desktop", "Desktop", "For a computer: windows you drag, snap and tile, across ten workspaces"], ["tv", "TV", "Big, for a remote or the arrow keys"], ["car", "Car", "For a phone on the dashboard: music and the road"], ["standby", "StandBy", "A screen on its side as a clock, a photo frame and a glance at your day"]]
+        el("ul", { class: "welcome-modes" }, ...MODES.map(([id, name]) => [id, name, MODE_SAYS[id]?.about || ""])
           .map(([id, name, about]) => el("li", currentMode() === id ? { "aria-current": "true" } : {}, el("strong", {}, name), el("span", {}, about))))],
       extra: [welcomeButton("Choose a mode", () => welcomeTo(() => openSettings("desktop-mode")))],
     }),
@@ -279,7 +289,9 @@ const TOUR = [
         const b = el("button", { type: "button" }, el("strong", {}, name), el("span", {}, about));
         b.addEventListener("click", () => welcomeTo(open));
         return b;
-      })), welcomeText("This tour stays in Settings, and search finds it as \"welcome\".")],
+      })), welcomeText("There's also a checklist of things to try, app by app. It's a note of your own in Luna, and you tick things off as you go."),
+        welcomeText("This tour stays in Settings, and search finds both, as \"welcome\" and \"getting started\".")],
+      extra: [welcomeButton("Open the checklist", () => { closeWelcome(); openGettingStarted(); })],
     }),
   },
 ].map((step) => ({ chapter: "Look around", ...step }));

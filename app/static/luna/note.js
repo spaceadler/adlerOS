@@ -272,6 +272,7 @@ function mdCtx(tab) {
 }
 
 async function mdFollow(link, e, tab) {
+  if (/^adleros:/i.test(link.href)) return openAdlerosLink(link.href); // something of adlerOS's own (getting-started.js)
   if (link.external) {
     if (!(await openInFirefox(link.href, "the link"))) window.open(link.href, "_blank", "noopener,noreferrer");
     return;

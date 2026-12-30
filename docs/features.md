@@ -819,6 +819,8 @@ What belongs together, linked across your apps.
 - A **welcome tour** on the first login, in three parts to jump between: setting it up,
   every app by what it's for and whether it's connected, and a look around the screen. Open
   an app from it, and a button brings you back to the same page.
+- A **getting started checklist** after it, as a note in Luna: one thing to try in every
+  app, and the rest of the first week. It's made from the apps you have, and its links open them.
 - HTTPS behind a reverse proxy, reading your apps' names from Nginx Proxy
   Manager.
 - Wallpapers, icons, widgets, settings, actions and store apps that you can add

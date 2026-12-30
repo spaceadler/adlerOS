@@ -72,10 +72,29 @@ and the names at the top jump between them:
   whether it's connected, and a button to open it. **Back to the tour**, at the
   bottom of the screen, brings you back to the same page.
 - **Look around.** Your apps, the dock, search, the bell, the five modes, and
-  where to change how it looks, the keys and AI.
+  where to change how it looks, the keys and AI. **Open the checklist**, on the
+  last page, is what to do next.
 
 **Skip the tour** (or Escape) ends it. It doesn't come back by itself, but
 **Settings → Welcome tour** (or Alt+Space "welcome") shows it again.
+
+### Getting started, a checklist
+
+**Open the checklist** at the end of the tour (or Alt+Space "getting started")
+opens a note called **Getting started** in Luna, with things to try: desktop
+mode, a setting, the App Store, importing your apps and connecting them, one
+thing to do in every app, logging in on your phone, and the other modes. Tick a
+line and it's saved. Click a name and that app, setting or mode opens.
+
+adlerOS writes the note once, from the apps you have and what's connected at
+that moment. After that it's yours to change, and it's never written over. Move
+it anywhere in your vault and adlerOS still finds it. Delete it, and you get a
+new one the next time you ask. If you have no vault yet, a folder called
+**Notes** in your storage becomes your first.
+
+You can write such links in your own notes too: `[Music](adleros:music)`,
+`[Wallpaper](adleros:settings/wallpaper)` or `[TV](adleros:mode/tv)`. They only
+work in Luna.
 
 ## The desktop
 

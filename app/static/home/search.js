@@ -13,6 +13,7 @@ const ACTIONS = [
   { id: "year", name: "Your Year", keywords: "your year wrapped yearly review look back statistics top songs artists", run: () => openYear() },
   { id: "time", name: "Your Time", keywords: "your time screen time app usage statistics hours limits limit habits focus daily weekly monthly yearly", run: () => openTime() },
   { id: "welcome", name: "Welcome tour", keywords: "welcome tour intro introduction start first help guide find apps compose folders", run: () => openWelcome() },
+  { id: "getting-started", name: "Getting started", keywords: "getting started checklist first steps todo try learn tour help guide", run: () => openGettingStarted() },
   { id: "logout", name: "Log out", keywords: "log out sign out lock exit", run: () => confirmLogout() },
 ];
 let results = [];

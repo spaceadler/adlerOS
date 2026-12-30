@@ -1,36 +1,39 @@
 // The welcome's middle part: adlerOS's own apps, by what they're for, each said
 // once (TOPICS), and the ones that show what's in an app of yours (LAYERED),
 // with whether they're connected, asked live, and how to connect them.
-// A new app of adlerOS's goes in a topic, and in LAYERED if it sits on another.
+// A new app of adlerOS's goes in a topic, and if it sits on another, in LAYERED
+// and catalog/built-on.tsv.
 // Uses $, el, api, state, BUILT_IN, welcome, welcomeTo, welcomeText, goWelcome,
 // settingsFile, settingsThen, the apps' open functions.
 "use strict";
 
+// Each app: its id, what it is, and what to try first (for the checklist,
+// getting-started.js).
 const TOPICS = [
   {
     title: "Your day",
     text: "Overview gathers the others on one page. Start there in the morning.",
-    apps: [["today", "What's on, what's due and new mail, with your week, month and year, and where your time goes"], ["calendar", "Your calendars and birthdays, by day, week or month"], ["tasks", "Lists and boards, with time for a task set aside in your calendar"],
-      ["mail", "All your addresses in one place"], ["contacts", "The people you know, the same as on your phone"], ["places", "Where you've been, by day and by place"]],
+    apps: [["today", "What's on, what's due and new mail, with your week, month and year, and where your time goes", "Open it tomorrow morning, before anything else"], ["calendar", "Your calendars and birthdays, by day, week or month", "Drag across an hour to make an event, then drag the event somewhere else"], ["tasks", "Lists and boards, with time for a task set aside in your calendar", "Add one thing you have to do this week, with a date"],
+      ["mail", "All your addresses in one place", "Add an address of yours, and star a message"], ["contacts", "The people you know, the same as on your phone", "Find someone, and give them their birthday"], ["places", "Where you've been, by day and by place", "Look at where you were last weekend"]],
   },
   {
     title: "Notes and files",
     text: "All of it is plain files in your storage, so your other apps and your sync read the same ones.",
-    apps: [["files", "Your storage as a desktop: open, edit, move, upload"], ["luna", "Notes linked to each other, as Markdown. It opens Obsidian's vaults too"], ["journal", "A day at a time. A part can be locked with a passphrase"],
-      ["documents", "Your papers, with their tags and a search inside every page"], ["notepad", "Text and code files"]],
+    apps: [["files", "Your storage as a desktop: open, edit, move, upload", "Drag something in from your computer, then right-click it"], ["luna", "Notes linked to each other, as Markdown. It opens Obsidian's vaults too", "You're in it. Make a note, and link it to this one"], ["journal", "A day at a time. A part can be locked with a passphrase", "Write three lines about today"],
+      ["documents", "Your papers, with their tags and a search inside every page", "Search for a word you know is inside one of your papers"], ["notepad", "Text and code files", "Open a text file, change a line and save it"]],
     more: "Right-click a file for a link you can share, or to send it to another of your devices. Links… in almost any menu ties two things together, like a note to its lecture or a mail to its task.",
   },
   {
     title: "Listen and watch",
     text: "What's playing goes on while you do something else, and you go on where you stopped.",
-    apps: [["music", "Songs, albums, playlists, lyrics and radio"], ["podcasts", "Podcasts and audiobooks, with chapters"], ["books", "PDFs and EPUBs, read like a book"], ["videos", "Films, shows and documentaries"],
-      ["iptv", "TV channels, from a playlist you give it"], ["gallery", "Your photos, with albums, people and a map"]],
+    apps: [["music", "Songs, albums, playlists, lyrics and radio", "Play an album, then go and do something else while it plays"], ["podcasts", "Podcasts and audiobooks, with chapters", "Start an episode, stop halfway, and go on from another device"], ["books", "PDFs and EPUBs, read like a book", "Open a book and turn a few pages"], ["videos", "Films, shows and documentaries", "Start a film, and leave it in the middle to see if it remembers"],
+      ["iptv", "TV channels, from a playlist you give it", "Give it a playlist address and find a channel"], ["gallery", "Your photos, with albums, people and a map", "Find a photo you had forgotten about"]],
   },
   {
     title: "And the rest",
     text: "For around the house and the small things in between.",
-    apps: [["hass", "Lights, heating, sensors and cameras, room by room"], ["news", "The sites you follow, without the noise"], ["phone", "Call someone in your contacts, or a number"], ["clock", "Alarms, timers, a stopwatch and world clocks"],
-      ["calculator", "A plain one, a scientific one and a graphing one"], ["voice-memos", "Recorded in the browser, kept as sound files"]],
+    apps: [["hass", "Lights, heating, sensors and cameras, room by room", "Turn a light off from here"], ["news", "The sites you follow, without the noise", "Follow a site you read anyway"], ["phone", "Call someone in your contacts, or a number", "Put someone you call often in the favorites"], ["clock", "Alarms, timers, a stopwatch and world clocks", "Set a timer for your tea"],
+      ["calculator", "A plain one, a scientific one and a graphing one", "Draw a graph of sin(x)"], ["voice-memos", "Recorded in the browser, kept as sound files", "Record ten seconds of anything"]],
   },
 ];
 // Two of them share one connection.
