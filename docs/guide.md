@@ -1360,6 +1360,10 @@ about, a note to its lecture. Use **Linked** on a contact, event, task or
 document, or **Links…** in the menu of anything else, then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
+Linked the wrong thing? Press **Undo** in the message that says so. Later, right-click the
+link wherever it shows and pick **Unlink**, or press its ×. Only the link goes, never the
+things themselves.
+
 **Links**, a button in [Overview](#overview), puts them together by **subject**. A note with three links or more is one:
 a course, a job, an application. What has something in the next 30 days comes first. Click
 one for its page: what's coming up and what's due, with **Get ready** for the next event,

@@ -36,9 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.26 to 2.35:
+New in 2.26 to 2.36:
 
 - **A right-click menu in every app**, by a long press on a phone, an iPhone too.
+- **[Unlink](#links)** wherever a link shows, and Undo right after making or removing one.
 - **[Recipes](#recipes)**, an optional app: cook from what's in Mealie, plan the week and tick
   off the shopping.
 - **[Mood](#mood)**, an optional app: say how you are in a few taps, and see what goes with a
@@ -868,6 +869,8 @@ What belongs together, linked across your apps.
   menu of the rest.
 - Picking the other end by searching all your apps at once.
 - A link shows at both its ends, and a click opens the other one in its app.
+- **Unlink** with a right click on it, or its ×, wherever it shows. After making a link or
+  taking one away, **Undo** is there for a few seconds.
 - Files and notes keep their links when they're renamed or moved in adlerOS, and
   mails when they go to another folder.
 - For an event that repeats, the link is on all of them.

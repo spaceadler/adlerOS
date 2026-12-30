@@ -126,17 +126,18 @@ function lpSubjects(body) {
 
 function lpSubject(body, t) {
   const things = lpAbout(t), ahead = lpAhead(things), dated = new Set(ahead.map((x) => lpKey(x.o))), of = (...kinds) => things.filter((o) => kinds.includes(o.kind) && !dated.has(lpKey(o)));
-  const row = (o, side = o.via ? `With ${o.via}` : "") => lkRow(o, { side, run: () => lkOpen(o), remove: o.own ? async () => { if (await lkSend({ do: "remove", id: o.own })) lpLoad(); } : null });
+  const row = (o, side = o.via ? `With ${o.via}` : "") => lkRow(o, { side, run: () => lkOpen(o), remove: o.own ? () => lkUnlink(o.own, t, o, lpLoad) : null });
+  const unlink = (o) => [o.own && { label: "Unlink", destructive: true, run: () => lkUnlink(o.own, t, o, lpLoad) }];
   const part = (name, rows, cls = "") => (rows.length ? [el("section", { class: `td-part ${cls}` }, el("h2", { class: "lp-name" }, name), ...rows)] : []);
   const open = el("button", { type: "button", class: "chip-button" }, "Open the note"), link = el("button", { type: "button", class: "chip-button secondary" }, "Link something…"), next = ahead.find((x) => x.e);
   open.addEventListener("click", () => lkOpen(t));
   link.addEventListener("click", () => lkPick({ kind: t.kind, key: t.key, title: t.title, at: t.at }, lpLoad));
   const photos = of("photo"), shown = photos.slice(0, 24), before = of("event");
   body.append(el("div", { class: "lp-do" }, open, link), el("div", { class: "lp-parts" },
-    ...part("Coming up", [...ahead.slice(0, 12).map((x) => tdLine({ title: x.o.title, sub: lpDate(x), side: lpWhen(x.at), cls: lpDays(x.at) < 0 ? "late" : "", run: () => (x.e ? calGoTo(x.e) : tkGoTo(x.task)) })), ...(next ? [rdButton(next.e)] : [])], "lp-ahead"),
+    ...part("Coming up", [...ahead.slice(0, 12).map((x) => tdLine({ title: x.o.title, sub: lpDate(x), side: lpWhen(x.at), cls: lpDays(x.at) < 0 ? "late" : "", of: x.o, menu: () => unlink(x.o), run: () => (x.e ? calGoTo(x.e) : tkGoTo(x.task)) })), ...(next ? [rdButton(next.e)] : [])], "lp-ahead"),
     ...part("Tasks without a day, or done", of("task").map((o) => row(o))), ...part("Notes", of("note").map((o) => row(o))), ...part("Papers and files", of("document", "file").map((o) => row(o))),
     ...part("Emails", of("mail").map((o) => row(o))), ...part("People", of("person").map((o) => row(o)))),
-  ...part(photos.length > shown.length ? `Photos (${shown.length} of ${photos.length})` : "Photos", shown.length ? [el("div", { class: "td-tiles photos" }, ...shown.map((o) => tdTile({ art: () => el("img", { src: gaThumb(o.key), alt: "", loading: "lazy" }), title: o.via || o.title, run: () => lkOpen(o) })))] : []),
+  ...part(photos.length > shown.length ? `Photos (${shown.length} of ${photos.length})` : "Photos", shown.length ? [el("div", { class: "td-tiles photos" }, ...shown.map((o) => tdTile({ of: o, menu: () => unlink(o), art: () => el("img", { src: gaThumb(o.key), alt: "", loading: "lazy" }), title: o.via || o.title, run: () => lkOpen(o) })))] : []),
   ...(before.length ? [el("details", { class: "td-part lp-thing" }, el("summary", {}, el("span", { class: "lk-words" }, el("b", {}, lp.away ? "Events" : "Other events")), el("span", { class: "td-side" }, String(before.length))), ...before.map((o) => row(o)))] : []));
 }
 
@@ -154,7 +155,7 @@ function lpList(body) {
         if (!box.open || box.querySelector(".lk-row, .lp-open")) return;
         const open = el("button", { type: "button", class: "lk-add lp-open" }, "Open it");
         open.addEventListener("click", () => lkOpen(t));
-        box.append(...to.map((o) => lkRow(o, { run: () => lkOpen(o), remove: async () => { if (await lkSend({ do: "remove", id: o.link })) lpLoad(); } })), open);
+        box.append(...to.map((o) => lkRow(o, { run: () => lkOpen(o), remove: () => lkUnlink(o.link, t, o, lpLoad) })), open);
       };
       box.addEventListener("toggle", fill);
       fill();

@@ -45,6 +45,12 @@ async function lkSend(what) {
   return status === 200 && body;
 }
 
+// Takes a link away, with a moment to bring it back. me, t: its two ends.
+async function lkUnlink(id, me, t, then) {
+  if (!await lkSend({ do: "remove", id })) return;
+  toast(`${me.title || "It"} and ${t.title || "that"} aren't linked any more.`, { label: "Undo", run: async () => { if (await lkSend({ do: "add", a: lkEnd(me), b: lkEnd(t) })) then?.(); } });
+  then?.();
+}
 const lkEnd = ({ kind, key, title, at }) => ({ kind, key, title, at: at || {} });
 // The menu's words for a thing that can be linked. of: the thing, or a function
 // that finds it out (a mail's ID).
@@ -91,7 +97,7 @@ function lkSection(of, { title = true } = {}) {
     if (!me) return;
     try {
       const { links } = await lkGet(`/api/links?${new URLSearchParams({ kind: me.kind, key: me.key })}`);
-      list.replaceChildren(...links.map((l) => lkRow(l, { run: () => { closeModal(); lkOpen(l); }, remove: async () => { if (await lkSend({ do: "remove", id: l.id })) draw(); } })));
+      list.replaceChildren(...links.map((l) => lkRow(l, { run: () => { closeModal(); lkOpen(l); }, remove: () => lkUnlink(l.id, me, l, draw) })));
     } catch (e) { list.replaceChildren(el("p", { class: "lk-none" }, e.message)); }
   };
   add.addEventListener("click", async () => {
@@ -134,9 +140,11 @@ function lkPick(me, then) {
   let timer = null, asked = 0;
   const link = async (found) => {
     const other = found.kind === undefined || found.uid ? await lkMail(found) : found; // a mail, as search has it
-    if (!other || !(await lkSend({ do: "add", a: me, b: other }))) return;
+    const made = other && await lkSend({ do: "add", a: me, b: other });
+    if (!made) return;
     closeModal();
-    toast(`Linked to ${other.title}.`);
+    if (made.new) toast(`Linked to ${other.title}.`, { label: "Undo", run: async () => { if (await lkSend({ do: "remove", id: made.id })) then?.(); } });
+    else toast(`Already linked to ${other.title}.`);
     then?.();
   };
   const look = (q) => {

@@ -25,7 +25,9 @@ def change(req):
     """{do: add, a, b} or {do: remove, id}, or {do: unmatch}."""
     try:
         if req.body.get("do") == "add":
-            return req.send_json(200, {"id": link_add(req.body.get("a"), req.body.get("b"))})
+            before = {x["id"] for x in load()}
+            made = link_add(req.body.get("a"), req.body.get("b"))
+            return req.send_json(200, {"id": made, "new": made not in before})
         if req.body.get("do") == "remove":
             link_remove(req.body.get("id"))
             return req.send_json(200, {"ok": True})
