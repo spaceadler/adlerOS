@@ -335,7 +335,11 @@ def card_public(c):
     return {k: v for k, v in c.items() if k not in ("text", "path", "etag")}
 
 
-# Monica's side of a person: linked by uid once found (or made).
+# Monica's side of a person: linked by uid once found (or made). One at a time,
+# or two saves at once would each add the same person to Monica.
+_links_lock = threading.RLock()
+
+
 def contacts_links():
     try:
         got = json.loads(CONTACTS_LINKS.read_text())
@@ -345,12 +349,13 @@ def contacts_links():
 
 
 def contacts_link(uid, mid):
-    links = contacts_links()
-    if mid is None:
-        links.pop(uid, None)
-    else:
-        links[uid] = mid
-    write_private(CONTACTS_LINKS, json.dumps(links))
+    with _links_lock:
+        links = contacts_links()
+        if mid is None:
+            links.pop(uid, None)
+        else:
+            links[uid] = mid
+        write_private(CONTACTS_LINKS, json.dumps(links))
 
 
 def monica_for(card, make=False):
@@ -363,6 +368,11 @@ def monica_for(card, make=False):
     mid = contacts_links().get(key)
     if mid:
         return mid
+    with _links_lock:
+        return contacts_links().get(key) or monica_find(card, key, make)
+
+
+def monica_find(card, key, make):
     want = card["name"].casefold()
     for c in monica_json("contacts", {"query": card["name"][:100], "limit": 20}).get("data") or []:
         full = (c.get("complete_name") or " ".join(x for x in (c.get("first_name"), c.get("last_name")) if x)).casefold()
