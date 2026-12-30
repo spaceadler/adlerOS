@@ -66,6 +66,18 @@ Clock and Phone.
 | `gallery.webp`, `documents.webp`, `music.webp`, `videos.webp`, `books.webp`, `podcasts.webp`, `live-tv.webp` | Photos, papers and media |
 | `calendar.webp`, `tasks.webp`, `contacts.webp`, `phone.webp`, `clock.webp` | The week, what's due, people, calls and the world clock |
 | `luna.webp`, `luna-graph.webp` | A note, and the graph of how the notes link |
+| `mail.webp`, `news.webp`, `journal.webp` | A message, an article and an entry, open next to their lists |
+| `home.webp` | The house: lights, switches, the heating, the door |
+| `places.webp`, `trips.webp`, `trip.webp` | A few days on the map, the trips, and one of them |
+| `recipes.webp`, `recipe.webp` | The recipes, and one with its ingredients and steps |
+| `mood.webp`, `mood-numbers.webp` | Today's entry, and the year in numbers |
+| `calculator.webp`, `voice-memos.webp` | The two small ones |
+
+## Overview
+
+`overview/` has a picture for each tab: `day.webp`, `week.webp`, `month.webp`,
+`year.webp`, `time.webp` and `links.webp`, and two of Wrapped's slides,
+`wrapped.webp` and `wrapped-music.webp`. The README shows them.
 
 ## Modes
 
@@ -82,6 +94,28 @@ Clock and Phone.
 
 ## On a phone
 
-`phone/` has eight apps on a phone held upright: `music.webp`, `gallery.webp`,
-`videos.webp`, `podcasts.webp`, `calendar.webp`, `tasks.webp`, `files.webp` and
-`luna.webp`.
+`phone/` has apps on a phone held upright: `music.webp`, `gallery.webp`,
+`videos.webp`, `podcasts.webp`, `calendar.webp`, `tasks.webp`, `files.webp`,
+`luna.webp`, `overview.webp`, `places.webp`, `recipe.webp` and `mail.webp`.
+
+## Videos
+
+`../video/` has two, recorded from a real install with made-up data, and
+`preview.webp`, the moving picture at the top of the README:
+
+| File | What it shows |
+| --- | --- |
+| `adleros.webm` | The desktop, files that are the same on the computer and the phone, and the apps underneath |
+| `overview-and-more.webm` | Overview, Wrapped, Places, Trips, Mail, Links, Home, Recipes, Mood and the phone |
+
+## The photos
+
+The wallpaper and the older photos are NASA's. The rest, all from people who
+let anyone use them (CC0 or the public domain, unless it says otherwise), some
+of them cropped:
+
+- **Bergen:** [norway_0134](https://www.flickr.com/photos/22922642@N02/2632075374), [IMG_8404](https://www.flickr.com/photos/37719992@N03/44327444291), [Bergen](https://www.flickr.com/photos/76319087@N08/48764467128), [Bergen - Norway](https://www.flickr.com/photos/52775988@N00/51433295589), [Lyselven, Myrdalen, Bergen, Norway](https://www.flickr.com/photos/32195137@N05/17728402402), [03-Bergen Norway](https://www.flickr.com/photos/76319087@N08/48715625296).
+- **Gothenburg:** [Älvsborg Bridge, Gothenburg, Sweden](https://www.flickr.com/photos/134116585@N04/20036594308), [Stena Danica, Älvsborg Bridge, Gothenburg, Sweden](https://www.flickr.com/photos/134116585@N04/20224601815), [Swedish Evening Sky @sea of Gothenburg, Sweden](https://www.flickr.com/photos/134116585@N04/20182942811).
+- **Stockholm:** [Riddarholmen](https://www.flickr.com/photos/155335734@N04/25602845797), [Gamla Stan](https://www.flickr.com/photos/155335734@N04/40428654612), [The Stockholm watcher](https://www.flickr.com/photos/44599120@N00/22964813236), [The Royal Palace](https://www.flickr.com/photos/155335734@N04/39812000744).
+- **Copenhagen:** [Nyhavn, Copenhagen](https://www.flickr.com/photos/63234672@N04/7541745348), [Nyhavn Copenhagen - BootieTrap](https://www.flickr.com/photos/141973883@N05/27982745085), [Boat Tours Nyhavn, Copenhagen](https://www.rawpixel.com/image/3299508/free-photo-image-denmark-architecture-barge), [copenhagen bicycles](https://www.flickr.com/photos/188499130@N03/49940265157), [Winter Harbour - Cycling in Winter in Copenhagen](https://www.flickr.com/photos/96425387@N00/3262238313), [Copenhagen, park with pond in fall colours](https://commons.wikimedia.org/w/index.php?curid=180252429), [Entrance to Tivoli Gardens, Copenhagen](https://www.flickr.com/photos/63234672@N04/7625253038), [Easy Rider](https://www.flickr.com/photos/96425387@N00/1545186676).
+- **Food:** [Bowl Soup](https://stocksnap.io/photo/bowl-soup-WOZ7PQGMMI), [Free English pancake plate image](https://www.rawpixel.com/image/5912657/image-background-public-domain-food), [12-FEB-2024 - OS201 VIE-FRA (OE-LBO - A320) (04)](https://commons.wikimedia.org/wiki/File:12-FEB-2024_-_OS201_VIE-FRA_%28OE-LBO_-_A320%29_%2804%29.jpg) by Simply Aviation (CC BY 4.0), [Chana masala (5727362126)](https://commons.wikimedia.org/wiki/File:Chana_masala_%285727362126%29.jpg) by Johan Bichel Lindegaard (CC BY 2.0), [Apple Caramel Cake by Leela (8923962544)](https://commons.wikimedia.org/wiki/File:Apple_Caramel_Cake_by_Leela_%288923962544%29.jpg) by Vee Satayamas (CC BY 2.0), [Pasta with tomatoes (7148182009)](https://commons.wikimedia.org/wiki/File:Pasta_with_tomatoes_%287148182009%29.jpg) by Luca Nebuloni (CC BY 2.0), [Greek salad (5178297958)](https://commons.wikimedia.org/wiki/File:Greek_salad_%285178297958%29.jpg) by Geoff Peters (CC BY 2.0).
