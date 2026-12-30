@@ -31,7 +31,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
@@ -881,12 +881,27 @@ Searching the web and reading what you find, with your own 4get. An optional app
 - **Links:** a page can belong to a note, a task or anything else in [Links](#links).
 - The search you have stays as it is. A switch in Settings opens every web search here instead.
 
+## Code
+
+What's in Gitea or Forgejo, your repositories on a machine of your own. An optional app.
+
+- **All your repositories**, the latest first, with a search and your stars.
+- **A repository** opens at its files and its README, on any branch or tag.
+- **Files to read** with line numbers, and Markdown and pictures shown as they are.
+- **Commits** with what each one changed, file by file, and releases with their files.
+- **Issues and pull requests**, in one repository or all of them. Write a new issue, comment,
+  close it and open it again.
+- **Lately:** what happened in your repositories, and a square for each day of the last year.
+- **Notifications**, marked as read when you open them.
+- Your commits of the day are in [Your Day](#overview), the week and beside a journal entry.
+- Code never deletes, merges or pushes. That stays in Gitea.
+
 ## Links
 
 What belongs together, linked across your apps.
 
-- Contacts, events, tasks, notes, mails, documents, photos, files, places, trips and
-  web pages, each to any other.
+- Contacts, events, tasks, notes, mails, documents, photos, files, places, trips,
+  web pages, repositories and issues, each to any other.
 - **Linked** on a contact, an event, a task and a document, and **Links…** in the
   menu of the rest.
 - Picking the other end by searching all your apps at once.

@@ -1389,6 +1389,30 @@ Keyboard and search. The search bar, the widget and Search then open here.
 Keys: `/` for the bar, `J` and `K` for the results, `[` and `]` for back and forward, `S` for a
 favourite, `V` for the page in a tab.
 
+## Code
+
+Code needs Gitea or Forgejo. Make an access token there, in your settings under
+**Applications**, and paste it under **Settings → Connections → Gitea**. If Gitea isn't among
+your apps on this machine, Code asks for its address too.
+
+The token needs these permissions:
+
+| Permission | Level | What it's for |
+|---|---|---|
+| user | Read | Who you are, and what happened lately |
+| repository | Read | Repositories, files, commits and releases |
+| issue | Read and write | Issues, pull requests and comments |
+| notification | Read and write | Notifications, and marking them as read |
+
+Giving stars from adlerOS needs **Read and write** for user as well. With only Read
+everywhere, Code still shows everything and says so when it may not change something.
+
+**Your commits** in Your Day are found by your name and email addresses in Gitea, on each
+repository's main branch. If they're missing, add the address you commit with to your
+account there.
+
+Long files and changes are cut after the first part. **Open in Gitea** in the menu has the rest.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

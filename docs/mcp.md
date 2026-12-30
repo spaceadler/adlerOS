@@ -69,6 +69,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/clock` | `clock_alarms` | `clock_add_alarm` |
 | `/mcp/recipes` | `recipes_search`, `recipes_read`, `recipes_plan` | `recipes_plan_add`, `recipes_buy` |
 | `/mcp/web` | `web_search` | |
+| `/mcp/code` | `code_repositories`, `code_read`, `code_commits`, `code_issues`, `code_lately` | `code_new_issue`, `code_comment` |
 | `/mcp/machine` | `machine_status`, `machine_apps`, `machine_notifications` | |
 | `/mcp/mail` | `mail_list`, `mail_search`, `mail_read` | `mail_draft`, `mail_mark` |
 | `/mcp/journal` | `journal_entries`, `journal_search` | |
