@@ -105,6 +105,13 @@ function tdTile({ art, title, sub = "", progress = 0, run }) {
 }
 const tdSay = (text) => el("p", { class: "td-none" }, text);
 
+// What you did today in an app, as a look back on the day has it (lookback.js).
+async function tdDone(part) {
+  const today = tdYmd(new Date()), got = await tdGet(`/api/lookback?${new URLSearchParams({ part, from: today, to: today, tz: tdZone() })}`);
+  const [, ...rows] = (got && LB_PARTS[part](got)) || [];
+  return rows.length ? [...rows.slice(0, 5), ...(got.total > 5 ? [tdSay(`${got.total} in all today.`)] : [])] : null;
+}
+
 // Each: its name, the icon and the opener of its app, and what's in it: a
 // list of nodes; null when there's nothing to have it for. wide: across.
 const tdUntil = (at) => { const m = Math.max(1, Math.round((at - new Date()) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
@@ -162,6 +169,8 @@ const TD_PARTS = [
     return [...open.slice(0, 6).map((d) => tdLine({ title: d.name, side: haSaid(d), cls: "now", run: () => openHass() })),
       ...(lights ? [tdLine({ title: `${tdCount(lights, "light")} on`, run: () => openHass() })] : []), ...(open.length || lights ? [] : [tdSay("All quiet.")])];
   } },
+  { id: "calculator", title: "Calculator", open: () => openCalculator(), load: () => tdDone("calculator") },
+  { id: "voice-memos", title: "Voice Memos", open: () => openVoiceMemos(), load: () => tdDone("memos") },
   { id: "news", title: "News", open: () => openNews(), async load() {
     const is = await tdGet("/api/news/status");
     if (!is?.connected || is.empty) return null;

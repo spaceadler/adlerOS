@@ -1067,6 +1067,8 @@ an app you haven't connected isn't there.
   there is one, and never shows what it says.
 - **Home**: doors and windows left open, warnings, and how many lights are on.
   The weather at the top is Home Assistant's.
+- **Calculator** and **Voice Memos**: what you worked out and the memos you made
+  today, once there are some.
 - **News**: the newest unread articles.
 - **On this day**: your photos from this day in other years, from Immich.
 - **Go on with**: the films, podcasts and books you're in the middle of.

@@ -546,6 +546,7 @@ and your [links](#links) a button away.
 - Today's journal entry, to start or go on with.
 - How the house is: the weather, lights left on, doors and windows open.
 - Photos from this day in other years.
+- What you calculated and the voice memos you made today.
 - The films, podcasts and books you're in the middle of.
 - An event that's on several times is one line, with how often and when: "5 times, Mon to
   Fri, 09:00". Your Week and a journal day's look back do the same.
