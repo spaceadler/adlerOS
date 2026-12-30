@@ -73,7 +73,7 @@ def notes(first, last, viewer):
 
 
 def videos(first, last, viewer):
-    got = jf_json("/Items", {"userId": jf_user(), "recursive": "true", "includeItemTypes": "Movie,Episode", "filters": "IsPlayed", "limit": 5000}).get("Items") or []
+    got = jf_json("/Items", {"userId": jf_user(), "recursive": "true", "includeItemTypes": "Movie,Episode", "filters": "IsPlayed", "sortBy": "DatePlayed", "sortOrder": "Descending", "limit": 5000}).get("Items") or []
     films, series, eras, seconds = [], Counter(), defaultdict(list), 0
     for i in got:
         at = str((i.get("UserData") or {}).get("LastPlayedDate") or "")

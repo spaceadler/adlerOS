@@ -200,6 +200,24 @@ def task_fields(f):
     return out
 
 
+def board_of(path):
+    """A board's columns, each with all its tasks. Vikunja gives so many of a
+    column at a time, however many it's asked for, so it's asked until there
+    are no more."""
+    columns, page = {}, 1
+    while page <= 40:
+        new = 0
+        for b in vk("GET", path, query={"per_page": 50, "page": page}) or []:
+            one = columns.setdefault(b["id"], {"id": str(b["id"]), "title": b.get("title") or "", "position": b.get("position") or 0, "limit": b.get("limit") or 0, "tasks": {}})
+            for t in b.get("tasks") or []:
+                new += t["id"] not in one["tasks"]
+                one["tasks"][t["id"]] = vk_task(t)
+        if not new or not any(len(c["tasks"]) >= 25 * page for c in columns.values()):
+            break
+        page += 1
+    return [{**c, "tasks": list(c["tasks"].values())} for c in columns.values()]
+
+
 def tasks_read(what, query):
     """projects, labels, list (a project's), board (its buckets), due (open
     ones due before a day, across projects), search."""
@@ -217,9 +235,7 @@ def tasks_read(what, query):
         if what == "board":
             if not project["board"]:
                 return {"buckets": []}
-            got = vk("GET", f"/projects/{pid}/views/{project['board']}/tasks", query={"per_page": 200}) or []
-            return {"buckets": [{"id": str(b["id"]), "title": b.get("title") or "", "position": b.get("position") or 0, "limit": b.get("limit") or 0,
-                                 "tasks": [vk_task(t) for t in b.get("tasks") or []]} for b in got]}
+            return {"buckets": board_of(f"/projects/{pid}/views/{project['board']}/tasks")}
         done = query.get("done", ["false"])[0] == "true"
         q = {"filter": f"done = {'true' if done else 'false'}", "sort_by": "done_at" if done else "position", "order_by": "desc" if done else "asc"}
         tasks = vk_all(f"/projects/{pid}/views/{project['list']}/tasks", q, limit=4 if done else 40) if project["list"] else []

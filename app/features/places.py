@@ -143,6 +143,7 @@ def fetch(since):
         got = dawarich_json("points", {"start_at": since, "per_page": 1000, "page": page, "order": "asc"})
         if not isinstance(got, list):
             raise ValueError("Dawarich gave no list of points")
+        had = len(points)
         for p in got:
             try:
                 at, lat, lon = int(p["timestamp"]), float(p["latitude"]), float(p["longitude"])
@@ -150,7 +151,7 @@ def fetch(since):
                 continue
             if at >= since and abs(lat) <= 90 and abs(lon) <= 180 and (lat or lon):
                 points[at] = (at, lat, lon, float(p.get("accuracy") or 50))
-        if len(got) < 1000 or page >= 1000:
+        if len(points) == had or page >= 1000:  # nothing new: that was all, however many it gives at a time
             return [points[at] for at in sorted(points)]
         page += 1
 

@@ -123,7 +123,7 @@ def home_devices(key, room=None):
         raise Failed(f"there's no room {room!r}. There are: {', '.join(rooms.values())}")
     found = [{**short(d, "id", "name", "brightness", "temperature", "current_temperature", "unit_of_measurement"), "state": d["state"], **({"room": rooms[d["room"]]} if d["room"] in rooms else {}), **({"can": list(can(d))} if can(d) else {})}
              for d in got["devices"] if not room or rooms.get(d["room"], "").casefold() == room.casefold()]
-    return {"rooms": list(rooms.values()), "devices": found[:400]}
+    return {"rooms": list(rooms.values()), "devices": found[:400], "more": max(0, len(found) - 400)}
 
 
 @tool("home", "home_do", "Switch something", "Switches a device, sets a light's brightness (percent) or a temperature, or runs a scene (press).", change=True,

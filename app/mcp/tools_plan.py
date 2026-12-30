@@ -33,7 +33,7 @@ def calendar_events(key, **a):
     last = day(a.get("to")) if a.get("to") else (dt.date.fromisoformat(first) + dt.timedelta(days=6)).isoformat()
     got, found = events_between(first, last)
     names = {c["id"]: c["name"] for c in got["calendars"]}
-    return {"timeZone": tz(), "calendars": list(names.values()), "events": [event(e, names) for e in sorted(found, key=lambda e: e["start"])[:400]]}
+    return {"timeZone": tz(), "calendars": list(names.values()), "events": [event(e, names) for e in sorted(found, key=lambda e: e["start"])[:400]], "more": max(0, len(found) - 400)}
 
 
 @tool("calendar", "calendar_free_time", "Free time", "The gaps between your events on some days, for finding time for something.",
