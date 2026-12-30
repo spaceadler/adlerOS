@@ -881,6 +881,71 @@
       "keywords": "connect key token login api beszel"
     },
     {
+      "id": "conn-mealie",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "archive",
+      "title": "Recipes: Mealie",
+      "description": "Your recipes, the week's meals and the shopping list. Recipes needs it.",
+      "control": {
+        "type": "connection",
+        "service": "mealie"
+      },
+      "keywords": "connect token recipes cooking meals shopping list mealie"
+    },
+    {
+      "id": "conn-airtrail",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "compass",
+      "title": "Trips: AirTrail",
+      "description": "Your flights, in Trips. Without it, Trips works without flights.",
+      "control": {
+        "type": "connection",
+        "service": "airtrail"
+      },
+      "keywords": "connect key flights flying log airtrail"
+    },
+    {
+      "id": "conn-nomie",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "user",
+      "title": "Mood: Nomie",
+      "description": "What you noted in Nomie. Without it, Mood keeps entries of its own.",
+      "control": {
+        "type": "connection",
+        "service": "nomie"
+      },
+      "keywords": "connect login couchdb mood tracking habits nomie"
+    },
+    {
+      "id": "conn-4get",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "search",
+      "title": "Web: 4get",
+      "description": "Searching the web with your own search engine. Web needs it.",
+      "control": {
+        "type": "connection",
+        "service": "4get"
+      },
+      "keywords": "connect web search engine browser 4get"
+    },
+    {
+      "id": "conn-gitea",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "terminal",
+      "title": "Code: Gitea",
+      "description": "Your repositories, commits and issues, from Gitea or Forgejo. Code needs it.",
+      "control": {
+        "type": "connection",
+        "service": "gitea"
+      },
+      "keywords": "connect token git forgejo repositories issues gitea"
+    },
+    {
       "id": "ai",
       "category": "ai",
       "icon": "key",
