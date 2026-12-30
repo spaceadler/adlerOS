@@ -912,6 +912,8 @@ it's connected.
 - **Recordings** has what's recorded, what's being recorded and what will be. **Record** under
   a channel that plays also records it. ViniPlay does the recording, one at a time unless its
   settings say more, and starts a minute early and stops two minutes late.
+  Set recordings here rather than in ViniPlay: its own can't record a channel whose address ends in
+  `.m3u8`, and adlerOS gets around that. One that comes out under 2 MB, ViniPlay throws away.
 
 - Pick a group down the side, or search. The star keeps a channel under
   **Favorites**.
