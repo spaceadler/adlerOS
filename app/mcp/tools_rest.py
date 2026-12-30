@@ -169,10 +169,10 @@ def you_time(key, **a):
 
 
 # Which app each part of looking back shows.
-PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents"}
+PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home"}
 
 
-@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
+@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
 def you_look_back(key, **a):
     first = day(a.get("from"), -1)
     return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first})
@@ -189,7 +189,7 @@ def you_places(key, **a):
     return {"places": [{**short(p, "id", "says", "kind", "town", "country", "visits"), "hours": round(p["seconds"] / 3600), "last": moment(p["last"])} for p in get("/api/places", tz=tz())["places"] if not p["hidden"]][:100]}
 
 
-@tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents.", year=("number", "Like 2026"))
+@tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents, Live TV, voice memos, the calculator, your home.", year=("number", "Like 2026"))
 def you_year(key, year):
     return parts(key, YEARS, "/api/year", year=year)
 
