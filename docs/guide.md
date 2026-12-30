@@ -305,6 +305,42 @@ image](https://docs.linuxserver.io/images/docker-firefox/), so:
 - Anyone who can reach it can use it, so keep it on your own network or VPN,
   like adlerOS.
 
+## TV mode
+
+![TV mode](screenshots/modes/tv-home.webp)
+
+After an Apple TV's, for a big screen with a remote, arrow keys, a mouse or a
+finger. Pick it from any **Mode** menu, or in **Settings**. It's kept in that
+browser only, so the TV can stay in it while your computer is on the desktop.
+
+- The arrow keys move and Enter opens. **Back** (or Escape) goes back one step at
+  a time, to where you were.
+- adlerOS's own apps are big tiles, and the shelf above them shows what the
+  selected one has for you. Below are the films, songs, podcasts and books you're in
+  the middle of, your channels, photos from this day and what's coming up.
+- Videos, Live TV, Music, Podcasts, Photos, Books and Calendar are drawn big, with
+  tabs along the top.
+- **Now Playing** fills the screen, with the lyrics, a bar to seek with and the song's
+  heart.
+- **Control Center**, under the time, has what's playing, the modes (that's the way
+  out) and Settings.
+
+## Car mode
+
+![Car mode](screenshots/modes/car-home.webp)
+
+For a phone on a mount, with nothing small to hit. Pick it from any **Mode** menu,
+or in **Settings**.
+
+- **What's playing** has large controls and a full screen player with lyrics. The
+  time and your next event are beside it.
+- **Navigate** hands the route to Google Maps: to Home, Work, a place you named, a
+  recent one or what you type. Your places are the same on every device. An event's
+  place opens there too.
+- **Phone** has your favorites as faces, recents, contacts by letter and a keypad
+  ([Phone](#phone)).
+- Music, Podcasts, Calendar, Photos, Videos and Live TV are drawn big, after CarPlay.
+
 ## Search
 
 <!-- screenshot: Alt+Space search -->
