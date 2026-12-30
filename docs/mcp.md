@@ -67,6 +67,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/media` | `media_going_on`, `media_search` | |
 | `/mcp/home` | `home_devices` | `home_do` |
 | `/mcp/clock` | `clock_alarms` | `clock_add_alarm` |
+| `/mcp/recipes` | `recipes_search`, `recipes_read`, `recipes_plan` | `recipes_plan_add`, `recipes_buy` |
 | `/mcp/machine` | `machine_status`, `machine_apps`, `machine_notifications` | |
 | `/mcp/mail` | `mail_list`, `mail_search`, `mail_read` | `mail_draft`, `mail_mark` |
 | `/mcp/journal` | `journal_entries`, `journal_search` | |

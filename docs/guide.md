@@ -1340,6 +1340,19 @@ Nomie's notes. What you had said in adlerOS before stays there and isn't copied 
 **What goes together** compares days with something and days without it. It shows up after a
 few weeks of notes, and it says what happened together, not what caused what.
 
+## Recipes
+
+Recipes needs Mealie. Make a token there, in your profile under **API Tokens**, and paste it
+under **Settings → Connections → Mealie**. **Add a recipe** takes an address from almost any
+recipe website.
+
+The amounts only change with the number of people for ingredients Mealie has taken apart into
+an amount and a food. The others stay as they're written. In Mealie, **Parse** on a recipe's
+edit page takes them apart.
+
+The screen stays on in **Cook** when adlerOS is opened over HTTPS. Browsers don't allow it
+over plain HTTP.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

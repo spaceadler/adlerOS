@@ -25,6 +25,7 @@ and maintained by the people who make it:
 | Places | Dawarich |
 | Trips (an extra) | nothing, and AirTrail for your flights |
 | Mood (an extra) | nothing, or Nomie |
+| Recipes (an extra) | Mealie |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

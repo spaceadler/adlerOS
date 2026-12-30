@@ -249,7 +249,8 @@ are, not what's in them.
 if you connect it, in `data/airtrail.json`. Both are readable by adlerOS's user only.
 
 **Mood** keeps what you say in `data/mood.json`, or in Nomie's own database once you connect it.
-Its login is in `data/nomie.json`. The page never gets it, and only adlerOS's user can read the files.
+Its login is in `data/nomie.json` and **Recipes**' token for Mealie in `data/mealie.json`. The
+page never gets either, and only adlerOS's user can read the files.
 
 **Music's stations** are addresses you added (data/radio-stations.json).
 The server opens only those: a station's stream (or its playlist, to find

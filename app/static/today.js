@@ -158,6 +158,10 @@ const TD_PARTS = [
     const next = (got?.trips || []).filter((t) => t.to >= today && t.from <= soon).reverse().slice(0, 3);
     return next.length ? next.map((t) => { const left = t.list.filter((x) => !x.done).length; return tdLine({ title: t.title, sub: [tpDates(t), left && `${left} to do`].filter(Boolean).join(" · "), side: tpWhen(t), run: () => openTrips({ id: t.id }) }); }) : null;
   } },
+  { id: "recipes", title: "Recipes", open: () => openRecipes({ view: "week" }), async load() { // what's planned for today
+    const got = await tdGet(`/api/recipes/plan?${new URLSearchParams({ from: tdYmd(new Date()), to: tdYmd(new Date()) })}`);
+    return got?.plan.length ? got.plan.map((p) => tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", run: () => openRecipes(p.recipe ? { slug: p.recipe.slug } : { view: "week" }) })) : null;
+  } },
   { id: "mood", title: "Mood", open: () => openMood(), async load() { // once you use it
     if (!winLoad("adleros.moodUsed", false)) return null;
     const got = await tdGet(`/api/mood?${new URLSearchParams({ from: tdYmd(new Date()), to: tdYmd(new Date()), tz: tdZone() })}`);

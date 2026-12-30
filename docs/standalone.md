@@ -90,7 +90,8 @@ nothing. To use adlerOS properly, you pretty much need them:
 | Live Usage | Beszel |
 
 **Trips** is an extra and does without any app of its own. With AirTrail it shows your flights
-too, which is optional. **Mood** is one too, with Nomie's notes if you use it.
+too, which is optional. **Mood** is one too, with Nomie's notes if you use it, and **Recipes**
+needs Mealie.
 
 The App Store has some of them. Install the others from their own compose files, and
 adlerOS finds them in your folders like any other app.

@@ -158,6 +158,44 @@ def machine_notifications(key):
     return {"notifications": [{**short(n, "title", "body", "kind", "read"), "at": n["time"]} for n in get("/api/notifications")["items"][:60]]}
 
 
+# ------------------------------------------------------------- recipes
+
+
+@tool("recipes", "recipes_search", "Find recipes", "Recipes by words in their name, text or tags. All of them without any.", words_=("text", "What to look for"))
+def recipes_search(key, words=""):
+    said = words.lower().split()
+    return {"recipes": [short(r, "id", "slug", "name", "time", "tags", "made") for r in get("/api/recipes")["recipes"] if all(w in f"{r['name']} {r['about']} {' '.join(r['tags'])}".lower() for w in said)][:80]}
+
+
+@tool("recipes", "recipes_read", "Read a recipe", "A recipe's ingredients and steps.", slug=("text", "Its slug, from recipes_search"))
+def recipes_read(key, slug):
+    r = get("/api/recipes/one", slug=slug)
+    return {**short(r, "id", "name", "about", "servings", "time", "tags", "from"), "ingredients": [i["display"] for i in r["ingredients"]], "steps": [s["text"] for s in r["steps"]], "notes": [n["text"] for n in r["notes"]]}
+
+
+@tool("recipes", "recipes_plan", "The meal plan", "What's planned to eat, and the shopping lists.", from_=("day", "The first day. Today when left out"), to_=("day", "The last day. Six days on when left out"))
+def recipes_plan(key, **a):
+    first = day(a["from"]) if a.get("from") else dt.date.today().isoformat()
+    last = day(a["to"]) if a.get("to") else (dt.date.fromisoformat(first) + dt.timedelta(days=6)).isoformat()
+    return {"plan": [short(p, "id", "day", "meal", "title") for p in get("/api/recipes/plan", **{"from": first, "to": last})["plan"]], "shopping": get("/api/recipes/shopping")["lists"]}
+
+
+@tool("recipes", "recipes_plan_add", "Plan a meal", "Puts a recipe, or just some words, on the plan for a day.", change=True,
+      day=("day", "The day"), meal_=("text", "breakfast, lunch, dinner, side, snack, drink or dessert. Dinner when left out"), recipe_=("text", "A recipe's id"), title_=("text", "Or what it is, in words"))
+def recipes_plan_add(key, **a):
+    if not a.get("recipe") and not a.get("title"):
+        raise Failed("a recipe or a title")
+    return post("/api/recipes/change", do="plan", **{k: v for k, v in a.items() if v})
+
+
+@tool("recipes", "recipes_buy", "Add to a shopping list", "Adds something to a shopping list.", change=True, text=("text", "What to buy"), list_=("text", "The list's id. The first one when left out"))
+def recipes_buy(key, text, **a):
+    lists = get("/api/recipes/shopping")["lists"]
+    if not a.get("list") and not lists:
+        raise Failed("there's no shopping list yet")
+    return post("/api/recipes/change", do="buy", text=text, list=a.get("list") or lists[0]["id"])
+
+
 # ------------------------------------------------- your time and places
 
 @tool("you", "you_time", "Where your time goes", "Minutes in each of adlerOS's apps between two days, and what stands out.", from_=("day", "The first day. A week ago when left out"), to_=("day", "The last day. Today when left out"))

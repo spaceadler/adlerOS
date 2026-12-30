@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.26 to 2.33:
+New in 2.26 to 2.34:
 
+- **[Recipes](#recipes)**, an optional app: cook from what's in Mealie, plan the week and tick
+  off the shopping.
 - **[Mood](#mood)**, an optional app: say how you are in a few taps, and see what goes with a
   good day. With Nomie's notes, or its own.
 - **[Trips](#trips)**, the first of the optional apps: mark a time you were away, and where
@@ -841,6 +843,19 @@ How you've been, in a few taps. An optional app: it keeps its own notes, or uses
 - **Nomie**, once connected in Settings: the same trackers and notes in both, so what you
   enter on your phone is here and the other way round.
 - In [Your Day](#overview), the week, the month, Your Year and [Trips](#trips).
+
+## Recipes
+
+What's in Mealie, laid out for cooking. An optional app.
+
+- **All your recipes** with pictures, a search and your tags. Add one by its address, and
+  Mealie takes it out of the page.
+- **For as many as you are:** the amounts change with the number of people.
+- **Cook** shows one step at a time in large letters and keeps the screen on.
+- **Times in a step are buttons:** "20 minutes" starts a timer in [Clock](#clock).
+- **This week:** what's planned for each day, a recipe or just a word. Today's meals are in
+  [Your Day](#overview).
+- **Shopping:** your lists, ticked off as you go, with a recipe's ingredients added in one click.
 
 ## Links
 
