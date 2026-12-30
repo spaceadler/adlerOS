@@ -15,6 +15,7 @@ async function refresh() {
   state.name = result.body.name || "";
   if (typeof retitleFiles === "function") retitleFiles();
   state.searchUrl = result.body.searchUrl || state.searchUrl;
+  state.webHere = Boolean(result.body.webHere);
   // Alphabetical, like the umbrelOS desktop.
   state.apps = result.body.apps.slice().sort((a, b) => a.name.localeCompare(b.name));
   state.dock = result.body.dock || [];

@@ -734,6 +734,7 @@ function buildRow(row) {
       if (status !== 200) return toast(body?.error || "Couldn't save that.");
       settings.data[c.key] = on;
       sw.setAttribute("aria-checked", String(on));
+      if (c.key === "webHere") state.webHere = on;
     });
     control.append(sw);
   } else if (c.type === "setting-choice") {

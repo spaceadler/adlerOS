@@ -181,8 +181,9 @@ function openInside(where, item) {
 }
 
 // Every web search (search's last result, the search bar, the widget) goes
-// to the same address: Settings → Web search.
+// to the same address: Settings → Web search. Or to Web, once you say so.
 async function webSearch(query) {
+  if (state.webHere) return openWeb({ q: query });
   const url = state.searchUrl.replaceAll("{QUERY}", encodeURIComponent(query));
   if (!(await openInFirefox(url, "the search"))) window.open(url, "_blank", "noopener,noreferrer");
 }

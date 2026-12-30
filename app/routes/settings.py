@@ -42,6 +42,7 @@ def settings(req):
         "searchUrl": search_url(),
         "wallpaper": {"selected": selected_wallpaper_id(), "options": wallpaper_options()},
         "config": config,
+        "webHere": load_settings().get("webHere") is True,
         "birthdays": birthdays_on(),
         "leave": leave_by(),
         "alerts": {**alert_settings(), "mail": note_state(), "apps": [{"id": k, "name": a[2], "tells": a[3]} for k, a in ALERTS.items()], "leads": LEADS},
@@ -116,6 +117,10 @@ def update_settings(req):
         if not valid_search_url(body["searchUrl"]):
             return req.send_json(400, {"error": "web search: an http(s) address containing {QUERY}"})
         changes["searchUrl"] = body["searchUrl"]
+    if "webHere" in body:
+        if not isinstance(body["webHere"], bool):
+            return req.send_json(400, {"error": "webHere: true or false"})
+        changes["webHere"] = body["webHere"]
     if "birthdays" in body:
         if not isinstance(body["birthdays"], bool):
             return req.send_json(400, {"error": "birthdays: true or false"})

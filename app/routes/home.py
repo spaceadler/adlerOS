@@ -66,7 +66,7 @@ def apps(req):
     apps = placed(installed_apps())
     status = app_status(apps)
     env = read_env_file(HOMELAB_ENV)
-    return req.send_json(200, {"name": display_name(), "searchUrl": search_url(), "dock": dock_pins(),
+    return req.send_json(200, {"name": display_name(), "searchUrl": search_url(), "webHere": load_settings().get("webHere") is True, "dock": dock_pins(),
                                "folders": app_folders({a["id"] for a in apps}),
                                "admin": req.admin(), "adminLeft": admin_left(req.login_id), "mode": MODE,
                                "welcomed": bool(load_settings().get("welcomed")),

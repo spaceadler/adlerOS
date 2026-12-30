@@ -651,13 +651,25 @@
       "category": "keys",
       "icon": "search",
       "title": "Web search",
-      "description": "Where every web search goes: the search bar, the desktop's search widget, and Search (Alt+Space) when you pick Search the web. {QUERY} becomes what you typed. It opens in the Firefox app here when you have it, else in a tab.",
+      "description": "Where every web search goes, unless the switch below is on: the search bar, the desktop's search widget, and Search (Alt+Space) when you pick Search the web. {QUERY} becomes what you typed. It opens in the Firefox app here when you have it, else in a tab.",
       "keywords": "search engine 4get google duckduckgo searxng url",
       "control": {
         "type": "setting-text",
         "key": "searchUrl",
         "placeholder": "https://duckduckgo.com/?q={QUERY}",
         "maxLength": 500
+      }
+    },
+    {
+      "id": "web-here",
+      "category": "keys",
+      "icon": "search",
+      "title": "Web searches open in Web",
+      "description": "The search bar, the desktop's search widget and Search show what 4get finds in the Web app, instead of opening the address above.",
+      "keywords": "web 4get search engine browser app",
+      "control": {
+        "type": "setting-switch",
+        "key": "webHere"
       }
     },
     {

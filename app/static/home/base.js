@@ -46,6 +46,7 @@ const state = {
   apps: [],
   name: "",
   searchUrl: "https://duckduckgo.com/?q={QUERY}",
+  webHere: false, // web searches open in Web instead of at searchUrl
   pageCount: 1,
   page: 0,
   layoutKey: "",
