@@ -160,6 +160,7 @@ const CONNECTIONS = {
   "4get": { path: "/api/web/status", own: "web", go: "Open Web", open: () => openWeb(), paste: "Optional. Web finds it by itself, and it needs no key. If it runs on another machine, its address goes in FOURGET_URL in the settings file.",
     state: (b) => (b.ok ? { ok: true, label: "Connected" } : { label: { noapp: "Not installed", noapi: "Its API is off", captcha: "Wants a captcha" }[b.error] || "Not answering" }) },
   gitea: { path: "/api/code/status", own: "code", open: () => gtConnect(), go: "Connect", paste: "Optional. Press Connect and paste an access token, from your settings in Gitea, under Applications. Code then has your repositories." },
+  viniplay: { path: "/api/iptv/viniplay", own: "iptv", open: () => ltConnect(), go: "Connect", paste: "Press Connect and give it your login in ViniPlay. Live TV then has the TV guide and recordings. Without it, Live TV plays your own playlists." },
   miniflux: { path: "/api/news/status", own: "news", paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
   "home-assistant": { path: "/api/hass/status", own: "hass", paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
   mail: { path: "/api/mail/accounts", own: "mail", paste: "Open Mail and press Add an account.",
@@ -170,7 +171,7 @@ const CONNECTIONS = {
     state: (b) => (b.playlists?.length ? { ok: true, label: `${b.playlists.length} playlist${b.playlists.length === 1 ? "" : "s"}` } : { label: "No playlists" }) },
 };
 // `own`: the app of adlerOS's it's for, which has its name and opens it.
-for (const svc of Object.values(CONNECTIONS)) if (svc.own) { const a = ownApp(svc.own); svc.app = a.name; svc.open = () => a.open(); }
+for (const svc of Object.values(CONNECTIONS)) if (svc.own) { const a = ownApp(svc.own); svc.app = a.name; svc.open ||= () => a.open(); }
 
 // What most status answers say, in words.
 function connectionState(svc, b) {

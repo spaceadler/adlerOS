@@ -27,7 +27,7 @@ const TOPICS = [
     title: "Listen and watch",
     text: "What's playing goes on while you do something else, and you go on where you stopped.",
     apps: [["music", "Songs, albums, playlists, lyrics and radio", "Play an album, then go and do something else while it plays"], ["podcasts", "Podcasts and audiobooks, with chapters", "Start an episode, stop halfway, and go on from another device"], ["books", "PDFs and EPUBs, read like a book", "Open a book and turn a few pages"], ["videos", "Films, shows and documentaries", "Start a film, and leave it in the middle to see if it remembers"],
-      ["iptv", "TV channels, from a playlist you give it", "Give it a playlist address and find a channel"], ["gallery", "Your photos, with albums, people and a map", "Find a photo you had forgotten about"]],
+      ["iptv", "TV channels. Connect ViniPlay for the TV guide and recordings. Without it, it plays a playlist you give it", "Look at what's on tonight in the TV guide and record something"], ["gallery", "Your photos, with albums, people and a map", "Find a photo you had forgotten about"]],
   },
   {
     title: "And the rest",
@@ -108,6 +108,11 @@ const LAYERED = [
     alone: "plays the videos in Media/Documentaries, Movies, Shows and Videos in your storage",
   },
   {
+    id: "iptv", name: "Live TV", icon: "iptv", open: () => openIptv(),
+    adds: "ViniPlay's channels, what's on now and next, the TV guide for the week and recordings, which go on while adlerOS is closed",
+    alone: "plays the channels of playlists you add, with no TV guide and no recordings",
+  },
+  {
     id: "books", name: "Books and Podcasts", icon: "books", open: () => openBooks(),
     adds: "your audiobooks, books and podcasts with their covers and chapters, and where you got to, the same as on your phone",
     alone: "reads and plays the books and podcasts in your storage's Media folder",
@@ -174,7 +179,7 @@ function welcomeLinks(again = false) {
   };
   const asked = {
     music: ask("/api/music/navidrome"), gallery: ask("/api/gallery/status"), documents: ask("/api/paperless/status"), calendar: ask("/api/calendar/status"), contacts: ask("/api/contacts/cards-status"),
-    tasks: ask("/api/tasks/status"), videos: ask("/api/videos/status"), books: ask("/api/books/status"), places: ask("/api/places/status"),
+    tasks: ask("/api/tasks/status"), videos: ask("/api/videos/status"), iptv: ask("/api/iptv/viniplay"), books: ask("/api/books/status"), places: ask("/api/places/status"),
     mail: ask("/api/mail/accounts").then((st) => (st.error ? st : { ok: Boolean(st.accounts?.length) })), news: works("/api/news/status", "/api/news/feeds"), hass: works("/api/hass/status", "/api/hass/home"),
   };
   welcome.links = Promise.all(Object.entries(asked).map(async ([id, st]) => [id, await st])).then(Object.fromEntries);
@@ -223,6 +228,7 @@ function welcomeHow(l, s, st) {
     : l.id === "calendar" ? `Have a login for ${l.over}, and a calendar in it (your phone's calendar app can make one).`
       : l.id === "contacts" ? `Have a login for ${l.over}, and an address book in it (your phone's contacts app can make one).`
       : l.id === "videos" ? "Open Jellyfin and finish its wizard (that's your admin account), with a library on your videos' folder."
+        : l.id === "iptv" ? "Open ViniPlay and make your account, with a password you use nowhere else. Then add your playlist (M3U or Xtream) and the address of a TV guide (EPG) in its settings."
         : l.id === "books" ? "Open Audiobookshelf, make your account, and give it a library on each folder: audiobooks, podcasts (a podcast library), books."
           : l.id === "mail" ? "Have your address and its password at hand. iCloud and Gmail want an app password, made on their site."
             : l.id === "places" ? "Open Dawarich and make your account. Then install its app on your phone and give it Dawarich's address and your key."
@@ -238,6 +244,7 @@ function welcomeHow(l, s, st) {
       "For notes about people, paste a Monica token in Contacts (Connect Monica). That part is up to you."],
     tasks: ["In Vikunja: Settings → API Tokens → Create a token, with tasks, projects and labels (or all of them).", `Put it in ${file} as VIKUNJA_TOKEN=…${settingsThen()}. (Or your login, as VIKUNJA_USER and VIKUNJA_PASSWORD.)`],
     videos: ["In Jellyfin: Dashboard → API Keys → +, and call it adlerOS.", "Paste it in Videos: Connect Jellyfin, at the bottom of its sidebar."],
+    iptv: ["Give Live TV your ViniPlay login: Connect ViniPlay, on its TV guide page."],
     books: ["In Audiobookshelf: Settings → API Keys → Add API Key (any name, your user, no expiry).", "Paste it in Books or Podcasts (Connect Audiobookshelf): one key does both."],
     mail: ["Add the account in Mail, which knows the servers of iCloud, Gmail, Fastmail and Purelymail. For another, give its IMAP server too. Add as many as you like."],
     places: ["In Dawarich: Account, where your API key is.", "Paste it in Places: Connect Dawarich."],
@@ -246,7 +253,7 @@ function welcomeHow(l, s, st) {
   }[l.id];
   const steps = s.at === 0 ? [install, account, ...key]
     : s.at === 1 ? [account, ...key]
-      : s.at === 2 ? [`${l.over} doesn't know the ${["music", "calendar", "contacts"].includes(l.id) ? "login" : ["gallery", "videos", "books", "news", "places"].includes(l.id) ? "key" : "token"}${["videos", "books", "news", "hass", "places"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
+      : s.at === 2 ? [`${l.over} doesn't know the ${["music", "calendar", "contacts", "iptv"].includes(l.id) ? "login" : ["gallery", "videos", "books", "news", "places"].includes(l.id) ? "key" : "token"}${["videos", "books", "news", "hass", "places", "iptv"].includes(l.id) ? " adlerOS has" : ` in ${file}`} (deleted, or mistyped). Make a new one:`, ...key]
         : st.error === "nobook" ? [`${l.over} answered, but has no address book for that login. Make one (your phone's contacts app can), or set CARDDAV_URL.`]
         : st.error === "nocalendars" ? [`${l.over} answered at ${st.url}, but has no calendars for that login. Make one (your phone's calendar app can), or check CALDAV_URL.`]
           : l.id === "mail" ? ["Mail couldn't look at your accounts just now. Try Check again."]

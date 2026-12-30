@@ -738,6 +738,19 @@
       "keywords": "connect key token login api audiobookshelf"
     },
     {
+      "id": "conn-viniplay",
+      "category": "connections",
+      "group": "Music, pictures, films and news",
+      "icon": "monitor",
+      "title": "Live TV: ViniPlay",
+      "description": "The TV guide and recordings, with the channels you have there. Without it, Live TV plays your own playlists.",
+      "control": {
+        "type": "connection",
+        "service": "viniplay"
+      },
+      "keywords": "connect login iptv epg guide record recordings dvr viniplay"
+    },
+    {
       "id": "conn-iptv",
       "category": "connections",
       "group": "Music, pictures, films and news",

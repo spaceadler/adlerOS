@@ -83,6 +83,7 @@ nothing. To use adlerOS properly, you pretty much need them:
 | Calendar, Contacts | Radicale (or any CalDAV server), and Monica for notes about people |
 | Tasks | Vikunja |
 | Videos | Jellyfin |
+| Live TV | ViniPlay, for the TV guide and recordings |
 | Podcasts, Books | Audiobookshelf |
 | News | Miniflux |
 | Places | Dawarich |

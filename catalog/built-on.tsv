@@ -24,6 +24,7 @@ contacts	radicale	Radicale	CARDDAV_URL	login
 contacts	monica	Monica	MONICA_URL	token
 tasks	vikunja	Vikunja	VIKUNJA_URL	token
 videos	jellyfin	Jellyfin	JELLYFIN_URL	key
+iptv	viniplay	ViniPlay	VINIPLAY_URL	login
 podcasts	audiobookshelf	Audiobookshelf	ABS_URL	key
 books	audiobookshelf	Audiobookshelf	ABS_URL	key
 news	miniflux	Miniflux	MINIFLUX_URL	key

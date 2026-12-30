@@ -1,6 +1,7 @@
 // Live TV: the channels in your M3U playlists (an address from your
 // provider, a .m3u file in your storage, or iptv-org's free channels by
-// country), by group, with favorites and a search; one plays at the top of
+// country) and ViniPlay's, with its guide and recordings (iptv-guide.js), by
+// group, with favorites and a search; one plays at the top of
 // the window, and Up/Down (or Page Up/Down) zap through the list you're in.
 // Streams come through adlerOS's server (/api/iptv/via: IPTV is rarely
 // HTTPS and never lets another page in); HLS plays natively where the
@@ -13,6 +14,8 @@ const LT_ICONS = {
   tv: ["M3 6h18v12H3z", "M8 21h8", "M12 18v3"],
   star: ["M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"],
   list: ["M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01"],
+  guide: ["M3 5h18v14H3z", "M3 10h18", "M9 10v9"],
+  rec: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
   gear: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"],
   close: ["M18 6 6 18", "M6 6l12 12"],
   search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3"],
@@ -23,7 +26,7 @@ const LT_PAGE = 240; // channels drawn at a time
 const LT_FREE = "https://iptv-org.github.io/iptv/countries/";
 
 const iptv = { built: false, channels: [], errors: [], favorites: new Set(), playlists: [], view: { kind: "all" }, q: "", shown: LT_PAGE,
-  playing: null, hls: null, hlsLoading: null };
+  playing: null, hls: null, hlsLoading: null, vini: false, on: {}, guide: {}, recs: null }; // vini: ViniPlay is connected
 
 async function ltGet(path) {
   const { status, body } = await api(`/api/iptv/${path}`).catch(() => ({ status: 0 }));
@@ -74,6 +77,7 @@ function ltBuild() {
   $("lt-shell").append(sideToggle(section, "iptv"));
   registerWindow("iptv", { title: "Live TV", close: closeIptv, hide: () => closeWindow("iptv"), dock: "iptv", size: [1180, 760] });
   section.addEventListener("keydown", ltKeys);
+  setInterval(lgTick, 30000);
   $("lt-list").replaceChildren(el("div", { class: "mu-empty" }, el("p", {}, "Tuning in…")));
 }
 
@@ -81,13 +85,16 @@ async function ltLoad(again = false) {
   try {
     const st = await ltGet("settings");
     iptv.playlists = st.playlists;
+    iptv.vini = st.viniplay;
     iptv.favorites = new Set(st.favorites);
-    if (!iptv.playlists.length) {
+    if (!iptv.playlists.length && !iptv.vini) {
+      iptv.channels = [];
       iptv.view = { kind: "playlists", auto: true }; // nothing to watch yet: where to add some
     } else {
       if (iptv.view.auto) iptv.view = { kind: "all" };
       $("lt-list")?.replaceChildren(el("div", { class: "mu-empty" }, el("p", {}, "Reading your playlists…")));
       const got = await ltGet(`channels${again ? "?again=1" : ""}`);
+      await lgNow();
       iptv.channels = got.channels;
       iptv.errors = got.errors;
     }
@@ -126,6 +133,7 @@ function ltSide() {
   };
   nav.replaceChildren(item({ kind: "all" }, LT_ICONS.tv, "All channels", iptv.channels.length),
     item({ kind: "favorites" }, LT_ICONS.star, "Favorites", iptv.favorites.size),
+    item({ kind: "guide" }, LT_ICONS.guide, "TV guide"), item({ kind: "recordings" }, LT_ICONS.rec, "Recordings"),
     ...ltGroups().map(([g, n]) => item({ kind: "group", group: g }, LT_ICONS.list, g, n)));
   const set = el("button", { type: "button", class: `mu-nav vd-source-button${iptv.view.kind === "playlists" ? " on" : ""}` }, svg(LT_ICONS.gear), el("span", {}, "Playlists"));
   set.addEventListener("click", () => ltShow({ kind: "playlists" }));
@@ -153,6 +161,8 @@ function ltRender() {
   const box = $("lt-list");
   if (!box) return;
   if (iptv.view.kind === "playlists") return ltPlaylistsPage(box);
+  if (iptv.view.kind === "guide") return lgGuide(box);
+  if (iptv.view.kind === "recordings") return lgRecordings(box);
   const list = ltVisible();
   const title = iptv.view.kind === "favorites" ? "Favorites" : iptv.view.kind === "group" ? iptv.view.group : "All channels";
   const errors = iptv.errors.map((e) => el("p", { class: "ga-note" }, `Couldn't read ${e}`));
@@ -193,7 +203,7 @@ function ltTile(c, list) {
   });
   const playing = iptv.playing?.c.id === c.id;
   const tile = el("div", { class: `lt-tile${playing ? " on" : ""}`, role: "button", tabindex: "0", "data-id": c.id, "aria-label": c.name },
-    el("span", { class: "lt-logo" }, logo), el("span", { class: "lt-name" }, c.name), star);
+    el("span", { class: "lt-logo" }, logo), el("span", { class: "lt-name" }, c.name), ...(c.guide ? [el("span", { class: "lt-on", dir: "auto", "data-id": c.id }, lgLine(c))] : []), star);
   tile.addEventListener("click", () => ltPlay(c, list));
   tile.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ltPlay(c, list); } });
   return menuOn(tile, () => [{ label: "Watch", run: () => ltPlay(c, list) }, { label: iptv.favorites.has(c.id) ? "Take out of Favorites" : "Add to Favorites", run: () => star.click() }, { label: "Copy the name", run: () => copyText(c.name) }]);
@@ -243,7 +253,9 @@ async function ltTune(video, c, fail, still) {
   return hls;
 }
 
-async function ltPlay(c, list = ltVisible()) {
+// Where something plays, at the top of the window: the video, what it is, and
+// a line that says why when it doesn't.
+function ltStage(c, list) {
   ltStop(false);
   if (typeof bigLiveClose === "function") bigLiveClose(); // one channel at a time
   const stage = $("lt-stage");
@@ -251,15 +263,21 @@ async function ltPlay(c, list = ltVisible()) {
   const say = el("p", { class: "lt-say" }, `Tuning in to ${c.name}…`);
   const x = el("button", { type: "button", class: "lt-close", "aria-label": "Stop" }, svg(LT_ICONS.close));
   x.addEventListener("click", () => ltStop());
-  stage.replaceChildren(video, el("div", { class: "lt-now" }, el("strong", {}, c.name), el("span", { class: "vd-dim" }, c.group)), say, x);
+  stage.replaceChildren(video, el("div", { class: "lt-now" }, el("strong", {}, c.name), el("span", { class: "vd-dim" }, c.group)), el("div", { class: "lt-on-now", id: "lt-on-now" }), say, x);
   stage.hidden = false;
   iptv.playing = { c, list };
+  lgStage();
   document.querySelectorAll("#lt-list .lt-tile.on").forEach((t) => t.classList.remove("on"));
   document.querySelector(`#lt-list .lt-tile[data-id="${c.id}"]`)?.classList.add("on");
   $("lt-main").scrollTo({ top: 0, behavior: "smooth" });
-  const fail = (why) => { if (iptv.playing?.c === c) say.textContent = `${c.name} won't play here: ${why}.`; };
   const tuned = () => { if (video.currentTime > 0 || video.readyState >= 3) say.textContent = ""; };
   for (const ev of ["playing", "timeupdate", "canplay"]) video.addEventListener(ev, tuned);
+  return { video, say };
+}
+
+async function ltPlay(c, list = ltVisible()) {
+  const { video, say } = ltStage(c, list);
+  const fail = (why) => { if (iptv.playing?.c === c) say.textContent = `${c.name} won't play here: ${why}.`; };
   const hls = await ltTune(video, c, fail, () => iptv.playing?.c === c);
   if (iptv.playing?.c === c) iptv.hls = hls;
   else hls?.destroy();
@@ -327,13 +345,13 @@ function ltPlaylistsPage(box) {
     iptv.view = { kind: "all" };
     await ltLoad();
   });
-  box.replaceChildren(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Playlists"))),
+  box.replaceChildren(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Playlists"))), lgConnection(),
     el("div", { class: "vd-connect" },
-      el("p", {}, "Live TV plays the channels in M3U playlists: the address your IPTV provider gives you (an M3U or M3U8 link, with your login in it), or a .m3u file in your storage. They're kept on this server."),
+      el("p", {}, "Playlists of your own, with or without ViniPlay: the address your IPTV provider gives you (an M3U or M3U8 link, with your login in it), or a .m3u file in your storage. They're kept on this server."),
       listBox,
       el("div", { class: "ct-add" }, name, url, add),
       el("p", { class: "vd-dim" }, "Or iptv-org's free, legal channels for a country (its two letters):"),
       el("div", { class: "ct-add" }, country, free),
       el("div", { class: "ct-add-row" }, save),
-      el("p", { class: "vd-dim" }, "Channels play in the browser when they're HLS (.m3u8), as most are. For a provider that sends MPEG-TS (.ts), ask it for the m3u8 kind of link. There's also an IPTV app in the App Store, with a TV guide.")));
+      el("p", { class: "vd-dim" }, "Channels play in the browser when they're HLS (.m3u8), as most are. For a provider that sends MPEG-TS (.ts), ask it for the m3u8 kind of link.")));
 }

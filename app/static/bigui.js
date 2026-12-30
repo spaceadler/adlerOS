@@ -1168,13 +1168,13 @@ function bigChannelArt(c) {
 }
 
 function bigChannelItem(c, list) {
-  return { title: c.name, sub: c.group, art: () => bigChannelArt(c), shape: "wide", run: () => bigLivePlay(list, list.indexOf(c)) };
+  return { title: c.name, sub: lgLine(c) || c.group, art: () => bigChannelArt(c), shape: "wide", run: () => bigLivePlay(list, list.indexOf(c)) };
 }
 
 async function bigLiveRoot() {
   await ltReady();
   if (!iptv.at) throw new Error(iptv.errors[0] || "Live TV didn't load.");
-  if (!iptv.playlists.length) throw new Error("No channels yet: add a playlist in Live TV, on the home screen or a computer.");
+  if (!iptv.playlists.length && !iptv.vini) throw new Error("No channels yet: add a playlist or connect ViniPlay in Live TV, on the home screen or a computer.");
   if (!iptv.channels.length) throw new Error(iptv.errors.length ? `Couldn't read ${iptv.errors[0]}.` : "Your playlists have no channels.");
   const grid = (list) => ({ sections: [{ layout: "grid", shape: "wide", items: list.map((c) => bigChannelItem(c, list)) }] });
   const favorites = iptv.channels.filter((c) => iptv.favorites.has(c.id));

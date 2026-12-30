@@ -105,7 +105,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v2.36.4-brightgreen)
+![Status](https://img.shields.io/badge/Status-v2.37.0-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)
@@ -231,6 +231,7 @@ adlerOS's own apps are built on the services you already run, and everything the
 | adlerOS's app | Built on |
 |---|---|
 | Music · Videos · Podcasts and Books | Navidrome · Jellyfin · Audiobookshelf |
+| Live TV | ViniPlay for the TV guide and recordings, or your own playlists |
 | Gallery · Documents | Immich · Paperless |
 | Calendar and Contacts · Tasks | Radicale or any CalDAV, Monica · Vikunja |
 | Mail · News | any IMAP mailbox · Miniflux, or your feeds directly |

@@ -1,6 +1,8 @@
 # ViniPlay, from adlerOS's store: an IPTV player in the browser, with a TV
-# guide (EPG), multi-view and recordings. adlerOS fills in .env when it
-# installs this. (adlerOS's own Live TV plays M3U playlists too, lighter.)
+# guide (EPG), multi-view and recordings. adlerOS's own Live TV has its guide
+# and recordings from it, once it's connected. adlerOS fills in .env when it
+# installs this. Leave NODE_ENV out: with "production", ViniPlay only keeps a
+# login over HTTPS, so at this machine's address nobody could log in.
 services:
   viniplay:
     image: ghcr.io/ardoviniandrea/viniplay:latest
@@ -8,7 +10,6 @@ services:
     ports:
       - "${PORT}:8998"
     environment:
-      NODE_ENV: production
       SESSION_SECRET: ${SESSION_SECRET}
       TZ: ${TZ}
     volumes:

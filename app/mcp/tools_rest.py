@@ -8,7 +8,7 @@ from features.lookback import PARTS as LOOKS
 from features.year import PARTS as YEARS
 from mcp.ask import Failed, get, picture, post
 from mcp.registry import tool
-from mcp.shared import day, may_see, near, short, tz
+from mcp.shared import day, may_see, moment, near, short, tz
 
 # --------------------------------------------------------------- photos
 
@@ -156,6 +156,49 @@ def machine_apps(key):
 @tool("machine", "machine_notifications", "Notifications", "What adlerOS told you lately.")
 def machine_notifications(key):
     return {"notifications": [{**short(n, "title", "body", "kind", "read"), "at": n["time"]} for n in get("/api/notifications")["items"][:60]]}
+
+
+# ------------------------------------------------------------- live tv
+
+
+def clock(seconds):
+    return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat()
+
+
+def program(p):
+    return {"title": p[2], "start": near(clock(p[0])), "stop": near(clock(p[1])), **({"about": p[3]} if len(p) > 3 and p[3] else {})}
+
+
+@tool("tv", "tv_on_now", "What's on TV", "What's on each channel now, and what's next. Words narrow it to some channels or programs.", words_=("text", "A channel or a program"))
+def tv_on_now(key, words=""):
+    on, said, found = get("/api/iptv/now")["on"], words.casefold().split(), []
+    for c in get("/api/iptv/channels")["channels"]:
+        two = on.get(c["id"]) or []
+        if all(w in f"{c['name']} {c['group']} {' '.join(p[2] for p in two)}".casefold() for w in said):
+            found.append({"id": c["id"], "channel": c["name"], "group": c["group"], "programs": [program(p) for p in two]})
+    return {"channels": found[:80], "more": max(0, len(found) - 80)}
+
+
+@tool("tv", "tv_guide_search", "Search the TV guide", "Programs on now or in the next two weeks, by words in their name, the soonest first.", words=("text", "The words"))
+def tv_guide_search(key, words):
+    return {"programs": [{"id": f["id"], "channel": f["channel"], **program(f["show"])} for f in get("/api/iptv/guide/search", q=words)["found"][:40]]}
+
+
+@tool("tv", "tv_recordings", "Recordings", "What's recorded, being recorded and going to be.")
+def tv_recordings(key):
+    got = get("/api/iptv/recordings")
+    said = lambda r: {**short(r, "title", "channel", "why"), "start": near(r["start"]), **({"stop": near(r["stop"])} if r.get("stop") else {}), **({"now": True} if r.get("on") else {})}
+    return {"waiting": [said(r) for r in got["waiting"]], "recorded": [said(r) for r in got["done"][:60]], "failed": [said(r) for r in got["failed"]]}
+
+
+@tool("tv", "tv_record", "Record a program", "Records a channel between two times, like those of a program in the guide.", change=True,
+      channel=("text", "The channel's id, from tv_on_now or tv_guide_search"), start=("time", "When it starts, like 2026-12-31T20:15"), stop=("time", "When it stops"))
+def tv_record(key, channel, start, stop):
+    first, last = (int(moment(x).timestamp()) for x in (start, stop))
+    # The guide's times may have seconds, which the times of the tools leave out.
+    shows = get("/api/iptv/guide", ids=channel, **{"from": str(first - 60), "to": str(last + 60)})["shows"].get(channel) or [] if 0 < last - first <= 43200 else []
+    same = next((p for p in shows if abs(p[0] - first) < 60 and abs(p[1] - last) < 60), None)
+    return short(post("/api/iptv/record", id=channel, start=same[0] if same else first, stop=same[1] if same else last), "ok", "title")
 
 
 # ------------------------------------------------------------- recipes

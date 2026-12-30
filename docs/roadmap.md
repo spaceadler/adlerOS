@@ -17,6 +17,7 @@ and maintained by the people who make it:
 | Gallery | Immich |
 | Music | Navidrome |
 | Videos | Jellyfin |
+| Live TV | ViniPlay |
 | Books, Podcasts | Audiobookshelf |
 | Documents | Paperless-ngx |
 | Mail | your mail server (IMAP) |
@@ -50,6 +51,7 @@ With the service there, the app uses it.
 | News | fetches the feeds itself, the list in `News/feeds.opml` |
 | Tasks | a list of its own, kept in adlerOS |
 | Gallery, Music, Videos | your folders of pictures, music and videos |
+| Live TV | the channels of your own playlists, with no guide and no recordings |
 | Books, Podcasts | the ones in your `Media` folder |
 | Documents | the files in your `Documents` folder |
 | Journal | always files |

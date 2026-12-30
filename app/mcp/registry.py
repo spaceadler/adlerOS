@@ -19,6 +19,7 @@ APPS = {
     "photos": ("Photos", "Searching your photos, and looking at one"),
     "music": ("Music", "Songs, playlists and radio stations"),
     "media": ("Books, podcasts and videos", "What you have, and what you're in the middle of"),
+    "tv": ("Live TV", "What's on, the TV guide and recordings, from ViniPlay"),
     "home": ("Home", "Your rooms and devices. It can't open a lock, a door or an alarm system"),
     "clock": ("Clock", "Your alarms"),
     "recipes": ("Recipes", "Recipes, the week's meals and the shopping lists, in Mealie"),

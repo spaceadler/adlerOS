@@ -260,6 +260,11 @@ page can't lead adlerOS into your own network with a redirect either. A page is 
 nothing runs, at most 5 MB of it. Your favourites and recent searches are in `data/web.json`,
 readable by adlerOS's user only. Searches an AI makes over MCP aren't kept there.
 
+**Live TV** keeps your ViniPlay login in `data/viniplay.json`, readable by adlerOS's user only. The
+page never gets it: the server logs in, and passes the guide, the logos and the recordings on.
+ViniPlay itself keeps its passwords readable in its own database, so give it one you use nowhere
+else. A channel from a playlist on the internet can't lead to an address in your own network.
+
 **Music's stations** are addresses you added (data/radio-stations.json).
 The server opens only those: a station's stream (or its playlist, to find
 the stream) is fetched and passed to your browser as it comes, so an

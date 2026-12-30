@@ -26,3 +26,50 @@
 /* Settings → Connections: a service's state beside its Open. */
 .conn-state { padding: 3px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.75); font-size: 12px; white-space: nowrap; }
 .conn-state.ok { background: rgb(52 199 89 / 0.22); color: #7ee2a0; }
+/* What's on, from ViniPlay (iptv-guide.js): under a channel, under the one that plays. */
+.lt-on { min-height: 1.3em; overflow: hidden; margin-top: -4px; color: rgb(255 255 255 / 0.55); font-size: 11.5px; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.lt-on-now { display: flex; align-items: center; gap: 14px; padding: 0 14px 12px; background: rgb(255 255 255 / 0.06); font-size: 13.5px; }
+.lt-on-now:empty { display: none; }
+.lg-now-text { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.lg-now-text > * { overflow: hidden; text-overflow: ellipsis; }
+.lg-bar { height: 3px; max-width: 260px; border-radius: 2px; background: rgb(255 255 255 / 0.18); }
+.lg-bar i { display: block; height: 100%; border-radius: 2px; background: var(--mu-accent); }
+.lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mu-accent); }
+/* The TV guide: hours along the top, a line a channel, its name staying put. */
+.lg-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.lg-group { max-width: 220px; }
+.lg-days { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.lg-day { flex: none; height: 30px; padding: 0 13px; border: 0; border-radius: 15px; background: rgb(255 255 255 / 0.08); color: rgb(255 255 255 / 0.8); font: inherit; font-size: 13px; cursor: pointer; }
+.lg-day.on { background: var(--mu-accent); color: #fff; }
+.lg-grid { overflow-x: auto; border-radius: 12px; background: rgb(255 255 255 / 0.04); outline-offset: 2px; }
+.lg-row { display: flex; width: max-content; height: 56px; border-top: 1px solid rgb(255 255 255 / 0.06); }
+.lg-hours { height: 30px; border-top: 0; color: rgb(255 255 255 / 0.55); font-size: 12px; }
+.lg-hours span { position: absolute; top: 7px; padding-left: 6px; }
+.lg-name { position: sticky; left: 0; z-index: 2; display: flex; align-items: center; gap: 9px; width: 150px; flex: none; padding: 0 10px; border: 0; background: #232329; color: #fff; font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.lg-hours .lg-name { position: sticky; top: 0; cursor: default; }
+.lg-name img { width: 30px; height: 30px; flex: none; object-fit: contain; }
+.lg-name span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lg-shows { position: relative; flex: none; }
+.lg-show { position: absolute; top: 4px; bottom: 4px; display: grid; align-content: center; gap: 2px; overflow: hidden; padding: 0 9px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 0.09); color: #fff; font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.lg-show > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-show small { color: rgb(255 255 255 / 0.55); font-size: 11px; }
+.lg-show:hover, .lg-show:focus-visible { background: rgb(255 255 255 / 0.18); }
+.lg-show.on { background: rgb(229 56 79 / 0.38); }
+.lg-show.past { opacity: 0.5; }
+.lg-line { position: absolute; top: 24px; z-index: 1; width: 2px; height: 6px; border-radius: 1px; background: var(--mu-accent); }
+.lg-found { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.lg-hit { display: grid; gap: 3px; padding: 10px 13px; border: 0; border-radius: 10px; background: rgb(255 255 255 / 0.08); color: #fff; font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.lg-hit:hover { background: rgb(255 255 255 / 0.14); }
+.lg-about { max-height: 34vh; overflow-y: auto; white-space: pre-line; }
+.lg-about:empty { display: none; }
+.lg-dialog .field-input { margin-bottom: 8px; }
+/* Recordings. */
+.lg-part { margin: 20px 0 8px; font-size: 16px; }
+.lg-rec-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 11px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.06); font-size: 13.5px; }
+.vd-connect + .vd-connect { margin-top: 26px; }
+@container sheet (max-width: 640px) {
+  .lg-name { width: 92px; font-size: 12px; }
+  .lg-name img { display: none; }
+  .lg-rec-row { flex-wrap: wrap; }
+  .lg-rec-row .lg-now-text { flex-basis: 100%; }
+}

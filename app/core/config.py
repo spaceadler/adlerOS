@@ -9,7 +9,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[1] / "static"  # app/static
 # The release this is (git tag v<it>); shown in Settings.
-ADLEROS_VERSION = "2.36.4"
+ADLEROS_VERSION = "2.37.0"
 # standalone: adlerOS on any Docker host (apps from the registry and the store);
 # homelab: part of a homelab built from its catalog (containers/catalog.tsv).
 MODE = "standalone" if os.environ.get("ADLEROS_MODE") == "standalone" else "homelab"

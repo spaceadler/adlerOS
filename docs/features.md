@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.26 to 2.36:
+New in 2.26 to 2.37:
 
+- **[Live TV with a TV guide and recordings](#live-tv)**, from ViniPlay: what's on now and next, the
+  week ahead, and a program recorded with a click.
 - **A right-click menu in every app**, by a long press on a phone, an iPhone too.
 - **[Unlink](#links)** wherever a link shows, and Undo right after making or removing one.
 - **[Recipes](#recipes)**, an optional app: cook from what's in Mealie, plan the week and tick
@@ -547,8 +549,13 @@ Films, series and documentaries, from Jellyfin or your folders.
 
 ## Live TV
 
-- Channels from M3U playlists: your provider's address, a file in your
-  storage, or iptv-org's free channels by country.
+- Connected to ViniPlay, its channels with what's on now and what's next.
+- The TV guide: every channel along the hours, today and six days on, with a search for
+  programs.
+- Recordings: a program with a click, or a channel from now on for as long as you say. They're
+  made while adlerOS is closed too, and play in its window.
+- Without ViniPlay, or beside it, channels from M3U playlists: your provider's address, a file in
+  your storage, or iptv-org's free channels by country.
 - Groups, favorites and search.
 - Up and Down to change the channel.
 - Which channels you watched, for how long and when, in your days and Your Year.

@@ -1,5 +1,5 @@
-"""Live TV: your M3U playlists' channels, kept 10 minutes,
-and every address a channel uses signed, so it plays through adlerOS."""
+"""Live TV: your M3U playlists' channels and ViniPlay's (viniplay.py), kept 10
+minutes, and every address a channel uses signed, so it plays through adlerOS."""
 import hashlib
 import hmac
 import json
@@ -11,6 +11,7 @@ import urllib.request
 
 from core.config import DATA, SESSION_SECRET
 from core.util import write_private
+from features import viniplay
 from features.files import locate
 from features.outside import open_outside
 
@@ -79,7 +80,7 @@ def iptv_parse(text, list_name):
         if line.startswith("#EXTINF"):
             attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', line))
             name = line.rsplit(",", 1)[-1].strip() if "," in line else attrs.get("tvg-name", "")
-            meta = {"name": name or attrs.get("tvg-name") or "Channel", "logo": attrs.get("tvg-logo", ""),
+            meta = {"name": name or attrs.get("tvg-name") or "Channel", "tvg": attrs.get("tvg-id", ""), "logo": attrs.get("tvg-logo", ""),
                     "group": (attrs.get("group-title") or "").split(";")[0].strip() or list_name}
         elif line and not line.startswith("#") and meta is not None:
             if re.match(r"https?://", line):
@@ -91,11 +92,19 @@ def iptv_parse(text, list_name):
 
 def iptv_channels(again=False):
     settings = iptv_settings()
-    key = json.dumps(settings["playlists"])
+    key = json.dumps([settings["playlists"], viniplay.viniplay()])
     with _iptv["lock"]:
         if not again and _iptv["key"] == key and time.monotonic() - _iptv["at"] < IPTV_CACHE_SECONDS:
             return _iptv["channels"], _iptv["errors"]
         channels, errors, seen = [], [], set()
+        if viniplay.connected():
+            try:
+                for c in viniplay.channels(iptv_parse, again):
+                    if c["id"] not in seen:
+                        seen.add(c["id"])
+                        channels.append({**c, "guide": True})
+            except (OSError, ValueError) as e:
+                errors.append(f"ViniPlay: {str(e)[:200]}")
         for pl in settings["playlists"]:
             try:
                 text, outside = iptv_read_list(pl["url"])
@@ -107,6 +116,11 @@ def iptv_channels(again=False):
                 errors.append(f"{pl.get('name') or pl['url']}: {str(e)[:120]}")
         _iptv.update(at=time.monotonic(), key=key, channels=channels, errors=errors)
         return channels, errors
+
+
+def iptv_channel(cid):
+    """One channel by its id, of those with a guide (ViniPlay's)."""
+    return next((c for c in iptv_channels()[0] if c["id"] == cid and c.get("guide")), None)
 
 
 def iptv_rewrite(text, base, outside):
