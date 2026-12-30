@@ -131,22 +131,32 @@ async function wrRange() {
   const d = await wrAsk("/range", { from: wr.from, to: wr.to });
   if (ask !== wr.ask) return;
   const by = new Map(d.places.map((p) => [p.place, p])), many = (n, one, more = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : more}`;
-  if (!d.places.length) return $("wr-main").replaceChildren(head(""), chips, el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing in this time.")));
-  const lands = new Set(d.places.map((p) => p.country).filter(Boolean)), top = d.places.slice(0, 12), rest = d.places.slice(12);
+  if (!d.places.length && !d.seen.length) return $("wr-main").replaceChildren(head(""), chips, el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing in this time, and no photo of it says where.")));
+  const lands = new Set([...d.places, ...d.seen].map((p) => p.country).filter(Boolean)), top = d.places.slice(0, 12), rest = d.places.slice(12);
   const row = (p) => tdLine({ title: p.says, sub: [`${many(p.days, "day")}, ${wrTimes(p.visits)}`, p.named && p.town].filter(Boolean).join(" · "), side: ytLong(p.seconds), mark: el("i", { class: `wr-mark ${p.kind}` }), run: () => wrGo(p.place) });
   // Its days, by month, the newest month open.
   const months = new Map();
-  for (const x of d.days) { const m = x.day.slice(0, 7); months.set(m, [...(months.get(m) || []), x]); }
+  for (const x of [...d.days, ...d.photoDays].sort((a, b) => a.day.localeCompare(b.day))) { const m = x.day.slice(0, 7); months.set(m, [...(months.get(m) || []), x]); }
   const days = [...months].reverse().map(([m, list], i) => el("details", { class: "td-part wr-fold", ...(i ? {} : { open: "" }) }, el("summary", {}, `${date(`${m}-01`, { month: "long", year: "numeric" })} (${many(list.length, "day")})`),
-    ...list.map((x) => tdLine({ title: x.places.map((n) => by.get(n).says).join(", ") + (x.more ? ` and ${x.more} more` : ""), sub: date(x.day, { weekday: "long", day: "numeric", month: "long" }), side: x.metres >= 300 ? wrFar(x.metres) : "", run: () => { wr.view = "day"; wr.day = x.day; wrDraw(); } }))));
+    ...list.map((x) => tdLine({ title: !x.places ? x.towns.join(", ") || "A place without a name" : x.places.map((n) => by.get(n).says).join(", ") + (x.more ? ` and ${x.more} more` : ""), sub: date(x.day, { weekday: "long", day: "numeric", month: "long" }), side: !x.places ? many(x.photos, "photo") : x.metres >= 300 ? wrFar(x.metres) : "", run: () => { if (!x.places) return wrPhoto(d.seen.find((s) => s.day === x.day)?.id); wr.view = "day"; wr.day = x.day; wrDraw(); } }))));
   const towns = d.towns.map((t) => tdLine({ title: t.town, sub: `${between(t.from, t.to)}${t.country && lands.size > 1 ? ` · ${t.country}` : ""}`, side: many(t.days, "day"), run: () => set(t.from, t.to) }));
   const more = el("div", { class: "td-parts lb-week" }), long = Math.round((new Date(wr.to) - new Date(wr.from)) / 864e5) + 1;
-  $("wr-main").replaceChildren(head([many(d.days.length, "day"), many(d.places.length, "place"), new Set(d.towns.map((t) => t.town)).size > 1 && many(new Set(d.towns.map((t) => t.town)).size, "town"), lands.size > 1 && many(lands.size, "country", "countries"), wrFar(d.metres)].filter(Boolean).join(", ")), chips,
+  $("wr-main").replaceChildren(head([many(d.days.length + d.photoDays.length, "day"), d.places.length && many(d.places.length, "place"), new Set(d.towns.map((t) => t.town)).size > 1 && many(new Set(d.towns.map((t) => t.town)).size, "town"), lands.size > 1 && many(lands.size, "country", "countries"), d.metres && wrFar(d.metres)].filter(Boolean).join(", ")), chips,
     el("div", { class: "wr-two" }, el("div", { class: "wr-stack" }, ...(towns.length > 1 ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "One after the other"), ...towns)] : []),
-      el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Where you were"), ...top.map(row)), ...(rest.length ? [el("details", { class: "td-part wr-fold" }, el("summary", {}, `${rest.length} more`), ...rest.map(row))] : [])),
-    wrMap({ dots: d.places.slice(0, 300).map((p) => wrDot(p, p.seconds >= d.places[0].seconds / 4 ? 22 : p.seconds >= 7200 ? 16 : 11)), path: d.path, key: wr.status?.mapKey })),
+      wrFromPhotos(d), ...(top.length ? [el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Where you were"), ...top.map(row))] : []), ...(rest.length ? [el("details", { class: "td-part wr-fold" }, el("summary", {}, `${rest.length} more`), ...rest.map(row))] : [])),
+    wrMap({ dots: d.places.slice(0, 300).map((p) => wrDot(p, p.seconds >= d.places[0].seconds / 4 ? 22 : p.seconds >= 7200 ? 16 : 11)).concat(wrSeen(d)), path: d.path, key: wr.status?.mapKey })),
     el("h2", { class: "lb-next" }, "Day by day"), el("div", { class: "wr-stack" }, ...days), ...(long <= 31 ? [el("h2", { class: "lb-next" }, "From your other apps"), more] : []));
   if (long <= 31) lbFill(more, wr.from, wr.to, true, " ", ["events", "photos", "tasks", "heard", "tv", "memos", "calculator", "home"]);
+}
+
+// Days your phone sent nothing, from your photos: their dots on the map, and
+// a line that says so.
+const wrSeen = (d) => d.seen.map((p) => ({ lat: p.lat, lon: p.lon, label: p.town || "Photos", size: p.photos >= d.seen[0].photos / 4 ? 18 : 12, cls: "photo", run: () => wrPhoto(p.id) }));
+const wrFromPhotos = (d) => (d.photoDays.length ? el("p", { class: "td-none" }, `${d.days.length ? `${d.photoDays.length} of the days are` : "This is"} from where your photos were taken. Your phone sent nothing then.`) : "");
+async function wrPhoto(id) {
+  if (!id) return;
+  await openGallery();
+  gaOpen({ list: [{ id }] }, id);
 }
 
 // -------------------------------------------------------------- every place

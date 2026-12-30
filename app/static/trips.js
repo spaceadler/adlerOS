@@ -160,12 +160,12 @@ async function tpTrip(t) {
     photos.append(el("div", { class: "tp-strip" }, ...found.items.map((a) => { const b = el("button", { type: "button", "aria-label": `Photo, ${new Date(a.localDateTime || a.fileCreatedAt).toLocaleDateString([], { day: "numeric", month: "long" })}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" })); b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: found.items }, a.id); }); return b; })));
   }).catch(() => {});
   tpAsk("/where", { id: t.id }).then((d) => {
-    if (!still() || !d.places.length) return;
-    say.textContent += `, ${wrFar(d.metres)}`;
+    if (!still() || !d.places.length && !d.seen.length) return;
+    if (d.metres) say.textContent += `, ${wrFar(d.metres)}`;
     const names = new Map(d.places.map((p) => [p.place, p])), by = (p) => tdLine({ title: p.says, sub: moMany(p.days, "day"), side: ytLong(p.seconds), mark: el("i", { class: `wr-mark ${p.kind}` }), run: () => openPlaces({ place: p.place }) });
     const towns = d.towns.map((x) => tdLine({ title: x.town, sub: [x.from === x.to ? tpDay(x.from) : `${tpDay(x.from)} to ${tpDay(x.to)}`, x.country].filter(Boolean).join(" · "), side: moMany(x.days, "day"), run: () => openPlaces({ from: x.from, to: x.to }) }));
-    where.append(el("div", { class: "wr-two" }, el("div", { class: "wr-stack" }, ...(towns.length > 1 ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "One after the other"), ...towns)] : []), el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "Where you were"), ...d.places.slice(0, 25).map(by))),
-      wrMap({ dots: d.places.slice(0, 200).map((p) => ({ lat: p.lat, lon: p.lon, label: p.says, size: p.seconds >= d.places[0].seconds / 4 ? 22 : 14, cls: p.kind, run: () => openPlaces({ place: p.place }) })), path: d.path })));
+    where.append(el("div", { class: "wr-two" }, el("div", { class: "wr-stack" }, ...(towns.length > 1 || !d.places.length && towns.length ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "One after the other"), ...towns)] : []), ...(d.places.length ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "Where you were"), ...d.places.slice(0, 25).map(by))] : []), wrFromPhotos(d)),
+      wrMap({ dots: d.places.slice(0, 200).map((p) => ({ lat: p.lat, lon: p.lon, label: p.says, size: p.seconds >= d.places[0].seconds / 4 ? 22 : 14, cls: p.kind, run: () => openPlaces({ place: p.place }) })).concat(wrSeen(d)), path: d.path })));
     // Each day's line in the list below says where it was.
     tpWhere(day, d, names);
   }).catch(() => {});
@@ -229,11 +229,11 @@ async function tpDays(t, last, begun, still) {
 // Both come by themselves, whichever is first: the days, and where they were.
 function tpWhere(box, d, names) {
   tp.where = { ask: tp.ask, d, names };
-  const by = new Map(d.days.map((x) => [x.day, x]));
+  const by = new Map(d.days.map((x) => [x.day, x])), photos = new Map(d.photoDays.map((x) => [x.day, x]));
   for (const at of box?.querySelectorAll(".tp-at") || []) {
-    const x = by.get(at.dataset.day);
-    if (!x) continue;
-    at.textContent = x.places.slice(0, 3).map((n) => names.get(n).says).join(", ") + (x.places.length > 3 || x.more ? " and more" : "");
+    const x = by.get(at.dataset.day), y = photos.get(at.dataset.day);
+    if (!x && !y?.towns.length) continue;
+    at.textContent = !x ? y.towns.slice(0, 3).join(", ") : x.places.slice(0, 3).map((n) => names.get(n).says).join(", ") + (x.places.length > 3 || x.more ? " and more" : "");
     at.closest(".tp-day").hidden = false;
     at.closest(".tp-list").hidden = false;
   }

@@ -296,10 +296,11 @@ def day(ymd, viewer):
             "before": around[0], "after": around[1]}
 
 
-def stretch(first, last, viewer):
+def stretch(first, last, viewer, seen=None):
     """From one day to another (a semester, a trip): the places with how often
     and how long, the towns you were in one after the other, and each day with
-    where you were longest. Up to ten years."""
+    where you were longest. `seen`: the (town, country) of days known from
+    somewhere else (shots.py). Up to ten years."""
     a, z = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
     if not 0 <= (z - a).days <= 3660:
         raise ValueError("from…to: days in order, up to ten years")
@@ -334,11 +335,14 @@ def stretch(first, last, viewer):
         if q[0] - p[0] < SILENT:
             far[dt.datetime.fromtimestamp(p[0], viewer).date().isoformat()] += metres(p[1:3], q[1:3])
     towns = []
-    for ymd in sorted(days):
-        most = Counter()
-        for number, seconds in days[ymd].items():
-            most[(been[number]["town"], been[number]["country"])] += seconds
-        (town, country), _ = most.most_common(1)[0]
+    for ymd in sorted({*days, *(seen or {})}):
+        if ymd in days:
+            most = Counter()
+            for number, seconds in days[ymd].items():
+                most[(been[number]["town"], been[number]["country"])] += seconds
+            (town, country), _ = most.most_common(1)[0]
+        else:
+            town, country = seen[ymd]
         if not town:
             continue
         if towns and towns[-1]["town"] == town:

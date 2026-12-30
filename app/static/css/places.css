@@ -13,6 +13,7 @@
 .wr-dot:hover { z-index: 2; }
 .wr-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
 .wr-mark { flex-shrink: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--wr, #8a93a0); }
+:is(.wr-dot, .wr-mark).photo { --wr: #f5f5f7; }
 :is(.wr-dot, .wr-mark).home { --wr: #ff9f5a; }
 :is(.wr-dot, .wr-mark).work { --wr: #6aa9f7; }
 :is(.wr-dot, .wr-mark).study { --wr: #a78bfa; }
