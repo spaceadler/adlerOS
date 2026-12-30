@@ -1,6 +1,7 @@
 /* Web (web.js): the bar, the start page, results of each kind, a page to read. */
 .web-app { --mu-accent: #5fb7ff; }
 .wb-bar { display: flex; flex: none; align-items: center; gap: 6px; padding: 14px 20px 12px; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+body:not(.wm) .web-app .wb-bar { padding-right: 68px; } /* the close button's place */
 .wb-bar form { display: flex; flex: 1; justify-content: center; min-width: 0; }
 .wb-bar .field-input { width: min(620px, 100%); height: 36px; border-radius: 12px; font-size: 15px; text-overflow: ellipsis; }
 .wb-bar .mu-icon:disabled, .wb-stage .mu-icon:disabled { opacity: 0.3; pointer-events: none; }
