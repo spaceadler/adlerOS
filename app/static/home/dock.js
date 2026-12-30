@@ -16,12 +16,15 @@ const serviceApp = (...ids) => state.apps.find((a) => ids.includes(a.id) || ids.
 const storeHas = (id) => state.available.some((a) => a.id === id);
 
 // The dock, like a Mac's: what you pin (your apps and adlerOS's own, in any
-// order), then what's open that isn't pinned, a divider, and All apps, which
-// always stays. adlerOS's icons come from /api/dock-icon, so ./icons can
+// order), then what's open that isn't pinned, a divider, and All apps. adlerOS's icons come from /api/dock-icon, so ./icons can
 // replace them. Clicking one whose window is open puts it away again.
 const DOCK_FIXED = [
   { id: "app-drawer", label: "All apps", run: () => toggleDrawer() },
 ];
+// All apps can be left out (Settings, on this device): A and search still open it.
+const DRAWER_HIDE_KEY = "adleros.drawerHide";
+const dockFixed = () => (winLoad(DRAWER_HIDE_KEY, false) === true ? [] : DOCK_FIXED);
+function setDrawerHide(on) { winSave(DRAWER_HIDE_KEY, on); buildDock(); }
 const DOCK_MAX_PINS = 24;
 // adlerOS's own windows: pinned (and unpinned, moved about, put on the
 // desktop) like any app.
@@ -110,9 +113,9 @@ function buildDock() {
   // divider and All apps. The terminal shows only in admin mode (its pin
   // waits until then).
   let pinned = state.dock.map(pinFor).filter((p) => p && (p.id !== "adleros:terminal" || state.admin));
-  const fixed = DOCK_FIXED;
-  // A phone's dock holds four, like an iPhone's: All apps always, and the
-  // first three pins.
+  const fixed = dockFixed();
+  // A phone's dock holds four, like an iPhone's: All apps, unless it's
+  // left out, and the first three pins.
   if (phoneLayout()) pinned = pinned.slice(0, PHONE_DOCK - fixed.length);
   // Rebuilt only when the pins, their icons or their status change.
   const key = `${dockKeyFor(pinned)}|${fixed.map((f) => f.id).join(",")}|${state.admin}`;

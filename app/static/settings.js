@@ -41,7 +41,7 @@ const ICONS = {
 
 // What an "open" row opens.
 // What turning a device-switch row on or off does, beyond keeping it.
-const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on) };
+const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on), "adleros.drawerHide": (on) => setDrawerHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v) };
 const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout() };
 
@@ -397,7 +397,7 @@ function renderSide() {
     : icon(app.hasIcon ? `/api/icon/${encodeURIComponent(app.id)}?v=${encodeURIComponent(app.icon || "")}` : "", "pin"));
   // The dock: your pins, adlerOS's among them, then All apps.
   const dock = () => el("div", { class: "preview-dock" }, ...state.dock.map(pinFor).filter(Boolean).map(iconOf), el("i"),
-    ...DOCK_FIXED.map((item) => icon(`/api/dock-icon/${item.id}`)));
+    ...dockFixed().map((item) => icon(`/api/dock-icon/${item.id}`)));
   // StandBy goes over a mode, and Settings opens from the mode under it.
   const mode = tvOn() ? "tv" : carOn() ? "car" : desktopMode() ? "desktop" : "home";
   preview.dataset.mode = mode;

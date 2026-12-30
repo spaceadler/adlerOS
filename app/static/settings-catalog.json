@@ -493,6 +493,20 @@
       }
     },
     {
+      "id": "drawer-hide",
+      "category": "modes",
+      "group": "The dock",
+      "icon": "monitor",
+      "title": "Leave All apps out of the dock",
+      "description": "Its button at the end of the dock goes. The A key opens it still, and so does Alt+Space with \"All apps\". Just this device.",
+      "keywords": "dock app drawer all apps library launchpad button hide remove show",
+      "control": {
+        "type": "device-switch",
+        "key": "adleros.drawerHide",
+        "off": true
+      }
+    },
+    {
       "id": "menu-lyrics",
       "category": "modes",
       "group": "In desktop mode",
