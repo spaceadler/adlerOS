@@ -1,7 +1,7 @@
 // Your Year's music: what you played in Music and, from Navidrome's log, in
 // its other apps (features/year_music.py). A card each for the hours, your
 // artists, songs, albums and genres, when you listened, and what from.
-// And a month's song, playing while its card is up.
+// And your song and each month's, playing while their card is up.
 // Uses el, svg, yr… (year.js), ytLong, api, toast, music, musicLoad, musicPlayList, muUrl,
 // pc, isOpen, closeWindow, winLoad, winSave.
 "use strict";
@@ -40,15 +40,20 @@ const YR_MUSIC = [
     m.playlists.length ? yrSay(m.playlistsBy === "time" ? "Your playlists, by how long you played them." : "Your playlists, by how often you played the songs on them.") : null, m.playlists.length ? yrTop(m.playlists.map(([n, v]) => [n, m.playlistsBy === "time" ? ytLong(v) : yrMany(v, "play")])) : null,
     radio.length ? yrSay("And on the radio") : null, radio.length ? yrTop(radio.slice(0, 3).map(([n, s]) => [n, ytLong(s)])) : null]); },
 ];
-const yrMusicCards = (m) => (m ? YR_MUSIC.map((draw) => draw(m)) : []);
+function yrMusicCards(m) {
+  if (!m) return [];
+  const cards = YR_MUSIC.map((draw) => draw(m));
+  cards[2].tune = m.songs[0].item; // "Your song was"
+  return cards;
+}
 
-// ------------------------------------------------ a month's song, playing
+// -------------------------------------------- a card's song, playing
 
 // On a player of its own: Music's queue stays as it was, and looking back
 // isn't counted as listening. What was playing waits, and goes on after.
 const YR_FADE = 900; // ms
 const yrTuned = { audio: null, item: "", waiting: null, fade: null };
-const yrTune = () => { const m = Object.keys(yr.months).find((k) => Number(k) && yr.months[k] === yr.at); return (m && yrEra("music", m)?.item) || ""; };
+const yrTune = () => { const m = Object.keys(yr.months).find((k) => Number(k) && yr.months[k] === yr.at); return (m ? yrEra("music", m)?.item : yr.cards[yr.at]?.tune) || ""; };
 const yrQuiet = () => Boolean(winLoad("adleros.wrapped", {}).quiet);
 
 function yrFade(to, then) {
@@ -92,10 +97,10 @@ function yrHear(item) {
   yrFade(music.audio.muted ? 0 : music.audio.volume);
 }
 
-// The button for it, on a month that has a song.
+// The button for it, on a card that has a song.
 function yrSound() {
   if (!yrTune()) return "";
-  const quiet = yrQuiet(), label = quiet ? "Play the months' songs" : "Silence";
+  const quiet = yrQuiet(), label = quiet ? "Play the songs" : "Silence";
   const b = el("button", { type: "button", class: "mu-icon yr-turn", title: label, "aria-label": label }, svg(YR_ICONS[quiet ? "quiet" : "sound"]));
   b.addEventListener("click", () => { winSave("adleros.wrapped", { quiet: !quiet }); if (!quiet) yrHear(""); yrDraw(); });
   return b;

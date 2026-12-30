@@ -38,7 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.13:
 
-- **Each month's song plays in [Wrapped](#overview)** while its card is up.
+- **Your song and each month's play in [Wrapped](#overview)** while their card is up.
 - **Torrents in [Links](#links)**: what you're downloading, tied to the task, note or event it's for.
 - **Pictures in [News](#news)**: in the list, and above an article whose feed sends one beside its words.
 - **Buckets you drag** by their top into your order, on a board in [Tasks](#tasks).
@@ -625,8 +625,8 @@ year, [your time](#your-time) and your [links](#links).
   theirs, the year in numbers from every app, and each month with what is on, its song and
   where you were.
 - **Wrapped**, a button in Your Year: the year to remember, a card at a time. Make a playlist of what you played
-  most, or save the last card as a picture. A month's song plays while its card is up, the rest is silent.
-  It has:
+  most, or save the last card as a picture. Your most played song and each month's
+  play while their card is up, the rest is silent. It has:
   - **Highlights:** your most productive month and your quietest, the day with the most
     photos, a song on repeat, the artist a month belonged to, how your music moved.
   - **Your music:** hours, artists, songs, albums, genres, decades, times of the day,
