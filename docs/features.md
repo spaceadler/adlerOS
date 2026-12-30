@@ -38,6 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.13:
 
+- **Pictures in [News](#news)**: in the list, and above an article whose feed sends one beside its words.
 - **Buckets you drag** by their top into your order, on a board in [Tasks](#tasks).
 - **Maps that grow** over their whole window with a button, in Places, Trips and Gallery.
 - **[Every app in Overview](#overview)**: your day, week, month and year and Wrapped have your
@@ -702,6 +703,7 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
 
 The sites you follow, fetched by adlerOS itself or from Miniflux.
 
+- An article's picture in the list and in the article, also when its feed sends it beside the words.
 - Unread, starred, and feeds by category, with search.
 - Following a site by its address, and importing from another reader.
 - The whole article, for feeds that only carry a summary.

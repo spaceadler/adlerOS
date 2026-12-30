@@ -267,8 +267,10 @@ function nwRows() {
   if (!nw.list.length) return box.replaceChildren(el("p", { class: "ml-note" }, nw.q ? "Nothing found." : !nwAllFeeds().length ? "You don't follow anything yet. Use Follow a site." : nw.view === "starred" ? "Star an article to keep it here." : nwUnreadOnly() ? "Nothing unread." : "No articles here."));
   const focused = document.activeElement?.closest?.(".nw-row")?.dataset.id;
   box.replaceChildren(...nw.list.map((e) => {
+    const pic = e.picture ? el("img", { class: "nw-pic", src: e.picture, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : "";
+    if (pic) pic.addEventListener("error", () => { pic.remove(); e.picture = ""; });
     const row = el("button", { type: "button", class: `ml-row nw-row${e.read ? "" : " unread"}${nw.open?.id === e.id ? " on" : ""}`, "data-id": e.id },
-      el("span", { class: "nw-from" }, el("span", { dir: "auto" }, e.from), el("time", {}, nwWhen(e.date))), el("b", { dir: "auto" }, e.title || "Untitled", e.starred ? svg(NW_ICONS.star) : ""));
+      el("span", { class: "nw-from" }, el("span", { dir: "auto" }, e.from), el("time", {}, nwWhen(e.date))), el("b", { dir: "auto" }, e.title || "Untitled", e.starred ? svg(NW_ICONS.star) : ""), pic);
     row.addEventListener("click", () => nwOpen(e));
     row.addEventListener("contextmenu", (ev) => { ev.preventDefault(); openMenu(ev.clientX, ev.clientY, nwMenu(e)); });
     return row;

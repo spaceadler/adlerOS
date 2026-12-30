@@ -15,6 +15,8 @@
 .nw-row b { display: -webkit-box; overflow: hidden; font-size: 14px; font-weight: 500; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .nw-row.unread b { font-weight: 650; }
 .nw-row b svg { width: 12px; height: 12px; margin-left: 6px; fill: #ffcc33; stroke: #ffcc33; }
+.nw-row:has(.nw-pic) { min-height: 74px; padding-right: 78px; }
+.nw-pic { position: absolute; top: 9px; right: 10px; width: 56px; height: 56px; border-radius: 7px; object-fit: cover; }
 .nw-row { opacity: 0.8; }
 .nw-row.unread, .nw-row.on { opacity: 1; }
 .nw-from { display: flex; justify-content: space-between; gap: 10px; color: rgb(255 255 255 / 0.5); font-size: 12px; }

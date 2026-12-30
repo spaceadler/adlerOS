@@ -332,6 +332,12 @@ def read_feed(data, address):
             date, author = text_of(item, f"{ns}pubDate", f"{DC}date"), text_of(item, f"{DC}creator", f"{ns}author")
             comments = text_of(item, f"{ns}comments")
             files = [(e.get("url"), e.get("type"), e.get("length")) for e in item.findall(f"{ns}enclosure")]
+        if not any((t or "").startswith("image/") for _, t, _ in files):  # a picture said the other way, or in a group
+            for el in [el for near in (item, group) if near is not None for el in [*near.findall(f"{MEDIA}content"), *near.findall(f"{MEDIA}thumbnail")]]:
+                kind = el.get("type") or ("image/*" if el.tag.endswith("thumbnail") or el.get("medium") == "image" else "")
+                if el.get("url") and kind.startswith("image/"):
+                    files.append((el.get("url"), kind, el.get("fileSize")))
+                    break
         if not content and group is not None:  # YouTube's
             content = html.escape(text_of(group, f"{MEDIA}description"), quote=False).replace("\n", "<br>")
             picture = group.find(f"{MEDIA}thumbnail")
@@ -687,7 +693,8 @@ def shaped(row, feeds):
     f = feeds.get(row["feed"]) or {}
     return {"id": row["id"], "title": row["title"], "url": row["url"], "author": row["author"], "published_at": row["at"], "status": "read" if row["read"] else "unread",
             "starred": bool(row["starred"]), "reading_time": max(1, round(row["length"] / 1300)) if "length" in row.keys() else 0, "comments_url": row["comments"],
-            "feed_id": row["feed"], "feed": {"title": f.get("title") or f.get("url") or ""}, "enclosures": json.loads(row["files"] or "[]")}
+            "feed_id": row["feed"], "feed": {"title": f.get("title") or f.get("url") or ""}, "enclosures": json.loads(row["files"] or "[]"),
+            "content": row["content"] if "content" in row.keys() else ""}
 
 
 def entries(feeds, query):
@@ -701,7 +708,7 @@ def entries(feeds, query):
         values += ["%" + re.sub(r"([\\%_])", r"\\\1", word) + "%"] * 2
     where = " AND ".join(where)
     total = sql(f"SELECT COUNT(*) n FROM entry WHERE {where}", *values)[0]["n"]
-    rows = sql(f"SELECT id, title, url, author, at, read, starred, comments, feed, files, length(plain) length FROM entry WHERE {where} ORDER BY at DESC, id DESC LIMIT ? OFFSET ?",
+    rows = sql(f"SELECT id, title, url, author, at, read, starred, comments, feed, files, length(plain) length, substr(content, max(1, instr(content, '<img')), 4000) content FROM entry WHERE {where} ORDER BY at DESC, id DESC LIMIT ? OFFSET ?",
                *values, int(query.get("limit") or 40), int(query.get("offset") or 0))
     return {"total": total, "entries": [shaped(r, feeds) for r in rows]}
 

@@ -4,11 +4,13 @@ what's read and starred; adlerOS shows it and tells it what you did. Without
 Miniflux, news_local.py answers the same questions."""
 import base64
 import binascii
+import html
 import json
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 
 from core.config import DATA
 from core.settings import install_setting, service_url
@@ -134,13 +136,39 @@ def news_feeds():
     return {"categories": out, "unread": sum(g["unread"] for g in out)}
 
 
+class Pictures(HTMLParser):
+    """The first picture in an article's HTML that isn't there to count readers."""
+    found = ""
+
+    def handle_starttag(self, tag, attrs):
+        have = dict(attrs)
+        if tag == "img" and not self.found and not any((have.get(k) or "").strip() in ("0", "1", "2") for k in ("width", "height")):
+            self.found = have.get("src") or ""
+
+
+def beside(e):
+    """The picture a feed sends beside the words, not in them, or ""."""
+    return next((f["url"] for f in e.get("enclosures") or [] if re.match(r"https?://", f.get("url") or "")
+                 and ((f.get("mime_type") or "").startswith("image/") or re.search(r"\.(jpe?g|png|webp|gif|avif)$", f["url"].split("?")[0], re.I))), "")
+
+
+def picture_of(e):
+    """An article's picture for the list: one in its words, else the one
+    beside them. Only what the page may load: https, or through Miniflux."""
+    look = Pictures()
+    look.feed((e.get("content") or "")[:60000])
+    address = joined(e.get("url") or "", look.found) if look.found else beside(e)
+    m = PROXIED.search(address)
+    return f"/api/news/picture/{m[1]}/{m[2]}" if m else address if address.startswith("https://") else ""
+
+
 def about(e):
     """An article for the list; its words are asked for one at a time."""
-    feed = e.get("feed") or {}
+    feed, shown = e.get("feed") or {}, beside(e)
     return {"id": e["id"], "title": e.get("title") or "", "url": e.get("url") or "", "author": e.get("author") or "", "date": e.get("published_at") or "",
             "read": e.get("status") == "read", "starred": bool(e.get("starred")), "minutes": e.get("reading_time") or 0, "comments": e.get("comments_url") or "",
-            "feed": e.get("feed_id"), "from": feed.get("title") or "",
-            "files": [{"url": f.get("url") or "", "type": f.get("mime_type") or "", "size": f.get("size") or 0} for f in e.get("enclosures") or [] if re.match(r"https?://", f.get("url") or "")][:20]}
+            "feed": e.get("feed_id"), "from": feed.get("title") or "", "picture": picture_of(e),
+            "files": [{"url": f.get("url") or "", "type": f.get("mime_type") or "", "size": f.get("size") or 0} for f in e.get("enclosures") or [] if re.match(r"https?://", f.get("url") or "") and f["url"] != shown][:20]}
 
 
 def news_entries(view, q="", unread=False, skip=0):
@@ -210,7 +238,12 @@ def news_page(number, full=False):
     clean = Article(got.get("base"))
     clean.feed(got.get("content") or "")
     clean.close()
-    words = "".join(clean.out) or "<p>This article has no text of its own here.</p>"
+    words = "".join(clean.out)
+    if "<img" not in words:  # the one its feed sends beside the words, above them
+        above = beside(ask("GET", f"/entries/{number}") if full else got)
+        if above:
+            words = f'<p><img src="{html.escape(clean.picture(above) or "")}" alt=""></p>{words}'
+    words = words or "<p>This article has no text of its own here.</p>"
     return f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base target="_blank">{STYLE}</head><body dir="auto">{words}</body></html>'
 
 
