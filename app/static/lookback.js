@@ -58,7 +58,8 @@ const LB_PARTS = {
 };
 
 // Fills a box with the parts as they come. Gives how many had something.
-async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PARTS)) {
+// quiet: says nothing when none had.
+async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PARTS), quiet = false) {
   const slots = Object.fromEntries(parts.map((p) => [p, el("section", { class: "td-part", hidden: "" })]));
   box.replaceChildren(...Object.values(slots));
   const got = await Promise.all(parts.map(async (part) => {
@@ -66,8 +67,11 @@ async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PAR
     if (made) { slots[part].append(el("h2", { class: "lb-title" }, made[0]), ...made.slice(1)); slots[part].hidden = false; }
     return [part, body, Boolean(made)];
   }));
-  if (!got.some(([, , any]) => any)) box.append(el("p", { class: "td-none" }, none || (week ? "Your apps have nothing from that week." : "Your apps have nothing from that day.")));
+  const many = got.filter(([, , any]) => any).length;
+  if (quiet) return many;
+  if (!many) box.append(el("p", { class: "td-none" }, none || (week ? "Your apps have nothing from that week." : "Your apps have nothing from that day.")));
   if (got.some(([part, body]) => part === "places" && body === null)) lbOfferPlaces(box);
+  return many;
 }
 
 // ------------------------------------------------- beside a journal entry

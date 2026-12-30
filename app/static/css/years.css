@@ -1,0 +1,19 @@
+/* This Day (years.js), in Overview: a part for each year, and how it grew. */
+.ys-year { margin-bottom: 30px; }
+.ys-year > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 8px 12px; }
+.ys-year > header h2 { margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+.ys-year > header p { margin: 0; color: rgb(255 255 255 / 0.6); font-size: 14px; }
+.ys-end:empty { display: none; }
+.ys-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; }
+.ys-bar p { margin: 0; color: rgb(255 255 255 / 0.6); font-size: 14px; }
+.ys-card { padding: 14px 10px 12px; }
+.ys-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 8px 10px; }
+.ys-now b { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+.ys-now span { color: rgb(255 255 255 / 0.6); font-size: 13px; }
+.ys-columns { display: flex; align-items: flex-end; gap: 2px; height: 124px; padding: 0 8px; }
+.ys-columns > div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; height: 100%; }
+.ys-columns em { margin-bottom: 3px; color: rgb(255 255 255 / 0.85); font-size: 11.5px; font-style: normal; font-weight: 650; white-space: nowrap; }
+.ys-columns i { display: block; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--mu-accent) 55%, transparent); }
+.ys-columns > div:last-child i { background: var(--mu-accent); }
+.ys-columns > div:hover i { filter: brightness(1.2); }
+.ys-columns span { width: 100%; padding-top: 4px; border-top: 1px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.6); font-size: 11px; text-align: center; }

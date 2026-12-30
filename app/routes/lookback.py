@@ -7,6 +7,7 @@ from web.router import get
 
 from features.lookback import PARTS, lookback
 from features.year import PARTS as YEAR_PARTS, year
+from features.years import PARTS as GROWN, SPANS, grown, years
 
 
 def asked(req, find):
@@ -35,3 +36,17 @@ def a_year(req):
     if req.arg("part") not in YEAR_PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: year(req.arg("part"), int(req.arg("year")), req.arg("tz")[:64]))
+
+
+@get("/api/years")
+def the_years(req):
+    """?tz=: the years before this one your apps may have something from."""
+    return asked(req, lambda: years(req.arg("tz")[:64]))
+
+
+@get("/api/years/grown")
+def how_it_grew(req):
+    """?part=photos|music|words|places|finished|events|commits|mood&day=&span=month|season|year&tz=: that much in the same days of each year."""
+    if req.arg("part") not in GROWN or req.arg("span") not in SPANS:
+        return req.send_json(404, {"error": "there's no such part"})
+    return asked(req, lambda: grown(req.arg("part"), req.arg("day"), req.arg("span"), req.arg("tz")[:64]))

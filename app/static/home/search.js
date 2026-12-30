@@ -10,6 +10,7 @@ const ACTIONS = [
   { id: "week", name: "Your Week", keywords: "your week weekly review look back sunday plan", run: () => openWeek() },
   { id: "month", name: "Your Month", keywords: "your month monthly plan planned ahead overview calendar deadlines", run: () => openMonth() },
   { id: "links", name: "Links", keywords: "links connections connected related linked subjects course project", run: () => openLinks() },
+  { id: "years", name: "This Day in other years", keywords: "on this day every year ago years memories look back growth grew", run: () => openYears() },
   { id: "year", name: "Your Year", keywords: "your year yearly months ahead plan look back", run: () => openYear() },
   { id: "wrapped", name: "Wrapped", keywords: "your year wrapped yearly review look back statistics top songs artists cards", run: () => openWrapped() },
   { id: "time", name: "Your Time", keywords: "your time screen time app usage statistics hours limits limit habits focus daily weekly monthly yearly", run: () => openTime() },

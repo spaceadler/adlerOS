@@ -15,12 +15,14 @@ const td = { built: false, tab: "day", ask: 0, at: 0, day: "" };
 
 // Its tabs, each a page of its own that draws into its own part of the window
 // (id): Your Day here, Your Week (lookback.js), Your Month (month.js), Your
-// Year (year-view.js), Your Time (time.js) and Links (links-page.js).
+// Year (year-view.js), This Day in every year (years.js), Your Time (time.js)
+// and Links (links-page.js).
 const TD_TABS = {
   day: { name: "Your Day", id: "td-main", open: () => openToday() },
   week: { name: "Your Week", id: "lb-main", open: () => openWeek() },
   month: { name: "Your Month", id: "mo-main", open: () => openMonth() },
   year: { name: "Your Year", id: "yv-main", open: () => openYear() },
+  years: { name: "This Day", id: "ys-main", open: () => openYears() },
   time: { name: "Your Time", id: "yt-main", cls: "yt-main time-app", open: () => openTime() },
   links: { name: "Links", id: "lp-main", cls: "lp-main links-app", open: () => openLinks() },
 };
@@ -245,7 +247,7 @@ const TD_PARTS = [
     if (!got?.on || all < 300) return null;
     return [tdSay(`${ytLong(all)} in adlerOS today.`), ...ytLines(ytApps(got.rows).map(([app, [s]]) => [app, s]), 5, { span: "day" })];
   } },
-  { id: "memories", title: "On this day", icon: "gallery", wide: true, open: () => openGallery(), async load() {
+  { id: "memories", title: "On this day", icon: "gallery", wide: true, open: () => openYears(), async load() {
     const list = ((await tdGet("/api/gallery/memories")) || []).filter((m) => m.assets?.length);
     if (!list.length) return null;
     const year = new Date().getFullYear();

@@ -6,6 +6,7 @@ import datetime as dt
 from features.house import MAY
 from features.lookback import PARTS as LOOKS
 from features.year import PARTS as YEARS
+from features.years import PARTS as GROWN, SPANS
 from mcp.ask import Failed, get, picture, post
 from mcp.registry import tool
 from mcp.shared import day, may_see, moment as time_of, near, short, tz
@@ -261,7 +262,7 @@ def you_time(key, **a):
 
 
 # Which app each part of looking back shows.
-PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home", "code": "code", "notes": "notes", "recipes": "recipes", "torrents": "torrents", "synced": "sync", "books": "media"}
+PART_OF = {"words": "journal", "finished": "tasks", "commits": "code", "events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home", "code": "code", "notes": "notes", "recipes": "recipes", "torrents": "torrents", "synced": "sync", "books": "media"}
 
 
 @tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, your commits, pull requests and issues, what you cooked, wrote and ticked off, books, mail, news and documents in numbers, torrents, files synced, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
@@ -314,6 +315,15 @@ def you_mood(key, **a):
 @tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents, Live TV, voice memos, the calculator, your home, trips, mood, your code, recipes, torrents and files synced.", year=("number", "Like 2026"))
 def you_year(key, year):
     return parts(key, YEARS, "/api/year", year=year)
+
+
+@tool("you", "you_growth", "How years compare", "The same days in every year there is, side by side: photos, seconds of music, words in the journal, places, things finished, events, commits and mood. For how someone's life changed from year to year.",
+      span=("text", "How long: month (30 days), season (91) or year (365), up to the day"), day_=("day", "The last day. Today when left out"))
+def you_growth(key, span, **a):
+    if span not in SPANS:
+        raise Failed("span: month, season or year")
+    last = day(a["day"]) if a.get("day") else dt.date.today().isoformat()
+    return {"upTo": last, **parts(key, GROWN, "/api/years/grown", day=last, span=span)}
 
 
 def parts(key, names, path, **query):

@@ -423,6 +423,13 @@ def merge(number, into):
 
 # ------------------------------------------------------------ for the other apps
 
+def began():
+    """The day of your first stay, or None."""
+    with opened() as db:
+        first = db.execute("SELECT min(start) FROM stays").fetchone()[0]
+    return dt.date.fromtimestamp(first).isoformat() if first else None
+
+
 def between(start, end):
     """Where you stayed between two moments (Your Week, Your Year, a journal
     entry): [{id, name, town, country, at, minutes}], in order. The hidden

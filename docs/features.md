@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.13:
+New in 2.9 to 2.14:
 
+- **[This Day](#overview)**, a tab of Overview: what you were doing on this day in every year your apps know, and how
+  you grew from year to year.
 - **Your song and each month's play in [Wrapped](#overview)** while their card is up.
 - **Torrents in [Links](#links)**: what you're downloading, tied to the task, note or event it's for.
 - **Pictures in [News](#news)**: in the list, and above an article whose feed sends one beside its words.
@@ -624,6 +626,10 @@ year, [your time](#your-time) and your [links](#links).
 - **Your Year:** a year on one page, this one or any before. Twelve small months that open
   theirs, the year in numbers from every app, and each month with what is on, its song and
   where you were.
+- **This Day:** what you were doing on this day last year, two years ago and on back to the first year there is,
+  from all your apps, with the arrows for other days and **Its week** for the days around it.
+  **How it grew** has your photos, music, words, places, finished things, events, commits and mood in the same
+  month, season or year of each year, side by side.
 - **Wrapped**, a button in Your Year: the year to remember, a card at a time. Make a playlist of what you played
   most, or save the last card as a picture. Your most played song and each month's
   play while their card is up, the rest is silent. It has:

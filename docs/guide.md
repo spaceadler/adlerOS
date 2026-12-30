@@ -1133,7 +1133,7 @@ that calendar are left alone.
 ## Overview
 
 Your day on one page: open it from All apps, the dock, or Alt+Space "today".
-Its tabs are your day, week, month and year, your time, and your [links](#links).
+Its tabs are your day, week, month and year, this day in other years, your time, and your [links](#links).
 There's nothing to set up. Each part comes from the app it's named after, and
 an app you haven't connected isn't there.
 
@@ -1168,7 +1168,19 @@ week, with what's due and birthdays. A click on a day opens it in Calendar.
 with more in them, the year in numbers, and each month by itself. The arrows go
 to the years before. A click on a month opens it in Your Month.
 
-**Wrapped**, its button, looks back on that year as cards you tap through:
+**This Day** is what you were doing on this day in other years: last year, two years
+ago, and on back to the first year your apps have. Each year has all of it, the photos,
+where you were, what was on, what you finished, wrote, played and committed. The arrows go
+to other days, and **Its week** takes the three days before and after too. Years further
+down are asked as you get to them, and the ones with nothing are only named at the end.
+
+**How it grew** there holds the years against each other: how many photos, how much music,
+how many words in your journal, places, things finished, events and commits, and your mood
+on average, in the same month, season or year up to that day. A number shows once two years
+have it, so this gets better the longer you use your apps. It's only counted, and nothing is
+kept or sent anywhere.
+
+**Wrapped**, a button in Your Year, looks back on that year as cards you tap through:
 highlights, your music, photos, chapters (what you've linked things to),
 entries from your journal, and each month by itself. A click opens the photo,
 the entry or the day. It's offered in November, and searching for "wrapped"

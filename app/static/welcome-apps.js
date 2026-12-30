@@ -13,7 +13,7 @@ const TOPICS = [
   {
     title: "Your day",
     text: "Overview gathers the others on one page. Start there in the morning.",
-    apps: [["today", "What's on, what's due and new mail, with your week, month and year, and where your time goes", "Open it tomorrow morning, before anything else"], ["calendar", "Your calendars and birthdays, by day, week or month", "Drag across an hour to make an event, then drag the event somewhere else"], ["tasks", "Lists and boards, with time for a task set aside in your calendar", "Add one thing you have to do this week, with a date"],
+    apps: [["today", "What's on, what's due and new mail, with your week, month and year, this day in other years, and where your time goes", "Open it tomorrow morning, before anything else"], ["calendar", "Your calendars and birthdays, by day, week or month", "Drag across an hour to make an event, then drag the event somewhere else"], ["tasks", "Lists and boards, with time for a task set aside in your calendar", "Add one thing you have to do this week, with a date"],
       ["mail", "All your addresses in one place", "Add an address of yours, and star a message"], ["contacts", "The people you know, the same as on your phone", "Find someone, and give them their birthday"], ["places", "Where you've been, by day and by place", "Look at where you were last weekend"]],
   },
   {

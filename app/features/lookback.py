@@ -15,6 +15,7 @@ from features.journal_numbers import numbers
 from features.places import between
 from features.tasks import tasks_done
 from features.time_spent import played, spent
+from features.year_music import listens
 
 PHOTOS, MOST_DAYS, KEPT = 24, 31, 600
 _lock, _kept = threading.Lock(), {}
@@ -60,13 +61,13 @@ def places(first, last, viewer):
 
 
 def heard(first, last, viewer):
-    """What you listened to and watched, the longest first. Live TV is by itself."""
+    """What you listened to and watched, the longest first: songs with what
+    Navidrome's log has of them too. Live TV is by itself."""
     by = defaultdict(lambda: {"seconds": 0, "times": 0})
-    for p in played(first, last):
-        if p["kind"] == "channel":
-            continue
+    songs = [{"kind": "song", "item": p["item"], "title": p["title"], "by": ", ".join(p["artists"]), "of": p["album"], "seconds": p["seconds"], "times": p["times"]} for p in listens(first, last, viewer)[0]]
+    for p in songs + [p for p in played(first, last) if p["kind"] not in ("channel", "song")]:
         one = by[(p["kind"], p["of"] if p["kind"] == "podcast" and p["of"] else p["item"])]
-        one.update({k: p[k] for k in ("kind", "item", "title", "by", "of")}, seconds=one["seconds"] + p["seconds"], times=one["times"] + 1)
+        one.update({k: p[k] for k in ("kind", "item", "title", "by", "of")}, seconds=one["seconds"] + p["seconds"], times=one["times"] + p.get("times", 1))
     items = sorted(by.values(), key=lambda p: -p["seconds"])
     artists = defaultdict(int)
     for p in items:
