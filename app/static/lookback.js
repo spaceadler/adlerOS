@@ -71,7 +71,7 @@ function lbThatDay(day, { title = "That day, from your apps", skip = [], keep = 
 
 // --------------------------------------------------------- your week
 
-const lbMonday = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
+const lbMonday = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() - CAL_FIRST + 7) % 7)); return m; }; // the first day of its week, as Calendar has it
 const lbPlus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 function openWeek() {

@@ -65,7 +65,7 @@ function moOn(e, ymd) {
 
 // The month small: each day with a mark for what it has, a click for the Calendar.
 function moGrid(first, last, events, tasks, birthdays, today) {
-  const grid = el("div", { class: "mo-grid" }, ...Array.from({ length: 7 }, (_, i) => el("b", {}, new Date(2026, 0, 5 + i).toLocaleDateString([], { weekday: "narrow" }))), ...Array.from({ length: (first.getDay() + 6) % 7 }, () => el("i", {})));
+  const grid = el("div", { class: "mo-grid" }, ...Array.from({ length: 7 }, (_, i) => el("b", {}, new Date(2026, 0, 4 + CAL_FIRST + i).toLocaleDateString([], { weekday: "narrow" }))), ...Array.from({ length: (first.getDay() - CAL_FIRST + 7) % 7 }, () => el("i", {})));
   for (let d = first; d <= last; d = lbPlus(d, 1)) {
     const ymd = tdYmd(d), on = events.filter((e) => moOn(e, ymd)), due = tasks.filter((t) => tdYmd(new Date(t.due)) === ymd), born = birthdays.filter((e) => moOn(e, ymd));
     const what = [on.length && moMany(on.length, "event"), due.length && moMany(due.length, "thing due", "things due"), born.length && moMany(born.length, "birthday")].filter(Boolean).join(", ") || "Nothing on", name = `${d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}: ${what}`;

@@ -55,7 +55,7 @@ function jnYear(written) {
   const years = Object.keys(written).map((d) => Number(d.slice(0, 4))), low = Math.min(...years), high = new Date().getFullYear(), start = new Date(jn.year, 0, 1), most = Math.max(...Object.values(written), 1);
   const turn = (label, icon, to, off) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label, ...(off ? { disabled: "" } : {}) }, svg(icon)); b.addEventListener("click", () => { jn.year = to; jrRead(); }); return b; };
   const grid = el("div", { class: "jn-year" });
-  for (let i = 0; i < (start.getDay() + 6) % 7; i++) grid.append(el("i", { class: "none" }));
+  for (let i = 0; i < (start.getDay() - CAL_FIRST + 7) % 7; i++) grid.append(el("i", { class: "none" }));
   let days = 0;
   for (const d = new Date(start); d.getFullYear() === jn.year; d.setDate(d.getDate() + 1)) {
     const ymd = tdYmd(d), words = written[ymd], name = d.toLocaleDateString([], { day: "numeric", month: "long" });

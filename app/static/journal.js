@@ -199,7 +199,7 @@ function jrMonth() {
   const turn = (by, label, icon) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label }, svg(icon)); b.addEventListener("click", () => { jr.month = new Date(at.getFullYear(), at.getMonth() + by, 1); jrMonth(); }); return b; };
   const today = el("button", { type: "button", class: "jr-month-name", title: "This month" }, at.toLocaleDateString([], { month: "long", year: "numeric" }));
   today.addEventListener("click", () => { jr.month = null; jrMonth(); });
-  const start = (at.getDay() + 6) % 7, count = new Date(at.getFullYear(), at.getMonth() + 1, 0).getDate();
+  const start = (at.getDay() - CAL_FIRST + 7) % 7, count = new Date(at.getFullYear(), at.getMonth() + 1, 0).getDate();
   const cells = Array.from({ length: start }, () => el("i"));
   for (let n = 1; n <= count; n++) {
     const day = jrDay(new Date(at.getFullYear(), at.getMonth(), n)), has = days.has(day);
@@ -214,7 +214,7 @@ function jrMonth() {
     cells.push(b);
   }
   $("jr-month").replaceChildren(el("div", { class: "jr-month-head" }, turn(-1, "The month before", JR_ICONS.back), today, turn(1, "The month after", JR_ICONS.on)),
-    el("div", { class: "jr-days" }, ...["M", "T", "W", "T", "F", "S", "S"].map((d) => el("b", { "aria-hidden": "true" }, d)), ...cells));
+    el("div", { class: "jr-days" }, ...Array.from({ length: 7 }, (_, i) => el("b", { "aria-hidden": "true" }, new Date(2026, 0, 4 + CAL_FIRST + i).toLocaleDateString([], { weekday: "narrow" }))), ...cells));
 }
 
 async function jrSearch(q) {
