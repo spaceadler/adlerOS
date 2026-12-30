@@ -42,7 +42,13 @@ KINDS = {"\\sent": "sent", "\\drafts": "drafts", "\\archive": "archive", "\\junk
 # For a server that doesn't say which folder is which.
 KIND_NAMES = {"sent": "sent", "sent items": "sent", "sent messages": "sent", "drafts": "drafts",
               "archive": "archive", "archives": "archive", "junk": "junk", "spam": "junk",
-              "junk e-mail": "junk", "trash": "trash", "deleted items": "trash", "deleted messages": "trash"}
+              "junk e-mail": "junk", "trash": "trash", "deleted items": "trash", "deleted messages": "trash",
+              # German, French, Italian, Spanish, Portuguese and Dutch servers' own names.
+              "gesendet": "sent", "gesendete objekte": "sent", "gesendete elemente": "sent", "entwürfe": "drafts", "archiv": "archive", "papierkorb": "trash", "gelöschte objekte": "trash", "gelöschte elemente": "trash",
+              "envoyés": "sent", "messages envoyés": "sent", "éléments envoyés": "sent", "brouillons": "drafts", "corbeille": "trash", "éléments supprimés": "trash", "courrier indésirable": "junk", "indésirables": "junk",
+              "inviati": "sent", "posta inviata": "sent", "bozze": "drafts", "archivio": "archive", "cestino": "trash", "posta indesiderata": "junk",
+              "enviados": "sent", "borradores": "drafts", "rascunhos": "drafts", "papelera": "trash", "lixo": "trash", "lixeira": "trash", "correo no deseado": "junk",
+              "verzonden": "sent", "verzonden items": "sent", "concepten": "drafts", "prullenbak": "trash", "verwijderde items": "trash", "ongewenst": "junk"}
 KIND_ORDER = ("inbox", "flagged", "drafts", "sent", "archive", "all", "junk", "trash", "")
 
 
