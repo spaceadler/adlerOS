@@ -9,7 +9,7 @@ from core.auth import admin_left
 from core.config import HOMELAB_ENV, ICON_CSP, MODE
 from core.settings import display_name, load_settings, save_settings, search_url
 from core.util import read_env_file
-from features.apps import available_apps, installed_apps
+from features.apps import available_apps, built_on, installed_apps
 from features.frames import frame_answer
 from features.home import (app_folders, app_order, collection_choices, collections, dock_icon_path, dock_pins,
                            placed)
@@ -72,7 +72,7 @@ def apps(req):
                                "welcomed": bool(load_settings().get("welcomed")),
                                "keys": load_settings().get("keys") or {},
                                "collections": collections(apps), "order": app_order(),
-                               "choices": collection_choices(),
+                               "choices": collection_choices(), "builtOn": built_on(),
                                "host": {"tsIp": env.get("TS_IP", ""), "domain": env.get("DOMAIN", "")},
                                "apps": [
         {"id": a["id"], "name": a["name"], "about": a["about"], "genre": a["genre"],

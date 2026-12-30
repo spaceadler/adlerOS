@@ -1,0 +1,27 @@
+# Which app of adlerOS's shows what's in which app of yours, like Music with
+# Navidrome. The one list of it: the welcome tour and the getting started
+# checklist read it (app/features/apps.py, built_on), and spaceadler/homelab's
+# install.sh starts a new homelab with these apps ticked. One row per pair,
+# tab-separated:
+#
+#   own   the app of adlerOS's (its id in app/static/drawer.js, BUILT_IN)
+#   app   the app under it (its id in known-apps.tsv and the homelab's catalog)
+#   name  what that one is called
+#
+# An app of adlerOS's with two has the main one first.
+#
+# own	app	name
+music	navidrome	Navidrome
+gallery	immich	Immich
+places	dawarich	Dawarich
+documents	paperless-ngx	Paperless-ngx
+calendar	radicale	Radicale
+contacts	radicale	Radicale
+contacts	monica	Monica
+tasks	vikunja	Vikunja
+videos	jellyfin	Jellyfin
+podcasts	audiobookshelf	Audiobookshelf
+books	audiobookshelf	Audiobookshelf
+news	miniflux	Miniflux
+hass	home-assistant	Home Assistant
+live-usage	beszel	Beszel

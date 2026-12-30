@@ -102,6 +102,21 @@ After adding a line, **Look for new apps** picks it up for new files; for an
 app adlerOS already found, edit its `registry/<app>/app.json` (or remove and
 import it again).
 
+## What adlerOS's apps sit on
+
+`catalog/built-on.tsv` says which app of adlerOS's shows what's in which app of
+yours. One tab-separated line per pair:
+
+```text
+music	navidrome	Navidrome
+```
+
+The app of adlerOS's, the id of the one under it, and its name. The welcome tour
+and the getting started checklist read it, and so does
+[spaceadler/homelab](https://github.com/spaceadler/homelab)'s `install.sh`, which
+starts a new homelab with these apps ticked. If an app of adlerOS's has two, the
+main one comes first.
+
 ## Store apps
 
 Each folder in `catalog/store/` is one app adlerOS can install:

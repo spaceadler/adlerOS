@@ -195,7 +195,8 @@ adleros/
 │                         #   static/ (the page, a script per app, home/ music/ luna/ in parts, css/)
 ├── agent/                # agent.py (the helper) · actions.json (all it will do) · apps.py ·
 │                         #   terminal.py · files.py · power (root-owned, for sudo)
-├── catalog/              # known-apps.tsv (image → app → collection) · store/<app>/
+├── catalog/              # known-apps.tsv (image → app → collection) · store/<app>/ ·
+│                         #   built-on.tsv (which of adlerOS's apps sits on which)
 ├── mcp/                  # adleros-mcp.py, for AI apps that can't connect to an address
 └── docs/
 ```

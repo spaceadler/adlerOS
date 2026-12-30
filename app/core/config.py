@@ -16,6 +16,7 @@ MODE = "standalone" if os.environ.get("ADLEROS_MODE") == "standalone" else "home
 HOMELAB_MODE = MODE == "homelab"
 ADLEROS = Path(os.environ.get("ADLEROS_ROOT", "/adleros"))  # this repo's catalog/ and agent/
 STORE = ADLEROS / "catalog" / "store"
+BUILT_ON = ADLEROS / "catalog" / "built-on.tsv"
 STANDALONE_ENV = ADLEROS / "settings.env"  # adlerOS's .env, read-only (standalone)
 CATALOG = Path(os.environ.get("HOMELAB_CATALOG", "/homelab/catalog.tsv"))
 HOMELAB_ENV = Path(os.environ.get("HOMELAB_ENV", "/homelab/homelab.env"))

@@ -53,6 +53,7 @@ const state = {
   dock: [], // ids of the apps pinned to the dock, in order
   collections: [], // [{id, name}] from the server, in page order
   order: {}, // collection -> app ids, as you arranged them
+  builtOn: {}, // an app of adlerOS's -> [{id, name}] of the apps it sits on (catalog/built-on.tsv)
 };
 
 function el(tag, attrs = {}, ...children) {

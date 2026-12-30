@@ -4,7 +4,7 @@ those you could add."""
 import json
 import re
 
-from core.config import CATALOG, COLLECTION_ORDER, HOMELAB_ENV, HOMELAB_MODE, REGISTRY, STORE
+from core.config import BUILT_ON, CATALOG, COLLECTION_ORDER, HOMELAB_ENV, HOMELAB_MODE, REGISTRY, STORE
 from core.util import read_env_file
 
 
@@ -25,6 +25,21 @@ def read_catalog():
         apps.append({"id": app, "genre": genre, "sub": sub, "port": int(port),
                      "icon": icon, "name": name, "about": about})
     return apps
+
+
+def built_on():
+    """Which app of adlerOS's shows what's in which of yours (catalog/built-on.tsv):
+    {"music": [{"id": "navidrome", "name": "Navidrome"}]}, the main one first."""
+    pairs = {}
+    try:
+        lines = BUILT_ON.read_text().splitlines()
+    except OSError:
+        return pairs
+    for line in lines:
+        fields = line.split("\t")
+        if len(fields) == 3 and not line.startswith("#"):
+            pairs.setdefault(fields[0], []).append({"id": fields[1], "name": fields[2]})
+    return pairs
 
 
 def registry_apps(installed=True):

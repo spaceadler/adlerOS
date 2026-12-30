@@ -57,70 +57,75 @@ const welcomeTopics = TOPICS.map((t) => ({
 
 // ------------------------------------------- adlerOS's apps over your apps
 
-// Each one: the app it sits on, what it does without it, what it adds with
-// it, and how it connects.
+// Each one: what it adds with the app it sits on, and what it does without it.
 const LAYERED = [
   {
-    id: "music", name: "Music", over: "Navidrome", apps: ["navidrome"], icon: "music", open: () => openMusic(),
+    id: "music", name: "Music", icon: "music", open: () => openMusic(),
     adds: "what you play shows in Navidrome too, and in the Subsonic apps on your phone",
     alone: "plays your music folder on its own",
   },
   {
-    id: "gallery", name: "Gallery", over: "Immich", apps: ["immich"], icon: "gallery", open: () => openGallery(),
+    id: "gallery", name: "Gallery", icon: "gallery", open: () => openGallery(),
     adds: "Immich's albums, people, places and map, memories, and search by what's in a photo",
     alone: "shows the photos in the Gallery folder, by month",
   },
   {
-    id: "places", name: "Places", over: "Dawarich", apps: ["dawarich"], icon: "places", open: () => openPlaces(),
+    id: "places", name: "Places", icon: "places", open: () => openPlaces(),
     adds: "where you've been, by day and by place, from the points your phone sends",
     alone: "has nothing to show",
   },
   {
-    id: "documents", name: "Documents", over: "Paperless-ngx", apps: ["paperless-ngx", "paperless"], icon: "documents", open: () => openDocuments(),
+    id: "documents", name: "Documents", icon: "documents", open: () => openDocuments(),
     adds: "Paperless's titles, tags and correspondents, search inside every page, and uploads to it",
     alone: "shows the files in the Documents folder (Paperless names them by number)",
   },
   {
-    id: "calendar", name: "Calendar", over: "Radicale", apps: ["radicale"], icon: "calendar", open: () => openCalendar(),
+    id: "calendar", name: "Calendar", icon: "calendar", open: () => openCalendar(),
     adds: "your calendars in their colors, by day, week or month; events dragged, made and edited there, so your phone has them too",
     alone: "keeps your calendars as files in your storage's Calendars folder",
   },
   {
-    id: "contacts", name: "Contacts", over: "Radicale", apps: ["radicale"], icon: "contacts", open: () => openContacts(),
+    id: "contacts", name: "Contacts", icon: "contacts", open: () => openContacts(),
     adds: "your phone's address book, to look through and edit, the same as on your phone, and with Monica, your notes about people",
     alone: "keeps people as files in your storage's Contacts folder, or shows Monica's if Monica is connected",
   },
   {
-    id: "tasks", name: "Tasks", over: "Vikunja", apps: ["vikunja"], icon: "tasks", open: () => openTasks(),
+    id: "tasks", name: "Tasks", icon: "tasks", open: () => openTasks(),
     adds: "your projects as lists and boards, due dates, labels and repeats, the same as on your phone",
     alone: "keeps your tasks in adlerOS, and moves them to Vikunja once it's connected",
   },
   {
-    id: "videos", name: "Videos", over: "Jellyfin", apps: ["jellyfin"], icon: "videos", open: () => openVideos(),
+    id: "videos", name: "Videos", icon: "videos", open: () => openVideos(),
     adds: "Jellyfin's movies and series, with their posters, where you stopped, and what's next",
     alone: "plays the videos in Media/Documentaries, Movies, Shows and Videos in your storage",
   },
   {
-    id: "books", name: "Books and Podcasts", over: "Audiobookshelf", apps: ["audiobookshelf"], icon: "books", open: () => openBooks(),
+    id: "books", name: "Books and Podcasts", icon: "books", open: () => openBooks(),
     adds: "your audiobooks, books and podcasts with their covers and chapters, and where you got to, the same as on your phone",
     alone: "reads and plays the books and podcasts in your storage's Media folder",
   },
   {
-    id: "mail", name: "Mail", over: "your mail server", apps: [], icon: "mail", open: () => openMail(),
+    id: "mail", name: "Mail", over: "your mail server", icon: "mail", open: () => openMail(),
     adds: "all your addresses in one place, to read, write, move and star, the same as on your phone",
     alone: "asks for your first account",
   },
   {
-    id: "news", name: "News", over: "Miniflux", apps: ["miniflux"], icon: "news", open: () => openNews(),
+    id: "news", name: "News", icon: "news", open: () => openNews(),
     adds: "the sites you follow, with what's unread and starred, and the whole article to read quietly",
     alone: "fetches the sites you follow itself, and keeps the list as a file in your storage",
   },
   {
-    id: "hass", name: "Home", over: "Home Assistant", apps: ["home-assistant"], icon: "hass", open: () => openHass(),
+    id: "hass", name: "Home", icon: "hass", open: () => openHass(),
     adds: "your rooms and devices: lights, heating, locks, media, cameras and readings, with adding devices and automations in it",
     alone: "says how to connect it",
   },
 ];
+
+// What each one sits on: catalog/built-on.tsv says, through state.builtOn.
+for (const l of LAYERED) {
+  Object.defineProperty(l, "apps", { get: () => (state.builtOn[l.id] || []).map((a) => a.id) });
+  if (!l.over) Object.defineProperty(l, "over", { get: () => state.builtOn[l.id]?.[0].name || "its app" });
+}
 
 // Their connections, asked once a tour (and again on "Check again").
 function welcomeLinks(again = false) {
@@ -188,7 +193,7 @@ function welcomeHow(l, s, st) {
         : l.id === "books" ? "Open Audiobookshelf, make your account, and give it a library on each folder: audiobooks, podcasts (a podcast library), books."
           : l.id === "mail" ? "Have your address and its password at hand. iCloud and Gmail want an app password, made on their site."
             : l.id === "places" ? "Open Dawarich and make your account. Then install its app on your phone and give it Dawarich's address and your key."
-            : l.id === "news" ? "Log in to Miniflux. From the App Store it's admin, with the password ADMIN_PASSWORD in its .env."
+            : l.id === "news" ? `Log in to Miniflux. From the App Store it's admin, with the password ${state.mode === "standalone" ? "ADMIN_PASSWORD" : "MINIFLUX_ADMIN_PASSWORD"} in its .env.`
               : `Open ${l.over} and make your account.`;
   const key = {
     music: [`Your Navidrome login is all it takes. Put it in ${file} as NAVIDROME_USER=… and NAVIDROME_PASSWORD=…${settingsThen()}.`],
