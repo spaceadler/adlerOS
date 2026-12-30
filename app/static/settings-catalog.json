@@ -886,7 +886,7 @@
       "category": "connections",
       "icon": "compass",
       "title": "Places: Dawarich",
-      "description": "Where you were, for looking back on a day or a week, and when to leave for an event.",
+      "description": "Where your phone's points come from: for your days and places, and when to leave for an event.",
       "control": {
         "type": "connection",
         "service": "dawarich"

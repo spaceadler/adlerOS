@@ -964,8 +964,8 @@ async function gaAddToAlbum(ids) {
 // it in clusters (a click shows a cluster's, a double click or the wheel
 // zooms, a drag moves it; two fingers on a phone).
 const GA_TILE = 256;
-const gaTileUrl = (z, x, y) => `https://basemaps.cartocdn.com/rastertiles/dark_all/${z}/${x}/${y}${devicePixelRatio > 1 ? "@2x" : ""}.png`
-  + (gallery.status?.mapKey ? `?key=${encodeURIComponent(gallery.status.mapKey)}` : "");
+const gaTileUrl = (z, x, y, key = gallery.status?.mapKey) => `https://basemaps.cartocdn.com/rastertiles/dark_all/${z}/${x}/${y}${devicePixelRatio > 1 ? "@2x" : ""}.png`
+  + (key ? `?key=${encodeURIComponent(key)}` : "");
 const gaMercator = (lat, lon) => {
   const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
   return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)];

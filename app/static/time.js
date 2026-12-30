@@ -209,7 +209,17 @@ function ytDraw() {
       row.addEventListener("click", (e) => ytLimitMenu(app, e));
       return row;
     }), list.length ? "" : el("p", { class: "td-none" }, "Nothing that day.")));
+  ytWhere(main, yt.day || days[0], yt.day || days[6]);
   main.scrollTop = scroll;
+}
+
+// And where you were in that time, from Places, if it has anything.
+async function ytWhere(main, from, to) {
+  const ask = yt.asked, day = yt.day, { status, body } = await api(`/api/lookback?${new URLSearchParams({ part: "places", from, to, tz: lkZone() })}`).catch(() => ({ status: 0 }));
+  if (status !== 200 || !body.items.length || ask !== yt.asked || day !== yt.day) return;
+  const list = [...body.items].sort((a, b) => b.minutes - a.minutes).slice(0, 8);
+  main.querySelector(".yt-where")?.remove();
+  main.append(el("section", { class: "td-part yt-card yt-where" }, el("h2", {}, "Where you were"), ...list.map((p) => tdLine({ title: p.name, sub: p.name.includes(p.town) ? "" : p.town, side: ytLong(p.minutes * 60), run: () => openPlaces({ place: p.id }) }))));
 }
 
 const ytButton = (label, run) => { const b = el("button", { type: "button", class: "chip-button" }, label); b.addEventListener("click", run); return b; };

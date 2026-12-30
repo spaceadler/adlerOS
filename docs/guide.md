@@ -1238,6 +1238,29 @@ What you can do with it:
 
 Without an address book, Contacts shows the people in Monica alone.
 
+## Places
+
+Where you've been, by day and by place: open it from All apps, the dock, or
+Alt+Space "places". It needs **Dawarich** in your homelab and its app on your
+phone, which sends the points. The first time, Places asks for Dawarich's API
+key (in Dawarich, under Account).
+
+- **Days** shows one day: each stay with its times, and the way to the next. The
+  arrows and the date go to another day. A time with "about" is a guess, as the
+  phone was quiet for long.
+- **Places** lists them all. Under **Which places are these?** are the ones to
+  name. Click one, take a name that's offered or type your own, pick what kind
+  of place it is, and save.
+- On a place's page, **More** (the three dots) has **The same place as…**, which
+  joins two that are one, and **Hide it everywhere**.
+- **Show the streets** puts a street map under your places. It comes from CARTO,
+  which then sees which area you look at. It's off until you press it, on each
+  device.
+
+A phone goes quiet when you stop moving, so a stay is mostly worked out from the
+silence between two points. Short stops in one spot, under half an hour, can be
+missing. New points come in every ten minutes and when you open Places.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

@@ -224,9 +224,13 @@ minute. Changing your password doesn't end the keys, so remove those yourself.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.
-**Places** come from Dawarich, asked by the server with its API key
-(`data/dawarich.json`, readable only by you). The page gets the names of places and how
-long you were there, never the key or your track, and none of it is kept.
+**Places** keeps the points your phone sent, the places in them and the names you gave, in
+`data/places.db`, readable only by you. The points come from Dawarich, asked by the server
+with its API key (`data/dawarich.json`, also only yours), which the page never gets. Towns
+come from your own photos in Immich, so no address is looked up anywhere. The one thing that
+goes outside is the street map, once you press **Show the streets**: your browser then
+fetches it from CARTO, which sees which area you look at, but not your points. Points you
+delete in Dawarich stay here if they're more than two days older than the newest one.
 **When to leave** is off until you choose how you go. Then the server asks OpenStreetMap's
 servers for an event's address and the way there, so they learn both ends of the trip,
 rounded to about a metre, and nothing else about you. `GEOCODE_URL` (Nominatim) and

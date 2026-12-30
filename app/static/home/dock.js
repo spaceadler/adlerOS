@@ -59,6 +59,7 @@ const BUILTIN_PINS = {
   "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
   "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
   "adleros:today": { name: "Overview", icon: "today", dock: "today", open: () => toggleToday() },
+  "adleros:places": { name: "Places", icon: "places", dock: "places", open: () => togglePlaces() },
   "adleros:time": { name: "Your Time", icon: "time", dock: "time", open: () => toggleTime() },
   "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
 };
@@ -172,6 +173,7 @@ function buildDock() {
   markDockOpen("phone", isOpen("phone"));
   markDockOpen("today", isOpen("today"));
   markDockOpen("time", isOpen("time"));
+  markDockOpen("places", isOpen("places"));
   markDockOpen("notepad", [...pads.keys()].some((id) => isOpen(id)));
   winDock();
 }

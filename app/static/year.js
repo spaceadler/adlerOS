@@ -11,7 +11,7 @@
 
 const YR_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"] };
 const YR_PARTS = ["time", "music", "heard", "photos", "places", "events", "tasks", "journal", "notes", "videos", "books", "news", "mail", "documents"];
-const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Dawarich", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tracked: "Bases", chapters: "Links" };
+const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Places", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tracked: "Bases", chapters: "Links" };
 const YR_TONES = [["#3a1c71", "#a4336f"], ["#0b4f6c", "#1a7f72"], ["#7a2048", "#c0532b"], ["#1d2b64", "#5b3fa8"], ["#0f5132", "#2f7f4f"], ["#5b2a86", "#2d6cb5"], ["#803a1d", "#a8751a"], ["#123c69", "#7a2f6b"]];
 const yr = { built: false, year: 0, cards: [], months: {}, at: 0, ask: 0, got: {} };
 

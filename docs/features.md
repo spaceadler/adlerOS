@@ -29,13 +29,15 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
 Since 1.5.0:
 
+- **[Places](#places)**: where you've been, by day and by place, from the points your phone
+  sends to Dawarich.
 - **[Overview](#overview)**: your day, week, month and year, and your links, in one app.
 - **[Your Month](#overview)**: a month from its first day to its last, to see what's in it
   before it starts.
@@ -436,7 +438,7 @@ Your papers, from Paperless-ngx.
 - **In numbers:** how often and how much you wrote, days in a row, a year as squares to
   click, your parts, weekdays, months and tags, and your longest entry.
 - Changing the passphrase, and deleting a part, which goes to the Trash.
-- **What the day was:** beside an entry, that day's photos, places (from Dawarich),
+- **What the day was:** beside an entry, that day's photos, [places](#places),
   events, finished tasks and music, to write from. It's only shown there, never written
   into the journal, and a locked part doesn't show it.
 
@@ -576,6 +578,7 @@ Where your time in adlerOS goes, like an iPhone's Screen Time, with something to
 do about it.
 
 - Each app's time by day and by hour, over the week, on all your devices together.
+- Where you were in that time, from [Places](#places).
 - What stands out, with one button for it: a lot after 23:00, an app that takes
   much more than last week, one you glance at all day.
 - **Limits:** a daily limit for any app. Five minutes before the end it tells you, then
@@ -723,11 +726,31 @@ server, the one your phone keeps.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.
 
+## Places
+
+Where you've been, a day at a time and place by place. Your phone sends its points to
+Dawarich, and adlerOS works out the rest by itself.
+
+- **A day:** where you were and for how long, the ways between with their distance, the
+  same on a map, and that day's events and photos.
+- **Your places:** each with how often, how long and when last. Name one once, and the name
+  counts for every visit, also the ones before.
+- **Names offer themselves:** from what was in your calendar while you were there, and home
+  from where your nights are. The town comes from your own photos nearby.
+- **A place's page:** its visits, the days and hours you're usually there, the photos taken
+  there, the events, and what you've linked it to.
+- Two that are really one can be joined, and one you'd rather not see can be hidden from
+  every app.
+- [Your Week](#overview), [Your Month](#overview), [Your Year](#overview),
+  [Your Time](#your-time) and the [Journal](#journal) show where you were from here.
+- The map draws your places and ways by itself. The streets under them are only fetched
+  once you ask for them.
+
 ## Links
 
 What belongs together, linked across your apps.
 
-- Contacts, events, tasks, notes, mails, documents, photos and files, each to
+- Contacts, events, tasks, notes, mails, documents, photos, files and places, each to
   any other.
 - **Linked** on a contact, an event, a task and a document, and **Links…** in the
   menu of the rest.

@@ -9,7 +9,7 @@
 
 const LK_KINDS = {
   person: { icon: "contacts", name: "Contact" }, event: { icon: "calendar", name: "Event" }, task: { icon: "tasks", name: "Task" }, note: { icon: "luna", name: "Note" },
-  mail: { icon: "mail", name: "Email" }, document: { icon: "documents", name: "Document" }, photo: { icon: "gallery", name: "Photo" }, file: { icon: "files", name: "File" },
+  mail: { icon: "mail", name: "Email" }, document: { icon: "documents", name: "Document" }, photo: { icon: "gallery", name: "Photo" }, place: { icon: "places", name: "Place" }, file: { icon: "files", name: "File" },
 };
 const lkZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const lkName = (path) => path.split("/").pop();
@@ -22,6 +22,7 @@ const lkPerson = (p) => ({ kind: "person", key: String(p.id), title: p.name, at:
 const lkNote = (path) => ({ kind: "note", key: path, title: lkName(path).replace(/\.md$/i, ""), at: {} });
 const lkFile = (path, kind = "") => (/\.md$/i.test(path) ? lkNote(path) : { kind: "file", key: path, title: lkName(path), at: { kind } });
 const lkDocument = (d) => ({ kind: "document", key: String(d.id), title: d.title || `Document ${d.id}`, at: {} });
+const lkPlace = (p) => ({ kind: "place", key: String(p.id), title: p.says, at: {} });
 const lkPhoto = (id, name) => ({ kind: "photo", key: id, title: name || "A photo", at: {} });
 // A mail's number changes when it's moved: its Message-ID is what it's known by.
 async function lkMail(m) {
@@ -51,6 +52,7 @@ async function lkOpen(t) {
     else if (t.kind === "person") ctGoTo(t.at.number ? Number(t.key) : t.key);
     else if (t.kind === "note") openLuna(t.key);
     else if (t.kind === "mail") { const cut = t.key.indexOf("|"); mlGoTo(await lkGet(`/api/links/mail?${new URLSearchParams({ account: t.key.slice(0, cut), id: t.key.slice(cut + 1), folder: t.at.folder || "" })}`)); }
+    else if (t.kind === "place") openPlaces({ place: Number(t.key) });
     else if (t.kind === "document") { await openDocuments(); docShow({ kind: "doc", id: Number(t.key) }); }
     else if (t.kind === "photo") { await openGallery(); gaOpen({ list: [{ id: t.key, isImage: true }] }, t.key); }
     else openEntry({ name: lkName(t.key), dir: t.at.kind === "folder", kind: t.at.kind || "file", size: 0 }, t.key);
@@ -109,13 +111,14 @@ const LK_LOOK = {
   note: (q) => lkInside("notes", q, (n) => [lkNote(n.path), n.line]),
   document: async (q) => (await lkGet(`/api/paperless/list?${new URLSearchParams({ query: q })}`)).results.slice(0, 6).map((d) => [lkDocument(d), d.created ? searchDay(d.created.slice(0, 10)) : ""]),
   mail: (q) => lkInside("mail", q, (m) => [m, m.from[0]?.name || m.from[0]?.email || ""]),
+  place: async (q) => (await lkGet(`/api/places?${new URLSearchParams({ tz: lkZone() })}`)).places.filter((p) => !p.hidden && (p.name || p.town).toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((p) => [lkPlace(p), p.name ? p.town : ""]),
   file: async (q) => (await lkGet(`/api/files/search?q=${encodeURIComponent(q)}`)).items.filter((f) => !f.dir && !/\.md$/i.test(f.name)).slice(0, 6).map((f) => [lkFile(f.path, f.kind), f.path.split("/").slice(2, -1).join("/")]),
 };
 const lkInside = async (where, q, say) => (await lkGet(`/api/search/inside?${new URLSearchParams({ in: where, q, tz: lkZone() })}`)).items.map(say);
 
 // Looking for the other end; picking one makes the link. then: after it.
 function lkPick(me, then) {
-  const input = el("input", { class: "field-input wide-input", type: "search", placeholder: "A person, event, task, note, email, document or file", spellcheck: "false", autocomplete: "off", "aria-label": "Look for it" });
+  const input = el("input", { class: "field-input wide-input", type: "search", placeholder: "A person, place, event, task, note, email, document or file", spellcheck: "false", autocomplete: "off", "aria-label": "Look for it" });
   const results = el("div", { class: "lk-results" });
   const cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", closeModal);

@@ -1,0 +1,37 @@
+/* Places (places.js, places-map.js): a day's line or the lists, beside a map. */
+.places-app { --mu-accent: #4cc38a; --ga-accent: #4cc38a; }
+.wr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.wr-lists { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.wr-map { height: 440px; min-height: 0; border-radius: 18px; background: #16191d; }
+.wr-map:focus-visible { outline: 2px solid var(--mu-accent); }
+.wr-lists .wr-map { height: 260px; flex: none; }
+.wr-way { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wr-way polyline { fill: none; stroke: #4cc38a; stroke-width: 3; stroke-opacity: 0.75; stroke-linejoin: round; stroke-linecap: round; }
+.wr-dot { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.wr-dot i { flex-shrink: 0; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: var(--wr, #8a93a0); box-shadow: 0 1px 6px rgb(0 0 0 / 0.5); }
+.wr-dot span { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+.wr-dot:hover { z-index: 2; }
+.wr-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
+.wr-mark { flex-shrink: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--wr, #8a93a0); }
+:is(.wr-dot, .wr-mark).home { --wr: #ff9f5a; }
+:is(.wr-dot, .wr-mark).work { --wr: #6aa9f7; }
+:is(.wr-dot, .wr-mark).study { --wr: #a78bfa; }
+:is(.wr-dot, .wr-mark).people { --wr: #f472b6; }
+:is(.wr-dot, .wr-mark).food { --wr: #f6c445; }
+:is(.wr-dot, .wr-mark).shop { --wr: #38c6c6; }
+:is(.wr-dot, .wr-mark).sport { --wr: #63d391; }
+:is(.wr-dot, .wr-mark).travel { --wr: #f87171; }
+.wr-streets { position: absolute; top: 12px; right: 12px; z-index: 3; min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgb(20 20 24 / 0.85); color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; }
+.wr-streets:hover { background: rgb(50 50 58 / 0.9); }
+.wr-leg { margin: 0 8px 0 13px; padding: 3px 0 3px 17px; border-left: 2px dotted rgb(255 255 255 / 0.3); color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.wr-date { width: auto; min-height: 34px; color-scheme: dark; }
+.wr-empty { padding: 18px 20px; }
+.wr-empty p { max-width: 60ch; margin: 0 0 12px; line-height: 1.5; }
+.wr-fold summary { padding: 4px 8px; color: rgb(255 255 255 / 0.7); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.wr-card { padding: 14px 16px; }
+.wr-name { display: flex; flex-wrap: wrap; gap: 8px; }
+.wr-name input { flex: 1; min-width: 150px; }
+.wr-name select { width: auto; }
+.wr-tips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-tips:not(:empty) { margin-top: 10px; }
+@container today (max-width: 760px) { .wr-two { grid-template-columns: minmax(0, 1fr); } .wr-map { height: 300px; order: -1; } .wr-lists .wr-map { order: 0; } }

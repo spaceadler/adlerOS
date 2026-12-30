@@ -23,7 +23,7 @@ const LB_PARTS = {
     b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: got.items }, a.id); });
     return b;
   }))],
-  places: (got) => got.items.length && ["Places", el("p", { class: "lb-words" }, got.items.slice(0, 30).map((p) => `${p.name}${p.minutes >= 30 ? ` (${ytLong(p.minutes * 60)})` : ""}`).join(", "))],
+  places: (got) => got.items.length && ["Places", ...got.items.slice(0, 12).map((p) => tdLine({ title: p.name, sub: p.name.includes(p.town) ? "" : p.town, side: ytLong(p.minutes * 60), run: () => openPlaces({ place: p.id }) }))],
   events: (got, week) => got.items.length && ["Events", ...tdEvents(got.items, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), run: () => calGoTo(e) }), week ? 40 : 20)],
   tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
@@ -134,7 +134,8 @@ function lbConnect() {
     closeModal();
     toast("Dawarich is connected.");
     if (isOpen("week")) lbWeek();
+    if (isOpen("places")) wrLoad();
   });
-  openModal(el("div", { class: "dialog material", role: "dialog", "aria-modal": "true", "aria-label": "Connect Dawarich" }, el("h2", {}, "Connect Dawarich"), el("p", {}, "Dawarich keeps where you've been, on your own machine. Its API key is in Dawarich under Account. adlerOS uses it for the places in a day and in Your Week, and for when to leave for an event."), form));
+  openModal(el("div", { class: "dialog material", role: "dialog", "aria-modal": "true", "aria-label": "Connect Dawarich" }, el("h2", {}, "Connect Dawarich"), el("p", {}, "Dawarich keeps where you've been, on your own machine. Its API key is in Dawarich under Account. adlerOS makes your days and places from it, and uses where you are for when to leave for an event."), form));
   input.focus();
 }
