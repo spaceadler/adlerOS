@@ -30,7 +30,7 @@ const sb = { built: false, tick: null, wake: null, prefs: null, where: null, whe
 // Natural Earth's 1:110m land (public domain), a row of bits a line in hex.
 const SB_MAP = [
   "00000057effff800c0000006000000,000007a400fff8000000c01fc03000,00003c2ae03ff000000201fff60000,03e043c9f83fe0000c0037ffffff80",
-  "7fffffffffffffff80300800000000,4fffffff3c1c0e00efffffffffffff,07fffff8701c0003dfffffffffffde,03c3fff03a000002cffffffffff740",
+  "87ffffffae3f80007fcff7ffffffff,4fffffff3c1c0e00efffffffffffff,07fffff8701c0003dfffffffffffde,03c3fff03a000002cffffffffff740",
   "0000fffe3e0000219fffffffffc0c0,00007fffbf800051ffffffffffe080,00007fffff000037fffffffffff000,00003ffffcc0003ffffffffffff000",
   "00001fffff00000f7df3ffffffc000,00003ffff0000078b833ffffff1000,00001fffe000007057fbfffff60000,00001fffe000006017fbfffffa2000",
   "00000fffc000003e00fffffff0c000,000007ff8000007f90fffffff90000,000001f0800000fffff7fffff80000,000002f0000001fffef9fffff00000",
