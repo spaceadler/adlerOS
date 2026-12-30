@@ -40,7 +40,7 @@ ICON_OVERRIDES = Path(os.environ.get("OS_ICON_DIR", "/icons"))
 # adlerOS's own dock icons (./icons can replace each): every one there is, so
 # a new app's can't be forgotten here.
 DOCK_ICONS = frozenset(f.stem for f in (STATIC / "dock").glob("*.svg"))
-DOCK_MAX_PINS = 16
+DOCK_MAX_PINS = 24
 # The widgets you can put on the desktop, with the defaults and the limit.
 WIDGET_CATALOG = STATIC / "widgets-catalog.json"
 # Drop any image here (mounted from ./wallpaper) to offer it as a wallpaper.

@@ -12,6 +12,7 @@
 //   page      its page on the home screen, in this order (home/collections.js)
 //   window    its window's id, if that isn't its own id
 //   admin     only in admin mode
+//   dock      false: not in a new install's dock (which has the rest, A to Z)
 //
 // The list is JSON, since the server reads this file too.
 "use strict";
@@ -20,8 +21,8 @@ const OWN_APPS = [
   {"id": "files", "name": "My Computer", "about": "Your files: Desktop, User and Root", "keywords": "files folders storage documents upload download trash desktop mailbox root computer finder explorer", "open": "openFiles", "page": "adleros"},
   {"id": "app-store", "name": "App Store", "about": "Your apps, and more to install", "keywords": "app store apps containers docker start stop restart delete install import manage", "open": "openStore", "page": "adleros", "window": "store"},
   {"id": "settings", "name": "Settings", "about": "adlerOS and this machine", "keywords": "settings preferences options configure", "open": "openSettings", "page": "adleros"},
-  {"id": "live-usage", "name": "Live Usage", "about": "CPU, memory, storage, temperature", "keywords": "live usage cpu memory ram storage disk temperature stats monitor", "open": "openUsage", "page": "adleros", "window": "usage"},
-  {"id": "terminal", "name": "Terminal", "about": "A shell on this machine (admin mode)", "keywords": "terminal shell console ssh bash command line admin", "open": "openTerminal", "page": "adleros", "admin": true},
+  {"id": "live-usage", "name": "Live Usage", "about": "CPU, memory, storage, temperature", "keywords": "live usage cpu memory ram storage disk temperature stats monitor", "open": "openUsage", "page": "adleros", "window": "usage", "dock": false},
+  {"id": "terminal", "name": "Terminal", "about": "A shell on this machine (admin mode)", "keywords": "terminal shell console ssh bash command line admin", "open": "openTerminal", "page": "adleros", "admin": true, "dock": false},
   {"id": "music", "name": "Music", "about": "Your songs, albums, playlists and radio", "keywords": "music songs albums artists playlists radio player play listen lyrics spotify mp3", "open": "openMusic", "page": "adleros-watch"},
   {"id": "podcasts", "name": "Podcasts", "about": "Your audiobooks and podcasts, from Audiobookshelf", "keywords": "podcasts audiobooks listen episodes chapters audiobookshelf abs books", "open": "openPodcasts", "page": "adleros-watch"},
   {"id": "books", "name": "Books", "about": "Your PDFs and EPUBs, read like a book", "keywords": "books read reading pdf epub ebook library novel", "open": "openBooks", "page": "adleros-watch"},
@@ -41,7 +42,7 @@ const OWN_APPS = [
   {"id": "news", "name": "News", "about": "The sites you follow, from Miniflux", "keywords": "news rss feeds feed reader articles miniflux blogs atom sites", "open": "openNews", "page": "adleros-day"},
   {"id": "hass", "name": "Home", "about": "Your rooms and devices, from Home Assistant", "keywords": "home smart assistant lights rooms devices heating switches sensors camera", "open": "openHass", "page": "adleros-day"},
   {"id": "luna", "name": "Luna", "about": "Your notes, in vaults (Obsidian's work too)", "keywords": "luna notes markdown md obsidian vault wiki journal daily graph", "open": "openLuna", "page": "adleros-notes"},
-  {"id": "notepad", "name": "Notepad", "about": "Text files, one a window", "keywords": "notepad text editor edit write txt plain", "open": "openNotepad", "page": "adleros-notes"},
+  {"id": "notepad", "name": "Notepad", "about": "Text files, one a window", "keywords": "notepad text editor edit write txt plain", "open": "openNotepad", "page": "adleros-notes", "dock": false},
   {"id": "documents", "name": "Documents", "about": "Your papers, from Paperless", "keywords": "documents papers paperless pdf scans letters bills invoices receipts contracts tags ocr", "open": "openDocuments", "page": "adleros-notes"},
   {"id": "journal", "name": "Journal", "about": "Your dated notes, a day at a time", "keywords": "journal diary dreams thoughts daily notes entry write day", "open": "openJournal", "page": "adleros-notes"}
 ];

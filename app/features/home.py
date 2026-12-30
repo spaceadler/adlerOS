@@ -4,7 +4,7 @@ search address."""
 import json
 import re
 
-from core.config import COLLECTION_ORDER, DOCK_ICONS, HOMELAB_MODE, ICON_OVERRIDES, STATIC
+from core.config import COLLECTION_ORDER, DOCK_ICONS, DOCK_MAX_PINS, HOMELAB_MODE, ICON_OVERRIDES, STATIC
 from core.settings import load_settings, save_settings
 from features.apps import BACKGROUND, EXTRAS, installed_apps, read_catalog
 
@@ -74,7 +74,8 @@ def own_apps():
 # adlerOS's own, pinned (and unpinned, moved about) like any app; in the dock
 # from the start, in this order, until you take them out.
 BUILTIN_PINS = tuple(f"adleros:{a['id']}" for a in own_apps())
-DOCK_FIRST = tuple(f"adleros:{a}" for a in ("app-store", "settings", "live-usage", "files", "terminal"))  # a new dock's (the rest: in All apps, for you to pin)
+# A new dock: all of them A to Z, but the few that say no (own-apps.js).
+DOCK_FIRST = tuple(f"adleros:{a['id']}" for a in sorted(own_apps(), key=lambda a: a["name"].casefold()) if a.get("dock", True))[:DOCK_MAX_PINS]
 DOCK_SEED = 2  # 1: My Computer and the Terminal pinned; 2: the App Store, Settings and Live Usage too
 
 
@@ -90,8 +91,8 @@ def dock_pins():
         # The three that used to stay in the dock whatever you did join the
         # pins, after your apps; the rest as you had them.
         new = DOCK_FIRST if seeded < 1 else ("adleros:app-store", "adleros:settings", "adleros:live-usage")
-        own = [p for p in BUILTIN_PINS if p in pins or p in new]
-        pins = [p for p in pins if p not in BUILTIN_PINS] + own
+        own = [p for p in (DOCK_FIRST if seeded < 1 else BUILTIN_PINS) if p in new or p in pins] + [p for p in BUILTIN_PINS if seeded < 1 and p in pins and p not in DOCK_FIRST]
+        pins = ([p for p in pins if p not in BUILTIN_PINS] + own)[:DOCK_MAX_PINS]
         save_settings({"dock": pins, "dockSeeded": DOCK_SEED})
     installed = {a["id"] for a in installed_apps()}
     return [p for p in pins if p in installed or p in BUILTIN_PINS]

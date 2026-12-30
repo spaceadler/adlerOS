@@ -22,7 +22,7 @@ const storeHas = (id) => state.available.some((a) => a.id === id);
 const DOCK_FIXED = [
   { id: "app-drawer", label: "All apps", run: () => toggleDrawer() },
 ];
-const DOCK_MAX_PINS = 16;
+const DOCK_MAX_PINS = 24;
 // adlerOS's own windows: pinned (and unpinned, moved about, put on the
 // desktop) like any app.
 // My Computer, named after you: "Sam's Computer" (Settings → Name).
