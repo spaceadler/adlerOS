@@ -10,7 +10,7 @@ from core.config import DATA
 from core.util import stamp, write_private
 
 LINKS_FILE = DATA / "links.json"
-KINDS = ("event", "task", "person", "note", "file", "mail", "document", "photo")
+KINDS = ("event", "task", "person", "note", "file", "mail", "document", "photo", "place")
 PATHS = ("note", "file")  # their key is a path, which a rename changes
 MOST = 5000
 MATCHED = "matched"  # the role of a link you didn't make: found by names, dates and files
@@ -105,6 +105,22 @@ def links_gone(kind, key):
         links = load()
         left = [x for x in links if not same(x["a"], me) and not same(x["b"], me)]
         if len(left) != len(links):
+            write_private(LINKS_FILE, json.dumps(left, indent=1, ensure_ascii=False))
+
+
+def links_became(kind, old, new):
+    """Two things turned out to be one: the links of the first are the other's."""
+    with _lock:
+        links, seen, left = load(), set(), []
+        for link in links:
+            for end in (link["a"], link["b"]):
+                if same(end, {"kind": kind, "key": str(old)}):
+                    end["key"] = str(new)
+            pair = frozenset((link[side]["kind"], link[side]["key"]) for side in ("a", "b"))
+            if len(pair) == 2 and pair not in seen:  # not to itself, and each once
+                seen.add(pair)
+                left.append(link)
+        if links:
             write_private(LINKS_FILE, json.dumps(left, indent=1, ensure_ascii=False))
 
 

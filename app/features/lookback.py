@@ -7,8 +7,8 @@ from collections import defaultdict
 import ical
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
-from features.dawarich import places as places_between
 from features.gallery import gallery_asset_lite, immich_json
+from features.places import between
 from features.tasks import tasks_done
 from features.time_spent import played, spent
 
@@ -48,8 +48,8 @@ def photos(first, last, viewer):
 def places(first, last, viewer):
     """Each place once, in the order you were there, with how long in all."""
     found = {}
-    for p in places_between(*span(first, last, viewer)):
-        one = found.setdefault(p["name"], {**p, "minutes": 0})
+    for p in between(*span(first, last, viewer)):
+        one = found.setdefault(p["id"], {**p, "minutes": 0})
         one["minutes"] += p["minutes"]
     return {"items": list(found.values())}
 

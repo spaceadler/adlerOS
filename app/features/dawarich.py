@@ -1,7 +1,6 @@
-"""Where you've been, from Dawarich (your own location history): the places
-you stayed at, and where you were last seen. Its API key is pasted once
-(Settings) and stays here; the page never sees it, nor a map of your moves."""
-import datetime as dt
+"""Dawarich, which takes in the points your phone sends: its address, its API
+key (pasted once, kept here, never sent to the page) and where you were last
+seen. What adlerOS makes of the points is features/places.py."""
 import json
 import urllib.error
 import urllib.parse
@@ -63,24 +62,6 @@ def dawarich_connect(key):
     dawarich_json("points", {"per_page": 1, "order": "desc"}, key=key)
     write_private(KEY_FILE, json.dumps({"key": key}))
     return dawarich_status()
-
-
-def moment(text):
-    at = dt.datetime.fromisoformat(str(text).replace("Z", "+00:00"))
-    return at if at.tzinfo else at.replace(tzinfo=dt.timezone.utc)
-
-
-def places(start, end):
-    """Where you stayed between two moments: [{name, at, minutes}]. When it
-    has no visits for then, the towns."""
-    visits = dawarich_json("visits", {"start_at": start.isoformat(), "end_at": end.isoformat()})
-    found = [{"name": str(v.get("name") or v.get("display_name") or "")[:200], "at": moment(v["started_at"]).timestamp(), "minutes": int(v.get("duration") or 0)}
-             for v in visits if isinstance(v, dict) and v.get("status") != "declined" and v.get("started_at") and (v.get("name") or v.get("display_name"))]
-    if found:
-        return sorted(found, key=lambda v: v["at"])
-    got = dawarich_json("countries/visited_cities", {"start_at": start.date().isoformat(), "end_at": (end - dt.timedelta(seconds=1)).date().isoformat()})
-    return [{"name": c["city"], "at": float(c.get("timestamp") or 0), "minutes": int(c.get("stayed_for") or 0)}
-            for country in got.get("data") or [] for c in country.get("cities") or [] if c.get("city")]
 
 
 def last_seen():

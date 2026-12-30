@@ -13,10 +13,10 @@ import ical
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.carddav import carddav_state
-from features.dawarich import dawarich_json, places as places_between
 from features.gallery import gallery_asset_lite, immich_json
 from features.journal_numbers import numbers, remembered, streak
 from features.mail import accounts
+from features.places import between
 from features.tasks import tasks_done
 from features.time_spent import played, spent
 from features.year_apps import APPS
@@ -99,17 +99,18 @@ def photos(first, last, viewer):
 
 def places(first, last, viewer):
     start, end = (dt.datetime.combine(dt.date.fromisoformat(d), dt.time(), viewer) for d in (first, last))
-    been, eras = defaultdict(int), defaultdict(lambda: defaultdict(int))
-    for p in places_between(start, end + dt.timedelta(days=1)):
-        been[p["name"]] += p["minutes"]
-        eras[dt.datetime.fromtimestamp(p["at"], viewer).month][p["name"]] += p["minutes"]
-    got = dawarich_json("countries/visited_cities", {"start_at": first, "end_at": last})
-    lands = [c for c in got.get("data") or [] if c.get("country")]
-    towns = {c["city"] for land in lands for c in land.get("cities") or [] if c.get("city")}
-    if not been and not towns:
+    been, names, eras = defaultdict(int), {}, defaultdict(lambda: defaultdict(int))
+    towns, lands = set(), set()
+    for p in between(start, end + dt.timedelta(days=1)):
+        been[p["id"]] += p["minutes"]
+        names[p["id"]] = p["name"]
+        eras[dt.datetime.fromtimestamp(p["at"], viewer).month][p["id"]] += p["minutes"]
+        towns |= {p["town"]} - {""}
+        lands |= {p["country"]} - {""}
+    if not been:
         return None
-    return {"places": len(been), "top": top(been), "countries": sorted({c["country"] for c in lands}), "towns": len(towns),
-            "eras": {m: {"places": len(n), "top": [k for k, _ in top(n, 3)]} for m, n in eras.items()}}
+    return {"places": len(been), "top": [[names[i], n] for i, n in top(been)], "countries": sorted(lands), "towns": len(towns),
+            "eras": {m: {"places": len(n), "top": [names[k] for k, _ in top(n, 3)]} for m, n in eras.items()}}
 
 
 def events(first, last, viewer):
