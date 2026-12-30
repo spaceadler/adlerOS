@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `829ce21` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `01979fc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,9 +15,9 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calendar_js["app/static/calendar.js · 74"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
+    n_agent_apps_py["agent/apps.py · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
     n_app_features_mail_py["app/features/mail.py · 65"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
@@ -39,7 +39,7 @@ flowchart LR
     n_app_features_alerts_py -->|1| n_app_ical_py
 ```
 
-(202 smaller files not drawn.)
+(203 smaller files not drawn.)
 
 ## Hubs
 
@@ -4630,23 +4630,29 @@ flowchart LR
 - `vmKeep()` L349 → `vmDraw()`, `vmPost()`, `vmFailed()`, `vmSave()`, `vmLoad()`
 - `vmUnsavedRow()` L364 → `vmKeep()`, `vmDownload()`, `vmClock()`, `vmTitle()`
 
+### `app/static/welcome-apps.js`
+
+- `welcomeOpenButton()` L39
+- `welcomeLinks()` L126
+- `layeredState()` L151
+- `welcomeChip()` L166 → `welcomeLinks()`, `layeredState()`
+- `welcomeHow()` L177 → `welcomeMapKey()`, `welcomeOpenButton()`
+- `welcomeMapKey()` L260
+
 ### `app/static/welcome.js`
 
-- `welcomeOpen()` L22
-- `openWelcome()` L24 → `welcomeLinks()`, `renderWelcome()`
-- `closeWelcome()` L42 → `welcomeOpen()`, `spotlight()`
-- `goWelcome()` L52 → `renderWelcome()`
-- `welcomeTo()` L58 → `closeWelcome()`
-- `renderWelcome()` L65 → `spotlight()`
-- `spotlight()` L89
-- `welcomeText()` L101
-- `welcomeKnown()` L148
-- `lookForApps()` L157 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
-- `welcomeLinks()` L347
-- `layeredState()` L367
-- `welcomeChip()` L408 → `welcomeLinks()`, `layeredState()`
-- `welcomeHow()` L440 → `welcomeMapKey()`
-- `welcomeMapKey()` L520
+- `welcomeOpen()` L15
+- `openWelcome()` L18 → `goWelcome()`
+- `closeWelcome()` L35 → `welcomeOpen()`, `spotlight()`
+- `goWelcome()` L45 → `renderWelcome()`
+- `welcomeTo()` L51 → `closeWelcome()`, `openWelcome()`
+- `welcomeChapters()` L64 → `goWelcome()`
+- `renderWelcome()` L76 → `welcomeChapters()`, `spotlight()`
+- `spotlight()` L101
+- `welcomeText()` L113
+- `welcomeKnown()` L168
+- `lookForApps()` L177 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
+- `welcomeButton()` L287
 
 ### `app/static/widgets.js`
 
