@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `15c2814` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `d5a99ee` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -17,15 +17,15 @@ flowchart LR
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
     n_app_static_settings_js["app/static/settings.js · 78"]
     n_app_static_calendar_js["app/static/calendar.js · 75"]
+    n_app_static_gallery_js["app/static/gallery.js · 75"]
     n_agent_apps_py["agent/apps.py · 74"]
-    n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_app_static_calculator_window_js["app/static/calculator/window.js · 69"]
     n_app_features_mail_py["app/features/mail.py · 65"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_features_news_local_py["app/features/news_local.py · 64"]
     n_app_static_mail_js["app/static/mail.js · 64"]
     n_app_static_desk_js["app/static/desk.js · 55"]
-    n_app_static_tasks_js["app/static/tasks.js · 53"]
+    n_app_static_tasks_js["app/static/tasks.js · 54"]
     n_app_static_web_js["app/static/web.js · 51"]
     n_app_static_journal_js["app/static/journal.js · 46"]
     n_app_static_news_js["app/static/news.js · 46"]
@@ -33,8 +33,8 @@ flowchart LR
     n_app_static_store_js["app/static/store.js · 44"]
     n_app_features_gitea_py["app/features/gitea.py · 42"]
     n_app_static_clock_js["app/static/clock.js · 42"]
+    n_app_features_syncthing_py["app/features/syncthing.py · 40"]
     n_app_mcp_tools_rest_py["app/mcp/tools_rest.py · 40"]
-    n_app_static_voicememos_js["app/static/voicememos.js · 40"]
 ```
 
 (255 smaller files not drawn.)
@@ -56,9 +56,9 @@ The most connected functions: where a change reaches furthest.
 | `load_settings()` | `app/core/settings.py:18` | 30 | 0 |
 | `place_path()` | `app/features/files.py:103` | 30 | 0 |
 | `MailError` | `app/features/mail.py:55` | 29 | 0 |
+| `tkShow()` | `app/static/tasks.js:197` | 20 | 7 |
 | `service_url()` | `app/core/settings.py:66` | 23 | 3 |
-| `tkShow()` | `app/static/tasks.js:197` | 19 | 7 |
-| `ask()` | `app/features/news_local.py:587` | 1 | 24 |
+| `ask()` | `app/features/news_local.py:593` | 1 | 24 |
 | `good()` | `app/features/mail.py:311` | 24 | 1 |
 
 ```mermaid
@@ -74,8 +74,8 @@ flowchart LR
     n_app_core_settings_load_settings["load_settings()"]
     n_app_features_files_place_path["place_path()"]
     n_app_features_mail_mailerror["MailError"]
-    n_app_core_settings_service_url["service_url()"]
     n_app_static_tasks_tkshow["tkShow()"]
+    n_app_core_settings_service_url["service_url()"]
     n_app_features_news_local_ask["ask()"]
     n_app_features_mail_good["good()"]
     n_app_core_settings_service_url --> n_app_core_settings_install_setting
@@ -335,44 +335,45 @@ flowchart LR
 
 ### `app/features/alerts.py`
 
-- `alert_settings()` L48 → `load_settings()`, `note_settings()`
-- `valid_alerts()` L57 → `valid_note_settings()`
-- `zone()` L62 → `install_setting()`, `load_settings()`, `named_zone()`
-- `now()` L67 → `zone()`
-- `load()` L71
-- `keep()` L79 → `load()`, `change()`, `write_private()`
-- `once()` L90 → `keep()`
-- `change()` L92
-- `was_told()` L103 → `load()`
-- `new_ones()` L107 → `keep()`
-- `change()` L111
-- `daytime()` L118
-- `listed()` L122
-- `moment()` L128
-- `coming()` L135 → `zone()`, `read()`
-- `soon_events()` L144 → `calendar_events()`, `coming()`
-- `read()` L145 → `now()`, `zone()`, `calendar_events()`
-- `check_calendar()` L151 → `caldav()`, `alert_settings()`, `now()`, `once()`, `notify()`, `zone()`
-- `ready()` L157 → `load()`, `soon_events()`, `daytime()`, `moment()`
-- `check_leave()` L187 → `caldav()`, `leave_by()`, `now()`, `soon_events()`, `moment()`, `was_told()`, `leave()`, `once()`, `zone()`, `notify()`
-- `check_tasks()` L208 → `now()`, `tasks_read()`, `once()`, `notify()`, `daytime()`, `was_told()`, `coming()`, `moment()`, `zone()`, `listed()`
-- `read()` L212 → `zone()`, `tasks_read()`
-- `ready()` L215 → `load()`, `coming()`, `moment()`, `zone()`
-- `check_mail()` L237 → `accounts()`, `load()`, `arrived()`, `keep()`, `ours()`, `listed()`, `notify()`
-- `check_contacts()` L260 → `now()`, `carddav()`, `daytime()`, `was_told()`, `carddav_state()`, `once()`, `notify()`
-- `check_podcasts()` L275 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
-- `check_videos()` L291 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
-- `standing()` L306 → `keep()`
-- `change()` L308
-- `check_news()` L316 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
-- `check_sync()` L323 → `syncthing()`, `troubles()`, `standing()`, `notify()`
-- `check_home()` L331 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
-- `low()` L351
-- `check_documents()` L358 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
-- `check_week()` L372 → `now()`, `once()`, `notify()`
-- `check_year()` L379 → `now()`, `once()`, `notify()`
-- `watch()` L404 → `alert_settings()`
-- `start_alerts()` L419
+- `alert_settings()` L49 → `load_settings()`, `note_settings()`
+- `valid_alerts()` L58 → `valid_note_settings()`
+- `zone()` L63 → `install_setting()`, `load_settings()`, `named_zone()`
+- `now()` L68 → `zone()`
+- `load()` L72
+- `keep()` L80 → `load()`, `change()`, `write_private()`
+- `once()` L91 → `keep()`
+- `change()` L93
+- `was_told()` L104 → `load()`
+- `new_ones()` L108 → `keep()`
+- `change()` L112
+- `daytime()` L119
+- `listed()` L123
+- `moment()` L129
+- `coming()` L136 → `zone()`, `read()`
+- `soon_events()` L145 → `calendar_events()`, `coming()`
+- `read()` L146 → `now()`, `zone()`, `calendar_events()`
+- `check_calendar()` L152 → `caldav()`, `alert_settings()`, `now()`, `once()`, `notify()`, `zone()`
+- `ready()` L158 → `load()`, `soon_events()`, `daytime()`, `moment()`
+- `check_leave()` L188 → `caldav()`, `leave_by()`, `now()`, `soon_events()`, `moment()`, `was_told()`, `leave()`, `once()`, `zone()`, `notify()`
+- `check_tasks()` L209 → `now()`, `tasks_read()`, `once()`, `notify()`, `daytime()`, `was_told()`, `coming()`, `moment()`, `zone()`, `listed()`
+- `read()` L213 → `zone()`, `tasks_read()`
+- `ready()` L216 → `load()`, `coming()`, `moment()`, `zone()`
+- `check_mail()` L238 → `accounts()`, `load()`, `arrived()`, `keep()`, `ours()`, `listed()`, `notify()`
+- `check_contacts()` L261 → `now()`, `carddav()`, `daytime()`, `was_told()`, `carddav_state()`, `once()`, `notify()`
+- `check_podcasts()` L276 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
+- `check_videos()` L292 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
+- `standing()` L307 → `keep()`
+- `change()` L309
+- `check_news()` L317 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
+- `check_sync()` L324 → `syncthing()`, `troubles()`, `standing()`, `notify()`
+- `check_home()` L332 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
+- `low()` L352
+- `check_documents()` L359 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
+- `check_week()` L373 → `now()`, `once()`, `notify()`
+- `check_year()` L380 → `now()`, `once()`, `notify()`
+- `check_heat()` L387 → `device_info()`, `notify()`
+- `watch()` L416 → `alert_settings()`
+- `start_alerts()` L431
 
 ### `app/features/apps.py`
 
@@ -1241,30 +1242,34 @@ flowchart LR
 
 ### `app/features/news.py`
 
-- `Stay` L29
-- `.redirect_request()` L31
-- `miniflux()` L38 → `install_setting()`, `found_miniflux()`
-- `found_miniflux()` L48 → `service_url()`
-- `ask()` L53 → `news_alone()`, `ask()`, `miniflux()`
-- `news_alone()` L69 → `local_on()`, `miniflux()`
-- `news_on()` L74 → `local_on()`, `miniflux()`
-- `said()` L78
-- `news_status()` L86 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
-- `news_connect()` L93 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
-- `news_feeds()` L121 → `ask()`
-- `about()` L137
-- `news_entries()` L146 → `ask()`, `about()`
-- `Article` L166
-- `.__init__()` L171 → `.__init__()`
-- `.picture()` L175 → `.picture()`
-- `.handle_starttag()` L179 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
-- `joined()` L194
-- `news_page()` L206 → `ask()`, `Article`
-- `news_picture()` L217 → `miniflux()`
-- `news_icon()` L227 → `ask()`
-- `news_star()` L239 → `ask()`
-- `news_read_all()` L245 → `ask()`
-- `news_add()` L255 → `ask()`
+- `Stay` L31
+- `.redirect_request()` L33
+- `miniflux()` L40 → `install_setting()`, `found_miniflux()`
+- `found_miniflux()` L50 → `service_url()`
+- `ask()` L55 → `news_alone()`, `ask()`, `miniflux()`
+- `news_alone()` L71 → `local_on()`, `miniflux()`
+- `news_on()` L76 → `local_on()`, `miniflux()`
+- `said()` L80
+- `news_status()` L88 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
+- `news_connect()` L95 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
+- `news_feeds()` L123 → `ask()`
+- `Pictures` L139
+- `.handle_starttag()` L143
+- `beside()` L149
+- `picture_of()` L155 → `Pictures`, `beside()`, `joined()`
+- `about()` L165 → `beside()`, `picture_of()`
+- `news_entries()` L174 → `ask()`, `about()`
+- `Article` L194
+- `.__init__()` L199 → `.__init__()`
+- `.picture()` L203 → `.picture()`
+- `.handle_starttag()` L207 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
+- `joined()` L222
+- `news_page()` L234 → `ask()`, `Article`, `beside()`, `.picture()`
+- `news_picture()` L250 → `miniflux()`
+- `news_icon()` L260 → `ask()`
+- `news_star()` L272 → `ask()`
+- `news_read_all()` L278 → `ask()`
+- `news_add()` L288 → `ask()`
 
 ### `app/features/news_local.py`
 
@@ -1298,36 +1303,36 @@ flowchart LR
 - `text_of()` L279
 - `atom_html()` L287
 - `read_feed()` L298 → `xml_of()`, `text_of()`, `words_of()`, `atom_html()`, `when()`
-- `keep_entries()` L349 → `db()`, `words_of()`
-- `look_at()` L364 → `sql()`, `fetch()`, `keep_entries()`, `read_feed()`, `look_for_icon()`
-- `failed()` L390 → `db()`, `why_not()`
-- `look()` L397 → `marks()`, `sql()`, `failed()`
-- `look_for_icon()` L409 → `sql()`, `fetch()`, `.of()`
-- `page_text()` L434
-- `Links` L442
-- `.__init__()` L445
-- `.of()` L454 → `page_text()`
-- `discover()` L460 → `fetch()`, `NewsError`, `why_not()`, `read_feed()`, `.of()`
-- `Page` L488
-- `.handle_starttag()` L500
-- `.handle_startendtag()` L516 → `.handle_starttag()`
-- `text_in()` L536
-- `html_in()` L542 → `attrs_in()`
-- `attrs_in()` L550
-- `whole_article()` L557 → `Page`, `page_text()`, `text_in()`, `NewsError`, `html_in()`, `words_of()`
-- `ask()` L587 → `followed()`, `number_of()`, `feeds_now()`, `sql()`, `entries()`, `entry()`, `shaped()`, `fetch_article()`, `marks()`, `refresh()`, +14
-- `feeds_now()` L660 → `sql()`, `followed()`, `number_of()`
-- `the_feed()` L672 → `followed()`, `NewsError`
-- `entry()` L679 → `sql()`, `NewsError`
-- `shaped()` L686
-- `entries()` L693 → `marks()`, `sql()`, `shaped()`
-- `fetch_article()` L709 → `NewsError`, `followed()`, `fetch()`, `why_not()`, `whole_article()`
-- `follow()` L720 → `followed()`, `number_of()`, `NewsError`, `fetch()`, `read_feed()`, `why_not()`, `opml()`, `group_in()`, `opml_save()`, `keep_entries()`, +2
-- `change()` L743 → `opml()`, `number_of()`, `outlines()`, `NewsError`, `group_in()`, `opml_save()`, `sql()`
-- `drop_category()` L763 → `opml()`, `outlines()`, `NewsError`, `named()`, `opml_save()`
-- `bring_in()` L774 → `opml()`, `outlines()`, `group_in()`, `opml_save()`
-- `refresh()` L792 → `look()`
-- `news_keeper()` L799 → `opml_file()`, `sql()`, `followed()`, `look()`
+- `keep_entries()` L355 → `db()`, `words_of()`
+- `look_at()` L370 → `sql()`, `fetch()`, `keep_entries()`, `read_feed()`, `look_for_icon()`
+- `failed()` L396 → `db()`, `why_not()`
+- `look()` L403 → `marks()`, `sql()`, `failed()`
+- `look_for_icon()` L415 → `sql()`, `fetch()`, `.of()`
+- `page_text()` L440
+- `Links` L448
+- `.__init__()` L451
+- `.of()` L460 → `page_text()`
+- `discover()` L466 → `fetch()`, `NewsError`, `why_not()`, `read_feed()`, `.of()`
+- `Page` L494
+- `.handle_starttag()` L506
+- `.handle_startendtag()` L522 → `.handle_starttag()`
+- `text_in()` L542
+- `html_in()` L548 → `attrs_in()`
+- `attrs_in()` L556
+- `whole_article()` L563 → `Page`, `page_text()`, `text_in()`, `NewsError`, `html_in()`, `words_of()`
+- `ask()` L593 → `followed()`, `number_of()`, `feeds_now()`, `sql()`, `entries()`, `entry()`, `shaped()`, `fetch_article()`, `marks()`, `refresh()`, +14
+- `feeds_now()` L666 → `sql()`, `followed()`, `number_of()`
+- `the_feed()` L678 → `followed()`, `NewsError`
+- `entry()` L685 → `sql()`, `NewsError`
+- `shaped()` L692
+- `entries()` L700 → `marks()`, `sql()`, `shaped()`
+- `fetch_article()` L716 → `NewsError`, `followed()`, `fetch()`, `why_not()`, `whole_article()`
+- `follow()` L727 → `followed()`, `number_of()`, `NewsError`, `fetch()`, `read_feed()`, `why_not()`, `opml()`, `group_in()`, `opml_save()`, `keep_entries()`, +2
+- `change()` L750 → `opml()`, `number_of()`, `outlines()`, `NewsError`, `group_in()`, `opml_save()`, `sql()`
+- `drop_category()` L770 → `opml()`, `outlines()`, `NewsError`, `named()`, `opml_save()`
+- `bring_in()` L781 → `opml()`, `outlines()`, `group_in()`, `opml_save()`
+- `refresh()` L799 → `look()`
+- `news_keeper()` L806 → `opml_file()`, `sql()`, `followed()`, `look()`
 - … and 4 less-connected functions
 
 ### `app/features/notes.py`
@@ -1380,8 +1385,8 @@ flowchart LR
 - `.apps()` L78 → `installed_apps()`, `app_status()`, `notify()`
 - `.jobs()` L94 → `read_job()`, `available_apps()`, `installed_apps()`, `notify()`, `load_actions()`
 - `.machine()` L124 → `device_info()`, `notify()`
-- `.updates()` L137 → `image_updates()`, `notify()`
-- `.run()` L149
+- `.updates()` L133 → `image_updates()`, `notify()`
+- `.run()` L145
 
 ### `app/features/outside.py`
 
@@ -1587,44 +1592,46 @@ flowchart LR
 
 ### `app/features/syncthing.py`
 
-- `Stay` L32
-- `.redirect_request()` L34
-- `kept()` L41
-- `keep()` L49 → `write_private()`, `kept()`
-- `syncthing()` L53 → `kept()`, `install_setting()`, `service_url()`
-- `asked()` L59 → `syncthing()`
-- `syncthing_status()` L70 → `syncthing()`, `asked()`
-- `syncthing_connect()` L84 → `keep()`, `syncthing_status()`, `install_setting()`, `service_url()`, `asked()`
-- `when()` L108
-- `why()` L112
-- `called()` L121
-- `reach()` L127
-- `state_of()` L143
-- `folder_status()` L156 → `asked()`, `why()`
-- `folder_lite()` L165 → `state_of()`, `when()`, `version_number()`
-- `version_number()` L174
-- `asking()` L183 → `kept()`, `asked()`
-- `everything()` L191 → `called()`, `reach()`, `when()`, `folder_lite()`
-- `config_of()` L213 → `asked()`
-- `patch()` L223 → `asked()`
-- `folder()` L227 → `asked()`, `config_of()`, `called()`, `folder_lite()`, `folder_status()`, `why()`
-- `changes()` L258 → `asked()`, `called()`
-- `words()` L271
-- `device_id()` L277 → `asked()`, `words()`
-- `add_device()` L285 → `device_id()`, `words()`, `asked()`, `unignore()`
-- `unignore()` L297 → `kept()`, `keep()`
-- `share()` L303 → `config_of()`, `patch()`
-- `offered()` L312 → `asked()`
-- `inside()` L319
-- `accept_folder()` L324 → `asked()`, `offered()`, `share()`, `words()`, `inside()`
-- `ignore_folder()` L339 → `config_of()`, `offered()`, `patch()`
-- `set_folder()` L346 → `config_of()`, `words()`, `patch()`
-- `set_ignores()` L368 → `config_of()`, `asked()`
-- `rescan()` L381 → `config_of()`, `asked()`
-- `pause()` L393 → `config_of()`, `patch()`, `asked()`
-- `its_type()` L405 → `config_of()`
-- `change()` L410 → `pause()`, `rescan()`, `add_device()`, `device_id()`, `words()`, `keep()`, `kept()`, `asked()`, `unignore()`, `accept_folder()`, +6
-- `troubles()` L463 → `asked()`, `folder_status()`, `state_of()`, `asking()`
+- `Stay` L34
+- `.redirect_request()` L36
+- `kept()` L43
+- `keep()` L51 → `write_private()`, `kept()`
+- `syncthing()` L55 → `kept()`, `install_setting()`, `service_url()`
+- `asked()` L61 → `syncthing()`
+- `syncthing_status()` L72 → `syncthing()`, `asked()`
+- `syncthing_connect()` L86 → `asked()`, `keep()`, `syncthing_status()`, `install_setting()`, `service_url()`
+- `when()` L110
+- `why()` L114
+- `called()` L123
+- `reach()` L129
+- `state_of()` L145
+- `folder_status()` L158 → `asked()`, `why()`
+- `folder_lite()` L167 → `state_of()`, `when()`, `version_number()`
+- `version_number()` L176
+- `asking()` L185 → `kept()`, `asked()`
+- `_count()` L200 → `asked()`
+- `shares()` L213 → `syncthing()`
+- `everything()` L228 → `called()`, `reach()`, `when()`, `folder_lite()`
+- `config_of()` L251 → `asked()`
+- `patch()` L261 → `asked()`
+- `folder()` L265 → `asked()`, `config_of()`, `called()`, `folder_lite()`, `folder_status()`, `shares()`, `why()`
+- `changes()` L292 → `asked()`, `called()`
+- `words()` L305
+- `device_id()` L311 → `asked()`, `words()`
+- `add_device()` L319 → `device_id()`, `words()`, `asked()`, `unignore()`
+- `unignore()` L331 → `kept()`, `keep()`
+- `share()` L337 → `config_of()`, `patch()`
+- `offered()` L346 → `asked()`
+- `inside()` L353
+- `accept_folder()` L358 → `asked()`, `offered()`, `share()`, `words()`, `inside()`
+- `ignore_folder()` L373 → `config_of()`, `offered()`, `patch()`
+- `set_folder()` L380 → `config_of()`, `words()`, `patch()`
+- `set_ignores()` L402 → `config_of()`, `asked()`
+- `rescan()` L415 → `config_of()`, `asked()`
+- `pause()` L427 → `config_of()`, `patch()`, `asked()`
+- `its_type()` L439 → `config_of()`
+- `change()` L444 → `pause()`, `rescan()`, `add_device()`, `device_id()`, `words()`, `keep()`, `kept()`, `asked()`, `unignore()`, `accept_folder()`, +6
+- `troubles()` L497 → `asked()`, `folder_status()`, `state_of()`, `asking()`
 
 ### `app/features/tasks.py`
 
@@ -1643,9 +1650,10 @@ flowchart LR
 - `tasks_read_local()` L278 → `tasks_local()`, `local_projects()`
 - `tasks_by_id()` L312 → `tasks_connected()`, `tasks_local()`, `vk()`, `vk_id()`, `vk_task()`
 - `ask()` L319 → `vk()`, `vk_id()`, `vk_task()`
-- `tasks_write()` L334 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk_body()`, `vk()`, `vk_projects()`, `vk_task()`, +1
-- `task_next_due()` L446
-- `tasks_write_local()` L466 → `task_fields()`, `local_id()`, `task_next_due()`, `links_gone()`, `local_projects()`
+- `bucket_places()` L334
+- `tasks_write()` L351 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk_body()`, `vk()`, `vk_projects()`, `vk_task()`, +2
+- `task_next_due()` L471
+- `tasks_write_local()` L491 → `task_fields()`, `local_id()`, `task_next_due()`, `links_gone()`, `local_projects()`, `bucket_places()`
 
 ### `app/features/terminal.py`
 
@@ -1803,11 +1811,11 @@ flowchart LR
 
 ### `app/features/vikunja.py`
 
-- `vikunja()` L28 → `service_url()`, `install_setting()`
-- `vk()` L36 → `vikunja()`
-- `vk_all()` L65 → `vk()`
-- `task_text()` L79
-- `task_html()` L92
+- `vikunja()` L29 → `service_url()`, `install_setting()`
+- `vk()` L37 → `vikunja()`
+- `vk_all()` L66 → `vk()`
+- `task_text()` L80
+- `task_html()` L93
 - `vk_date()` L99
 - `vk_task()` L106 → `task_text()`, `vk_date()`
 - `vk_projects()` L125 → `vk()`
@@ -2564,8 +2572,9 @@ flowchart LR
 - `one()` L45 → `place()`, `asked()`, `viewer()`
 - `events()` L51 → `events_at()`, `asked()`
 - `changed()` L57 → `merge()`, `links_became()`, `change()`
-- `status()` L74 → `install_setting()`, `dawarich_status()`
-- `connect()` L79 → `dawarich_connect()`
+- `status()` L74 → `dawarich_status()`
+- `map_key()` L79 → `install_setting()`
+- `connect()` L85 → `dawarich_connect()`
 
 ### `app/routes/podcasts.py`
 
@@ -3601,19 +3610,19 @@ flowchart LR
 - `gaDownload()` L781 → `gaDownloadId()`
 - `gaViewerKeys()` L792 → `gaCloseViewer()`, `gaStep()`, `gaRenderInfo()`
 - `gaReveal()` L831 → `gaFind()`, `gaCloseViewer()`, `gaShow()`, `gaShowBucket()`
-- `gaMenuItems()` L865 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
-- `gaChange()` L878
-- `gaFavorite()` L889 → `gaChange()`, `gaGone()`
-- `gaArchive()` L902 → `gaChange()`, `gaGone()`
-- `gaTrash()` L908 → `gaChange()`, `gaGone()`
-- `gaGone()` L916 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
-- `gaAddToAlbum()` L934 → `gaGet()`, `gaThumb()`, `gaChange()`
-- `gaMapView()` L976 → `gaGet()`, `gaMercator()`
-- `draw()` L1011 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
-- `openCluster()` L1094 → `fit()`, `gaThumb()`, `gaOpen()`
-- `gaLocalPhotos()` L1206 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
-- `gaShowFile()` L1240 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
-- … and 14 less-connected functions
+- `gaMenuItems()` L883 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
+- `gaChange()` L896
+- `gaFavorite()` L907 → `gaChange()`, `gaGone()`
+- `gaArchive()` L920 → `gaChange()`, `gaGone()`
+- `gaTrash()` L926 → `gaChange()`, `gaGone()`
+- `gaGone()` L934 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
+- `gaAddToAlbum()` L952 → `gaGet()`, `gaThumb()`, `gaChange()`
+- `gaMapView()` L994 → `gaGet()`, `gaMercator()`
+- `draw()` L1029 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
+- `openCluster()` L1112 → `fit()`, `gaThumb()`, `gaOpen()`
+- `gaLocalPhotos()` L1224 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
+- `gaShowFile()` L1258 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
+- … and 15 less-connected functions
 
 ### `app/static/getting-started.js`
 
@@ -4726,20 +4735,20 @@ flowchart LR
 - `nwRefresh()` L241 → `nwApi()`, `nwFeeds()`, `nwUrl()`, `nwRows()`
 - `nwWhen()` L255
 - `nwRows()` L263 → `nwUnreadOnly()`, `nwAllFeeds()`, `nwWhen()`, `nwMenu()`
-- `nwMenu()` L279 → `nwOriginal()`, `nwRead()`, `nwStar()`
-- `nwRead()` L286 → `nwRows()`, `nwSide()`, `nwDo()`, `nwTry()`
-- `nwStar()` L293 → `nwRows()`, `nwDo()`, `nwTry()`
-- `nwReadAll()` L298 → `nwAllFeeds()`, `nwName()`, `nwDo()`, `nwTry()`, `nwFirst()`
-- `nwOriginal()` L306
-- `nwOpen()` L310 → `nwRead()`, `nwRows()`, `nwReader()`
-- `nwShut()` L317 → `nwReader()`, `nwRows()`
-- `nwStep()` L318 → `nwOpen()`, `nwMore()`
-- `nwBar()` L323 → `nwKeep()`, `nwReader()`, `nwOriginal()`, `nwStar()`, `nwStep()`, `nwRead()`
-- `nwReader()` L336 → `nwWhen()`, `nwFrame()`
-- `nwFrame()` L351
-- `fetchPage()` L355
-- `nwAddDialog()` L389 → `nwDo()`, `nwFeeds()`, `nwPick()`, `nwLoad()`, `nwPost()`
-- `nwConnectPage()` L425 → `nwSide()`, `nwLoad()`, `nwPost()`, `nwTry()`, `nwPick()`
+- `nwMenu()` L281 → `nwOriginal()`, `nwRead()`, `nwStar()`
+- `nwRead()` L288 → `nwRows()`, `nwSide()`, `nwDo()`, `nwTry()`
+- `nwStar()` L295 → `nwRows()`, `nwDo()`, `nwTry()`
+- `nwReadAll()` L300 → `nwAllFeeds()`, `nwName()`, `nwDo()`, `nwTry()`, `nwFirst()`
+- `nwOriginal()` L308
+- `nwOpen()` L312 → `nwRead()`, `nwRows()`, `nwReader()`
+- `nwShut()` L319 → `nwReader()`, `nwRows()`
+- `nwStep()` L320 → `nwOpen()`, `nwMore()`
+- `nwBar()` L325 → `nwKeep()`, `nwReader()`, `nwOriginal()`, `nwStar()`, `nwStep()`, `nwRead()`
+- `nwReader()` L338 → `nwWhen()`, `nwFrame()`
+- `nwFrame()` L353
+- `fetchPage()` L357
+- `nwAddDialog()` L391 → `nwDo()`, `nwFeeds()`, `nwPick()`, `nwLoad()`, `nwPost()`
+- `nwConnectPage()` L427 → `nwSide()`, `nwLoad()`, `nwPost()`, `nwTry()`, `nwPick()`
 
 ### `app/static/notepad.js`
 
@@ -4817,10 +4826,14 @@ flowchart LR
 
 ### `app/static/places-map.js`
 
-- `wrMap()` L10
-- `fit()` L29
-- `draw()` L40 → `fit()`
-- `zoom()` L70 → `draw()`
+- `wrMap()` L11 → `mapGrow()`
+- `soonly()` L23
+- `fit()` L42
+- `draw()` L53 → `fit()`
+- `zoom()` L83 → `draw()`
+- `mapGrow()` L141
+- `done()` L154
+- `toggle()` L165 → `done()`
 
 ### `app/static/places.js`
 
@@ -5208,29 +5221,30 @@ flowchart LR
 - `tkLabelChip()` L356 → `tkColor()`
 - `tkToggleDone()` L364 → `tkSend()`, `tkShow()`, `tkDue()`
 - `tkReorder()` L378 → `tkSend()`
-- `tkBoard()` L411 → `tkRenameBucket()`, `tkBucketMenu()`, `tkCard()`, `tkAddRow()`, `tkDropColumn()`, `tkNewBucket()`
-- `tkCard()` L430 → `tkDue()`, `tkLabel()`, `tkLabelChip()`, `tkColor()`, `tkOpen()`, `tkTaskMenu()`, `tkRender()`, `tkBoardCounts()`
-- `tkBoardCounts()` L455
-- `tkDropColumn()` L464 → `tkBoardCounts()`, `tkSend()`, `tkShow()`
-- `tkDropOnProject()` L499 → `tkSend()`, `tkProject()`, `tkShow()`
-- `tkTaskMenu()` L514 → `tkOpen()`, `tkToggleDone()`, `tkEndOf()`, `tkPatch()`, `tkDelete()`
-- `tkEndOf()` L526
-- `tkPatch()` L528 → `tkSend()`, `tkOpen()`, `tkShow()`
-- `tkDelete()` L534 → `tkFocus()`, `tkClose()`, `tkSend()`, `tkShow()`
-- `tkProjectMenu()` L543 → `tkSetMode()`, `tkShow()`, `tkRenameProject()`, `tkDeleteProject()`
-- `tkBucketMenu()` L553 → `tkRenameBucket()`, `tkFocus()`, `tkSend()`, `tkShow()`
-- `tkAsk()` L564 → `tkFocus()`
-- `tkNewProject()` L570 → `tkAsk()`, `tkSend()`, `tkLoadMeta()`, `tkShow()`
-- `tkRenameProject()` L579 → `tkAsk()`, `tkLoadMeta()`, `tkRender()`, `tkSend()`
-- `tkDeleteProject()` L584 → `tkFocus()`, `tkSend()`, `tkLoadMeta()`, `tkShow()`
-- `tkNewBucket()` L592 → `tkAsk()`, `tkSend()`, `tkShow()`
-- `tkRenameBucket()` L597 → `tkAsk()`, `tkSend()`, `tkShow()`
-- `tkClose()` L604 → `tkMarkSelected()`, `tkFocus()`
-- `tkMarkSelected()` L612
-- `tkOpen()` L618 → `tkSend()`, `tkShow()`, `tkToggleDone()`, `tkYmd()`, `tkKeepFocus()`, `tkColor()`, `tkAsk()`, `tkDelete()`, `tkMarkSelected()`
-- `tkKeepFocus()` L734
-- `tkFocus()` L740
-- `tkKeys()` L745 → `tkClose()`, `tkToggleDone()`, `tkOpen()`, `tkDelete()`, `tkSetMode()`
+- `tkBoard()` L411 → `tkRenameBucket()`, `tkBucketMenu()`, `tkCard()`, `tkAddRow()`, `tkDropColumn()`, `tkDragColumn()`, `tkNewBucket()`
+- `tkDragColumn()` L443 → `tkSend()`, `tkShow()`
+- `tkCard()` L465 → `tkDue()`, `tkLabel()`, `tkLabelChip()`, `tkColor()`, `tkOpen()`, `tkTaskMenu()`, `tkRender()`, `tkBoardCounts()`
+- `tkBoardCounts()` L490
+- `tkDropColumn()` L499 → `tkBoardCounts()`, `tkSend()`, `tkShow()`
+- `tkDropOnProject()` L534 → `tkSend()`, `tkProject()`, `tkShow()`
+- `tkTaskMenu()` L549 → `tkOpen()`, `tkToggleDone()`, `tkEndOf()`, `tkPatch()`, `tkDelete()`
+- `tkEndOf()` L561
+- `tkPatch()` L563 → `tkSend()`, `tkOpen()`, `tkShow()`
+- `tkDelete()` L569 → `tkFocus()`, `tkClose()`, `tkSend()`, `tkShow()`
+- `tkProjectMenu()` L578 → `tkSetMode()`, `tkShow()`, `tkRenameProject()`, `tkDeleteProject()`
+- `tkBucketMenu()` L588 → `tkRenameBucket()`, `tkFocus()`, `tkSend()`, `tkShow()`
+- `tkAsk()` L599 → `tkFocus()`
+- `tkNewProject()` L605 → `tkAsk()`, `tkSend()`, `tkLoadMeta()`, `tkShow()`
+- `tkRenameProject()` L614 → `tkAsk()`, `tkLoadMeta()`, `tkRender()`, `tkSend()`
+- `tkDeleteProject()` L619 → `tkFocus()`, `tkSend()`, `tkLoadMeta()`, `tkShow()`
+- `tkNewBucket()` L627 → `tkAsk()`, `tkSend()`, `tkShow()`
+- `tkRenameBucket()` L632 → `tkAsk()`, `tkSend()`, `tkShow()`
+- `tkClose()` L639 → `tkMarkSelected()`, `tkFocus()`
+- `tkMarkSelected()` L647
+- `tkOpen()` L653 → `tkSend()`, `tkShow()`, `tkToggleDone()`, `tkYmd()`, `tkKeepFocus()`, `tkColor()`, `tkAsk()`, `tkDelete()`, `tkMarkSelected()`
+- `tkKeepFocus()` L769
+- `tkFocus()` L775
+- `tkKeys()` L780 → `tkClose()`, `tkToggleDone()`, `tkOpen()`, `tkDelete()`, `tkSetMode()`
 
 ### `app/static/terminal.js`
 
