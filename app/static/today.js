@@ -70,7 +70,8 @@ function tdLine({ title, sub = "", side = "", mark = "", cls = "", run }) {
 // first is. A class or a shift that's on all week takes one line, not five.
 function tdSame(events) {
   const by = new Map();
-  for (const e of events) { const k = (e.title || "").trim().toLowerCase() || e.id; if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+  const at = (e) => +new Date(e.allDay ? `${e.start}T00:00` : e.start); // the server lists them by calendar
+  for (const e of [...events].sort((a, b) => at(a) - at(b))) { const k = (e.title || "").trim().toLowerCase() || e.id; if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
   return [...by.values()];
 }
 // When those are: "Mon to Fri, 09:00", "Mon 09:00, Wed 11:00", or on one day "10:00, 14:00".
