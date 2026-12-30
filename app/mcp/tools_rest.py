@@ -218,10 +218,10 @@ def you_time(key, **a):
 
 
 # Which app each part of looking back shows.
-PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home"}
+PART_OF = {"events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home", "code": "code"}
 
 
-@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
+@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, your commits, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
 def you_look_back(key, **a):
     first = day(a.get("from"), -1)
     return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first})

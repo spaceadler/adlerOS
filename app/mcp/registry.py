@@ -23,6 +23,7 @@ APPS = {
     "clock": ("Clock", "Your alarms"),
     "recipes": ("Recipes", "Recipes, the week's meals and the shopping lists, in Mealie"),
     "web": ("Web", "Searching the web, with your 4get"),
+    "code": ("Code", "Your repositories in Gitea, private ones too, with their files, commits, issues and pull requests"),
     "machine": ("This machine", "Your apps, how the machine is doing, and notifications"),
     "mail": ("Mail", "Your email. It can write drafts and never sends"),
     "journal": ("Journal", "What you wrote, except in locked parts"),
