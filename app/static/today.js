@@ -185,6 +185,12 @@ const TD_PARTS = [
     const when = (day) => (day === tdYmd(new Date()) ? "Today" : day === tdYmd(tdDays(1)) ? "Tomorrow" : new Date(`${day}T00:00`).toLocaleDateString([], { weekday: "long" }));
     return got.items.map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: when(b.day), cls: when(b.day) === "Today" ? "now" : "", of: lkPerson(b), run: () => ctGoTo(b.id) }));
   } },
+  { id: "people", title: "Reminders", icon: "contacts", open: () => openContacts(), async load() { // Monica's, about people
+    const got = await tdGet(`/api/today/people?tz=${encodeURIComponent(tdZone())}`), today = tdYmd(new Date());
+    if (!got?.items.length) return null;
+    return got.items.slice(0, 6).map((r) => tdLine({ title: r.title, sub: r.person.name, side: r.day === today ? "Today" : r.day === tdYmd(tdDays(1)) ? "Tomorrow" : new Date(`${r.day}T00:00`).toLocaleDateString([], { weekday: "long" }),
+      cls: r.day === today ? "now" : "", of: r.person.in ? lkPerson({ id: r.person.in, name: r.person.name }) : null, run: r.person.in ? () => ctGoTo(r.person.in) : cmGoTo(r.person) || (() => openContacts()) }));
+  } },
   { id: "mail", title: "Mail", open: () => openMail(), async load() {
     const got = await tdGet(`/api/today/mail?tz=${encodeURIComponent(tdZone())}`);
     if (!got) return null;

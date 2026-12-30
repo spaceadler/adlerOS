@@ -10,7 +10,7 @@ from features.today import PARTS, today
 
 @get("/api/today/")
 def part(req):
-    """/api/today/mail, /api/today/birthdays; tz= the page's time zone."""
+    """/api/today/mail, /birthdays or /people; tz= the page's time zone."""
     if req.rest not in PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     try:

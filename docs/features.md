@@ -576,6 +576,7 @@ year, [your time](#your-time) and your [links](#links).
 - **Your Day**, which it opens with: what's on today and tomorrow, and the tasks that are due or late, to tick off
   there.
 - Birthdays this week, and how old they're turning.
+- Monica's reminders about people this week.
 - Unread mail from every account, and unread news.
 - Today's journal entry, to start or go on with.
 - How the house is: the weather, lights left on, doors and windows open.
@@ -793,6 +794,7 @@ server, the one your phone keeps.
   life, how you met, food, pets, addresses, tags, photos and papers. **Add** puts one in,
   a click changes it, and a right click has the rest.
 - Someone's family and friends open their own page.
+- Monica's reminders for the week are in Overview.
 - Without an address book, the people in Monica alone.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.

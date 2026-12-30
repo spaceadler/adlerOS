@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import ical
 from features.carddav import carddav_state
 from features.mail import MailError, accounts, unread
+from features.monica_more import reminders_soon
 
 MAILS = 6
 DAYS = 7  # birthdays: today and the days after it
@@ -53,7 +54,12 @@ def birthdays(viewer):
     return {"items": sorted(found.values(), key=lambda b: (b["day"], b["name"].casefold()))}
 
 
-PARTS = {"mail": mail, "birthdays": birthdays}
+def people(viewer):
+    """Monica's reminders about people."""
+    return reminders_soon(getattr(viewer, "key", ""), DAYS)
+
+
+PARTS = {"mail": mail, "birthdays": birthdays, "people": people}
 
 
 def today(part, zone):

@@ -1083,6 +1083,7 @@ an app you haven't connected isn't there.
 - **Calendar**: the rest of today, then tomorrow.
 - **Tasks**: what's due today and what's late. The circle ticks one off.
 - **Birthdays** in the next seven days, from Contacts.
+- **Reminders** about people in the next seven days, with Monica.
 - **Mail**: the newest unread in every account's inbox.
 - **Journal**: starts today's entry, or goes on with it. Overview only knows that
   there is one, and never shows what it says.
