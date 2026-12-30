@@ -72,7 +72,13 @@ def changed(req):
 
 @get("/api/places/status")
 def status(req):
-    return req.send_json(200, {**dawarich_status(), "mapKey": install_setting("CARTO_API_KEY")})
+    return req.send_json(200, dawarich_status())
+
+
+@get("/api/places/map-key")
+def map_key(req):
+    """CARTO's key for the streets under every map; "" when there's none."""
+    return req.send_json(200, {"key": install_setting("CARTO_API_KEY")})
 
 
 @post("/api/places/connect")

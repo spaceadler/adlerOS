@@ -108,7 +108,7 @@ async function wrDay() {
     pick, nav("The day before", LB_ICONS.left, d.before && tdYmd(lbPlus(date, -1))), nav("The day after", LB_ICONS.right, wr.day < today && tdYmd(lbPlus(date, 1)))),
   ...(wr.all.behind ? [el("p", { class: "td-none" }, wr.all.behind)] : []),
   none ? el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing on this day."), ...(d.before ? [wrButton(`Go to ${wrDate(d.before)}`, () => go(tdYmd(new Date(d.before * 1000))))] : []))
-    : el("div", { class: "wr-two" }, el("div", {}, line, el("p", { class: "td-none" }, [`${spots.size} ${spots.size === 1 ? "place" : "places"}`, d.metres >= 300 && `${wrFar(d.metres)} on the way`].filter(Boolean).join(", "))), wrMap({ dots: [...spots.values()].sort((a, b) => b.seconds - a.seconds).map((s) => wrDot(s, s.seconds >= 7200 ? 20 : 14)), path: d.path, key: wr.status?.mapKey })),
+    : el("div", { class: "wr-two" }, el("div", {}, line, el("p", { class: "td-none" }, [`${spots.size} ${spots.size === 1 ? "place" : "places"}`, d.metres >= 300 && `${wrFar(d.metres)} on the way`].filter(Boolean).join(", "))), wrMap({ dots: [...spots.values()].sort((a, b) => b.seconds - a.seconds).map((s) => wrDot(s, s.seconds >= 7200 ? 20 : 14)), path: d.path })),
   more);
   if (!none) lbFill(more, wr.day, wr.day, false, " ", ["events", "photos", "tv", "memos", "calculator", "home"]);
 }
@@ -144,7 +144,7 @@ async function wrRange() {
   $("wr-main").replaceChildren(head([many(d.days.length + d.photoDays.length, "day"), d.places.length && many(d.places.length, "place"), new Set(d.towns.map((t) => t.town)).size > 1 && many(new Set(d.towns.map((t) => t.town)).size, "town"), lands.size > 1 && many(lands.size, "country", "countries"), d.metres && wrFar(d.metres)].filter(Boolean).join(", ")), chips,
     el("div", { class: "wr-two" }, el("div", { class: "wr-stack" }, ...(towns.length > 1 ? [el("section", { class: "td-part wr-towns" }, el("h2", { class: "lb-title" }, "One after the other"), ...towns)] : []),
       wrFromPhotos(d), ...(top.length ? [el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Where you were"), ...top.map(row))] : []), ...(rest.length ? [el("details", { class: "td-part wr-fold" }, el("summary", {}, `${rest.length} more`), ...rest.map(row))] : [])),
-    wrMap({ dots: d.places.slice(0, 300).map((p) => wrDot(p, p.seconds >= d.places[0].seconds / 4 ? 22 : p.seconds >= 7200 ? 16 : 11)).concat(wrSeen(d)), path: d.path, key: wr.status?.mapKey })),
+    wrMap({ dots: d.places.slice(0, 300).map((p) => wrDot(p, p.seconds >= d.places[0].seconds / 4 ? 22 : p.seconds >= 7200 ? 16 : 11)).concat(wrSeen(d)), path: d.path })),
     el("h2", { class: "lb-next" }, "Day by day"), el("div", { class: "wr-stack" }, ...days), ...(long <= 31 ? [el("h2", { class: "lb-next" }, "From your other apps"), more] : []));
   if (long <= 31) lbFill(more, wr.from, wr.to, true, " ", ["events", "photos", "tasks", "heard", "tv", "memos", "calculator", "home"]);
 }
@@ -170,7 +170,7 @@ async function wrPlaces() {
   $("wr-main").replaceChildren(wrHead("Places", [`${shown.length} places`, towns.size && `${towns.size} ${towns.size === 1 ? "town" : "towns"}`, `since ${wrDate(wr.all.since, { day: "numeric", month: "long" })}`].filter(Boolean).join(", ")),
     ...(wr.all.behind ? [el("p", { class: "td-none" }, wr.all.behind)] : []),
     el("div", { class: "wr-two" }, el("div", { class: "wr-lists" }, ...part("Your places", named), ...part("Which places are these?", open, "Click one to name it. A name counts for every visit, also the ones before."), ...fold("Stopped at once", once), ...fold("Hidden", hidden)),
-      wrMap({ dots: shown.map((p) => wrDot(p, Math.round(10 + 16 * Math.sqrt(p.seconds / most)))), key: wr.status?.mapKey })));
+      wrMap({ dots: shown.map((p) => wrDot(p, Math.round(10 + 16 * Math.sqrt(p.seconds / most)))) })));
 }
 
 // ---------------------------------------------------------------- one place
@@ -198,7 +198,7 @@ async function wrPlace() {
   const events = el("section", { class: "td-part", hidden: "" }), peak = hours.indexOf(Math.max(...hours));
   $("wr-main").replaceChildren(wrHead(p.says, [p.name && p.town, p.country, `${ytLong(p.seconds)} in all`].filter(Boolean).join(", "), back, more), el("div", { class: "wr-two" },
     el("div", { class: "wr-lists" }, el("section", { class: "td-part wr-card" }, form, tips), visits, events, el("section", { class: "td-part wr-card" }, lkSection(lkPlace(p)))),
-    el("div", { class: "wr-lists" }, wrMap({ dots: [wrDot(p, 20)], key: wr.status?.mapKey }),
+    el("div", { class: "wr-lists" }, wrMap({ dots: [wrDot(p, 20)] }),
       ...(p.photoCount ? [el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, `Photos (${p.photoCount})`), el("div", { class: "ct-photos" }, ...p.photos.slice(0, 12).map((id) => { const b = el("button", { type: "button", "aria-label": "Open the photo" }, el("img", { src: `/api/gallery/thumb/${id}`, alt: "", loading: "lazy" })); b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: p.photos.map((x) => ({ id: x, isImage: true })) }, id); }); return b; })))] : []),
       ...(p.count >= 3 ? [card("When you arrive", wrBars(p.weekdays, (i) => week[i].toLocaleDateString([], { weekday: "short" }), (i) => `${week[i].toLocaleDateString([], { weekday: "long" })}: ${wrTimes(p.weekdays[i])}`)),
         card(`Mostly around ${String(peak).padStart(2, "0")}:00`, wrBars(hours, (i) => (i % 6 ? "" : `${i}`), (i) => `${String(i).padStart(2, "0")}:00: here ${hours[i]} ${hours[i] === 1 ? "time" : "times"}`, true))] : []),

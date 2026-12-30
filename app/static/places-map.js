@@ -6,8 +6,9 @@
 
 const WR_MAP = "adleros.places.map"; // whether the streets are shown, on this device
 
-// dots: [{lat, lon, label, size, cls, run}], path: [[lat, lon]], key: CARTO's.
-function wrMap({ dots, path = [], key = "" }) {
+// dots: [{lat, lon, label, size, cls, run}], path: [[lat, lon]]. It gets CARTO's key itself.
+let wrKey = ""; // CARTO's, asked for until there is one
+function wrMap({ dots, path = [] }) {
   const at = (p) => { const [x, y] = gaMercator(p[0], p[1]); return { x, y }; };
   const places = dots.map((d) => ({ ...d, ...at([d.lat, d.lon]) })), way = path.map(at);
   const tiles = el("div", { class: "ga-tiles" }), line = svg([]), pins = el("div", { class: "ga-pins" });
@@ -16,7 +17,7 @@ function wrMap({ dots, path = [], key = "" }) {
   const button = (label, icon, run) => { const b = el("button", { type: "button", class: "ga-vbutton", title: label, "aria-label": label }, svg(GA_ICONS[icon])); b.addEventListener("click", run); return b; };
   const credit = el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO");
   const streets = el("button", { type: "button", class: "wr-streets" });
-  streets.addEventListener("click", () => { map.streets = !map.streets; winSave(WR_MAP, { streets: map.streets }); say(); draw(); });
+  streets.addEventListener("click", () => { map.streets = !map.streets; winSave(WR_MAP, { streets: map.streets }); say(); keyed(); });
   const box = el("div", { class: "ga-map wr-map", tabindex: "0", role: "region", "aria-label": "Map" }, tiles, line, pins, el("div", { class: "ga-map-zoom" }, button("Zoom in", "plus", () => zoom(1)), button("Zoom out", "minus", () => zoom(-1))), streets, credit);
   const map = { z: 13, cx: 0.5, cy: 0.5, streets: winLoad(WR_MAP, {}).streets === true, images: new Map(), fitted: false, raf: 0 };
   const say = () => {
@@ -24,7 +25,18 @@ function wrMap({ dots, path = [], key = "" }) {
     streets.textContent = map.streets ? "Hide the streets" : "Show the streets";
     streets.title = map.streets ? "" : "They come from CARTO's map server, which then sees which area you look at";
   };
+  let ready = Boolean(wrKey);
+  // The streets wait for the key: without it CARTO writes "API key required" on them.
+  const keyed = async () => {
+    if (map.streets && !ready) {
+      const { status, body } = await api("/api/places/map-key").catch(() => ({ status: 0 }));
+      if (status === 200) wrKey = body.key || "";
+      ready = true;
+    }
+    draw();
+  };
   say();
+  if (map.streets) keyed();
 
   function fit() {
     const all = way.length ? [...way, ...places] : places;
@@ -41,11 +53,11 @@ function wrMap({ dots, path = [], key = "" }) {
     if (!box.isConnected || !box.clientWidth) return;
     if (!map.fitted) fit();
     const w = box.clientWidth, h = box.clientHeight, n = 2 ** map.z, world = GA_TILE * n, left = map.cx * world - w / 2, top = map.cy * world - h / 2, keep = new Set();
-    if (map.streets) for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) for (let tx = Math.floor(left / GA_TILE); tx <= Math.floor((left + w) / GA_TILE); tx++) {
+    if (map.streets && ready) for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) for (let tx = Math.floor(left / GA_TILE); tx <= Math.floor((left + w) / GA_TILE); tx++) {
       const id = `${map.z}/${tx}/${ty}`;
       keep.add(id);
       let img = map.images.get(id);
-      if (!img) map.images.set(id, img = el("img", { class: "ga-tile-img", src: gaTileUrl(map.z, ((tx % n) + n) % n, ty, key), alt: "", draggable: "false", referrerpolicy: "no-referrer" }));
+      if (!img) map.images.set(id, img = el("img", { class: "ga-tile-img", src: gaTileUrl(map.z, ((tx % n) + n) % n, ty, wrKey), alt: "", draggable: "false", referrerpolicy: "no-referrer" }));
       img.style.transform = `translate(${Math.round(tx * GA_TILE - left)}px, ${Math.round(ty * GA_TILE - top)}px)`;
       if (!img.isConnected) tiles.append(img);
     }
