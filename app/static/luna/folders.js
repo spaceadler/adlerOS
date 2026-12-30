@@ -117,6 +117,7 @@ function mdFolderView(tab) {
     openMenu(r.left, r.bottom + 4, path ? mdFolderMenu(path).slice(2) : [
       ...(adler.index.writable ? [{ label: "New note here", run: () => mdNewNote("") }, { label: "New folder here", run: () => mdNewFolder("") }] : []),
       { label: `Show in ${computerName()}`, run: () => openFiles(adler.vault) },
+      { label: "In numbers", run: () => nnShow(adler.vault) },
     ]);
   });
   const make = el("button", { type: "button", class: "chip-button" }, "New note");

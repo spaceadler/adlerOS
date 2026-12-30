@@ -2,7 +2,8 @@
 // is YAML that picks notes (filters), works things out (formulas) and shows
 // them in views, a table or cards. Its expressions are Bases' own small
 // language; here, the parts notes use most: file.name, .basename, .path,
-// .folder, .ext, .size, .mtime, .tags, .links; a property by its name (or
+// .folder, .ext, .size, .mtime, .tags, .links, and only here .done and .open
+// (its ticked and open items); a property by its name (or
 // note.<name>), formula.<name>, this (the note it's in); file.hasTag(),
 // .inFolder(), .hasLink(), .hasProperty(); == != < > <= >= && || ! + - * /
 // %; "text", numbers, true, false, null, [lists]; .contains(),
@@ -72,7 +73,7 @@ function baseFile(n) {
     path: n.path, name, basename: dot > 0 ? name.slice(0, dot) : name, ext: dot > 0 ? name.slice(dot + 1) : "",
     folder: n.path.includes("/") ? n.path.slice(0, n.path.lastIndexOf("/")) : "", size: n.size || 0,
     mtime: (n.mtime || 0) * 1000, ctime: (n.mtime || 0) * 1000, tags: n.tags || [], links: (n.links || []).filter((l) => l.exists).map((l) => l.path),
-    props: n.props || {},
+    props: n.props || {}, done: n.ticks?.[0] || 0, open: n.ticks?.[1] || 0,
   };
 }
 
@@ -309,7 +310,7 @@ function baseLabel(base, prop) {
   const name = base.properties?.[prop]?.displayName;
   if (name) return String(name);
   return { "file.name": "Name", "file.basename": "Name", "file.path": "Path", "file.folder": "Folder", "file.ext": "Extension", "file.size": "Size",
-    "file.mtime": "Modified", "file.ctime": "Created", "file.tags": "Tags", "file.links": "Links" }[prop] || prop.replace(/^(note|formula)\./, "");
+    "file.mtime": "Modified", "file.ctime": "Created", "file.tags": "Tags", "file.links": "Links", "file.done": "Done", "file.open": "Open" }[prop] || prop.replace(/^(note|formula)\./, "");
 }
 
 function baseCell(prop, env, ctx) {

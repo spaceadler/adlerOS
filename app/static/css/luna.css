@@ -284,3 +284,16 @@ body.phone .md-base-edit { font-size: 16px; }
   .md-side { display: none; }
   .md-page { padding: 14px 18px 100px; }
 }
+/* Luna's "In numbers" (notes-numbers.js). */
+.nn-dialog { width: min(560px, 92vw); }
+.nn-list { max-height: 60vh; overflow-y: auto; scrollbar-width: thin; }
+.nn-list section { margin-top: 18px; }
+.nn-list h3 { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 4px; font-size: 15px; }
+.nn-list h3 span { font-size: 13px; font-weight: 500; opacity: 0.7; }
+.nn-list dl { margin: 0; }
+.nn-list dl > div { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; border-bottom: 1px solid rgb(128 128 128 / 0.25); font-size: 14px; }
+.nn-list dt { opacity: 0.7; }
+.nn-list dd { min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; }
+.nn-open { display: inline-block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+dd .nn-open { display: block; margin-left: auto; }
+.nn-how { margin: 18px 0 0; font-size: 13px; opacity: 0.7; }

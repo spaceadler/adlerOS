@@ -36,7 +36,7 @@ function mdNorm(path) { return normalizePath(path).slice(1); } // in the vault: 
 // Where a link in note `from` leads, Obsidian's way: from the note's folder,
 // then from the vault's top, then a file of that name anywhere (the
 // shortest path). { path, exists, heading }.
-function mdResolve(from, href, wiki) {
+function mdResolve(from, href, wiki, names = adler.names) {
   let raw = String(href).trim();
   const hash = raw.search(/[#^]/);
   const heading = hash >= 0 ? raw.slice(hash + 1) : "";
@@ -45,10 +45,10 @@ function mdResolve(from, href, wiki) {
   if (!raw) return { path: from, exists: true, heading, self: true };
   const tries = wiki ? [] : [mdNorm(`${mdFolderOf(from)}/${raw}`)];
   tries.push(mdNorm(raw));
-  for (const c of tries) for (const x of [c, `${c}.md`]) if (adler.names.has(x)) return { path: x, exists: true, heading };
+  for (const c of tries) for (const x of [c, `${c}.md`]) if (names.has(x)) return { path: x, exists: true, heading };
   const base = raw.split("/").pop().toLowerCase();
   let best = null;
-  for (const n of adler.names) {
+  for (const n of names) {
     const b = n.split("/").pop().toLowerCase();
     if ((b === base || b === `${base}.md`) && (!best || n.length < best.length)) best = n;
   }
@@ -145,24 +145,32 @@ async function mdRefreshIndex() {
   if (tab?.kind === "folder" && tab.sig !== mdFolderSig(tab.path)) mdRenderMain();
 }
 
-// What the index says, ready to use: names, each note's properties, tags
-// and resolved links, and who links to whom.
-function mdIndex() {
-  adler.names = new Set(adler.index.files.map((f) => f.path));
-  adler.notes = new Map();
-  adler.backlinks = new Map();
-  adler.tags = new Map();
-  for (const f of adler.index.files) {
+// A vault's notes by path, each with its properties, tags and links. What's
+// written in the text as "hours:: 3" is a property too, under one of the same
+// name at the top.
+function mdNotesOf(files) {
+  const names = new Set(files.map((f) => f.path)), notes = new Map();
+  const value = (v) => (/^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v === "true" ? true : v === "false" ? false : v);
+  for (const f of files) {
     if (!mdIsNote(f.path)) continue;
     let props = {};
     try { props = f.front ? yamlParse(f.front) || {} : {}; } catch { props = {}; }
     if (typeof props !== "object" || Array.isArray(props)) props = {};
     const fromProps = [].concat(props.tags ?? props.tag ?? []).flatMap((t) => String(t).split(/[\s,]+/)).filter(Boolean).map((t) => t.replace(/^#/, ""));
-    const tags = [...new Set([...(f.tags || []), ...fromProps])];
-    const links = (f.links || []).map((l) => ({ ...l, ...mdResolve(f.path, l.to, l.wiki) }));
-    adler.notes.set(f.path, { ...f, props, tags, links });
-    for (const t of tags) adler.tags.set(t, (adler.tags.get(t) || 0) + 1);
+    props = { ...Object.fromEntries(Object.entries(f.fields || {}).map(([k, v]) => [k, value(v)])), ...props };
+    notes.set(f.path, { ...f, props, tags: [...new Set([...(f.tags || []), ...fromProps])], links: (f.links || []).map((l) => ({ ...l, ...mdResolve(f.path, l.to, l.wiki, names) })) });
   }
+  return notes;
+}
+
+// What the index says, ready to use: names, each note's properties, tags
+// and resolved links, and who links to whom.
+function mdIndex() {
+  adler.names = new Set(adler.index.files.map((f) => f.path));
+  adler.notes = mdNotesOf(adler.index.files);
+  adler.backlinks = new Map();
+  adler.tags = new Map();
+  for (const { tags } of adler.notes.values()) for (const t of tags) adler.tags.set(t, (adler.tags.get(t) || 0) + 1);
   for (const [from, note] of adler.notes) {
     for (const l of note.links) {
       if (!l.exists || l.path === from) continue;

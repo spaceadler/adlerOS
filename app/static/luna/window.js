@@ -25,6 +25,7 @@ function mdBuild() {
         ribbonButton("Quick switcher", ["M4 7h16", "M4 12h16", "M4 17h10"], () => mdSwitcher(), "luna.find"),
         ribbonButton("New note", ["M12 5v14", "M5 12h14"], () => mdNewNote()),
         ribbonButton("Today's daily note", ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"], () => mdDailyNote()),
+        ribbonButton("In numbers", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"], () => adler.vault && nnShow(adler.vault)),
         el("span", { class: "md-ribbon-gap" }),
         ribbonButton("Links, outline and tags", ["M3 5h18v14H3z", "M15 5v14"], () => mdToggleRight())),
       el("aside", { class: "md-side", id: "md-side" }),

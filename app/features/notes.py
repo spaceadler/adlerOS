@@ -31,6 +31,10 @@ _notes_lock = threading.Lock()
 LINK_MD = re.compile(r"(!?)\[([^\]\n]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 LINK_WIKI = re.compile(r"(!?)\[\[([^\]\n|#^]*)([#^][^\]\n|]*)?(?:\|([^\]\n]*))?\]\]")
 TAG = re.compile(r"(?<![\w/#&])#([A-Za-z_][\w/-]*|[0-9]+[A-Za-z_/-][\w/-]*)")
+# A number or a word kept in a note, as Dataview writes it: "hours:: 3" on a
+# line, or [mood:: good] inside one.
+FIELD = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([^\W\d][\w -]{0,40})::[ \t]+(\S[^\n]*?)[ \t]*$|[\[(]([^\W\d][\w -]{0,40})::[ \t]*([^\])\n]+)[\])]", re.M)
+TICK = re.compile(r"^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+(\S.*?)[ \t]*$", re.M)
 CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|`[^`\n]*`", re.M | re.S)
 
 
@@ -64,6 +68,15 @@ def note_facts(real, st):
         text = real.read_bytes()[:NOTE_MAX].decode("utf-8", "replace")
     except OSError:
         return {}, ""
+    facts = note_facts_of(text)
+    with _notes_lock:
+        _notes_cache[str(real)] = (st.st_mtime, st.st_size, facts, text)
+        if len(_notes_cache) > 50000:
+            _notes_cache.clear()
+    return facts, text
+
+
+def note_facts_of(text):
     front = ""
     if text.startswith("---\n"):
         end = text.find("\n---", 4)
@@ -73,13 +86,11 @@ def note_facts(real, st):
     links = [{"to": m[3], "embed": bool(m[1])} for m in LINK_MD.finditer(body)]
     links += [{"to": m[2] + (m[3] or ""), "wiki": True, "embed": bool(m[1])} for m in LINK_WIKI.finditer(body)]
     tags = sorted({m[1] for m in TAG.finditer(re.sub(r"^#+\s.*$", "", body, flags=re.M))})
+    ticks = list(TICK.finditer(body))
     headings = [m[2].strip() for m in re.finditer(r"^(#{1,6})\s+(.+?)\s*#*$", body, re.M)][:200]
-    facts = {"links": links[:2000], "tags": tags, "headings": headings, "front": front}
-    with _notes_lock:
-        _notes_cache[str(real)] = (st.st_mtime, st.st_size, facts, text)
-        if len(_notes_cache) > 50000:
-            _notes_cache.clear()
-    return facts, text
+    return {"links": links[:2000], "tags": tags, "headings": headings, "front": front, "words": len(text.split()) - len(front.split()),
+            "fields": {(m[1] or m[3]).strip(): (m[2] or m[4]).strip()[:200] for m in list(FIELD.finditer(body))[:40]},
+            "ticks": [sum(m[1] != " " for m in ticks), sum(m[1] == " " for m in ticks)]}
 
 
 def vault_walk(top):
