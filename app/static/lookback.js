@@ -4,7 +4,7 @@
 // shown: nothing is written into your journal. A locked part of the journal
 // doesn't show it.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
-// tdLine, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytName,
+// tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytName,
 // calGoTo, tkGoTo, plDialog, gaOpen, openGallery, winLoad, winSave.
 "use strict";
 
@@ -24,7 +24,7 @@ const LB_PARTS = {
     return b;
   }))],
   places: (got) => got.items.length && ["Places", el("p", { class: "lb-words" }, got.items.slice(0, 30).map((p) => `${p.name}${p.minutes >= 30 ? ` (${ytLong(p.minutes * 60)})` : ""}`).join(", "))],
-  events: (got, week) => got.items.length && ["Events", ...got.items.slice(0, week ? 40 : 20).map((e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), run: () => calGoTo(e) }))],
+  events: (got, week) => got.items.length && ["Events", ...tdEvents(got.items, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: [week && lbDay(e.allDay ? `${e.start}T00:00` : e.start), e.allDay ? !week && "All day" : tdTime(new Date(e.start))].filter(Boolean).join(" "), run: () => calGoTo(e) }), week ? 40 : 20)],
   tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos(), channel: () => openIptv() }[p.kind] }))],
@@ -105,7 +105,7 @@ async function lbComing(box, ask) {
     return el("div", { class: "lb-plan" }, tdLine({ title: t.title, sub: `${late ? "Was due" : "Due"} ${new Date(t.due).toLocaleDateString([], { weekday: "long", ...(late ? { day: "numeric", month: "short" } : {}) })}`, cls: late ? "late" : "", run: () => tkGoTo(t) }), plan);
   };
   const cards = [...card(`No time for it yet (${open.length})`, open.slice(0, 12).map(row)),
-    ...card("Calendar", on.slice(0, 20).map((e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: `${lbDay(e.allDay ? `${e.start}T00:00` : e.start)}${e.allDay ? "" : ` ${tdTime(new Date(e.start))}`}`, run: () => calGoTo(e) }))),
+    ...card("Calendar", tdEvents(on, (e) => tdLine({ title: e.title || "(No title)", sub: e.location || "", side: `${lbDay(e.allDay ? `${e.start}T00:00` : e.start)}${e.allDay ? "" : ` ${tdTime(new Date(e.start))}`}`, run: () => calGoTo(e) }), 20)),
     ...card("Birthdays", (birthdays?.items || []).map((b) => tdLine({ title: b.name, sub: b.age ? `Turning ${b.age}` : "", side: lbDay(`${b.day}T00:00`), run: () => ctGoTo(b.id) })))];
   box.replaceChildren(...(cards.length ? cards : [el("p", { class: "td-none" }, "Nothing planned and nothing due in the next seven days.")]));
 }

@@ -523,6 +523,8 @@ Your day on one page, gathered from your apps.
 - How the house is: the weather, lights left on, doors and windows open.
 - Photos from this day in other years.
 - The films, podcasts and books you're in the middle of.
+- An event that's on several times is one line, with how often and when: "5 times, Mon to
+  Fri, 09:00". Your Week and a journal day's look back do the same.
 - **Your Week:** what it was (photos, places, events, what you finished and listened
   to) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.

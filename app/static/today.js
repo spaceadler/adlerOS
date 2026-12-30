@@ -66,6 +66,28 @@ function tdLine({ title, sub = "", side = "", mark = "", cls = "", run }) {
   line.addEventListener("click", run);
   return line;
 }
+// Events of the same name as one: [[the first, …the rest], …], by when the
+// first is. A class or a shift that's on all week takes one line, not five.
+function tdSame(events) {
+  const by = new Map();
+  for (const e of events) { const k = (e.title || "").trim().toLowerCase() || e.id; if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+  return [...by.values()];
+}
+// When those are: "Mon to Fri, 09:00", "Mon 09:00, Wed 11:00", or on one day "10:00, 14:00".
+function tdTimes(same) {
+  const at = same.map((e) => new Date(e.allDay ? `${e.start}T00:00` : e.start)), hour = (i) => (same[i].allDay ? "" : tdTime(at[i]));
+  const days = [...new Map(at.map((d) => [tdYmd(d), d])).values()], name = (d) => d.toLocaleDateString([], { weekday: "short" });
+  if (days.length === 1) return same.map((_, i) => hour(i) || "All day").join(", ");
+  if (new Set(at.map((_, i) => hour(i))).size > 1) return at.map((d, i) => `${name(d)} ${hour(i)}`.trim()).join(", ");
+  const row = days.length > 2 && days.every((d, i) => !i || Math.round((new Date(d).setHours(12) - new Date(days[i - 1]).setHours(12)) / 86400000) === 1);
+  return `${row ? `${name(days[0])} to ${name(days.at(-1))}` : days.map(name).join(", ")}${hour(0) ? `, ${hour(0)}` : ""}`;
+}
+// One line for them: one as line() has it, several with how often and when.
+function tdEvents(events, line, most) {
+  return tdSame(events).slice(0, most).map((same) => (same.length === 1 ? line(same[0]) : tdLine({ title: same[0].title || "(No title)", side: `${same.length} times`,
+    sub: [tdTimes(same), new Set(same.map((e) => e.location || "")).size === 1 && same[0].location].filter(Boolean).join(" · "),
+    mark: same[0].color ? el("i", { class: "td-bar", style: `background: ${same[0].color}` }) : "", run: () => calGoTo(same[0]) })));
+}
 // Pictures in a row: what was on this day, what you were in the middle of.
 function tdTile({ art, title, sub = "", progress = 0, run }) {
   const tile = el("button", { type: "button", class: "td-tile", title }, el("span", { class: "td-art" }, art(), progress ? el("span", { class: "td-progress" }, el("i", { style: `width: ${Math.min(100, Math.round(progress * 100))}%` })) : ""),
@@ -89,7 +111,7 @@ const TD_PARTS = [
       mark: el("i", { class: "td-bar", style: e.color ? `background: ${e.color}` : "" }), run: () => calGoTo(e) });
     const [now, next] = ["today", "tomorrow"].map((d) => events.filter((e) => day(e) === d));
     const soon = events.find((e) => !e.allDay && e.at > new Date() && e.at - new Date() < 3 * 3600000);
-    return [...(soon ? [tdLine({ title: `Get ready for ${soon.title || "it"}`, sub: `In ${tdUntil(soon.at)}`, cls: "td-plan", run: () => rdOpen(soon) })] : []), ...(now.length ? now.slice(0, 8).map(line) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...next.slice(0, 4).map(line)] : [])];
+    return [...(soon ? [tdLine({ title: `Get ready for ${soon.title || "it"}`, sub: `In ${tdUntil(soon.at)}`, cls: "td-plan", run: () => rdOpen(soon) })] : []), ...(now.length ? tdEvents(now, line, 8) : [tdSay("Nothing more today.")]), ...(next.length ? [el("h3", {}, "Tomorrow"), ...tdEvents(next, line, 4)] : [])];
   } },
   { id: "tasks", title: "Tasks", open: () => openTasks(), async load() {
     const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);
