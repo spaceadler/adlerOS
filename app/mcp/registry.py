@@ -25,12 +25,13 @@ APPS = {
     "recipes": ("Recipes", "Recipes, the week's meals and the shopping lists, in Mealie"),
     "web": ("Web", "Searching the web, with your 4get"),
     "code": ("Code", "Your repositories in Gitea, private ones too, with their files, commits, issues and pull requests"),
+    "torrents": ("Torrents", "What's in qBittorrent, how far it is and its files. It can add and pause, never delete"),
     "machine": ("This machine", "Your apps, how the machine is doing, and notifications"),
     "mail": ("Mail", "Your email. It can write drafts and never sends"),
     "journal": ("Journal", "What you wrote, except in locked parts"),
     "you": ("Your Time and places", "Where your time goes, where you were, and looking back"),
 }
-PRIVATE = ("mail", "journal", "you")
+PRIVATE = ("torrents", "mail", "journal", "you")
 TYPES = {"text": str, "day": str, "time": str, "number": int, "yes": bool, "words": list}
 TOOLS = {}
 

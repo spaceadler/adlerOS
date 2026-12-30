@@ -12,7 +12,7 @@ import traceback
 import urllib.parse
 
 from core.config import ADLEROS_VERSION
-from mcp import keys, tools_code, tools_plan, tools_read, tools_rest  # noqa: F401 (they add the tools)
+from mcp import keys, tools_code, tools_plan, tools_read, tools_rest, tools_torrents  # noqa: F401 (they add the tools)
 from mcp.ask import Failed
 from mcp.registry import APPS, allowed
 
