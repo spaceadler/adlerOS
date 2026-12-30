@@ -24,6 +24,7 @@ and maintained by the people who make it:
 | News | Miniflux |
 | Places | Dawarich |
 | Trips (an extra) | nothing, and AirTrail for your flights |
+| Mood (an extra) | nothing, or Nomie |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

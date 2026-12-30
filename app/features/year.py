@@ -10,7 +10,7 @@ import time as clock
 from collections import Counter, defaultdict
 
 import ical
-from features import calculations, channels, house_days, memos
+from features import calculations, channels, house_days, memos, mood
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.carddav import carddav_state
@@ -25,7 +25,7 @@ from features.year_music import music
 
 KEPT, TOP, FEW = 3600, 5, 4  # FEW: of a month
 PAGES = 40  # of a thousand photos
-AT_ONCE = ("tv", "memos", "calculator", "trips")  # quick to count and yours to clear: never from memory
+AT_ONCE = ("tv", "memos", "calculator", "trips", "mood")  # quick to count and yours to clear: never from memory
 _lock = threading.Lock()
 _kept = {}  # (part, year, zone) -> (when, what)
 
@@ -171,7 +171,7 @@ def journal(first, last, viewer):
 
 
 PARTS = {"time": time, "music": music, "heard": heard, "photos": photos, "places": places, "events": events, "tasks": tasks, "journal": journal, **APPS,
-         "tv": channels.year, "memos": memos.year, "calculator": calculations.year, "home": house_days.year}
+         "tv": channels.year, "memos": memos.year, "calculator": calculations.year, "home": house_days.year, "mood": mood.year}
 
 
 def year(part, number, zone):

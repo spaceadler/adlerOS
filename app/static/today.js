@@ -158,6 +158,13 @@ const TD_PARTS = [
     const next = (got?.trips || []).filter((t) => t.to >= today && t.from <= soon).reverse().slice(0, 3);
     return next.length ? next.map((t) => { const left = t.list.filter((x) => !x.done).length; return tdLine({ title: t.title, sub: [tpDates(t), left && `${left} to do`].filter(Boolean).join(" · "), side: tpWhen(t), run: () => openTrips({ id: t.id }) }); }) : null;
   } },
+  { id: "mood", title: "Mood", open: () => openMood(), async load() { // once you use it
+    if (!winLoad("adleros.moodUsed", false)) return null;
+    const got = await tdGet(`/api/mood?${new URLSearchParams({ from: tdYmd(new Date()), to: tdYmd(new Date()), tz: tdZone() })}`);
+    if (!got) return null;
+    const last = got.entries.at(-1);
+    return [tdLine({ title: last ? "How you've been today" : "How are you?", sub: last ? last.values.slice(0, 4).map(([tag, n]) => { const t = got.trackers.find((x) => x.tag === tag); return t && t.type !== "note" ? `${t.label} ${feSays(t, n, true)}` : ""; }).filter(Boolean).join(", ") || last.text : "Nothing entered yet", side: last ? tdTime(new Date(last.at)) : "", run: () => openMood() })];
+  } },
   { id: "tasks", title: "Tasks", open: () => openTasks(), async load() {
     const got = await tdGet(`/api/tasks/due?${new URLSearchParams({ until: tdYmd(tdDays(1)), tz: tdZone() })}`);
     if (!got) return null;

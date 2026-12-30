@@ -12,7 +12,7 @@
 // LB_ICONS, WR_ICONS.
 "use strict";
 
-const TP_PARTS = ["music", "heard", "videos", "books", "tasks", "journal", "time"]; // of Your Year's, as cards
+const TP_PARTS = ["music", "heard", "videos", "books", "tasks", "journal", "mood", "time"]; // of Your Year's, as cards
 const tp = { built: false, view: "list", id: "", all: null, ask: 0 };
 
 // id: that trip's page. from, to: a new one with these days.

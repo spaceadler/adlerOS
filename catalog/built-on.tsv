@@ -30,3 +30,4 @@ news	miniflux	Miniflux	MINIFLUX_URL	key
 hass	home-assistant	Home Assistant	HOMEASSISTANT_URL	token
 live-usage	beszel	Beszel	BESZEL_URL	login
 trips	airtrail	AirTrail	AIRTRAIL_URL	key	optional
+mood	nomie	Nomie	NOMIE_COUCHDB_URL	login	optional

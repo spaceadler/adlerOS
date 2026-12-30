@@ -211,6 +211,14 @@ def you_trip_mark(key, **a):
     return short(made, "id", "title", "from", "to", "note")
 
 
+@tool("you", "you_mood", "Mood entries", "How the person felt and what they tracked (sleep, water, stress), between two days.", from_=("day", "The first day. A week ago when left out"), to_=("day", "The last day. Today when left out"))
+def you_mood(key, **a):
+    last = day(a.get("to")) if a.get("to") else dt.date.today().isoformat()
+    first = day(a["from"]) if a.get("from") else (dt.date.fromisoformat(last) - dt.timedelta(days=6)).isoformat()
+    got = get("/api/mood", **{"from": first, "to": last}, tz=tz())
+    return {"trackers": [short(t, "tag", "label", "type", "min", "max", "uom") for t in got["trackers"] if not t["hidden"]], "entries": [{**short(e, "day", "at", "values", "text", "people")} for e in got["entries"]][-300:]}
+
+
 @tool("you", "you_year", "A year", "What a year was, in numbers and month by month: time, music, photos, places, events, tasks, the journal, notes, films, books, news, mail, documents, Live TV, voice memos, the calculator, your home.", year=("number", "Like 2026"))
 def you_year(key, year):
     return parts(key, YEARS, "/api/year", year=year)

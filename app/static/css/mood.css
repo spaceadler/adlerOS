@@ -1,0 +1,46 @@
+/* Mood (mood.js): what to set, the days, and each thing's columns. */
+.mood-app { --mu-accent: #b79cff; --ga-accent: #b79cff; }
+.fe-sets { margin: -6px 0 14px; }
+.fe-sets button[aria-current="true"] { background: rgb(255 255 255 / 0.26); font-weight: 650; }
+.fe-card { padding: 10px 14px 14px; }
+.fe-ask { display: grid; grid-template-columns: 26px minmax(90px, 170px) minmax(0, 1fr) 84px 28px; align-items: center; gap: 10px; min-height: 46px; }
+.fe-ask + .fe-ask { border-top: 1px solid rgb(255 255 255 / 0.07); }
+.fe-ask b { overflow: hidden; font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.fe-emoji { font-size: 19px; text-align: center; }
+.fe-in { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.fe-in small { flex: none; color: rgb(255 255 255 / 0.55); font-size: 12px; }
+.fe-in input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--mu-accent); opacity: 0.45; }
+.fe-ask.set .fe-in input[type="range"] { opacity: 1; }
+.fe-in input[type="number"] { width: 130px; }
+.fe-in button[aria-pressed="true"] { background: var(--mu-accent); color: #1d1235; }
+.fe-ask output { color: var(--mu-accent); font-size: 14px; font-weight: 650; text-align: right; }
+.fe-words { box-sizing: border-box; width: 100%; margin-top: 10px; padding: 9px 11px; border-radius: 10px; resize: vertical; }
+.fe-save { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.fe-save span { color: rgb(255 255 255 / 0.5); font-size: 12.5px; }
+.fe-save .button-primary { flex: none; width: auto; min-width: 110px; }
+.fe-entry { display: flex; gap: 12px; align-items: flex-start; padding: 8px; }
+.fe-entry + .fe-entry { border-top: 1px solid rgb(255 255 255 / 0.07); }
+.fe-entry time { flex: none; width: 52px; padding-top: 1px; color: rgb(255 255 255 / 0.55); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fe-entry > div { flex: 1; min-width: 0; }
+.fe-entry p { margin: 0 0 3px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.fe-entry small { color: rgb(255 255 255 / 0.55); }
+.fe-values { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.fe-day { margin-bottom: 14px; }
+.fe-from { margin-top: 14px; }
+.fe-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.fe-stat { padding: 12px 14px; }
+.fe-stat h2 { font-size: 14px; font-weight: 650; }
+.fe-stat p { margin: 0 0 10px; color: rgb(255 255 255 / 0.6); font-size: 13px; }
+.fe-stat p b { color: #fff; font-size: 20px; font-weight: 700; }
+.fe-plot { display: flex; gap: 2px; height: 84px; border-bottom: 1px solid rgb(255 255 255 / 0.2); }
+.fe-col { display: flex; flex: 1; align-items: flex-end; justify-content: center; min-width: 0; height: 100%; }
+.fe-col i { display: block; width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: var(--mu-accent); }
+.fe-col:hover i { filter: brightness(1.2); }
+.fe-under { display: flex; gap: 2px; margin-top: 4px; color: rgb(255 255 255 / 0.5); font-size: 11px; }
+.fe-under span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.fe-tells { margin-bottom: 14px; padding: 12px 14px; }
+.fe-tells p { margin: 4px 8px; font-size: 14px; line-height: 1.45; }
+.fe-tells small { margin: 4px 8px 0; color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.fe-form { display: flex; flex-direction: column; gap: 8px; }
+.fe-form .tp-dates { margin: 0; }
+@container today (max-width: 620px) { .fe-ask { grid-template-columns: 26px minmax(0, 1fr) auto 28px; padding: 8px 0; } .fe-ask .fe-in { grid-column: 1 / -1; grid-row: 2; } }

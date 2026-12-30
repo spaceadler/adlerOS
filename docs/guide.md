@@ -1328,6 +1328,18 @@ needs to know where home is, which it guesses from your nights until you say so 
 For your flights, make a key in AirTrail (**Settings → Security**) and paste it in adlerOS
 under **Settings → Connections → AirTrail**. AirTrail is optional, and Trips does the rest without it.
 
+## Mood
+
+Open it from All apps or Alt+Space "mood", answer what you like and press **Save**. Nothing
+has to be answered. **Track something new…**, in the menu at the top, adds your own. What you say is kept in adlerOS.
+
+If you use Nomie with a CouchDB, press **Connect** under **Settings → Connections → Nomie** and
+give the database's user and password, the ones Nomie itself uses. Mood then reads and writes
+Nomie's notes. What you had said in adlerOS before stays there and isn't copied over.
+
+**What goes together** compares days with something and days without it. It shows up after a
+few weeks of notes, and it says what happened together, not what caused what.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

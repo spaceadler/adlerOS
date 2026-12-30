@@ -70,7 +70,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/machine` | `machine_status`, `machine_apps`, `machine_notifications` | |
 | `/mcp/mail` | `mail_list`, `mail_search`, `mail_read` | `mail_draft`, `mail_mark` |
 | `/mcp/journal` | `journal_entries`, `journal_search` | |
-| `/mcp/you` | `you_time`, `you_look_back`, `you_places`, `you_trips`, `you_year` | `you_trip_mark` |
+| `/mcp/you` | `you_time`, `you_look_back`, `you_places`, `you_trips`, `you_mood`, `you_year` | `you_trip_mark` |
 | `/mcp` | all of these, `today` and `search_everything` | all of these |
 
 `/mcp` also has five prompts to begin with (Plan my day, Weekly review, Get ready for

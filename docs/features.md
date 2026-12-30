@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.26 to 2.32:
+New in 2.26 to 2.33:
 
+- **[Mood](#mood)**, an optional app: say how you are in a few taps, and see what goes with a
+  good day. With Nomie's notes, or its own.
 - **[Trips](#trips)**, the first of the optional apps: mark a time you were away, and where
   you were, the photos and everything else from it come together on one page.
 - **[Overview](#overview)** in one window with six tabs: Your Day, Your Week, Your Month, Your
@@ -825,6 +827,20 @@ nothing of its own, and it waits in All apps until you pin it.
 - **Your flights**, once AirTrail is connected in Settings.
 - **Mark as a trip** in Places, for the time you're looking at. A year's trips are in Your
   Year, and a trip can be [linked](#links) to anything.
+
+## Mood
+
+How you've been, in a few taps. An optional app: it keeps its own notes, or uses Nomie's.
+
+- **What you track:** a scale (mood, energy), a number (water, hours slept), a time, something
+  that happened, or a check-in that asks several at once. Add your own and hide the rest.
+- **Today** asks, with room for a few words, and any day before can be filled in too.
+- **History** has every day with what you said.
+- **Numbers** for a week, a month or a year: the average, the total, your best weekday, and
+  what goes together, like your mood on days you ran and on days you didn't.
+- **Nomie**, once connected in Settings: the same trackers and notes in both, so what you
+  enter on your phone is here and the other way round.
+- In [Your Day](#overview), the week, the month, Your Year and [Trips](#trips).
 
 ## Links
 

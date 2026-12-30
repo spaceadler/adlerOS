@@ -5,7 +5,7 @@ import datetime as dt
 from collections import defaultdict
 
 import ical
-from features import calculations, channels, house_days, memos
+from features import calculations, channels, house_days, memos, mood
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.gallery import gallery_asset_lite, immich_json
@@ -79,7 +79,7 @@ def time(first, last, viewer):
     return {"seconds": sum(apps.values()), "days": (dt.date.fromisoformat(last) - dt.date.fromisoformat(first)).days + 1, "apps": sorted(apps.items(), key=lambda x: -x[1])[:5]}
 
 
-PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "tv": channels.days, "memos": memos.days, "calculator": calculations.days, "home": house_days.days, "time": time}
+PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "tv": channels.days, "memos": memos.days, "calculator": calculations.days, "home": house_days.days, "mood": mood.days, "time": time}
 
 
 def lookback(part, first, last, zone):

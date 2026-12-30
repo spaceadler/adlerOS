@@ -38,7 +38,7 @@ const TOPICS = [
   {
     title: "If you want them",
     text: "Extras. Nothing else needs them, and they wait in All apps, not in the dock.",
-    apps: [["trips", "Your trips and days out, each with all your apps have from it", "Mark a time you were away, and see what comes together"]],
+    apps: [["trips", "Your trips and days out, each with all your apps have from it", "Mark a time you were away, and see what comes together"], ["mood", "How you are, how you slept and whatever else you keep track of. It reads Nomie's entries too", "Say how you are today"]],
   },
 ];
 // Two of them share one connection.

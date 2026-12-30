@@ -38,6 +38,7 @@ const LB_PARTS = {
   memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],
   calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: cuSays(c.text, c.said), sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],
   home: (got) => got.items.length && ["At home", ...got.items.slice(0, 6).map((d) => tdLine({ title: d.name, sub: `${LB_DID[d.kind] || "On"} ${d.times === 1 ? "once" : `${d.times} times`}`, side: d.seconds >= 60 ? ytLong(d.seconds) : "", run: () => openHass() }))],
+  mood: (got) => got.total && ["Mood", ...got.values.map(([name, emoji, n, uom, math, max]) => tdLine({ title: `${emoji} ${name}`.trim(), side: feSays({ type: uom === "timer" ? "timer" : math === "mean" && max ? "range" : "value", uom, max }, n), run: () => openMood() })), ...got.items.slice(0, 4).map((e) => el("p", { class: "lb-words", dir: "auto" }, e.text))],
   time: (got, week, from) => got.seconds >= 300 && [`In adlerOS (${ytLong(got.seconds)})`, ...ytLines(got.apps, week ? 5 : 3, { span: !week ? "day" : got.days > 7 ? "month" : "week", at: from })],
 };
 

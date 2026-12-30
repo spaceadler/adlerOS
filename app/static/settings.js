@@ -155,6 +155,7 @@ const CONNECTIONS = {
   monica: { path: "/api/contacts/status", own: "contacts", paste: "Open Contacts and paste a token from Monica's Settings, API." },
   dawarich: { path: "/api/places/status", app: "Places", open: () => lbConnect(), go: "Connect", paste: "Press Connect and paste its API key, from Dawarich's Account page." },
   airtrail: { path: "/api/airtrail/status", own: "trips", open: () => tpConnect(), go: "Connect", paste: "Optional. Press Connect and paste a key, from AirTrail's Settings, Security. Trips then shows your flights." },
+  nomie: { path: "/api/mood/status", own: "mood", open: () => feConnect(), go: "Connect", paste: "Optional. Press Connect and give it the login of the CouchDB behind Nomie. Without it, Mood keeps entries of its own.", state: (b) => (b.ok && !b.local ? { ok: true, label: "Connected" } : { label: b.error === "refused" ? "Login refused" : b.error ? "Not answering" : "Not connected" }) },
   miniflux: { path: "/api/news/status", own: "news", paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
   "home-assistant": { path: "/api/hass/status", own: "hass", paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
   mail: { path: "/api/mail/accounts", own: "mail", paste: "Open Mail and press Add an account.",
