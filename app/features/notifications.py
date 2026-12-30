@@ -65,14 +65,14 @@ def update_notifications(change, ids=None):
 
 class Watcher:
     """Every WATCH_SECONDS: apps that stop or start answering, jobs that end,
-    a filling disk, a hot CPU, new updates from Cup. Runs in its own thread."""
+    a filling disk, new updates from Cup. Runs in its own thread."""
 
     def __init__(self):
         self.down = {}  # app id -> consecutive failed checks
         self.told_down = set()
         self.started = time.time()
         self.seen_jobs = set()
-        self.last = {"disk": 0, "heat": 0, "updates": 0}
+        self.last = {"disk": 0, "updates": 0}
         self.update_count = None
 
     def apps(self):
@@ -129,10 +129,6 @@ class Watcher:
             self.last["disk"] = now
             notify("disk", f"Storage is {round(100 * disk['used'] / disk['total'])}% full",
                    "Live Usage shows what's using it.", "live-usage")
-        temp = info.get("temperature")
-        if temp is not None and temp >= 80 and now - self.last["heat"] > 3600:
-            self.last["heat"] = now
-            notify("heat", f"Running hot: {round(temp)}°C", "Check the fan or the airflow around the machine.", "live-usage")
 
     def updates(self):
         now = time.time()

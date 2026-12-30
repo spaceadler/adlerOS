@@ -432,6 +432,7 @@ ones pop up at the top right for a few seconds. Your apps tell you about:
 | News | a site you follow that stopped working |
 | Sync | a folder that can't be synced, and a new device that asks |
 | Home | smoke, gas, water, an alarm going off, and batteries running low |
+| Temperature | this machine at 80 °C or more, once an hour at most |
 
 Morning is from 8:00, in the time zone of the device you last used. More than
 three new emails, episodes or films at once come as one notification. A danger

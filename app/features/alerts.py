@@ -20,6 +20,7 @@ from features.caldav import BIRTHDAYS, caldav
 from features.calendar import calendar_events
 from features.carddav import carddav, carddav_state
 from features.deadlines import deadlines, newest
+from features.device import device_info
 from features.hass import ask as hass_ask
 from features.hass import hass
 from features.leave import leave, leave_by
@@ -383,6 +384,16 @@ def check_year():
         notify("year", f"Your {at.year} is ready", "What you heard, where you were and what you got done", "app:year")
 
 
+def check_heat():
+    """The machine at 80 degrees or more, once an hour at most."""
+    temp = device_info().get("temperature")
+    if temp is not None and temp >= 80 and time.time() - _heat["told"] > 3600:
+        _heat["told"] = time.time()
+        notify("heat", f"Running hot: {round(temp)}°C", "Check the fan or the airflow around the machine.", "live-usage")
+
+
+_heat = {"told": 0}
+
 # app: (its check, every so many seconds, its name, what it tells)
 ALERTS = {
     "calendar": (check_calendar, 20, "Calendar", "Events about to start, and the day's all-day ones in the morning"),
@@ -398,6 +409,7 @@ ALERTS = {
     "week": (check_week, 300, "Your Week", "Sunday evening: the week that was, and the one that's coming"),
     "year": (check_year, 600, "Your Year", "In November: the year, to look back on"),
     "home": (check_home, 20, "Home", "Smoke, gas, water, an alarm going off, and batteries running low"),
+    "heat": (check_heat, 60, "Temperature", "This machine at 80 °C or more, once an hour at most"),
 }
 
 

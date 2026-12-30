@@ -341,7 +341,7 @@ A bedside clock and photo frame, over whichever mode you were in.
 - **Sync:** a folder that can't be synced, and a new device that asks.
 - **Home:** smoke, gas, water, an alarm going off and low batteries.
 - **The machine:** apps that stop answering or come back, jobs that finished or
-  failed, a disk filling up, heat, and image updates.
+  failed, a disk filling up, heat (with a switch of its own), and image updates.
 - Each app switched on or off, and how long before an event.
 - Pop-ups, a bell that collects them, and a click that goes to what it's about.
 - By email too, from an account in Mail or one of its aliases, to any address: which apps, only when adlerOS
