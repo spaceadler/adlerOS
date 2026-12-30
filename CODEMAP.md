@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `01979fc` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `428ac78` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,15 +15,15 @@ flowchart LR
     n_app_static_files_js["app/static/files.js · 92"]
     n_app_static_books_js["app/static/books.js · 79"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
-    n_app_static_calendar_js["app/static/calendar.js · 74"]
+    n_app_static_settings_js["app/static/settings.js · 78"]
+    n_app_static_calendar_js["app/static/calendar.js · 75"]
     n_app_static_gallery_js["app/static/gallery.js · 74"]
     n_agent_apps_py["agent/apps.py · 74"]
-    n_app_static_calculator_window_js["app/static/calculator/window.js · 67"]
+    n_app_static_calculator_window_js["app/static/calculator/window.js · 69"]
     n_app_features_mail_py["app/features/mail.py · 65"]
     n_app_static_terminal_js["app/static/terminal.js · 64"]
     n_app_features_news_local_py["app/features/news_local.py · 64"]
     n_app_static_mail_js["app/static/mail.js · 64"]
-    n_app_static_settings_js["app/static/settings.js · 57"]
     n_app_static_desk_js["app/static/desk.js · 55"]
     n_app_static_tasks_js["app/static/tasks.js · 53"]
     n_app_static_journal_js["app/static/journal.js · 46"]
@@ -39,7 +39,7 @@ flowchart LR
     n_app_features_alerts_py -->|1| n_app_ical_py
 ```
 
-(203 smaller files not drawn.)
+(214 smaller files not drawn.)
 
 ## Hubs
 
@@ -50,18 +50,18 @@ The most connected functions: where a change reaches furthest.
 | `locate()` | `app/features/files.py:81` | 57 | 2 |
 | `write_private()` | `app/core/util.py:13` | 56 | 0 |
 | `get()` | `app/mcp/ask.py:66` | 42 | 1 |
-| `install_setting()` | `app/core/settings.py:50` | 37 | 1 |
+| `install_setting()` | `app/core/settings.py:49` | 34 | 1 |
 | `calendar_write()` | `app/features/calendar.py:177` | 1 | 30 |
 | `Failed` | `app/mcp/ask.py:13` | 30 | 0 |
-| `MailError` | `app/features/mail.py:49` | 29 | 0 |
+| `MailError` | `app/features/mail.py:55` | 29 | 0 |
 | `load_settings()` | `app/core/settings.py:18` | 29 | 0 |
-| `installed_apps()` | `app/features/apps.py:83` | 24 | 3 |
 | `short()` | `app/mcp/shared.py:48` | 26 | 0 |
 | `tkShow()` | `app/static/tasks.js:197` | 19 | 7 |
 | `ask()` | `app/features/news_local.py:587` | 1 | 24 |
-| `good()` | `app/features/mail.py:305` | 24 | 1 |
-| `choose()` | `app/features/mail.py:313` | 22 | 2 |
+| `good()` | `app/features/mail.py:311` | 24 | 1 |
+| `choose()` | `app/features/mail.py:319` | 22 | 2 |
 | `place_path()` | `app/features/files.py:103` | 23 | 0 |
+| `with_box()` | `app/features/mail.py:269` | 17 | 6 |
 
 ```mermaid
 flowchart LR
@@ -73,15 +73,16 @@ flowchart LR
     n_app_mcp_ask_failed["Failed"]
     n_app_features_mail_mailerror["MailError"]
     n_app_core_settings_load_settings["load_settings()"]
-    n_app_features_apps_installed_apps["installed_apps()"]
     n_app_mcp_shared_short["short()"]
     n_app_static_tasks_tkshow["tkShow()"]
     n_app_features_news_local_ask["ask()"]
     n_app_features_mail_good["good()"]
     n_app_features_mail_choose["choose()"]
     n_app_features_files_place_path["place_path()"]
+    n_app_features_mail_with_box["with_box()"]
     n_app_features_mail_good --> n_app_features_mail_mailerror
     n_app_features_mail_choose --> n_app_features_mail_mailerror
+    n_app_features_mail_with_box --> n_app_features_mail_mailerror
 ```
 
 ## Functions
@@ -176,23 +177,23 @@ flowchart LR
 - `Install` L69
 - `.__init__()` L73 → `read_env()`, `.registry()`
 - `.registry()` L102
-- `.env()` L112 → `read_env()`
-- `.url()` L115 → `.env()`
-- `.folder()` L122
-- `call()` L128
-- `said()` L145
-- `wait_for()` L156 → `say()`
-- `Terminal` L175
-- `.__init__()` L178
-- `.ask()` L186
-- `.yes()` L194 → `.ask()`
-- `.password()` L197
-- `.new_password()` L200 → `.password()`, `say()`
-- `paperless()` L213 → `read_env()`, `call()`, `wait_for()`, `set_setting()`, `said()`, `say()`
-- `immich()` L240 → `call()`, `wait_for()`, `said()`, `say()`, `set_setting()`
-- `subsonic_ok()` L284 → `call()`
-- `navidrome()` L292 → `call()`, `wait_for()`, `say()`, `said()`, `subsonic_ok()`, `set_setting()`
-- `main()` L334 → `Install`, `Terminal`, `say()`
+- `.env()` L115 → `read_env()`
+- `.url()` L118 → `.env()`
+- `.folder()` L125
+- `call()` L131
+- `said()` L148
+- `wait_for()` L159 → `say()`
+- `Terminal` L178
+- `.__init__()` L181
+- `.ask()` L189
+- `.yes()` L197 → `.ask()`
+- `.password()` L200
+- `.new_password()` L203 → `.password()`, `say()`
+- `paperless()` L216 → `read_env()`, `call()`, `wait_for()`, `set_setting()`, `said()`, `say()`
+- `immich()` L243 → `call()`, `wait_for()`, `said()`, `say()`, `set_setting()`
+- `subsonic_ok()` L287 → `call()`
+- `navidrome()` L295 → `call()`, `wait_for()`, `say()`, `said()`, `subsonic_ok()`, `set_setting()`
+- `main()` L337 → `Install`, `Terminal`, `say()`
 
 ### `agent/files.py`
 
@@ -301,15 +302,24 @@ flowchart LR
 - `busy_job()` L110 → `unfinished_jobs()`
 - `queue_action()` L122 → `unfinished_jobs()`, `busy_job()`, `stamp()`, `write_private()`
 
+### `app/core/kept.py`
+
+- `Kept` L7
+- `.__init__()` L11
+- `.__enter__()` L14
+- `.__exit__()` L25
+
 ### `app/core/settings.py`
 
 - `load_settings()` L18
 - `save_settings()` L26 → `load_settings()`, `write_private()`
 - `display_name()` L33 → `load_settings()`
-- `search_url()` L37 → `load_settings()`, `installed_apps()`
-- `install_setting()` L50 → `read_env_file()`
-- `local_address()` L56 → `install_setting()`
-- `migrate_settings()` L67 → `load_settings()`, `write_private()`
+- `search_url()` L37 → `load_settings()`, `service_app()`
+- `install_setting()` L49 → `read_env_file()`
+- `tailnet_address()` L55 → `install_setting()`
+- `local_address()` L60 → `tailnet_address()`
+- `service_url()` L66 → `install_setting()`, `service_app()`, `tailnet_address()`
+- `migrate_settings()` L79 → `load_settings()`, `write_private()`
 
 ### `app/core/util.py`
 
@@ -360,28 +370,30 @@ flowchart LR
 ### `app/features/apps.py`
 
 - `read_catalog()` L12
-- `registry_apps()` L30
-- `store_apps()` L64
-- `installed_apps()` L83 → `registry_apps()`, `read_env_file()`, `read_catalog()`
-- `available_apps()` L118 → `read_env_file()`, `read_catalog()`, `registry_apps()`, `store_apps()`
+- `built_on()` L30
+- `service_app()` L46 → `installed_apps()`
+- `registry_apps()` L52
+- `store_apps()` L86
+- `installed_apps()` L105 → `registry_apps()`, `read_env_file()`, `read_catalog()`
+- `available_apps()` L140 → `read_env_file()`, `read_catalog()`, `registry_apps()`, `store_apps()`
 
 ### `app/features/audiobookshelf.py`
 
-- `abs_conn()` L45 → `install_setting()`, `installed_apps()`
-- `abs_open()` L59 → `abs_conn()`
-- `abs_json()` L71 → `abs_open()`
-- `abs_error()` L80
-- `pods_text()` L95
-- `abs_progress_map()` L107
-- `abs_episode()` L116
-- `abs_library()` L125 → `abs_json()`, `abs_episode()`, `abs_progress_map()`
-- `abs_item()` L150 → `abs_json()`, `pods_text()`, `abs_episode()`
-- `abs_play()` L179 → `abs_json()`
-- `abs_sync()` L195 → `abs_json()`
-- `abs_podcast_library()` L208 → `abs_json()`
-- `abs_subscribe()` L216 → `abs_podcast_library()`, `abs_json()`
-- `abs_feed_episodes()` L243 → `abs_json()`
-- `abs_download()` L262 → `abs_feed_episodes()`, `abs_json()`
+- `abs_conn()` L43 → `service_url()`, `install_setting()`
+- `abs_open()` L53 → `abs_conn()`
+- `abs_json()` L65 → `abs_open()`
+- `abs_error()` L74
+- `pods_text()` L89
+- `abs_progress_map()` L101
+- `abs_episode()` L110
+- `abs_library()` L119 → `abs_json()`, `abs_episode()`, `abs_progress_map()`
+- `abs_item()` L144 → `abs_json()`, `pods_text()`, `abs_episode()`
+- `abs_play()` L173 → `abs_json()`
+- `abs_sync()` L189 → `abs_json()`
+- `abs_podcast_library()` L202 → `abs_json()`
+- `abs_subscribe()` L210 → `abs_podcast_library()`, `abs_json()`
+- `abs_feed_episodes()` L237 → `abs_json()`
+- `abs_download()` L256 → `abs_feed_episodes()`, `abs_json()`
 
 ### `app/features/birthdays.py`
 
@@ -413,19 +425,32 @@ flowchart LR
 - `books_abs_match()` L253
 - `book_abs_file()` L270 → `books_abs_items()`, `abs_open()`
 
+### `app/features/calculations.py`
+
+- `when()` L26
+- `row()` L41 → `when()`
+- `keep()` L52 → `row()`
+- `forget()` L68
+- `made()` L79
+- `undated()` L85
+- `most()` L91
+- `days()` L98 → `made()`
+- `year()` L107 → `made()`, `undated()`, `most()`, `sorted_as_made()`
+- `sorted_as_made()` L130
+
 ### `app/features/caldav.py`
 
-- `caldav()` L40 → `caldav_server()`, `root()`
-- `caldav_server()` L49 → `install_setting()`, `installed_apps()`
-- `dav()` L60
-- `dav_responses()` L84
-- `dav_href()` L99
-- `caldav_home()` L103 → `is_folder()`, `dav()`, `dav_responses()`, `dav_href()`
-- `caldav_calendars()` L130 → `is_folder()`, `calendars()`, `dav()`, `dav_responses()`
-- `caldav_events()` L160 → `is_folder()`, `items()`, `caldav_item()`, `dav()`, `dav_responses()`
-- `caldav_item()` L182 → `parse()`, `events()`
-- `calendar_state()` L190 → `caldav()`, `caldav_home()`, `caldav_calendars()`, `caldav_events()`
-- `dav_raw()` L214 → `is_folder()`, `ask()`
+- `caldav()` L37 → `caldav_server()`, `root()`
+- `caldav_server()` L46 → `service_url()`, `install_setting()`
+- `dav()` L53
+- `dav_responses()` L77
+- `dav_href()` L92
+- `caldav_home()` L96 → `dav()`, `dav_responses()`, `dav_href()`, `is_folder()`
+- `caldav_calendars()` L123 → `is_folder()`, `calendars()`, `dav()`, `dav_responses()`
+- `caldav_events()` L153 → `is_folder()`, `items()`, `caldav_item()`, `dav()`, `dav_responses()`
+- `caldav_item()` L175 → `parse()`, `events()`
+- `calendar_state()` L183 → `caldav()`, `caldav_home()`, `caldav_calendars()`, `caldav_events()`
+- `dav_raw()` L207 → `is_folder()`, `ask()`
 
 ### `app/features/calendar.py`
 
@@ -490,6 +515,13 @@ flowchart LR
 - `card_fields()` L404
 - `card_write()` L429 → `carddav()`, `card_fields()`, `card_by_id()`, `dav_raw()`, `card_text()`, `contacts_links()`, `monica_conn()`, `monica_json()`, `contact_fields_body()`, `carddav_state()`, +2
 
+### `app/features/channels.py`
+
+- `watched()` L12 → `played()`
+- `by_channel()` L16
+- `days()` L26 → `watched()`, `by_channel()`
+- `year()` L31 → `watched()`, `by_channel()`
+
 ### `app/features/clock.py`
 
 - `standby_where()` L14
@@ -534,11 +566,11 @@ flowchart LR
 
 ### `app/features/dawarich.py`
 
-- `dawarich()` L17 → `install_setting()`, `installed_apps()`
-- `dawarich_json()` L31 → `dawarich()`
-- `dawarich_status()` L41 → `dawarich()`, `dawarich_json()`
-- `dawarich_connect()` L55 → `dawarich_status()`, `dawarich_json()`, `write_private()`
-- `last_seen()` L67 → `dawarich_json()`
+- `dawarich()` L17 → `service_url()`, `install_setting()`
+- `dawarich_json()` L27 → `dawarich()`
+- `dawarich_status()` L37 → `dawarich()`, `dawarich_json()`
+- `dawarich_connect()` L51 → `dawarich_status()`, `dawarich_json()`, `write_private()`
+- `last_seen()` L63 → `dawarich_json()`
 
 ### `app/features/deadlines.py`
 
@@ -548,32 +580,32 @@ flowchart LR
 
 ### `app/features/device.py`
 
-- `cpu_usage()` L28
-- `beszel_conn()` L58 → `install_setting()`, `installed_apps()`
-- `beszel_json()` L67
-- `beszel_records()` L74 → `beszel_json()`
-- `beszel_system()` L91 → `beszel_read()`, `beszel_conn()`
-- `beszel_read()` L113 → `beszel_records()`, `install_setting()`
-- `temp()` L127
-- `mem()` L131
-- `device_info()` L150 → `read_env_file()`, `cpu_usage()`, `beszel_system()`
-- `backups_info()` L193
+- `cpu_usage()` L27
+- `beszel_conn()` L57 → `service_url()`, `install_setting()`
+- `beszel_json()` L62
+- `beszel_records()` L69 → `beszel_json()`
+- `beszel_system()` L86 → `beszel_conn()`, `beszel_read()`
+- `beszel_read()` L108 → `beszel_records()`, `install_setting()`
+- `temp()` L122
+- `mem()` L126
+- `device_info()` L145 → `read_env_file()`, `cpu_usage()`, `beszel_system()`
+- `backups_info()` L188
 
 ### `app/features/documents.py`
 
-- `paperless()` L29 → `install_setting()`, `installed_apps()`
-- `paperless_open()` L39 → `paperless()`
-- `paperless_post_file()` L53 → `paperless_open()`
-- `paperless_json()` L72 → `paperless_open()`
-- `paperless_all()` L78 → `paperless_json()`
-- `paperless_do()` L94 → `paperless_open()`
-- `number()` L100
-- `line()` L106
-- `document_facts()` L113 → `line()`, `number()`
-- `documents_change()` L135 → `documents_status()`, `document_facts()`, `number()`, `paperless_do()`, `line()`
-- `documents_trash()` L153 → `paperless_json()`
-- `documents_status()` L160 → `paperless()`, `paperless_json()`
-- `documents_query()` L177
+- `paperless()` L26 → `service_url()`, `install_setting()`
+- `paperless_open()` L32 → `paperless()`
+- `paperless_post_file()` L46 → `paperless_open()`
+- `paperless_json()` L65 → `paperless_open()`
+- `paperless_all()` L71 → `paperless_json()`
+- `paperless_do()` L87 → `paperless_open()`
+- `number()` L93
+- `line()` L99
+- `document_facts()` L106 → `line()`, `number()`
+- `documents_change()` L128 → `documents_status()`, `document_facts()`, `number()`, `paperless_do()`, `line()`
+- `documents_trash()` L146 → `paperless_json()`
+- `documents_status()` L153 → `paperless()`, `paperless_json()`
+- `documents_query()` L170
 
 ### `app/features/epub.py`
 
@@ -624,32 +656,32 @@ flowchart LR
 
 ### `app/features/gallery.py`
 
-- `immich()` L30 → `install_setting()`, `installed_apps()`
-- `immich_open()` L40 → `immich()`
-- `immich_json()` L51 → `immich_open()`
-- `gallery_query()` L56
-- `gallery_status()` L79 → `immich()`, `install_setting()`, `immich_json()`
-- `gallery_asset_lite()` L106
+- `immich()` L27 → `service_url()`, `install_setting()`
+- `immich_open()` L33 → `immich()`
+- `immich_json()` L44 → `immich_open()`
+- `gallery_query()` L49
+- `gallery_status()` L72 → `immich()`, `install_setting()`, `immich_json()`
+- `gallery_asset_lite()` L99
 
 ### `app/features/hass.py`
 
 - `Stay` L68
 - `.redirect_request()` L70
 - `hass()` L77 → `install_setting()`, `found_hass()`
-- `found_hass()` L87 → `install_setting()`, `installed_apps()`
-- `ask_open()` L94 → `hass()`
-- `ask()` L103 → `ask_open()`
-- `hass_status()` L108 → `hass()`, `install_setting()`
-- `hass_connect()` L113 → `install_setting()`, `found_hass()`, `ask()`, `write_private()`
-- `rooms()` L143 → `ask()`
-- `device()` L158
-- `hass_home()` L164 → `ask()`, `rooms()`, `device()`, `favourites()`
-- `service_for()` L175
-- `hass_do()` L196 → `service_for()`, `ask()`
-- `hass_history()` L202 → `ask()`
-- `favourites()` L212
-- `favourite()` L220 → `write_private()`, `favourites()`
-- `hass_picture()` L227 → `ask_open()`
+- `found_hass()` L87 → `service_url()`
+- `ask_open()` L92 → `hass()`
+- `ask()` L101 → `ask_open()`
+- `hass_status()` L106 → `hass()`, `install_setting()`
+- `hass_connect()` L111 → `install_setting()`, `found_hass()`, `ask()`, `write_private()`
+- `rooms()` L141 → `ask()`
+- `device()` L156
+- `hass_home()` L162 → `ask()`, `rooms()`, `device()`, `favourites()`
+- `service_for()` L173
+- `hass_do()` L194 → `service_for()`, `ask()`
+- `hass_history()` L200 → `ask()`
+- `favourites()` L210
+- `favourite()` L218 → `write_private()`, `favourites()`
+- `hass_picture()` L225 → `ask_open()`
 
 ### `app/features/hass_setup.py`
 
@@ -694,16 +726,17 @@ flowchart LR
 
 ### `app/features/home.py`
 
-- `collection_name()` L12
-- `collections()` L19 → `read_catalog()`, `collection_name()`
-- `placements()` L33 → `load_settings()`
-- `placed()` L41 → `placements()`
-- `collection_choices()` L48 → `read_catalog()`, `collection_name()`
-- `app_order()` L57 → `load_settings()`
-- `dock_pins()` L74 → `load_settings()`, `save_settings()`, `installed_apps()`
-- `app_folders()` L96 → `installed_apps()`, `load_settings()`
-- `dock_icon_path()` L113
-- `valid_search_url()` L123
+- `collection_name()` L13
+- `collections()` L20 → `read_catalog()`, `collection_name()`
+- `placements()` L34 → `load_settings()`
+- `placed()` L42 → `placements()`
+- `collection_choices()` L49 → `read_catalog()`, `collection_name()`
+- `app_order()` L58 → `load_settings()`
+- `own_apps()` L64
+- `dock_pins()` L81 → `load_settings()`, `save_settings()`, `installed_apps()`
+- `app_folders()` L103 → `load_settings()`, `installed_apps()`
+- `dock_icon_path()` L120
+- `valid_search_url()` L130
 
 ### `app/features/house.py`
 
@@ -717,6 +750,19 @@ flowchart LR
 - `look()` L120 → `rules()`, `hass()`, `now()`, `due()`, `was_told()`, `act()`, `once()`
 - `start_house()` L132
 - `watch()` L133 → `look()`
+
+### `app/features/house_days.py`
+
+- `devices()` L30 → `rooms()`, `ask()`
+- `counted()` L44
+- `ask_day()` L60 → `ask()`, `counted()`
+- `house_zone()` L76 → `ask()`, `named_zone()`
+- `count_days()` L81 → `house_zone()`, `devices()`, `ask_day()`
+- `house_keeper()` L96 → `hass()`, `count_days()`
+- `did()` L112 → `hass()`, `house_zone()`, `devices()`, `ask_day()`
+- `by_device()` L132
+- `days()` L140 → `by_device()`, `did()`
+- `year()` L147 → `did()`, `by_device()`
 
 ### `app/features/icons.py`
 
@@ -820,77 +866,77 @@ flowchart LR
 
 ### `app/features/lookback.py`
 
-- `span()` L18
-- `events()` L26 → `calendar_events()`, `is_birthdays()`
-- `tasks()` L31 → `span()`, `tasks_done()`
-- `photos()` L36 → `span()`, `immich_json()`, `gallery_asset_lite()`
-- `places()` L48 → `span()`, `between()`
-- `heard()` L57 → `played()`
-- `time()` L72 → `spent()`
-- `lookback()` L82 → `named_zone()`, `span()`
+- `span()` L19
+- `events()` L27 → `calendar_events()`, `is_birthdays()`
+- `tasks()` L32 → `span()`, `tasks_done()`
+- `photos()` L37 → `span()`, `immich_json()`, `gallery_asset_lite()`
+- `places()` L49 → `span()`, `between()`
+- `heard()` L58 → `played()`
+- `time()` L75 → `spent()`
+- `lookback()` L85 → `named_zone()`, `span()`
 
 ### `app/features/mail.py`
 
-- `MailError` L49
-- `accounts()` L62
-- `account_public()` L71 → `smtp_of()`, `addresses()`
-- `smtp_of()` L82
-- `addresses()` L90
-- `account()` L95 → `accounts()`, `MailError`
-- `connect()` L102 → `accounts()`, `MailError`, `log_in()`, `log_out()`, `why()`, `write_private()`, `forget()`, `account_public()`
-- `field()` L105 → `MailError`
-- `disconnect()` L165 → `account()`, `write_private()`, `accounts()`, `all_pins()`, `forget()`
-- `Box` L178
-- `.drop()` L189 → `log_out()`
-- `forget()` L198
-- `log_in()` L210 → `MailError`, `log_out()`
-- `log_out()` L240
-- `why()` L248
-- `with_box()` L263 → `account()`, `Box`, `MailError`, `log_in()`, `work()`, `why()`
-- `quoted()` L300
-- `good()` L305 → `MailError`
-- `choose()` L313 → `MailError`, `quoted()`
-- `folders_in()` L344 → `folder_name()`
-- `folders()` L377 → `with_box()`
-- `work()` L378 → `folders_in()`, `good()`, `quoted()`
-- `to_text()` L391
-- `decoded()` L400 → `to_text()`
-- `named()` L412
-- `people()` L453 → `decoded()`, `named()`, `rejoined()`
-- `when()` L460
-- `header_facts()` L468 → `decoded()`, `people()`, `when()`
-- `fetched()` L473
-- `listed()` L492 → `header_facts()`, `when()`
-- `with_them()` L509 → `quoted()`
-- `searching()` L515 → `with_them()`, `quoted()`
-- `look()` L532 → `searching()`, `good()`
-- `messages()` L546 → `with_box()`
-- `work()` L551 → `choose()`, `look()`, `pins()`, `keep_pins()`, `good()`, `fetched()`, `listed()`
-- `find()` L582 → `found_in()`
-- `between()` L587 → `found_in()`
-- `found_in()` L593 → `with_box()`
-- `work()` L594 → `folders_in()`, `good()`, `choose()`, `look()`, `fetched()`, `listed()`
-- `unread()` L609 → `with_box()`
-- `work()` L611 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
-- `arrived()` L626 → `with_box()`
-- `work()` L635 → `choose()`, `good()`, `fetched()`, `listed()`
-- `raw_message()` L654 → `MailError`, `with_box()`
-- `work()` L663 → `choose()`, `fetched()`, `good()`, `MailError`
-- `numbers()` L682 → `MailError`
-- `mark()` L692 → `numbers()`, `with_box()`
-- `work()` L695 → `choose()`, `good()`
-- `all_pins()` L705
-- `pins()` L713 → `all_pins()`
-- `keep_pins()` L719 → `change()`, `pins()`, `all_pins()`, `write_private()`
-- `pin()` L729 → `numbers()`, `with_box()`
-- `change()` L732 → `MailError`
-- `work()` L738 → `choose()`, `keep_pins()`
-- `take_out()` L744 → `good()`
-- `put()` L757 → `good()`, `quoted()`, `take_out()`
-- `move()` L767 → `numbers()`, `with_box()`
-- `work()` L770 → `folders_in()`, `good()`, `MailError`, `choose()`, `put()`
-- `delete()` L778 → `numbers()`, `with_box()`
-- `work()` L783 → `folders_in()`, `good()`, `MailError`, `choose()`, `take_out()`, `put()`
+- `MailError` L55
+- `accounts()` L68
+- `account_public()` L77 → `smtp_of()`, `addresses()`
+- `smtp_of()` L88
+- `addresses()` L96
+- `account()` L101 → `accounts()`, `MailError`
+- `connect()` L108 → `accounts()`, `MailError`, `log_in()`, `log_out()`, `why()`, `write_private()`, `forget()`, `account_public()`
+- `field()` L111 → `MailError`
+- `disconnect()` L171 → `account()`, `write_private()`, `accounts()`, `all_pins()`, `forget()`
+- `Box` L184
+- `.drop()` L195 → `log_out()`
+- `forget()` L204
+- `log_in()` L216 → `MailError`, `log_out()`
+- `log_out()` L246
+- `why()` L254
+- `with_box()` L269 → `account()`, `Box`, `MailError`, `log_in()`, `work()`, `why()`
+- `quoted()` L306
+- `good()` L311 → `MailError`
+- `choose()` L319 → `MailError`, `quoted()`
+- `folders_in()` L350 → `folder_name()`
+- `folders()` L383 → `with_box()`
+- `work()` L384 → `folders_in()`, `good()`, `quoted()`
+- `to_text()` L397
+- `decoded()` L406 → `to_text()`
+- `named()` L418
+- `people()` L459 → `decoded()`, `named()`, `rejoined()`
+- `when()` L466
+- `header_facts()` L474 → `decoded()`, `people()`, `when()`
+- `fetched()` L479
+- `listed()` L498 → `header_facts()`, `when()`
+- `with_them()` L515 → `quoted()`
+- `searching()` L521 → `with_them()`, `quoted()`
+- `look()` L538 → `searching()`, `good()`
+- `messages()` L552 → `with_box()`
+- `work()` L557 → `choose()`, `look()`, `pins()`, `keep_pins()`, `good()`, `fetched()`, `listed()`
+- `find()` L588 → `found_in()`
+- `between()` L593 → `found_in()`
+- `found_in()` L599 → `with_box()`
+- `work()` L600 → `folders_in()`, `good()`, `choose()`, `look()`, `fetched()`, `listed()`
+- `unread()` L615 → `with_box()`
+- `work()` L617 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
+- `arrived()` L632 → `with_box()`
+- `work()` L641 → `choose()`, `good()`, `fetched()`, `listed()`
+- `raw_message()` L660 → `MailError`, `with_box()`
+- `work()` L669 → `choose()`, `fetched()`, `good()`, `MailError`
+- `numbers()` L688 → `MailError`
+- `mark()` L698 → `numbers()`, `with_box()`
+- `work()` L701 → `choose()`, `good()`
+- `all_pins()` L711
+- `pins()` L719 → `all_pins()`
+- `keep_pins()` L725 → `change()`, `pins()`, `all_pins()`, `write_private()`
+- `pin()` L735 → `numbers()`, `with_box()`
+- `change()` L738 → `MailError`
+- `work()` L744 → `choose()`, `keep_pins()`
+- `take_out()` L750 → `good()`
+- `put()` L763 → `good()`, `quoted()`, `take_out()`
+- `move()` L773 → `numbers()`, `with_box()`
+- `work()` L776 → `folders_in()`, `good()`, `MailError`, `choose()`, `put()`
+- `delete()` L784 → `numbers()`, `with_box()`
+- `work()` L789 → `folders_in()`, `good()`, `MailError`, `choose()`, `take_out()`, `put()`
 - … and 5 less-connected functions
 
 ### `app/features/mail_drafts.py`
@@ -983,18 +1029,24 @@ flowchart LR
 - `set_maint_schedule()` L211 → `maint_rule()`, `load_settings()`, `maint_time()`, `save_settings()`, `maint_status()`
 - `maint_scheduler()` L234 → `maint_schedule_tick()`
 
+### `app/features/memos.py`
+
+- `memos()` L12 → `locate()`
+- `days()` L28 → `memos()`
+- `year()` L33 → `memos()`
+
 ### `app/features/monica.py`
 
-- `monica_conn()` L24 → `install_setting()`, `installed_apps()`
-- `monica_json()` L39 → `monica_conn()`
-- `monica_error()` L53
-- `contacts_status()` L72 → `monica_conn()`, `monica_json()`
-- `contacts_connect()` L89 → `monica_json()`, `monica_error()`, `write_private()`, `monica_conn()`
-- `contact_card()` L108
-- `contacts_list()` L119 → `monica_json()`, `contact_card()`
-- `contact_detail()` L130 → `monica_json()`, `contact_card()`, `monica_conn()`
-- `contact_fields_body()` L149
-- `contacts_write()` L168 → `contact_fields_body()`, `monica_json()`
+- `monica_conn()` L22 → `service_url()`
+- `monica_json()` L33 → `monica_conn()`
+- `monica_error()` L47
+- `contacts_status()` L66 → `monica_conn()`, `monica_json()`
+- `contacts_connect()` L83 → `monica_conn()`, `monica_json()`, `monica_error()`, `write_private()`
+- `contact_card()` L102
+- `contacts_list()` L113 → `monica_json()`, `contact_card()`
+- `contact_detail()` L124 → `monica_json()`, `contact_card()`, `monica_conn()`
+- `contact_fields_body()` L143
+- `contacts_write()` L162 → `contact_fields_body()`, `monica_json()`
 
 ### `app/features/music.py`
 
@@ -1014,53 +1066,53 @@ flowchart LR
 
 ### `app/features/navidrome.py`
 
-- `navidrome()` L32 → `install_setting()`, `installed_apps()`
-- `navidrome_call()` L46
-- `navidrome_id()` L58 → `navidrome_call()`
-- `navidrome_scrobble()` L75 → `navidrome()`
-- `send()` L84 → `navidrome_id()`, `navidrome_call()`
-- `navidrome_matcher()` L94
-- `close()` L109
-- `artists()` L112
-- `best()` L116 → `artists()`, `close()`
-- `score()` L119
-- `match()` L126 → `close()`, `best()`, `artists()`
-- `navidrome_songs()` L143 → `navidrome_call()`
-- `music_favorites()` L168
-- `save_favorites()` L180 → `write_private()`
-- `navidrome_seen()` L184 → `music_favorites()`, `save_favorites()`
-- `music_favorite()` L194 → `music_favorites()`, `save_favorites()`, `navidrome()`
-- `send()` L209 → `navidrome_id()`, `navidrome_call()`, `navidrome_seen()`
-- `navidrome_sync()` L227 → `navidrome()`, `navidrome_call()`, `navidrome_bring()`
-- `navidrome_bring()` L251 → `navidrome_matcher()`, `navidrome_songs()`, `match()`, `navidrome_call()`, `music_favorites()`, `save_favorites()`, `navidrome_id()`
-- `music_counts()` L303
+- `navidrome()` L30 → `install_setting()`, `service_url()`
+- `navidrome_call()` L40
+- `navidrome_id()` L52 → `navidrome_call()`
+- `navidrome_scrobble()` L69 → `navidrome()`
+- `send()` L78 → `navidrome_id()`, `navidrome_call()`
+- `navidrome_matcher()` L88
+- `close()` L103
+- `artists()` L106
+- `best()` L110 → `artists()`, `close()`
+- `score()` L113
+- `match()` L120 → `close()`, `best()`, `artists()`
+- `navidrome_songs()` L137 → `navidrome_call()`
+- `music_favorites()` L162
+- `save_favorites()` L174 → `write_private()`
+- `navidrome_seen()` L178 → `music_favorites()`, `save_favorites()`
+- `music_favorite()` L188 → `music_favorites()`, `save_favorites()`, `navidrome()`
+- `send()` L203 → `navidrome_id()`, `navidrome_call()`, `navidrome_seen()`
+- `navidrome_sync()` L221 → `navidrome()`, `navidrome_call()`, `navidrome_bring()`
+- `navidrome_bring()` L245 → `navidrome_matcher()`, `navidrome_songs()`, `match()`, `navidrome_call()`, `music_favorites()`, `save_favorites()`, `navidrome_id()`
+- `music_counts()` L297
 
 ### `app/features/news.py`
 
 - `Stay` L29
 - `.redirect_request()` L31
 - `miniflux()` L38 → `install_setting()`, `found_miniflux()`
-- `found_miniflux()` L48 → `install_setting()`, `installed_apps()`
-- `ask()` L55 → `news_alone()`, `ask()`, `miniflux()`
-- `news_alone()` L71 → `local_on()`, `miniflux()`
-- `news_on()` L76 → `local_on()`, `miniflux()`
-- `said()` L80
-- `news_status()` L88 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
-- `news_connect()` L95 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
-- `news_feeds()` L123 → `ask()`
-- `about()` L139
-- `news_entries()` L148 → `ask()`, `about()`
-- `Article` L168
-- `.__init__()` L173 → `.__init__()`
-- `.picture()` L177 → `.picture()`
-- `.handle_starttag()` L181 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
-- `joined()` L196
-- `news_page()` L208 → `ask()`, `Article`
-- `news_picture()` L219 → `miniflux()`
-- `news_icon()` L229 → `ask()`
-- `news_star()` L241 → `ask()`
-- `news_read_all()` L247 → `ask()`
-- `news_add()` L257 → `ask()`
+- `found_miniflux()` L48 → `service_url()`
+- `ask()` L53 → `news_alone()`, `ask()`, `miniflux()`
+- `news_alone()` L69 → `local_on()`, `miniflux()`
+- `news_on()` L74 → `local_on()`, `miniflux()`
+- `said()` L78
+- `news_status()` L86 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
+- `news_connect()` L93 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
+- `news_feeds()` L121 → `ask()`
+- `about()` L137
+- `news_entries()` L146 → `ask()`, `about()`
+- `Article` L166
+- `.__init__()` L171 → `.__init__()`
+- `.picture()` L175 → `.picture()`
+- `.handle_starttag()` L179 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
+- `joined()` L194
+- `news_page()` L206 → `ask()`, `Article`
+- `news_picture()` L217 → `miniflux()`
+- `news_icon()` L227 → `ask()`
+- `news_star()` L239 → `ask()`
+- `news_read_all()` L245 → `ask()`
+- `news_add()` L255 → `ask()`
 
 ### `app/features/news_local.py`
 
@@ -1212,20 +1264,20 @@ flowchart LR
 - `leave()` L93 → `centre()`, `metres()`
 - `work_out()` L119 → `stays_in()`, `metres()`
 - `fetch()` L139 → `dawarich_json()`
-- `refresh()` L161 → `opened`, `fetch()`, `work_out()`, `towns()`
-- `photos()` L183 → `immich_json()`
-- `towns()` L195 → `opened`, `photos()`, `metres()`
-- `places_keeper()` L215 → `dawarich()`, `refresh()`
-- `called()` L228
-- `nights_in()` L232
-- `places_all()` L243 → `opened`, `nights_in()`, `called()`
-- `path_length()` L268 → `metres()`
-- `day()` L272 → `opened`, `path_length()`, `called()`
-- `place()` L298 → `opened`, `metres()`, `photos()`, `called()`
-- `events_at()` L318 → `named_zone()`, `opened`, `calendar_events()`
-- `change()` L338 → `opened`
-- `merge()` L354 → `opened`
-- `between()` L366 → `dawarich()`, `refresh()`, `opened`, `called()`
+- `refresh()` L162 → `opened`, `fetch()`, `work_out()`, `towns()`
+- `photos()` L184 → `immich_json()`
+- `towns()` L196 → `opened`, `photos()`, `metres()`
+- `places_keeper()` L216 → `dawarich()`, `refresh()`
+- `called()` L229
+- `nights_in()` L233
+- `places_all()` L244 → `opened`, `nights_in()`, `called()`
+- `path_length()` L269 → `metres()`
+- `day()` L273 → `opened`, `path_length()`, `called()`
+- `place()` L299 → `opened`, `metres()`, `photos()`, `called()`
+- `events_at()` L319 → `named_zone()`, `opened`, `calendar_events()`
+- `change()` L339 → `opened`
+- `merge()` L355 → `opened`
+- `between()` L367 → `dawarich()`, `refresh()`, `opened`, `called()`
 
 ### `app/features/plans.py`
 
@@ -1336,14 +1388,15 @@ flowchart LR
 - `tasks_move_in()` L79 → `vk_body()`, `tasks_local_save()`, `tasks_local()`, `vk_projects()`, `vk_all()`, `vk()`
 - `vk_body()` L126 → `task_html()`
 - `task_fields()` L153
-- `tasks_read()` L203 → `tasks_connected()`, `tasks_read_local()`, `vk_projects()`, `vk_all()`, `vk_id()`, `vk()`, `vk_task()`, `vk_date()`
-- `tasks_done()` L241 → `tasks_connected()`, `vk_all()`, `vk_task()`, `tasks_local()`
-- `tasks_read_local()` L262 → `tasks_local()`, `local_projects()`
-- `tasks_by_id()` L296 → `tasks_connected()`, `tasks_local()`, `vk()`, `vk_id()`, `vk_task()`
-- `ask()` L303 → `vk()`, `vk_id()`, `vk_task()`
-- `tasks_write()` L318 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk_body()`, `vk()`, `vk_projects()`, `vk_task()`, +1
-- `task_next_due()` L430
-- `tasks_write_local()` L450 → `task_fields()`, `local_id()`, `task_next_due()`, `links_gone()`, `local_projects()`
+- `board_of()` L203 → `vk()`, `vk_task()`
+- `tasks_read()` L221 → `tasks_connected()`, `tasks_read_local()`, `vk_projects()`, `vk_all()`, `vk_id()`, `board_of()`, `vk_task()`, `vk_date()`
+- `tasks_done()` L257 → `tasks_connected()`, `vk_all()`, `vk_task()`, `tasks_local()`
+- `tasks_read_local()` L278 → `tasks_local()`, `local_projects()`
+- `tasks_by_id()` L312 → `tasks_connected()`, `tasks_local()`, `vk()`, `vk_id()`, `vk_task()`
+- `ask()` L319 → `vk()`, `vk_id()`, `vk_task()`
+- `tasks_write()` L334 → `tasks_connected()`, `tasks_local()`, `tasks_write_local()`, `tasks_local_save()`, `vk_id()`, `task_fields()`, `vk_body()`, `vk()`, `vk_projects()`, `vk_task()`, +1
+- `task_next_due()` L446
+- `tasks_write_local()` L466 → `task_fields()`, `local_id()`, `task_next_due()`, `links_gone()`, `local_projects()`
 
 ### `app/features/terminal.py`
 
@@ -1425,39 +1478,39 @@ flowchart LR
 ### `app/features/updates.py`
 
 - `normalize_image()` L17
-- `image_updates()` L31 → `installed_apps()`, `local_address()`, `normalize_image()`
+- `image_updates()` L31 → `service_app()`, `local_address()`, `normalize_image()`
 
 ### `app/features/videos.py`
 
-- `jf_conn()` L38 → `install_setting()`, `installed_apps()`
-- `jf_open()` L52 → `jf_conn()`
-- `jf_json()` L65 → `jf_open()`
-- `jf_error()` L74
-- `jf_user()` L82 → `jf_conn()`
-- `jf_item()` L89
-- `jf_home()` L105 → `jf_user()`, `jf_json()`, `jf_item()`
-- `jf_library()` L127 → `jf_user()`, `jf_json()`, `jf_item()`
-- `jf_detail()` L135 → `jf_user()`, `jf_item()`, `jf_json()`, `jf_library()`
-- `jf_search()` L150 → `jf_user()`, `jf_json()`, `jf_item()`
-- `videos_status()` L156 → `jf_conn()`, `videos_roots()`, `jf_json()`
-- `videos_connect()` L174 → `jf_conn()`, `jf_json()`, `write_private()`
-- `videos_roots()` L200 → `places_on()`, `install_setting()`, `locate()`
-- `videos_progress()` L213
-- `videos_local_item()` L221
-- `videos_local()` L228 → `videos_progress()`, `videos_roots()`, `pods_natural()`, `videos_local_item()`
-- `videos_progress_set()` L259 → `locate()`, `videos_progress()`, `write_private()`, `jf_user()`, `jf_json()`
+- `jf_conn()` L36 → `service_url()`
+- `jf_open()` L46 → `jf_conn()`
+- `jf_json()` L59 → `jf_open()`
+- `jf_error()` L68
+- `jf_user()` L76 → `jf_conn()`
+- `jf_item()` L83
+- `jf_home()` L99 → `jf_user()`, `jf_json()`, `jf_item()`
+- `jf_library()` L121 → `jf_user()`, `jf_json()`, `jf_item()`
+- `jf_detail()` L129 → `jf_user()`, `jf_item()`, `jf_json()`, `jf_library()`
+- `jf_search()` L144 → `jf_user()`, `jf_json()`, `jf_item()`
+- `videos_status()` L150 → `jf_conn()`, `videos_roots()`, `jf_json()`
+- `videos_connect()` L168 → `jf_conn()`, `jf_json()`, `write_private()`
+- `videos_roots()` L194 → `places_on()`, `install_setting()`, `locate()`
+- `videos_progress()` L207
+- `videos_local_item()` L215
+- `videos_local()` L222 → `videos_progress()`, `videos_roots()`, `pods_natural()`, `videos_local_item()`
+- `videos_progress_set()` L253 → `locate()`, `videos_progress()`, `write_private()`, `jf_user()`, `jf_json()`
 
 ### `app/features/vikunja.py`
 
-- `vikunja()` L30 → `install_setting()`, `installed_apps()`
-- `vk()` L42 → `vikunja()`
-- `vk_all()` L71 → `vk()`
-- `task_text()` L85
-- `task_html()` L98
-- `vk_date()` L105
-- `vk_task()` L112 → `task_text()`, `vk_date()`
-- `vk_projects()` L131 → `vk()`
-- `vk_id()` L146
+- `vikunja()` L28 → `service_url()`, `install_setting()`
+- `vk()` L36 → `vikunja()`
+- `vk_all()` L65 → `vk()`
+- `task_text()` L79
+- `task_html()` L92
+- `vk_date()` L99
+- `vk_task()` L106 → `task_text()`, `vk_date()`
+- `vk_projects()` L125 → `vk()`
+- `vk_id()` L140
 
 ### `app/features/wallpaper.py`
 
@@ -1475,31 +1528,31 @@ flowchart LR
 
 ### `app/features/year.py`
 
-- `top()` L31
-- `months()` L35
-- `time()` L41 → `spent()`, `top()`
-- `heard()` L53 → `played()`, `top()`
-- `spread()` L64
-- `photos()` L72 → `immich_json()`, `gallery_asset_lite()`, `spread()`, `top()`, `months()`
-- `places()` L100 → `between()`, `top()`
-- `events()` L116 → `is_birthdays()`, `calendar_events()`, `carddav_state()`, `accounts()`, `top()`, `months()`
-- `tasks()` L144 → `tasks_done()`, `months()`, `top()`
-- `journal()` L157 → `numbers()`, `remembered()`
-- `year()` L171 → `named_zone()`
+- `top()` L33
+- `months()` L37
+- `time()` L43 → `spent()`, `top()`
+- `heard()` L58 → `played()`, `top()`
+- `spread()` L69
+- `photos()` L77 → `gallery_asset_lite()`, `spread()`, `top()`, `months()`, `immich_json()`
+- `places()` L105 → `between()`, `top()`
+- `events()` L121 → `is_birthdays()`, `calendar_events()`, `carddav_state()`, `accounts()`, `top()`, `months()`
+- `tasks()` L149 → `tasks_done()`, `months()`, `top()`
+- `journal()` L162 → `numbers()`, `remembered()`
+- `year()` L177 → `named_zone()`
 
 ### `app/features/year_apps.py`
 
-- `top()` L29
-- `by_month()` L33
-- `ticked()` L38 → `vault_list()`, `locate()`, `vault_walk()`, `note_facts()`
-- `notes()` L65 → `ticked()`, `by_month()`, `top()`
-- `videos()` L75 → `jf_json()`, `jf_user()`, `top()`
-- `books()` L97 → `books_state()`, `book_names()`, `abs_conn()`, `abs_json()`, `abs_item()`
-- `news()` L120 → `news_on()`, `news_alone()`, `sql()`, `followed()`, `top()`, `ask()`
-- `one_mailbox()` L140 → `with_box()`
-- `work()` L145 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
-- `mail()` L168 → `accounts()`, `carddav_state()`, `top()`
-- `documents()` L198 → `paperless_json()`, `locate()`, `by_month()`, `top()`
+- `top()` L28
+- `by_month()` L32
+- `ticked()` L37 → `vault_list()`, `locate()`, `vault_walk()`, `note_facts()`
+- `notes()` L64 → `ticked()`, `by_month()`, `top()`
+- `videos()` L74 → `jf_json()`, `jf_user()`, `top()`
+- `books()` L96 → `book_names()`, `abs_conn()`, `abs_json()`, `abs_item()`, `books_state()`
+- `news()` L119 → `news_on()`, `news_alone()`, `sql()`, `followed()`, `top()`, `ask()`
+- `one_mailbox()` L139 → `with_box()`
+- `work()` L144 → `folders_in()`, `good()`, `choose()`, `fetched()`, `listed()`
+- `mail()` L167 → `accounts()`, `carddav_state()`, `top()`
+- `documents()` L197 → `paperless_json()`, `by_month()`, `top()`
 
 ### `app/features/year_music.py`
 
@@ -1772,6 +1825,12 @@ flowchart LR
 - `save_cover()` L206 → `book_posted()`, `write_private()`, `book_key()`
 - `save_text()` L224 → `book_posted()`, `write_private()`, `book_key()`
 
+### `app/routes/calculator.py`
+
+- `answered()` L11
+- `keep_these()` L21 → `keep()`, `answered()`
+- `clear()` L27 → `forget()`, `answered()`
+
 ### `app/routes/calendar.py`
 
 - `status()` L23 → `calendar_status()`
@@ -1913,7 +1972,7 @@ flowchart LR
 - `static()` L40
 - `wallpaper()` L45 → `selected_wallpaper_id()`, `wallpaper_path()`
 - `dock_icon()` L56 → `unhash()`, `dock_icon_path()`
-- `apps()` L65 → `installed_apps()`, `placed()`, `app_status()`, `read_env_file()`, `display_name()`, `search_url()`, `dock_pins()`, `app_folders()`, `admin_left()`, `load_settings()`, +4
+- `apps()` L65 → `installed_apps()`, `placed()`, `app_status()`, `read_env_file()`, `display_name()`, `search_url()`, `dock_pins()`, `app_folders()`, `admin_left()`, `load_settings()`, +5
 - `app_icon_image()` L89 → `app_icon()`
 - `widgets()` L98 → `selected_widgets()`, `widget_data()`
 - `frame()` L103 → `installed_apps()`, `frame_answer()`
@@ -2150,8 +2209,8 @@ flowchart LR
 
 ### `app/server.py`
 
-- `Server` L50
-- `main()` L57 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
+- `Server` L51
+- `main()` L58 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `Server`, `migrate_settings()`
 
 ### `app/static/ai.js`
 
@@ -2165,66 +2224,66 @@ flowchart LR
 
 ### `app/static/bigui.js`
 
-- `bigOn()` L48
-- `bigShow()` L51
-- `bigBuild()` L71
-- `bigNowEntry()` L89
-- `bigHasSong()` L90
-- `bigOpen()` L91 → `bigViewerClose()`, `bigLiveClose()`, `bigRail()`, `bigHasSong()`, `bigNowEntry()`, `bigDraw()`, `bigBuild()`, `bigShow()`
-- `bigOpenPage()` L112 → `bigOpen()`, `bigOn()`, `bigPush()`
-- `bigClose()` L117 → `bigHide()`, `bigViewerClose()`, `bigLiveClose()`
-- `bigBack()` L129 → `bigOn()`, `bigLiveClose()`, `bigViewerClose()`, `bigDraw()`, `bigClose()`
-- `bigRemember()` L141
-- `bigPush()` L147 → `bigRemember()`, `bigDraw()`
-- `bigRail()` L155 → `bigTick()`
-- `bigTick()` L170 → `bigOn()`, `bigMini()`, `bigNowUpdate()`
-- `bigDraw()` L180 → `bigHeadBack()`, `bigContent()`, `bigMini()`, `bigNowUpdate()`
-- `bigContent()` L249 → `bigNowPage()`, `bigHero()`, `bigSection()`
-- `bigSection()` L275 → `bigRow()`, `bigTile()`
-- `bigPress()` L294 → `bigOn()`, `bigOpenPage()`, `bigPush()`
-- `bigBar()` L302
-- `bigArt()` L310
-- `bigRow()` L314 → `bigRowButton()`
-- `bigRowButton()` L322 → `bigPress()`, `bigArt()`, `bigBar()`
-- `bigTile()` L330 → `bigArt()`, `bigBar()`, `bigPress()`
-- `bigMini()` L338
-- `bigListen()` L369 → `bigClose()`, `bigNowEntry()`, `bigNowUpdate()`, `bigOn()`, `bigBuild()`, `bigShow()`, `bigRail()`, `bigRemember()`, `bigDraw()`
-- `bigNowPage()` L389 → `bigNowSeekBar()`, `bigNowFav()`
-- `bigNowSeek()` L435 → `bigNowLength()`, `bigNowUpdate()`
-- `bigNowSkip()` L441 → `bigNowLength()`, `bigNowUpdate()`
-- `bigLyricsDraw()` L471 → `bigLyricsFollow()`
-- `bigNowUpdate()` L519 → `bigLyricsLoad()`, `bigLyricsDraw()`
-- `bigViewerOpen()` L581 → `bigViewerZoom()`, `bigViewerStep()`, `bigViewerPlace()`, `bigViewerShow()`
-- `bigViewerStep()` L636 → `bigViewerShow()`, `bigViewerZoom()`
-- `bigViewerZoom()` L646 → `bigViewerPlace()`
-- `bigViewerClose()` L664
-- `bigKeys()` L675 → `bigLiveBanner()`, `bigLiveStep()`, `bigLiveResume()`, `bigNowSkip()`, `bigViewerStep()`
-- `bigCount()` L699
-- `bigListItem()` L704 → `bigCount()`, `bigPlaylistPage()`
-- `bigMusicRecent()` L721 → `bigAlbumItem()`, `bigListItem()`, `bigStationItem()`
-- `bigMusicRoot()` L725 → `bigMusicReady()`, `bigCount()`, `bigHasSong()`, `bigListen()`, `bigMusicRecent()`, `bigArtistPage()`
-- `bigSongs()` L745 → `bigListen()`
-- `bigPlayButtons()` L755 → `bigListen()`
-- `bigAlbumPage()` L760 → `bigPlayButtons()`, `bigSongs()`
-- `bigPlaylistPage()` L764 → `bigCount()`, `bigPlayButtons()`, `bigSongs()`
-- `bigArtistPage()` L768 → `bigCount()`, `bigListen()`, `bigSongs()`
-- `bigPodsRoot()` L800 → `bigPodsReady()`, `bigPodContinue()`, `bigEpisode()`
-- `bigEpisode()` L813 → `bigListen()`
-- `bigPodPage()` L821 → `bigListen()`, `bigCount()`, `bigEpisode()`
-- `bigVideoItem()` L840 → `bigPlayVideo()`, `bigVideoPage()`
-- `bigPhoneFace()` L1027
-- `bigPhoneType()` L1035
-- `bigPhoneCall()` L1037 → `bigDraw()`
-- `bigPhoneRoot()` L1053 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
-- `bigPhoneContacts()` L1075 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
-- `bigPhonePerson()` L1089 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
-- `bigPhoneNumber()` L1098 → `bigPhoneFace()`, `bigPhoneCall()`
-- `bigChannelItem()` L1168 → `bigChannelArt()`, `bigLivePlay()`
-- `bigLivePlay()` L1190 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
-- `bigLiveTune()` L1256 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
-- `bigLiveStep()` L1292 → `bigLiveTune()`
-- `bigLiveBanner()` L1300
-- `bigLiveClose()` L1308 → `bigLiveDrop()`
+- `bigOn()` L50
+- `bigShow()` L53
+- `bigBuild()` L73
+- `bigNowEntry()` L91
+- `bigHasSong()` L92
+- `bigOpen()` L93 → `bigShow()`, `bigViewerClose()`, `bigLiveClose()`, `bigRail()`, `bigHasSong()`, `bigNowEntry()`, `bigDraw()`, `bigBuild()`
+- `bigOpenPage()` L114 → `bigOpen()`, `bigOn()`, `bigPush()`
+- `bigClose()` L119 → `bigHide()`, `bigViewerClose()`, `bigLiveClose()`
+- `bigBack()` L131 → `bigOn()`, `bigLiveClose()`, `bigViewerClose()`, `bigDraw()`, `bigClose()`
+- `bigRemember()` L143
+- `bigPush()` L149 → `bigRemember()`, `bigDraw()`
+- `bigRail()` L157 → `bigTick()`
+- `bigTick()` L172 → `bigOn()`, `bigMini()`, `bigNowUpdate()`
+- `bigDraw()` L182 → `bigHeadBack()`, `bigContent()`, `bigMini()`, `bigNowUpdate()`
+- `bigContent()` L251 → `bigNowPage()`, `bigHero()`, `bigSection()`
+- `bigSection()` L277 → `bigRow()`, `bigTile()`
+- `bigPress()` L296 → `bigOn()`, `bigOpenPage()`, `bigPush()`
+- `bigBar()` L304
+- `bigArt()` L312
+- `bigRow()` L316 → `bigRowButton()`
+- `bigRowButton()` L324 → `bigPress()`, `bigArt()`, `bigBar()`
+- `bigTile()` L332 → `bigArt()`, `bigBar()`, `bigPress()`
+- `bigMini()` L340
+- `bigListen()` L371 → `bigClose()`, `bigNowEntry()`, `bigNowUpdate()`, `bigOn()`, `bigBuild()`, `bigShow()`, `bigRail()`, `bigRemember()`, `bigDraw()`
+- `bigNowPage()` L391 → `bigNowSeekBar()`, `bigNowFav()`
+- `bigNowSeek()` L437 → `bigNowLength()`, `bigNowUpdate()`
+- `bigNowSkip()` L443 → `bigNowLength()`, `bigNowUpdate()`
+- `bigLyricsDraw()` L473 → `bigLyricsFollow()`
+- `bigNowUpdate()` L521 → `bigLyricsLoad()`, `bigLyricsDraw()`
+- `bigViewerOpen()` L583 → `bigViewerZoom()`, `bigViewerStep()`, `bigViewerPlace()`, `bigViewerShow()`
+- `bigViewerStep()` L638 → `bigViewerShow()`, `bigViewerZoom()`
+- `bigViewerZoom()` L648 → `bigViewerPlace()`
+- `bigViewerClose()` L666
+- `bigKeys()` L677 → `bigLiveBanner()`, `bigLiveStep()`, `bigLiveResume()`, `bigNowSkip()`, `bigViewerStep()`
+- `bigCount()` L701
+- `bigListItem()` L706 → `bigCount()`, `bigPlaylistPage()`
+- `bigMusicRecent()` L723 → `bigAlbumItem()`, `bigListItem()`, `bigStationItem()`
+- `bigMusicRoot()` L727 → `bigMusicReady()`, `bigCount()`, `bigHasSong()`, `bigListen()`, `bigMusicRecent()`, `bigArtistPage()`
+- `bigSongs()` L747 → `bigListen()`
+- `bigPlayButtons()` L757 → `bigListen()`
+- `bigAlbumPage()` L762 → `bigPlayButtons()`, `bigSongs()`
+- `bigPlaylistPage()` L766 → `bigCount()`, `bigPlayButtons()`, `bigSongs()`
+- `bigArtistPage()` L770 → `bigCount()`, `bigListen()`, `bigSongs()`
+- `bigPodsRoot()` L802 → `bigPodsReady()`, `bigPodContinue()`, `bigEpisode()`
+- `bigEpisode()` L815 → `bigListen()`
+- `bigPodPage()` L823 → `bigListen()`, `bigCount()`, `bigEpisode()`
+- `bigVideoItem()` L842 → `bigPlayVideo()`, `bigVideoPage()`
+- `bigPhoneFace()` L1029
+- `bigPhoneType()` L1037
+- `bigPhoneCall()` L1039 → `bigDraw()`
+- `bigPhoneRoot()` L1055 → `bigPhoneCall()`, `bigPhoneFace()`, `bigPhoneType()`, `bigPhoneWhen()`, `bigPhoneNumber()`, `bigPhonePerson()`, `bigPhoneContacts()`
+- `bigPhoneContacts()` L1077 → `bigPhoneType()`, `bigPhoneFace()`, `bigPhonePerson()`
+- `bigPhonePerson()` L1091 → `bigPhoneFace()`, `bigPhoneCall()`, `bigPhoneType()`
+- `bigPhoneNumber()` L1100 → `bigPhoneFace()`, `bigPhoneCall()`
+- `bigChannelItem()` L1170 → `bigChannelArt()`, `bigLivePlay()`
+- `bigLivePlay()` L1192 → `bigOn()`, `bigOpen()`, `bigLiveStep()`, `bigLiveBanner()`, `bigLiveResume()`, `bigLiveTune()`
+- `bigLiveTune()` L1258 → `bigLiveFavShow()`, `bigLiveDrop()`, `bigChannelArt()`, `bigLiveBanner()`
+- `bigLiveStep()` L1294 → `bigLiveTune()`
+- `bigLiveBanner()` L1302
+- `bigLiveClose()` L1310 → `bigLiveDrop()`
 - … and 38 less-connected functions
 
 ### `app/static/books.js`
@@ -2311,18 +2370,33 @@ flowchart LR
 - `cuFunction()` L166 → `cuAsX()`, `cuGraphAngle()`
 - `cuTurn()` L170 → `cuGraphAngle()`
 - `cuGraphPanel()` L172 → `cuFunction()`, `cuPlot()`, `cuPath()`, `cuTurn()`, `cuCurve()`, `cuDot()`, `cuAt()`, `cuSwatch()`
-- `letters()` L279
-- `rows()` L318
-- `cuSwatch()` L330
-- `cuConicPanel()` L334 → `cuPlot()`, `cuCurve()`, `cuPath()`, `cuDot()`, `cuAt()`
-- `cuRecurPanel()` L357 → `cuDot()`, `cuPlot()`
-- `cuStatGraph()` L383 → `cuPlot()`, `cuCurve()`, `cuDot()`, `cuNice()`
-- `cuValues()` L443
-- `cuList()` L444
-- `cuTestsPanel()` L445 → `cuValues()`, `cuList()`
-- `cuDistsPanel()` L462 → `cuValues()`
-- `cuMoneyPanel()` L478 → `cuValues()`, `cuList()`
-- `cuThreePanel()` L523 → `.draw()`, `cuGraphAngle()`
+- `letters()` L280
+- `rows()` L322
+- `cuSwatch()` L334
+- `cuConicPanel()` L338 → `cuPlot()`, `cuCurve()`, `cuPath()`, `cuDot()`, `cuAt()`
+- `cuRecurPanel()` L361 → `cuDot()`, `cuPlot()`
+- `cuStatGraph()` L387 → `cuPlot()`, `cuCurve()`, `cuDot()`, `cuNice()`
+- `cuValues()` L448
+- `cuList()` L449
+- `cuTestsPanel()` L450 → `cuValues()`, `cuList()`
+- `cuDistsPanel()` L467 → `cuValues()`
+- `cuMoneyPanel()` L483 → `cuValues()`, `cuList()`
+- `cuThreePanel()` L528 → `.draw()`, `cuGraphAngle()`
+
+### `app/static/calculator/kept.js`
+
+- `cuWaiting()` L13
+- `cuOwnId()` L14
+- `cuPost()` L15
+- `cuKind()` L18
+- `cuKindName()` L19
+- `cuOwnEquals()` L22
+- `cuSays()` L23 → `cuOwnEquals()`
+- `cuKeep()` L26 → `cuWaiting()`, `cuOwnId()`, `cuTell()`
+- `cuTell()` L35 → `cuWaiting()`, `cuPost()`
+- `cuTellOld()` L51 → `cuWaiting()`, `cuOwnId()`, `cuTell()`
+- `cuForget()` L63 → `cuPost()`, `cuWaiting()`
+- `cuAgain()` L74
 
 ### `app/static/calculator/modes.js`
 
@@ -2333,91 +2407,93 @@ flowchart LR
 - `cuKept()` L19
 - `cuKeptField()` L20
 - `cuPanel()` L26 → `cuStorePanel()`
-- `cuForm()` L31 → `cuButton()`
-- `cuAnswer()` L43
-- `cuBasePanel()` L48 → `cuBaseShow()`, `cuButton()`
-- `cuBaseEquals()` L53 → `cuBaseShow()`
-- `cuBaseShow()` L61
-- `cuPickStore()` L72 → `cuKept()`, `cuPanel()`
-- `cuStorePanel()` L73 → `cuKept()`, `cuButton()`, `cuChoice()`
-- `cuStatData()` L96 → `cuKept()`
-- `cuStat()` L108 → `cuStatData()`
-- `cuStatPanel()` L115 → `cuKept()`, `cuStatData()`, `cuDecimal()`, `cuChoice()`, `cuButton()`
-- `cuDistPanel()` L151 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`, `cuDecimal()`, `cuTable()`
-- `cuTablePanel()` L168 → `cuKept()`, `cuKeptField()`, `cuForm()`, `cuTable()`
-- `cuCoefficients()` L187 → `cuKeptField()`
-- `cuPowerNames()` L191
-- `cuEqnPanel()` L192 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
-- `cuIneqPanel()` L221 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`
-- `cuRatioPanel()` L234 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
-- `cuCell()` L249
-- `cuShift()` L271
-- `cuSheetPanel()` L276 → `cuKept()`, `cuCell()`, `cuDecimal()`, `cuTable()`
-- `cuSheetFill()` L309 → `cuButton()`, `cuKept()`, `cuShift()`
+- `cuNodesSaid()` L31
+- `cuFormText()` L37
+- `cuForm()` L40 → `cuFormText()`, `cuNodesSaid()`, `cuButton()`
+- `cuAnswer()` L53
+- `cuBasePanel()` L58 → `cuBaseShow()`, `cuButton()`
+- `cuBaseEquals()` L63 → `cuBaseShow()`
+- `cuBaseShow()` L73
+- `cuPickStore()` L84 → `cuKept()`, `cuPanel()`
+- `cuStorePanel()` L85 → `cuKept()`, `cuButton()`, `cuChoice()`
+- `cuStatData()` L108 → `cuKept()`
+- `cuStat()` L120 → `cuStatData()`
+- `cuStatPanel()` L127 → `cuKept()`, `cuStatData()`, `cuDecimal()`, `cuChoice()`, `cuButton()`, `cuNodesSaid()`
+- `cuDistPanel()` L166 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`, `cuDecimal()`, `cuTable()`
+- `cuTablePanel()` L183 → `cuKept()`, `cuKeptField()`, `cuForm()`, `cuTable()`
+- `cuCoefficients()` L202 → `cuKeptField()`
+- `cuPowerNames()` L206
+- `cuEqnPanel()` L207 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
+- `cuIneqPanel()` L236 → `cuKept()`, `cuCoefficients()`, `cuPowerNames()`, `cuChoice()`, `cuForm()`
+- `cuRatioPanel()` L249 → `cuKept()`, `cuKeptField()`, `cuChoice()`, `cuForm()`, `cuAnswer()`
+- `cuCell()` L264
+- `cuShift()` L286
+- `cuSheetPanel()` L291 → `cuKept()`, `cuCell()`, `cuDecimal()`, `cuTable()`
+- `cuSheetFill()` L325 → `cuButton()`, `cuKept()`, `cuShift()`
 
 ### `app/static/calculator/window.js`
 
-- `cuPack()` L26
-- `cuUnpack()` L27
-- `cuSave()` L28 → `cuPack()`
-- `cuLoad()` L32 → `cuUnpack()`
-- `cuEnv()` L42
-- `openCalculator()` L47 → `cuBuild()`, `cuDraw()`, `cuFocus()`
-- `cuBuild()` L56 → `cuLoad()`, `cuDraw()`
-- `cuDraw()` L73 → `cuBasic()`, `cuSci()`, `cuSave()`
-- `cuFocus()` L82
-- `cuPick()` L87 → `cuDraw()`, `cuFocus()`
-- `cuViewMenu()` L93 → `cuMenu()`, `cuPick()`
-- `cuMenu()` L94
-- `cuMathNode()` L108 → `cuDress()`
-- `cuMath()` L114 → `cuMathNode()`
-- `cuHow()` L119
-- `cuShow()` L121 → `cuHow()`, `cuMath()`
-- `cuPlain()` L122 → `cuEnv()`, `cuHow()`
-- `cuSaid()` L123
-- `cuInsert()` L129 → `cuFresh()`, `cuCaret()`
-- `cuFresh()` L140 → `cuFull()`
-- `cuFull()` L149
-- `cuCaret()` L150
-- `cuClear()` L168 → `cuResult()`
-- `cuMove()` L174 → `cuCaret()`
-- `cuStep()` L184 → `cuResult()`
-- `cuEntry()` L200 → `cuFresh()`, `cuResult()`, `cuStep()`
-- `cuEquals()` L216 → `cuEnv()`, `cuResult()`, `cuSaid()`, `cuPlain()`, `cuSave()`
-- `cuResult()` L240 → `cuEnv()`, `cuShow()`, `cuMath()`
-- `cuResultWay()` L260 → `cuResult()`
-- `cuHistoryMenu()` L271 → `cuMenu()`, `cuFocus()`, `cuResult()`, `cuSave()`
-- `cuTool()` L276
-- `cuBasic()` L280 → `cuTool()`, `cuEntry()`, `cuInsert()`
-- `cuSign()` L294 → `cuFull()`, `cuResult()`
-- `cuKeysTop()` L311 → `cuLayer()`, `cuMove()`, `cuClear()`, `cuMode()`, `cuStep()`, `cuInsert()`, `cuResultWay()`, `cuEng()`, `cuMemory()`
-- `cuKeysLow()` L321 → `cuResultWay()`
-- `cuKey()` L327 → `cuStoreIn()`, `cuLayer()`, `cuStoring()`, `cuInsert()`
-- `cuLayer()` L340
-- `cuSci()` L347 → `cuTool()`, `cuEntry()`, `cuKeysLow()`, `cuKeysTop()`, `cuStatus()`, `cuResult()`
-- `cuMode()` L361 → `cuDraw()`, `cuFocus()`
-- `cuStatus()` L362
-- `cuSet()` L378 → `cuResult()`, `cuSave()`, `cuStatus()`
-- `cuSetupMenu()` L379 → `cuSet()`, `cuMenu()`, `cuDraw()`
-- `cuStoring()` L398 → `cuStatus()`
-- `cuStore()` L399 → `cuEquals()`, `cuStoring()`
-- `cuStoreIn()` L404 → `cuStoring()`, `cuSave()`, `cuPlain()`
-- `cuRecall()` L410 → `cuInsert()`, `cuMenu()`, `cuPlain()`
-- `cuMemory()` L411 → `cuEquals()`, `cuSave()`, `cuStatus()`, `cuPlain()`
-- `cuEng()` L420 → `cuResultWay()`
-- `cuFactors()` L421 → `cuEquals()`, `cuResultWay()`, `cuSaid()`
-- `cuReset()` L426 → `cuMenu()`, `cuSet()`, `cuDraw()`, `cuFocus()`
-- `cuPut()` L434 → `cuInsert()`
-- `cuConstants()` L435 → `cuMenu()`, `cuPut()`
-- `cuConversions()` L436 → `cuMenu()`, `cuPut()`
-- `cuOptions()` L440 → `cuPut()`, `cuDraw()`, `cuMenu()`
-- `cuLetters()` L458
-- `cuAsk()` L459 → `cuField()`, `cuNumber()`, `cuSaid()`, `cuSave()`, `cuDraw()`, `cuFocus()`, `cuResult()`, `cuMath()`
-- `cuReadEntry()` L471 → `cuResult()`, `cuSaid()`
-- `cuCalcAsk()` L477 → `cuReadEntry()`, `cuLetters()`, `cuEquals()`, `cuSolveAsk()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuShow()`
-- `cuSolveAsk()` L491 → `cuReadEntry()`, `cuLetters()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuMath()`
-- `cuNumber()` L516 → `cuEnv()`
-- … and 7 less-connected functions
+- `cuPack()` L27
+- `cuSave()` L29 → `cuPack()`
+- `cuLoad()` L33 → `cuUnpack()`
+- `cuEnv()` L43
+- `openCalculator()` L48 → `cuBuild()`, `cuDraw()`, `cuFocus()`
+- `cuBuild()` L57 → `cuLoad()`, `cuDraw()`
+- `cuDraw()` L74 → `cuBasic()`, `cuSci()`, `cuSave()`
+- `cuFocus()` L83
+- `cuPick()` L88 → `cuDraw()`, `cuFocus()`
+- `cuViewMenu()` L94 → `cuMenu()`, `cuPick()`
+- `cuMenu()` L95
+- `cuMathNode()` L109 → `cuDress()`
+- `cuMath()` L115 → `cuMathNode()`
+- `cuHow()` L120
+- `cuMathSaid()` L123 → `cuMath()`
+- `cuShow()` L124 → `cuHow()`, `cuMathSaid()`
+- `cuPlain()` L125 → `cuEnv()`, `cuHow()`
+- `cuSaid()` L126
+- `cuInsert()` L132 → `cuFresh()`, `cuCaret()`
+- `cuFresh()` L143 → `cuFull()`
+- `cuFull()` L152
+- `cuCaret()` L153
+- `cuClear()` L171 → `cuResult()`
+- `cuMove()` L177 → `cuCaret()`
+- `cuStep()` L187 → `cuResult()`
+- `cuEntry()` L203 → `cuFresh()`, `cuResult()`, `cuStep()`
+- `cuEquals()` L219 → `cuEnv()`, `cuResult()`, `cuSaid()`, `cuPlain()`, `cuSave()`
+- `cuResult()` L246 → `cuEnv()`, `cuShow()`, `cuMath()`
+- `cuResultWay()` L266 → `cuResult()`
+- `cuHistoryMenu()` L278 → `cuMenu()`, `cuFocus()`, `cuResult()`
+- `cuTool()` L283
+- `cuBasic()` L287 → `cuTool()`, `cuEntry()`, `cuInsert()`
+- `cuSign()` L301 → `cuFull()`, `cuResult()`
+- `cuKeysTop()` L318 → `cuLayer()`, `cuMove()`, `cuClear()`, `cuMode()`, `cuStep()`, `cuInsert()`, `cuResultWay()`, `cuEng()`, `cuMemory()`
+- `cuKeysLow()` L328 → `cuResultWay()`
+- `cuKey()` L334 → `cuStoreIn()`, `cuLayer()`, `cuStoring()`, `cuInsert()`
+- `cuLayer()` L347
+- `cuSci()` L354 → `cuTool()`, `cuEntry()`, `cuKeysLow()`, `cuKeysTop()`, `cuStatus()`, `cuResult()`
+- `cuMode()` L368 → `cuDraw()`, `cuFocus()`
+- `cuStatus()` L369
+- `cuSet()` L385 → `cuResult()`, `cuSave()`, `cuStatus()`
+- `cuSetupMenu()` L386 → `cuSet()`, `cuMenu()`, `cuDraw()`
+- `cuStoring()` L405 → `cuStatus()`
+- `cuStore()` L406 → `cuEquals()`, `cuStoring()`
+- `cuStoreIn()` L411 → `cuStoring()`, `cuSave()`, `cuPlain()`
+- `cuRecall()` L417 → `cuInsert()`, `cuMenu()`, `cuPlain()`
+- `cuMemory()` L418 → `cuEquals()`, `cuSave()`, `cuStatus()`, `cuPlain()`
+- `cuEng()` L427 → `cuResultWay()`
+- `cuFactors()` L428 → `cuEquals()`, `cuResultWay()`, `cuSaid()`
+- `cuReset()` L433 → `cuMenu()`, `cuSet()`, `cuDraw()`, `cuFocus()`
+- `cuPut()` L441 → `cuInsert()`
+- `cuConstants()` L442 → `cuMenu()`, `cuPut()`
+- `cuConversions()` L443 → `cuMenu()`, `cuPut()`
+- `cuOptions()` L447 → `cuPut()`, `cuDraw()`, `cuMenu()`
+- `cuLetters()` L465
+- `cuAsk()` L466 → `cuField()`, `cuNumber()`, `cuSaid()`, `cuSave()`, `cuDraw()`, `cuFocus()`, `cuResult()`, `cuMath()`
+- `cuReadEntry()` L478 → `cuResult()`, `cuSaid()`
+- `cuCalcAsk()` L484 → `cuReadEntry()`, `cuLetters()`, `cuEquals()`, `cuSolveAsk()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuShow()`
+- `cuSolveAsk()` L498 → `cuReadEntry()`, `cuLetters()`, `cuAsk()`, `cuFull()`, `cuEnv()`, `cuMathSaid()`
+- `cuNumber()` L523 → `cuEnv()`
+- … and 9 less-connected functions
 
 ### `app/static/calendar.js`
 
@@ -2458,67 +2534,67 @@ flowchart LR
 - `calListsPop()` L435 → `calPopClose()`, `calListsBox()`, `calPopOpen()`
 - `calMonth()` L442 → `calRange()`, `calAdd()`, `calLong()`, `calYmd()`, `calSameDay()`, `calNew()`, `calCanEdit()`, `calDraw()`, `calRenderSide()`, `calGo()`, +7
 - `calChip()` L545 → `calEventColor()`, `calTime()`, `calShowEvent()`, `calEventHooks()`, `calDayDrag()`
-- `calAgenda()` L561 → `calAdd()`, `calLong()`, `calLong24()`, `calTime()`, `calEventColor()`, `calShowEvent()`
-- `calTimeGrid()` L581 → `calRange()`, `CAL_HOUR()`, `calAdd()`, `calLong()`, `calSameDay()`, `calGo()`, `calSave()`, `calLong24()`, `calDays()`, `calLastDay()`, +10
-- `calNowLine()` L705 → `calYmd()`, `CAL_HOUR()`, `calMidnight()`
-- `calShowEvent()` L717 → `calEventColor()`, `calCalendar()`, `calLastDay()`, `calLong()`, `calSameDay()`, `calAdd()`, `calMidnight()`, `calTime()`, `calZone()`, `calRuleParse()`, +7
-- `calPopOpen()` L785 → `calPopClose()`
-- `calPopClose()` L807 → `calKeepFocus()`
-- `calCanEdit()` L811
-- `calMinutes()` L812
-- `calWhen()` L818 → `calYmd()`
-- `calFocus()` L823
-- `calSend()` L825 → `calZone()`, `calLoad()`
-- `calScope()` L837 → `calFocus()`
-- `calEventHooks()` L855 → `calCanEdit()`, `calShowEvent()`, `calEdit()`, `calDelete()`
-- `calColumnHooks()` L871 → `calCanEdit()`, `calNew()`, `calTime()`
-- `calTimeDrag()` L919 → `calCanEdit()`, `calTime()`, `calShifted()`, `calDraw()`, `calCommit()`
-- `calDayDrag()` L982 → `calEventColor()`, `calYmd()`, `calDays()`, `calCommit()`, `calShifted()`, `calCanEdit()`, `calFromYmd()`, `calAdd()`, `calRange()`, `calView()`
-- `calCommit()` L1037 → `calScope()`, `calDraw()`, `calWhen()`, `calSend()`
-- `calDelete()` L1049 → `calPopClose()`, `calScope()`, `calFocus()`, `calDraw()`, `calSend()`
-- `calNew()` L1069 → `calCanEdit()`, `calMidnight()`, `calAdd()`, `calEditor()`, `calSameDay()`
-- `calEdit()` L1085 → `calPopClose()`, `calEditor()`
-- `calRuleParse()` L1093 → `calYmd()`
-- `calRuleSentence()` L1136 → `calWdName()`, `calList()`, `calMonthName()`, `calFromYmd()`
-- `calEditor()` L1159 → `calAdd()`, `calYmd()`, `calMinutes()`, `calRuleParse()`, `calRulePreset()`, `calFromYmd()`, `calRuleSentence()`, `calWdName()`, `calMonthName()`, `calCalendar()`, +10
-- … and 14 less-connected functions
+- `calAgenda()` L561 → `calAdd()`, `calLong()`, `calLong24()`, `calTime()`, `calEventColor()`, `calShowEvent()`, `calThatDay()`
+- `calThatDay()` L584 → `calYmd()`
+- `calTimeGrid()` L592 → `calRange()`, `CAL_HOUR()`, `calAdd()`, `calLong()`, `calSameDay()`, `calGo()`, `calSave()`, `calLong24()`, `calDays()`, `calLastDay()`, +11
+- `calNowLine()` L718 → `calYmd()`, `CAL_HOUR()`, `calMidnight()`
+- `calShowEvent()` L730 → `calEventColor()`, `calCalendar()`, `calLastDay()`, `calLong()`, `calSameDay()`, `calAdd()`, `calMidnight()`, `calTime()`, `calZone()`, `calRuleParse()`, +7
+- `calPopOpen()` L798 → `calPopClose()`
+- `calPopClose()` L820 → `calKeepFocus()`
+- `calCanEdit()` L824
+- `calMinutes()` L825
+- `calWhen()` L831 → `calYmd()`
+- `calFocus()` L836
+- `calSend()` L838 → `calZone()`, `calLoad()`
+- `calScope()` L850 → `calFocus()`
+- `calEventHooks()` L868 → `calCanEdit()`, `calShowEvent()`, `calEdit()`, `calDelete()`
+- `calColumnHooks()` L884 → `calCanEdit()`, `calNew()`, `calTime()`
+- `calTimeDrag()` L932 → `calCanEdit()`, `calTime()`, `calShifted()`, `calDraw()`, `calCommit()`
+- `calDayDrag()` L995 → `calFromYmd()`, `calAdd()`, `calRange()`, `calView()`, `calEventColor()`, `calYmd()`, `calDays()`, `calCommit()`, `calShifted()`, `calCanEdit()`
+- `calCommit()` L1050 → `calScope()`, `calDraw()`, `calWhen()`, `calSend()`
+- `calDelete()` L1062 → `calPopClose()`, `calScope()`, `calFocus()`, `calDraw()`, `calSend()`
+- `calNew()` L1082 → `calCanEdit()`, `calMidnight()`, `calAdd()`, `calEditor()`, `calSameDay()`
+- `calEdit()` L1098 → `calPopClose()`, `calEditor()`
+- `calRuleSentence()` L1149 → `calWdName()`, `calList()`, `calMonthName()`, `calFromYmd()`
+- `calEditor()` L1172 → `calAdd()`, `calYmd()`, `calMinutes()`, `calRuleParse()`, `calRulePreset()`, `calFromYmd()`, `calRuleSentence()`, `calWdName()`, `calMonthName()`, `calCalendar()`, +10
+- … and 15 less-connected functions
 
 ### `app/static/car.js`
 
 - `carOn()` L35
 - `setCar()` L37 → `carOn()`, `carShow()`
 - `carLeave()` L56 → `setCar()`
-- `carBuild()` L67 → `carLeave()`, `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`
-- `carPaging()` L120
-- `carShow()` L174 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
-- `carDuration()` L187 → `carPods()`, `carMusicReady()`
-- `carClock()` L192
-- `carShowAt()` L197 → `carDuration()`, `carClock()`
-- `carSeekBar()` L206 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
-- `carPods()` L234
-- `carMusicReady()` L235
-- `carToggle()` L237 → `carPods()`, `carMusicReady()`
-- `carUpdate()` L248 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
-- `carLyricsWanted()` L298
-- `carLyricsLoad()` L300 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
-- `carLyricsDraw()` L319 → `carPods()`, `carLyricsFollow()`
-- `carLyricsFollow()` L332 → `carLyricsWanted()`
-- `carLyricsMode()` L353 → `carGlide()`, `carLyricsLoad()`
-- `carGlide()` L361
-- `carFull()` L376 → `carMorph()`, `carLyricsLoad()`
-- `carMorph()` L395 → `carLyricsFollow()`
-- `carNextEvent()` L409 → `carEventShow()`
-- `carEventShow()` L416
-- `carPlacesClean()` L431
-- `carPlaces()` L435 → `carPlacesClean()`
-- `carPlacesLoad()` L437 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
-- `carPlacesSave()` L448 → `carPlacesClean()`
-- `carGo()` L457 → `carPlaces()`, `carPlacesSave()`
-- `carPlacesChange()` L469 → `carPlaces()`, `carPlacesSave()`
-- `carNavigate()` L478 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
-- `carCorner()` L494
-- `carNavigateDraw()` L500 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
-- `carNameIt()` L536 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
+- `carBuild()` L67 → `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`, `carLeave()`, `carPaging()`
+- `carPaging()` L115
+- `carShow()` L169 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
+- `carDuration()` L182 → `carPods()`, `carMusicReady()`
+- `carClock()` L187
+- `carShowAt()` L192 → `carDuration()`, `carClock()`
+- `carSeekBar()` L201 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
+- `carPods()` L229
+- `carMusicReady()` L230
+- `carToggle()` L232 → `carPods()`, `carMusicReady()`
+- `carUpdate()` L243 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
+- `carLyricsWanted()` L293
+- `carLyricsLoad()` L295 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
+- `carLyricsDraw()` L314 → `carPods()`, `carLyricsFollow()`
+- `carLyricsFollow()` L327 → `carLyricsWanted()`
+- `carLyricsMode()` L348 → `carGlide()`, `carLyricsLoad()`
+- `carGlide()` L356
+- `carFull()` L371 → `carMorph()`, `carLyricsLoad()`
+- `carMorph()` L390 → `carLyricsFollow()`
+- `carNextEvent()` L404 → `carEventShow()`
+- `carEventShow()` L411
+- `carPlacesClean()` L426
+- `carPlaces()` L430 → `carPlacesClean()`
+- `carPlacesLoad()` L432 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
+- `carPlacesSave()` L443 → `carPlacesClean()`
+- `carGo()` L452 → `carPlaces()`, `carPlacesSave()`
+- `carPlacesChange()` L464 → `carPlaces()`, `carPlacesSave()`
+- `carNavigate()` L473 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
+- `carCorner()` L489
+- `carNavigateDraw()` L495 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
+- `carNameIt()` L531 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
 
 ### `app/static/clock.js`
 
@@ -2745,14 +2821,14 @@ flowchart LR
 - `docDownload()` L459 → `docDownloadTo()`
 - `docMoreButton()` L471
 - `docDocView()` L477 → `docGet()`, `docNav()`, `docShow()`, `docDownload()`, `docColor()`, `docDate()`, `docMoreButton()`, `docInfoToggle()`, `docDeadlines()`
-- `docDeadlines()` L533
-- `docUpload()` L549 → `docsRefreshSoon()`
-- `docsRefreshSoon()` L573 → `docGet()`, `docIndexMeta()`, `docRenderSide()`, `docRender()`
-- `docLocalNote()` L588 → `docShow()`
-- `docLocalName()` L603
-- `docLocalList()` L605 → `docLocalName()`, `docRender()`, `docSavePrefs()`, `docLocalNote()`, `docShow()`
-- `docDownloadFile()` L635 → `docDownloadTo()`
-- `docLocalDoc()` L642 → `docNav()`, `docShow()`, `docDownloadFile()`, `docLocalName()`, `docLocalNote()`, `docMoreButton()`, `docInfoToggle()`
+- `docDeadlines()` L534
+- `docUpload()` L550 → `docsRefreshSoon()`
+- `docsRefreshSoon()` L574 → `docGet()`, `docIndexMeta()`, `docRenderSide()`, `docRender()`
+- `docLocalNote()` L589 → `docShow()`
+- `docLocalName()` L604
+- `docLocalList()` L606 → `docLocalName()`, `docRender()`, `docSavePrefs()`, `docLocalNote()`, `docShow()`
+- `docDownloadFile()` L636 → `docDownloadTo()`
+- `docLocalDoc()` L643 → `docNav()`, `docShow()`, `docDownloadFile()`, `docLocalName()`, `docLocalNote()`, `docMoreButton()`, `docInfoToggle()`
 
 ### `app/static/drawer.js`
 
@@ -2761,10 +2837,10 @@ flowchart LR
 - `openDrawer()` L16 → `renderDrawer()`
 - `closeDrawer()` L30 → `drawerOpen()`
 - `drawerMatches()` L38
-- `builtIns()` L80
-- `builtInTile()` L82 → `closeDrawer()`
-- `renderLibrary()` L101 → `closeDrawer()`, `builtIns()`
-- `renderDrawer()` L133 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
+- `builtIns()` L49
+- `builtInTile()` L51 → `closeDrawer()`
+- `renderLibrary()` L70 → `closeDrawer()`, `builtIns()`
+- `renderDrawer()` L102 → `renderLibrary()`, `drawerMatches()`, `builtIns()`
 
 ### `app/static/files.js`
 
@@ -2894,23 +2970,32 @@ flowchart LR
 - `gaDrawFaces()` L699
 - `gaWhen()` L721
 - `gaRenderInfo()` L726 → `gaCloseViewer()`, `gaShow()`, `gaWhen()`, `gaGet()`
-- `gaPlayLive()` L769 → `gaFind()`
-- `gaDownload()` L779 → `gaDownloadId()`
-- `gaViewerKeys()` L790 → `gaCloseViewer()`, `gaStep()`, `gaRenderInfo()`
-- `gaReveal()` L829 → `gaFind()`, `gaCloseViewer()`, `gaShow()`, `gaShowBucket()`
-- `gaMenuItems()` L863 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
-- `gaChange()` L876
-- `gaFavorite()` L887 → `gaChange()`, `gaGone()`
-- `gaArchive()` L900 → `gaChange()`, `gaGone()`
-- `gaTrash()` L906 → `gaChange()`, `gaGone()`
-- `gaGone()` L914 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
-- `gaAddToAlbum()` L932 → `gaGet()`, `gaThumb()`, `gaChange()`
-- `gaMapView()` L974 → `gaGet()`, `gaMercator()`
-- `draw()` L1009 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
-- `openCluster()` L1092 → `fit()`, `gaThumb()`, `gaOpen()`
-- `gaLocalPhotos()` L1204 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
-- `gaShowFile()` L1238 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
+- `gaPlayLive()` L770 → `gaFind()`
+- `gaDownload()` L780 → `gaDownloadId()`
+- `gaViewerKeys()` L791 → `gaCloseViewer()`, `gaStep()`, `gaRenderInfo()`
+- `gaReveal()` L830 → `gaFind()`, `gaCloseViewer()`, `gaShow()`, `gaShowBucket()`
+- `gaMenuItems()` L864 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
+- `gaChange()` L877
+- `gaFavorite()` L888 → `gaChange()`, `gaGone()`
+- `gaArchive()` L901 → `gaChange()`, `gaGone()`
+- `gaTrash()` L907 → `gaChange()`, `gaGone()`
+- `gaGone()` L915 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
+- `gaAddToAlbum()` L933 → `gaGet()`, `gaThumb()`, `gaChange()`
+- `gaMapView()` L975 → `gaGet()`, `gaMercator()`
+- `draw()` L1010 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
+- `openCluster()` L1093 → `fit()`, `gaThumb()`, `gaOpen()`
+- `gaLocalPhotos()` L1205 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
+- `gaShowFile()` L1239 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
 - … and 14 less-connected functions
+
+### `app/static/getting-started.js`
+
+- `openAdlerosLink()` L16
+- `startedLink()` L33
+- `startedTick()` L34
+- `startedWithout()` L37
+- `startedText()` L44 → `startedLink()`, `startedTick()`, `startedWithout()`
+- `openGettingStarted()` L98 → `startedText()`
 
 ### `app/static/hass-calendar.js`
 
@@ -2975,13 +3060,13 @@ flowchart LR
 
 ### `app/static/home/base.js`
 
-- `el()` L58
-- `svg()` L71
-- `settingsFile()` L87
-- `settingsThen()` L88
-- `api()` L90
-- `motionOK()` L101
-- `fadeBackground()` L106 → `motionOK()`
+- `el()` L59
+- `svg()` L72
+- `settingsFile()` L88
+- `settingsThen()` L89
+- `api()` L91
+- `motionOK()` L102
+- `fadeBackground()` L107 → `motionOK()`
 
 ### `app/static/home/collections.js`
 
@@ -3008,21 +3093,23 @@ flowchart LR
 
 - `helperUnit()` L8
 - `appById()` L10
-- `computerName()` L25
-- `nameChanged()` L30 → `buildDock()`
-- `pinFor()` L67 → `appById()`
-- `phoneLayout()` L71
-- `bounce()` L73
-- `fixedDockItem()` L83 → `bounce()`
-- `builtinDockItem()` L98 → `bounce()`
-- `pinnedDockItem()` L114 → `builtinDockItem()`, `bounce()`
-- `dockKeyFor()` L132
-- `buildDock()` L133 → `phoneLayout()`, `dockKeyFor()`
-- `isPinned()` L181
-- `setPinned()` L184 → `buildDock()`
-- `dockDims()` L206 → `phoneLayout()`
-- `sizeDock()` L221 → `dockDims()`
-- `magnify()` L232 → `phoneLayout()`, `dockDims()`
+- `serviceApp()` L14
+- `storeHas()` L16
+- `computerName()` L29
+- `nameChanged()` L34 → `buildDock()`
+- `pinFor()` L42 → `appById()`
+- `phoneLayout()` L46
+- `bounce()` L48
+- `fixedDockItem()` L58 → `bounce()`
+- `builtinDockItem()` L73 → `bounce()`
+- `pinnedDockItem()` L89 → `builtinDockItem()`, `bounce()`
+- `dockKeyFor()` L107
+- `buildDock()` L108 → `phoneLayout()`, `dockKeyFor()`
+- `isPinned()` L130
+- `setPinned()` L133 → `buildDock()`
+- `dockDims()` L155 → `phoneLayout()`
+- `sizeDock()` L170 → `dockDims()`
+- `magnify()` L181 → `phoneLayout()`, `dockDims()`
 
 ### `app/static/home/grid.js`
 
@@ -3076,15 +3163,15 @@ flowchart LR
 - `newWindowItem()` L106
 - `windowKind()` L108
 - `openWindowFor()` L114
-- `closeItem()` L118
-- `menuFor()` L120 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
-- `menuForItem()` L133 → `newWindowItem()`, `openApp()`, `toast()`
-- `onContextMenu()` L181 → `menuFor()`, `openMenu()`
-- `onPressStart()` L193 → `menuFor()`, `openMenu()`
-- `onPressMove()` L206 → `closeMenu()`
-- `onPressEnd()` L224
-- `onPressClick()` L226
-- `confirmLogout()` L233
+- `closeItem()` L119
+- `menuFor()` L121 → `openWindowFor()`, `closeItem()`, `newWindowItem()`, `windowKind()`, `menuForItem()`
+- `menuForItem()` L134 → `newWindowItem()`, `openApp()`, `toast()`
+- `onContextMenu()` L182 → `menuFor()`, `openMenu()`
+- `onPressStart()` L194 → `menuFor()`, `openMenu()`
+- `onPressMove()` L207 → `closeMenu()`
+- `onPressEnd()` L225
+- `onPressClick()` L227
+- `confirmLogout()` L234
 
 ### `app/static/home/rearrange.js`
 
@@ -3113,27 +3200,27 @@ flowchart LR
 
 ### `app/static/home/search.js`
 
-- `openSearch()` L20 → `renderResults()`
-- `closeSearch()` L27
-- `toggleSearch()` L28 → `closeSearch()`, `openSearch()`
-- `lookSoon()` L40 → `renderResults()`
-- `searchFit()` L60
-- `searchApps()` L69 → `searchFit()`
-- `searchDay()` L76
-- `searchInside()` L82 → `searchDay()`
-- `searchLooks()` L100
-- `renderResults()` L118 → `searchInside()`, `searchApps()`, `searchFit()`, `searchLooks()`, `select()`, `runResult()`
-- `select()` L149
-- `runResult()` L158 → `closeSearch()`, `webSearch()`, `openInside()`
-- `openInside()` L172
-- `webSearch()` L182
+- `openSearch()` L22 → `renderResults()`
+- `closeSearch()` L29
+- `toggleSearch()` L30 → `closeSearch()`, `openSearch()`
+- `lookSoon()` L42 → `renderResults()`
+- `searchFit()` L62
+- `searchApps()` L71 → `searchFit()`
+- `searchDay()` L78
+- `searchInside()` L84 → `searchDay()`
+- `searchLooks()` L102
+- `renderResults()` L120 → `searchInside()`, `searchApps()`, `searchFit()`, `searchLooks()`, `select()`, `runResult()`
+- `select()` L151
+- `runResult()` L160 → `closeSearch()`, `webSearch()`, `openInside()`
+- `openInside()` L174
+- `webSearch()` L184
 
 ### `app/static/home/start.js`
 
 - `refresh()` L6
-- `startRefresh()` L37 → `stopRefresh()`, `refresh()`
-- `stopRefresh()` L41
-- `platformKey()` L48
+- `startRefresh()` L38 → `stopRefresh()`, `refresh()`
+- `stopRefresh()` L42
+- `platformKey()` L49
 
 ### `app/static/iptv.js`
 
@@ -3334,17 +3421,19 @@ flowchart LR
 
 ### `app/static/lookback.js`
 
-- `lbAsk()` L15
-- `lbDay()` L16
-- `lbFill()` L35 → `lbAsk()`, `lbOfferPlaces()`
-- `lbBeside()` L50 → `lbFill()`
-- `lbMonday()` L63
-- `lbPlus()` L64
-- `openWeek()` L66 → `lbMonday()`, `lbWeek()`
-- `lbWeek()` L80 → `lbPlus()`, `lbFill()`, `lbComing()`
-- `lbComing()` L93 → `lbDay()`
-- `lbOfferPlaces()` L114
-- `lbConnect()` L122 → `lbWeek()`
+- `lbAsk()` L18
+- `lbDay()` L19
+- `lbAt()` L21 → `lbDay()`
+- `lbFill()` L45 → `lbAsk()`, `lbOfferPlaces()`
+- `lbBeside()` L60 → `lbThatDay()`
+- `lbThatDay()` L69 → `lbFill()`
+- `lbMonday()` L83
+- `lbPlus()` L84
+- `openWeek()` L86 → `lbMonday()`, `lbWeek()`
+- `lbWeek()` L100 → `lbPlus()`, `lbFill()`, `lbComing()`
+- `lbComing()` L113 → `lbDay()`
+- `lbOfferPlaces()` L134
+- `lbConnect()` L142 → `lbWeek()`
 
 ### `app/static/luna/bases.js`
 
@@ -3493,15 +3582,15 @@ flowchart LR
 - `mdNoteMenu()` L233 → `mdFocus()`
 - `mdCtx()` L249 → `mdFollow()`, `mdVaultEmbed()`
 - `mdFollow()` L274 → `mdScrollToHeading()`
-- `mdEmbedTools()` L296 → `mdUnembed()`
-- `mdEmbedBlock()` L324
-- `mdUnembed()` L334 → `mdEmbedBlock()`, `mdRenderMain()`
-- `mdPdfJs()` L371
-- `mdPdfDrawn()` L378
-- `mdPdfPages()` L381 → `mdPdfJs()`
-- `mdScrollToHeading()` L475
-- `mdVaultEmbed()` L485 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
-- `mdText()` L536
+- `mdEmbedTools()` L297 → `mdUnembed()`
+- `mdEmbedBlock()` L325
+- `mdUnembed()` L335 → `mdEmbedBlock()`, `mdRenderMain()`
+- `mdPdfJs()` L372
+- `mdPdfDrawn()` L379
+- `mdPdfPages()` L382 → `mdPdfJs()`
+- `mdScrollToHeading()` L476
+- `mdVaultEmbed()` L486 → `mdEmbedTools()`, `mdPdfDrawn()`, `mdPdfPages()`, `mdText()`
+- `mdText()` L537
 
 ### `app/static/luna/panels.js`
 
@@ -4015,6 +4104,13 @@ flowchart LR
 - `openNotes()` L149 → `renderNotes()`, `loadNotes()`
 - `closeNotes()` L161 → `notesOpen()`
 
+### `app/static/own-apps.js`
+
+- `ownApp()` L51
+- `ownWindow()` L52
+- `ownToggle()` L53 → `ownWindow()`
+- `ownIcon()` L56
+
 ### `app/static/phone.js`
 
 - `applyPhone()` L15
@@ -4147,63 +4243,67 @@ flowchart LR
 
 ### `app/static/settings.js`
 
-- `alertsRow()` L60 → `alertsMail()`
-- `alertsMail()` L84
-- `connectionState()` L154
-- `connectionRow()` L167 → `closeSettings()`, `connectionState()`
-- `icon()` L197
-- `bytes()` L203
-- `duration()` L215
-- `lookup()` L225
-- `loadCatalog()` L230
-- `openSettings()` L240 → `loadCatalog()`, `loadSettings()`, `settingsFilter()`, `renderFilters()`, `renderRows()`, `refreshLive()`
-- `closeSettings()` L261
-- `markDockOpen()` L269 → `dockOpened()`
-- `dockOpened()` L279
-- `loadSettings()` L287 → `closeSettings()`, `renderSide()`
-- `refreshLive()` L306 → `loadSettings()`
-- `previewDesktop()` L317
-- `previewTv()` L337 → `icon()`
-- `previewCar()` L344 → `icon()`
-- `renderSide()` L351 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `duration()`
-- `forMode()` L422
-- `categoryLabel()` L430
-- `renderFilters()` L434 → `categoryLabel()`, `settingsFilter()`, `renderRows()`
-- `settingsFilter()` L449
-- `matches()` L464 → `forMode()`
-- `renderRows()` L472 → `matches()`, `categoryLabel()`, `updateApplyBar()`
-- `buildRow()` L487 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, `runAction()`, `lookup()`, +1
-- `wallpaperPicker()` L647 → `renderSide()`
-- `configInput()` L670 → `updateApplyBar()`
-- `configRows()` L697
-- `updateApplyBar()` L701 → `configRows()`
-- `discardPending()` L707 → `renderRows()`
-- `applyPending()` L712 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
-- `maintLoad()` L754
-- `maintWhen()` L765
-- `maintSetupRow()` L769 → `maintLoad()`
-- `maintTaskRow()` L794 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
-- `ordinal()` L833
-- `maintScheduleText()` L837 → `ordinal()`
-- `maintWhenThere()` L844
-- `maintScheduleDialog()` L853 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
-- `maintRun()` L921 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
-- `maintLogs()` L933 → `maintLoad()`, `openModal()`
-- `runAction()` L957 → `confirmDialog()`, `startAction()`
-- `startAction()` L967 → `jobDialog()`
-- `adminSwitch()` L985 → `adminDialog()`, `setAdmin()`
-- `setAdmin()` L992 → `showAdmin()`, `armAdmin()`
-- `showAdmin()` L1009 → `renderRows()`, `renderSide()`
-- `armAdmin()` L1029 → `noteAdmin()`
-- `noteAdmin()` L1033 → `showAdmin()`
-- `adminDialog()` L1041 → `setAdmin()`, `openModal()`
-- `openModal()` L1072 → `closeModal()`
-- `closeModal()` L1082
-- `confirmDialog()` L1093 → `closeModal()`, `openModal()`
-- `passwordDialog()` L1108 → `openModal()`
-- `jobDialog()` L1149 → `waitForRestart()`, `loadSettings()`, `openModal()`
-- `waitForRestart()` L1204
-- `settingsSearchResults()` L1223 → `forMode()`
+- `saveAlerts()` L68
+- `alertsRow()` L74 → `saveAlerts()`
+- `alertsMail()` L93 → `saveAlerts()`
+- `connectionAsk()` L184 → `connectionState()`
+- `connectionChip()` L189 → `connectionAsk()`
+- `connectionRow()` L196 → `closeSettings()`, `connectionChip()`, `connectionAsk()`
+- `icon()` L228
+- `lookup()` L256
+- `openSettings()` L272 → `loadCatalog()`, `loadSettings()`, `refreshLive()`, `renderNav()`, `settingsPlace()`, `settingsGo()`
+- `closeSettings()` L292
+- `loadSettings()` L318 → `closeSettings()`, `renderSide()`
+- `refreshLive()` L337 → `loadSettings()`
+- `previewTv()` L368 → `icon()`
+- `previewCar()` L375 → `icon()`
+- `renderSide()` L382 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `navOwner()`, `duration()`
+- `forMode()` L452
+- `categoryLabel()` L460
+- `pageOf()` L464
+- `pageRows()` L465 → `forMode()`
+- `subOf()` L467
+- `subPage()` L468 → `subOf()`
+- `settingsWhere()` L473 → `pageOf()`, `categoryLabel()`, `subPage()`
+- `settingsPlace()` L480 → `forMode()`, `subOf()`, `pageOf()`
+- `settingsGo()` L496 → `settingsNarrow()`, `renderRows()`
+- `renderNav()` L536 → `pageRows()`, `pageIcon()`, `categoryLabel()`, `settingsGo()`, `navOwner()`
+- `pageIcon()` L551 → `icon()`
+- `navOwner()` L554 → `icon()`
+- `renderRows()` L573 → `pageOf()`, `subPage()`, `categoryLabel()`, `pageNodes()`, `searchNodes()`, `updateApplyBar()`
+- `pageNodes()` L599 → `pageRows()`, `subOf()`, `buildRow()`, `subLink()`, `subPage()`, `connectionHow()`
+- `linkRow()` L614 → `icon()`, `settingsGo()`
+- `subLink()` L621 → `connectionChip()`, `lookup()`, `icon()`, `linkRow()`
+- `saysAll()` L634
+- `matches()` L635 → `forMode()`, `saysAll()`
+- `searchNodes()` L638 → `pageRows()`, `categoryLabel()`, `saysAll()`, `linkRow()`, `pageIcon()`, `matches()`, `settingsWhere()`, `pageOf()`, `settingsGo()`, `buildRow()`, +3
+- `adminNote()` L662
+- `buildRow()` L668 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `alertsMail()`, `adminNote()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, +3
+- `wallpaperPicker()` L830 → `renderSide()`
+- `configInput()` L853 → `updateApplyBar()`
+- `configRows()` L880
+- `updateApplyBar()` L884 → `configRows()`
+- `applyPending()` L895 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
+- `maintLoad()` L937
+- `maintSetupRow()` L952 → `adminNote()`, `maintLoad()`
+- `maintTaskRow()` L978 → `maintScheduleText()`, `maintWhenThere()`, `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `adminNote()`, `maintLoad()`, `maintWhen()`
+- `ordinal()` L1017
+- `maintScheduleText()` L1021 → `ordinal()`
+- `maintScheduleDialog()` L1037 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
+- `maintRun()` L1105 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
+- `maintLogs()` L1117 → `maintLoad()`, `openModal()`
+- `runAction()` L1141 → `confirmDialog()`, `startAction()`
+- `startAction()` L1151 → `jobDialog()`
+- `adminSwitch()` L1169 → `adminDialog()`, `setAdmin()`
+- `setAdmin()` L1176 → `showAdmin()`, `armAdmin()`
+- `showAdmin()` L1193 → `renderNav()`, `renderRows()`, `renderSide()`
+- `armAdmin()` L1214 → `noteAdmin()`
+- `noteAdmin()` L1218 → `showAdmin()`
+- `adminDialog()` L1226 → `setAdmin()`, `openModal()`
+- `openModal()` L1257 → `closeModal()`
+- `confirmDialog()` L1278 → `closeModal()`, `openModal()`
+- `jobDialog()` L1334 → `waitForRestart()`, `loadSettings()`, `openModal()`
+- … and 18 less-connected functions
 
 ### `app/static/standby.js`
 
@@ -4437,34 +4537,38 @@ flowchart LR
 
 ### `app/static/time.js`
 
-- `ytFront()` L20
-- `ytPlaying()` L30
-- `ytTick()` L42 → `ytPlaying()`, `ytFront()`, `ytLimit()`, `ytTell()`
-- `ytBeat()` L68
-- `ytTell()` L81 → `ytBeat()`, `ytKnow()`
-- `ytKnow()` L91
-- `ytStart()` L103 → `ytKnow()`
-- `ytDay()` L113
-- `ytLimit()` L114 → `ytDay()`, `ytStop()`, `ytName()`
-- `ytStop()` L127 → `ytDay()`, `ytLong()`, `ytName()`
-- `openTime()` L142 → `ytBuild()`, `ytTell()`
-- `toggleTime()` L147
-- `closeTime()` L148
-- `ytName()` L150
-- `ytLong()` L151
-- `ytIcon()` L152
-- `ytBuild()` L154
-- `ytDays()` L166
-- `ytLoad()` L168 → `ytDays()`, `ytDay()`
-- `ytSum()` L180
-- `ytDraw()` L182 → `ytDay()`, `ytSum()`, `ytLoad()`, `ytLong()`, `ytButton()`, `ytBars()`, `ytIcon()`, `ytName()`, `ytLimitMenu()`, `ytWhere()`
-- `ytWhere()` L217 → `ytLong()`
-- `ytButton()` L225
-- `ytBars()` L229
-- `ytTip()` L240 → `ytButton()`, `ytLimitMenu()`, `ytName()`, `ytLong()`
-- `ytLimitMenu()` L248 → `ytStart()`, `ytLong()`, `ytName()`
-- `ytSwitch()` L261 → `ytLoad()`
-- `ytForget()` L267 → `ytLoad()`
+- `ytFront()` L21
+- `ytPlaying()` L31
+- `ytTick()` L46 → `ytPlaying()`, `ytFront()`, `ytLimit()`, `ytTell()`
+- `ytBeat()` L72
+- `ytTell()` L85 → `ytBeat()`, `ytKnow()`
+- `ytKnow()` L95
+- `ytStart()` L107 → `ytKnow()`
+- `ytDay()` L117
+- `ytLimit()` L118 → `ytDay()`, `ytStop()`, `ytName()`
+- `ytStop()` L131 → `ytDay()`, `ytLong()`, `ytName()`
+- `openTime()` L147 → `ytBuild()`, `ytMidnight()`, `ytTell()`
+- `closeTime()` L153
+- `ytName()` L155
+- `ytLong()` L156
+- `ytIcon()` L157
+- `ytBuild()` L159
+- `ytMidnight()` L170
+- `ytSay()` L171
+- `ytSpans()` L172 → `ytSay()`
+- `ytLoad()` L183 → `ytDay()`
+- `ytSum()` L194
+- `ytCounted()` L196 → `ytDay()`, `ytMidnight()`
+- `ytApps()` L198
+- `ytDraw()` L204 → `ytCounted()`, `ytDay()`, `ytLoad()`, `ytSum()`, `ytMidnight()`, `ytLong()`, `ytButton()`, `ytBars()`, `ytSay()`, `ytApps()`, +4
+- `ytLines()` L238 → `openTime()`, `ytIcon()`, `ytLong()`, `ytName()`
+- `ytWhere()` L241 → `ytLong()`
+- `ytButton()` L249
+- `ytBars()` L253
+- `ytTip()` L264 → `ytButton()`, `ytLimitMenu()`, `ytName()`, `ytLong()`
+- `ytLimitMenu()` L272 → `ytStart()`, `ytLong()`, `ytName()`
+- `ytSwitch()` L285 → `ytLoad()`
+- `ytForget()` L291 → `ytLoad()`
 
 ### `app/static/today.js`
 
@@ -4472,64 +4576,65 @@ flowchart LR
 - `toggleToday()` L21 → `openToday()`
 - `closeToday()` L22
 - `tdBuild()` L24 → `tdLoad()`
-- `tdZone()` L53
-- `tdYmd()` L54
-- `tdTime()` L55
-- `tdDays()` L56
-- `tdCount()` L57
-- `tdGet()` L60
-- `tdLine()` L69
-- `tdSame()` L76
-- `tdTimes()` L83 → `tdTime()`, `tdYmd()`
-- `tdEvents()` L92 → `tdLine()`, `tdSame()`, `tdTimes()`
-- `tdTile()` L98
-- `tdSay()` L104
-- `tdUntil()` L108
-- `tdAgo()` L185 → `tdTime()`, `tdYmd()`
-- `tdTask()` L192 → `tdYmd()`, `tdLine()`, `tdTime()`
-- `tdVideos()` L206
-- `tdPodcasts()` L210
-- `tdBooks()` L218
-- `tdHead()` L226
-- `tdLoad()` L232 → `tdHead()`, `tdYmd()`, `tdSay()`, `tdShow()`
-- `tdShow()` L252
+- `tdZone()` L55
+- `tdYmd()` L56
+- `tdTime()` L57
+- `tdDays()` L58
+- `tdCount()` L59
+- `tdGet()` L62
+- `tdLine()` L71
+- `tdSame()` L78
+- `tdTimes()` L85 → `tdTime()`, `tdYmd()`
+- `tdEvents()` L94 → `tdLine()`, `tdSame()`, `tdTimes()`
+- `tdTile()` L100
+- `tdSay()` L106
+- `tdDone()` L109 → `tdGet()`, `tdYmd()`, `tdZone()`, `tdSay()`
+- `tdUntil()` L117
+- `tdAgo()` L201 → `tdTime()`, `tdYmd()`
+- `tdTask()` L208 → `tdYmd()`, `tdLine()`, `tdTime()`
+- `tdVideos()` L222
+- `tdPodcasts()` L226
+- `tdBooks()` L234
+- `tdHead()` L242
+- `tdLoad()` L248 → `tdHead()`, `tdYmd()`, `tdSay()`, `tdShow()`
+- `tdShow()` L268
 
 ### `app/static/tv.js`
 
-- `tvOn()` L81
-- `setTv()` L83 → `tvOn()`, `tvShow()`, `tvControlCenterClose()`
-- `tvBuild()` L99 → `tvControlCenterClose()`, `tvOn()`, `tvTiles()`
-- `tvShow()` L125 → `tvBuild()`, `tvTiles()`, `tvFeed()`
-- `tvColumns()` L145
-- `tvAppList()` L148
-- `tvTiles()` L152 → `tvAppList()`, `tvColumns()`
-- `tvIcon()` L168
-- `tvTile()` L178 → `tvIcon()`, `tvFocusSoon()`, `tvFocused()`, `tvTiltReset()`, `tvTilt()`
-- `tvFocused()` L196 → `tvScrollTo()`, `tvShelf()`
-- `tvScrollTo()` L208
-- `tvScrolled()` L215
-- `tvTilt()` L220
-- `tvTiltReset()` L229
-- `tvNudge()` L232
-- `tvFeedItems()` L245
-- `tvFeed()` L257 → `tvFeedItems()`, `tvHoverFocus()`
-- `tvHoverFocus()` L283
-- `tvVideoList()` L289
-- `tvBackdrop()` L311
-- `tvHead()` L330
-- `tvCard()` L335
-- `tvShelf()` L343 → `tvBackdrop()`, `tvHead()`, `tvVideosShelf()`, `tvFeedShelf()`, `tvCard()`
-- `tvFeedShelf()` L380 → `tvFeedItems()`, `tvBackdrop()`, `tvHoverFocus()`, `tvHead()`
-- `tvVideosShelf()` L395 → `tvVideoList()`, `tvBackdrop()`, `tvHead()`, `tvCard()`, `tvFocusSoon()`
-- `tvControlCenter()` L418 → `tvControlCenterClose()`, `tvFocusSoon()`
-- `tvControlCenterClose()` L458
-- `tvScope()` L473
-- `tvShown()` L486
-- `tvFocusFirst()` L494 → `tvScrollTo()`
-- `tvFocusLost()` L510 → `tvScope()`, `tvShown()`
-- `tvFocusSoon()` L523 → `tvOn()`, `tvScope()`, `tvFocusFirst()`, `tvFocusLost()`
-- `tvMove()` L537 → `tvScope()`, `tvShown()`, `tvNudge()`
-- `tvBack()` L563 → `tvControlCenterClose()`, `tvFocusSoon()`, `tvFocusFirst()`, `tvFocusLost()`, `tvScrollTo()`
+- `tvOn()` L80
+- `setTv()` L82 → `tvOn()`, `tvShow()`, `tvControlCenterClose()`
+- `tvBuild()` L98 → `tvControlCenterClose()`, `tvOn()`, `tvTiles()`
+- `tvShow()` L124 → `tvBuild()`, `tvTiles()`, `tvFeed()`
+- `tvColumns()` L144
+- `tvAppList()` L147
+- `tvTiles()` L151 → `tvAppList()`, `tvColumns()`
+- `tvIcon()` L167
+- `tvTile()` L177 → `tvIcon()`, `tvFocusSoon()`, `tvFocused()`, `tvTiltReset()`, `tvTilt()`
+- `tvFocused()` L195 → `tvScrollTo()`, `tvShelf()`
+- `tvScrollTo()` L207
+- `tvScrolled()` L214
+- `tvTilt()` L219
+- `tvTiltReset()` L228
+- `tvNudge()` L231
+- `tvFeedItems()` L244
+- `tvFeed()` L256 → `tvFeedItems()`, `tvHoverFocus()`
+- `tvHoverFocus()` L282
+- `tvVideoList()` L288
+- `tvBackdrop()` L310
+- `tvHead()` L329
+- `tvCard()` L334
+- `tvShelf()` L342 → `tvBackdrop()`, `tvHead()`, `tvVideosShelf()`, `tvFeedShelf()`, `tvCard()`
+- `tvFeedShelf()` L379 → `tvFeedItems()`, `tvBackdrop()`, `tvHoverFocus()`, `tvHead()`
+- `tvVideosShelf()` L394 → `tvVideoList()`, `tvBackdrop()`, `tvHead()`, `tvCard()`, `tvFocusSoon()`
+- `tvControlCenter()` L417 → `tvControlCenterClose()`, `tvFocusSoon()`
+- `tvControlCenterClose()` L457
+- `tvScope()` L472
+- `tvShown()` L485
+- `tvFocusFirst()` L493 → `tvScrollTo()`
+- `tvFocusLost()` L509 → `tvScope()`, `tvShown()`
+- `tvFocusSoon()` L522 → `tvOn()`, `tvScope()`, `tvFocusFirst()`, `tvFocusLost()`
+- `tvMove()` L536 → `tvScope()`, `tvShown()`, `tvNudge()`
+- `tvBack()` L562 → `tvControlCenterClose()`, `tvFocusSoon()`, `tvFocusFirst()`, `tvFocusLost()`, `tvScrollTo()`
 
 ### `app/static/usage.js`
 
@@ -4614,30 +4719,30 @@ flowchart LR
 - `vmLength()` L157 → `vmKeyOf()`, `vmSave()`, `vmClock()`, `vmTime()`
 - `vmGo()` L165 → `vmAll()`, `vmTime()`
 - `vmPlayer()` L171 → `vmAll()`, `vmGo()`, `vmSave()`, `vmMenu()`
-- `vmPlay()` L196
-- `vmPlaying()` L200
-- `vmTime()` L208 → `vmAll()`, `vmClock()`, `vmWaveDraw()`
-- `vmPeaks()` L219
-- `vmWave()` L225 → `vmUrl()`, `vmPeaks()`, `vmKeyOf()`, `vmLength()`, `vmWaveDraw()`
-- `vmBars()` L238
-- `vmWaveDraw()` L251 → `vmAll()`, `vmBars()`
-- `vmRecorder()` L260
-- `vmElapsed()` L284
-- `vmName()` L285
-- `vmStart()` L287 → `vmRecorder()`, `vmName()`, `vmDone()`, `vmClock()`, `vmElapsed()`, `vmBars()`
-- `vmStop()` L330
-- `vmDone()` L334 → `vmElapsed()`, `vmRecorder()`, `vmKeep()`
-- `vmKeep()` L349 → `vmDraw()`, `vmPost()`, `vmFailed()`, `vmSave()`, `vmLoad()`
-- `vmUnsavedRow()` L364 → `vmKeep()`, `vmDownload()`, `vmClock()`, `vmTitle()`
+- `vmPlay()` L197
+- `vmPlaying()` L201
+- `vmTime()` L209 → `vmAll()`, `vmClock()`, `vmWaveDraw()`
+- `vmPeaks()` L220
+- `vmWave()` L226 → `vmUrl()`, `vmPeaks()`, `vmKeyOf()`, `vmLength()`, `vmWaveDraw()`
+- `vmBars()` L239
+- `vmWaveDraw()` L252 → `vmAll()`, `vmBars()`
+- `vmRecorder()` L261
+- `vmElapsed()` L285
+- `vmName()` L286
+- `vmStart()` L288 → `vmRecorder()`, `vmName()`, `vmDone()`, `vmClock()`, `vmElapsed()`, `vmBars()`
+- `vmStop()` L331
+- `vmDone()` L335 → `vmElapsed()`, `vmRecorder()`, `vmKeep()`
+- `vmKeep()` L350 → `vmDraw()`, `vmPost()`, `vmFailed()`, `vmSave()`, `vmLoad()`
+- `vmUnsavedRow()` L365 → `vmKeep()`, `vmDownload()`, `vmClock()`, `vmTitle()`
 
 ### `app/static/welcome-apps.js`
 
-- `welcomeOpenButton()` L39
-- `welcomeLinks()` L126
-- `layeredState()` L151
-- `welcomeChip()` L166 → `welcomeLinks()`, `layeredState()`
-- `welcomeHow()` L177 → `welcomeMapKey()`, `welcomeOpenButton()`
-- `welcomeMapKey()` L260
+- `welcomeOpenButton()` L42
+- `welcomeLinks()` L136
+- `layeredState()` L160
+- `welcomeChip()` L175 → `welcomeLinks()`, `layeredState()`
+- `welcomeHow()` L186 → `welcomeMapKey()`, `welcomeOpenButton()`
+- `welcomeMapKey()` L270
 
 ### `app/static/welcome.js`
 
@@ -4652,7 +4757,7 @@ flowchart LR
 - `welcomeText()` L113
 - `welcomeKnown()` L168
 - `lookForApps()` L177 → `welcomeKnown()`, `goWelcome()`, `welcomeOpen()`
-- `welcomeButton()` L287
+- `welcomeButton()` L299
 
 ### `app/static/widgets.js`
 
@@ -4746,6 +4851,18 @@ flowchart LR
 - `openInFirefox()` L1188 → `appsInTabs()`, `desktopMode()`
 - … and 37 less-connected functions
 
+### `app/static/year-counted.js`
+
+- `yrClock()` L9
+- `yrTimes()` L10
+- `yrSumsSaid()` L15 → `yrTimes()`, `yrClock()`
+- `yrCalculatorCards()` L29 → `yrSumsSaid()`, `yrTimes()`
+- `yrMemoCards()` L45 → `yrTimes()`, `yrClock()`
+- `yrTvCards()` L49 → `yrTimes()`
+- `yrHomeCards()` L52 → `yrTimes()`
+- `yrCountedHighlights()` L58 → `yrClock()`, `yrTimes()`
+- `yrCountedRows()` L68 → `yrTimes()`
+
 ### `app/static/year-months.js`
 
 - `yrNumbers()` L9
@@ -4754,18 +4871,18 @@ flowchart LR
 - `yrDone()` L18 → `yrEra()`, `yrNumbers()`
 - `yrOn()` L19 → `yrEra()`, `yrNumbers()`
 - `yrMarks()` L22 → `yrDone()`, `yrMost()`, `yrOn()`, `yrEra()`, `yrNumbers()`
-- `yrHighlights()` L41 → `yrTo()`, `yrMarks()`
-- `yrRow()` L69
-- `yrHighlightCards()` L74 → `yrHighlights()`
-- `yrChapters()` L87
-- `yrChapterCard()` L104 → `yrRow()`
-- `yrEntry()` L115
-- `yrJournalCards()` L120 → `yrEntry()`
-- `yrWith()` L130 → `yrEra()`
-- `yrTo()` L131
-- `yrMonthsCard()` L133 → `yrMarks()`, `yrWith()`, `yrEra()`, `yrTo()`
-- `yrMonthCard()` L142 → `yrEra()`, `yrMarks()`, `yrDone()`, `yrEntry()`, `yrRow()`, `yrTo()`
-- `yrBaseCard()` L156 → `yrRow()`
+- `yrHighlights()` L43 → `yrTo()`, `yrMarks()`
+- `yrRow()` L72
+- `yrHighlightCards()` L77 → `yrHighlights()`
+- `yrChapters()` L90
+- `yrChapterCard()` L107 → `yrRow()`
+- `yrEntry()` L118
+- `yrJournalCards()` L123 → `yrEntry()`
+- `yrWith()` L133 → `yrEra()`
+- `yrTo()` L134
+- `yrMonthsCard()` L136 → `yrMarks()`, `yrWith()`, `yrEra()`, `yrTo()`
+- `yrMonthCard()` L145 → `yrEra()`, `yrMarks()`, `yrDone()`, `yrEntry()`, `yrRow()`, `yrTo()`
+- `yrBaseCard()` L160 → `yrRow()`
 
 ### `app/static/year-music.js`
 
@@ -4779,27 +4896,27 @@ flowchart LR
 
 ### `app/static/year.js`
 
-- `yrNumber()` L18
-- `yrMany()` L19 → `yrNumber()`
-- `yrDate()` L20
-- `yrMonth()` L21
-- `openYear()` L23 → `yrGo()`, `yrLoad()`
-- `yrLoad()` L47 → `yrTone()`, `yrFirst()`, `yrDraw()`
-- `yrTone()` L73
-- `yrGo()` L74
-- `yrDraw()` L81 → `yrGo()`, `yrTone()`
-- `yrButton()` L99
-- `yrSay()` L100
-- `yrBig()` L101
-- `yrTop()` L102
-- `yrMonths()` L105 → `yrMonth()`, `yrNumber()`
-- `yrFirst()` L111 → `openYear()`, `yrButton()`, `yrBig()`, `yrSay()`
-- `yrHours()` L120
-- `yrPhoto()` L125 → `yrDate()`
-- `yrPlaylist()` L154
-- `yrSums()` L166 → `yrNumber()`
-- `yrLast()` L171 → `yrSums()`, `yrBig()`, `yrButton()`, `yrPicture()`, `yrSay()`
-- `yrPicture()` L176
+- `yrNumber()` L20
+- `yrMany()` L21 → `yrNumber()`
+- `yrDate()` L22
+- `yrMonth()` L23
+- `openYear()` L25 → `yrGo()`, `yrLoad()`
+- `yrLoad()` L49 → `yrTone()`, `yrFirst()`, `yrDraw()`
+- `yrTone()` L75
+- `yrGo()` L76
+- `yrDraw()` L83 → `yrGo()`, `yrTone()`
+- `yrButton()` L101
+- `yrSay()` L102
+- `yrBig()` L103
+- `yrTop()` L104
+- `yrMonths()` L107 → `yrMonth()`, `yrNumber()`
+- `yrFirst()` L113 → `openYear()`, `yrButton()`, `yrBig()`, `yrSay()`
+- `yrHours()` L122
+- `yrPhoto()` L127 → `yrDate()`
+- `yrPlaylist()` L156
+- `yrSums()` L168 → `yrNumber()`
+- `yrLast()` L173 → `yrSums()`, `yrBig()`, `yrButton()`, `yrPicture()`, `yrSay()`
+- `yrPicture()` L178
 
 ### `app/web/handler.py`
 
@@ -4882,6 +4999,13 @@ flowchart LR
 - `answering()` L38
 - `attachment()` L59
 - `content_type()` L66
+
+### `catalog/check.py`
+
+- `say()` L24
+- `read()` L28
+- `differ()` L32 → `say()`
+- `names()` L94 → `read()`
 
 ### `install.sh`
 
