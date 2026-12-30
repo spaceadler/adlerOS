@@ -18,6 +18,10 @@ const cuPost = async (path, body) => (await api(`/api/calculator/${path}`, { met
 const cuKind = () => (cu.view === "sci" ? cu.mode : cu.view === "graph" ? cu.data.gapp?.app || "graph" : "basic");
 const cuKindName = (view, kind) => (view === "basic" ? "Basic" : kind === "calc" ? "Scientific" : (view === "graph" ? CU_APPS : CU_MODES).find(([id]) => id === kind)?.[1] || "Scientific");
 
+// A calculation in one line. A form's or an equation's has its own = in it.
+const cuOwnEquals = (text, said) => /[:=]/.test(text) || /=/.test(said);
+const cuSays = (text, said) => (!said ? text : cuOwnEquals(text, said) ? `${text} → ${said.replace(/^= /, "")}` : `${text} = ${said}`);
+
 // One more: what was typed, what came out, and the number it is, if it's one.
 function cuKeep(text, said, value = null, kind = cuKind()) {
   if (!String(text).trim()) return;

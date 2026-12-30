@@ -2,13 +2,12 @@
 // page, voice memos, Live TV and what your home did (features/calculations.py,
 // memos.py, channels.py and house_days.py), with their highlights and what
 // each month has of them.
-// Uses el, yr… (year.js, year-months.js), ytLong, tdTime, cuAgain, cuKindName,
-// rdMemo, openIptv, openHass, openCalculator.
+// Uses el, yr… (year.js, year-months.js), ytLong, tdTime, cuAgain, cuSays,
+// cuOwnEquals, cuKindName, rdMemo, openIptv, openHass, openCalculator.
 "use strict";
 
 const yrClock = (at) => tdTime(new Date(at * 1000));
 const yrTimes = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${yrNumber(n)} times`);
-const yrSum = (text, said) => (said ? `${text} = ${said}` : text);
 
 // ------------------------------------------------------------ Calculator
 
@@ -28,12 +27,12 @@ function yrSumsSaid(c) {
 // Everything on one page: the ones made most, each kind's, and then the
 // whole list, as a till would print it.
 const yrCalculatorCards = (c) => (!c ? [] : [() => {
-  const line = ([text, said, n]) => el("li", {}, el("span", { dir: "auto" }, text), el("b", { dir: "auto" }, `${said ? `= ${said}` : "drawn"}${n > 1 ? ` ×${n}` : ""}`));
+  const line = ([text, said, n]) => el("li", {}, el("span", { dir: "auto" }, text), el("b", { dir: "auto" }, `${!said ? "drawn" : cuOwnEquals(text, said) ? `→ ${said.replace(/^= /, "")}` : `= ${said}`}${n > 1 ? ` ×${n}` : ""}`));
   const old = c.older.map(([text, said]) => line([text, said, 1]));
   if (!c.total) return [yrSay("In your calculator"), yrBig(yrMany(c.older.length, "calculation")), yrSay("They're from before adlerOS kept the day, so there's no telling when."), el("ol", { class: "yr-tape" }, ...old)];
   return [yrSay("You could have done it in your head, but you asked the calculator"), yrBig(yrMany(c.total, "time")), ...yrSumsSaid(c).map(yrSay),
-    c.top.length ? yrSay("The ones you made most") : null, c.top.length ? yrTop(c.top.map(([text, said, n]) => [yrSum(text, said), yrTimes(n)])) : null,
-    ...(c.kinds.length > 1 ? [yrSay("By the kind of calculator"), el("div", { class: "yr-rows" }, ...c.kinds.map((k) => yrRow({ title: cuKindName(k.view, k.kind), side: yrNumber(k.total), sub: k.top.map(([text, said]) => yrSum(text, said)).join(" · ") })))] : []),
+    c.top.length ? yrSay("The ones you made most") : null, c.top.length ? yrTop(c.top.map(([text, said, n]) => [cuSays(text, said), yrTimes(n)])) : null,
+    ...(c.kinds.length > 1 ? [yrSay("By the kind of calculator"), el("div", { class: "yr-rows" }, ...c.kinds.map((k) => yrRow({ title: cuKindName(k.view, k.kind), side: yrNumber(k.total), sub: k.top.map(([text, said]) => cuSays(text, said)).join(" · ") })))] : []),
     yrSay("And all of it"),
     el("ol", { class: "yr-tape", tabindex: "0", "aria-label": "Every calculation" }, ...c.all.map(line), ...(c.more ? [el("li", {}, `and ${yrNumber(c.more)} more`)] : []),
       el("li", { class: "sum" }, el("span", {}, "TOTAL"), el("b", {}, yrMany(c.total, "calculation"))), el("li", { class: "bye" }, "THANK YOU FOR CALCULATING"),
@@ -58,7 +57,7 @@ const yrHomeCards = (h) => (!h ? [] : [() => [yrSay("At home, things went on, of
 
 function yrCountedHighlights() {
   const { calculator: c, memos: m, tv: t, home: h } = yr.got, out = [], month = (day) => () => yrTo(Number(day.slice(5, 7)));
-  if (c?.late) out.push({ title: yrSum(c.late.text, c.late.said), sub: `Worked out at ${yrClock(c.late.at)}, on ${yrDate(c.late.day)}`, run: () => cuAgain(c.late) });
+  if (c?.late) out.push({ title: cuSays(c.late.text, c.late.said), sub: `Worked out at ${yrClock(c.late.at)}, on ${yrDate(c.late.day)}`, run: () => cuAgain(c.late) });
   if (c?.busiest?.[1] > 9) out.push({ title: yrDate(c.busiest[0]), sub: `${c.busiest[1]} calculations in one day`, run: month(c.busiest[0]) });
   if (m?.busiest[1] > 2) out.push({ title: yrDate(m.busiest[0]), sub: `You said ${m.busiest[1]} voice memos`, run: month(m.busiest[0]) });
   if (t?.busiest[1] > 7200) out.push({ title: yrDate(t.busiest[0]), sub: `The most Live TV in a day, ${ytLong(t.busiest[1])}`, run: month(t.busiest[0]) });
@@ -68,6 +67,6 @@ function yrCountedHighlights() {
 
 function yrCountedRows(m) {
   const c = yrEra("calculator", m), said = yrEra("memos", m), tv = yrEra("tv", m), home = yrEra("home", m);
-  return [c && yrRow({ title: yrMany(c.total, "calculation"), sub: `${c.top[2] > 1 ? "The most" : "Such as"}: ${yrSum(c.top[0], c.top[1])}` }), said && yrRow({ title: yrMany(said.total, "voice memo"), sub: said.some.join(", ") }),
+  return [c && yrRow({ title: yrMany(c.total, "calculation"), sub: `${c.top[2] > 1 ? "The most" : "Such as"}: ${cuSays(c.top[0], c.top[1])}` }), said && yrRow({ title: yrMany(said.total, "voice memo"), sub: said.some.join(", ") }),
     tv && yrRow({ title: tv.channel, sub: `Live TV, ${ytLong(tv.seconds)} in all` }), home && yrRow({ title: home.top, sub: `What your home did the most, of ${yrTimes(home.times)}` })].filter(Boolean);
 }

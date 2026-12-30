@@ -7,7 +7,7 @@
 // doesn't show it.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
 // tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytLines,
-// calGoTo, tkGoTo, plDialog, gaOpen, openGallery, rdMemo, cuAgain, openHass,
+// calGoTo, tkGoTo, plDialog, gaOpen, openGallery, rdMemo, cuAgain, cuSays, openHass,
 // openIptv, winLoad, winSave.
 "use strict";
 
@@ -36,7 +36,7 @@ const LB_PARTS = {
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos() }[p.kind] }))],
   tv: (got) => got.items.length && ["Live TV", ...got.items.slice(0, 6).map((c) => tdLine({ title: c.title, sub: c.times > 1 ? `${c.times} times` : "", side: ytLong(c.seconds), run: () => openIptv() }))],
   memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],
-  calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: c.said ? `${c.text} = ${c.said}` : c.text, sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],
+  calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: cuSays(c.text, c.said), sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],
   home: (got) => got.items.length && ["At home", ...got.items.slice(0, 6).map((d) => tdLine({ title: d.name, sub: `${LB_DID[d.kind] || "On"} ${d.times === 1 ? "once" : `${d.times} times`}`, side: d.seconds >= 60 ? ytLong(d.seconds) : "", run: () => openHass() }))],
   time: (got, week, from) => got.seconds >= 300 && [`In adlerOS (${ytLong(got.seconds)})`, ...ytLines(got.apps, week ? 5 : 3, { span: !week ? "day" : got.days > 7 ? "month" : "week", at: from })],
 };
