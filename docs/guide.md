@@ -1376,6 +1376,8 @@ chooses another folder. With none, it offers to start one.
   changed somewhere else meanwhile, nothing is written over: you choose which
   version stays.
 - Search looks through the words of every entry.
+- Right-click an entry or a part to delete it. Both go to the Trash in Files, where you can
+  put them back.
 
 Entries are plain notes: whoever can read your storage can read them. For
 what shouldn't be, make a **locked part** (**New part**, then *Lock it with a
@@ -1391,8 +1393,17 @@ so your storage, sync and backups only have unreadable files.
 - Whoever has the files still sees how many entries there are, their dates and
   roughly how long each is. Luna and Obsidian can't open them, and adlerOS's
   server can't search them (Journal does, once unlocked).
-- Entries you already have stay as they are. Copying one into a locked part
-  leaves the readable note, its Trash and its backups behind.
+- **A part you already have** can be locked too: right-click it (or **⋯** with the part
+  picked), *Lock it with a passphrase*. Save the passphrase in a safe place first. Each entry
+  is encrypted, opened again and compared, and only then is its readable file deleted, for
+  good and not to the Trash. If it stops halfway, nothing is lost, and *Encrypt the entries
+  still readable* in the same menu goes on.
+- That can't reach older copies in backups, in the Trash or on another device that keeps
+  old versions. Pictures and other files in the folder aren't encrypted, nor is the
+  folder's own page (`Diary/Diary.md`).
+- Luna, Obsidian or a phone that writes a daily note into a locked part writes a readable
+  one. The same menu encrypts it, unless that day has an encrypted entry already. Then both
+  stay, for you to put together.
 - It needs adlerOS on an https address, as browsers have the cryptography only
   there.
 

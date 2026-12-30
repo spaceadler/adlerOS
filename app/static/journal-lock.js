@@ -1,5 +1,5 @@
 // Journal's locked parts: entries encrypted in this browser before they're
-// saved, so the server, the sync and the backups only ever have ciphertext.
+// saved (or later, for a part you have), so the server, the sync and the backups only ever have ciphertext.
 // - A part has one random key (AES-256-GCM) that encrypts its entries, each
 //   save with a fresh nonce. The key itself is in the part's folder, wrapped
 //   with one made from your passphrase (PBKDF2, SHA-256), so changing the
@@ -10,7 +10,7 @@
 // - Not hidden: how many entries there are, their dates (the files' names)
 //   and about how long each is.
 // Browsers have the cryptography only on https pages.
-// Uses $, el, svg, api, toast, openModal, closeModal, and jr… (journal.js).
+// Uses $, el, svg, api, toast, openModal, closeModal, confirmDialog, and jr… (journal.js).
 "use strict";
 
 const JL_ROUNDS = 600000; // PBKDF2's, as OWASP advises for SHA-256
@@ -116,7 +116,78 @@ function jlWatch(section) {
 }
 function jlMenu() {
   const part = jr.data.parts.find((p) => p.id === jr.part);
-  return [...(jl.keys.size ? [{ label: "Lock now", run: jlLockNow }] : []), ...(part?.lock && jr.data.writable ? [{ label: "Change its passphrase…", run: () => jlChange(part) }] : [])];
+  return [...(jl.keys.size ? [{ label: "Lock now", run: jlLockNow }] : []), ...(part ? jlPartItems(part) : [])];
+}
+// What a part's own lock can do. One without a folder of its own has none.
+const jlPlain = (part) => part.entries.filter((e) => !e.locked);
+function jlPartItems(part) {
+  if (!jr.data.writable || !part.id) return [];
+  if (part.lock === null) return [{ label: "Lock it with a passphrase…", run: () => jlLockPart(part) }];
+  const left = jlPlain(part).length;
+  return part.lock ? [...(left ? [{ label: `Encrypt the ${jlMany(left)} still readable…`, run: () => jlFinish(part) }] : []), { label: "Change its passphrase…", run: () => jlChange(part) }] : [];
+}
+const jlMany = (n) => `${n} ${n === 1 ? "entry" : "entries"}`;
+
+// ------------------------------------------------------------- a part you have
+
+// Encrypts its readable entries, one at a time: the encrypted one is written,
+// read back and opened, and only if it says the same does the readable one
+// go. Stopped halfway, every entry is still there, one way or the other, and
+// jlFinish goes on. say: told how far it is. Returns { done, left: [names] }.
+async function jlSealAll(part, say) {
+  const todo = jlPlain(part), left = [], read = (path) => api(`/api/files/text?path=${encodeURIComponent(path)}`).catch(() => ({ status: 0 }));
+  jl.busy = true;
+  try {
+    for (const [i, e] of todo.entries()) {
+      say(`Encrypting ${i + 1} of ${todo.length}…`);
+      jl.touched = Date.now();
+      try {
+        const was = await read(e.path), to = e.path.replace(/\.md$/i, ".md.locked");
+        if (was.status !== 200) throw new Error("it can't be read");
+        // One that's there already (from the last try) is only compared.
+        await api("/api/files/text", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: to, text: await jlSeal(part.id, was.body.text), create: true }) });
+        const now = await read(to);
+        if (now.status !== 200 || (await jlUnseal(part.id, now.body.text)) !== was.body.text) throw new Error("the encrypted one isn't the same");
+        if ((await jrPost("sealed", { path: e.path, mtime: was.body.mtime })).status !== 200) throw new Error("the readable one is still there");
+      } catch { left.push(e.name); }
+    }
+  } finally { jl.busy = false; }
+  return { done: todo.length - left.length, left };
+}
+async function jlSealed(part, got) {
+  if (jr.open?.part.id === part.id) jr.open = null;
+  await jrLoad();
+  jrRead();
+  toast(got.left.length ? `${jlMany(got.done)} encrypted. Still readable: ${got.left.slice(0, 3).join(", ")}${got.left.length > 3 ? ` and ${got.left.length - 3} more` : ""}. The part's menu tries again.` : `${part.name} is locked. ${jlMany(got.done)} encrypted.`);
+}
+async function jlLockPart(part) {
+  if (!jlCan()) return toast(JL_HTTPS);
+  if (!(await jrSave())) return;
+  const n = part.entries.length, one = jlBox("Passphrase", { autocomplete: "new-password" }), two = jlBox("Passphrase again", { autocomplete: "new-password" }), tick = el("input", { type: "checkbox" });
+  const saved = el("label", { class: "jl-tick" }, tick, "I've saved the passphrase in a safe place");
+  const note = el("div", { class: "jl-more" }, el("p", {}, el("b", {}, "Save the passphrase first, in your password manager for example."), " It's the only way in. If you lose it, nobody can get these entries back, adlerOS included."),
+    el("p", {}, `${n ? `${n === 1 ? "Its entry is" : `Its ${n} entries are`} encrypted in this browser, and the readable ${n === 1 ? "file is" : "files are"} deleted for good. ` : ""}Luna and Obsidian can't open them any more. Older copies in backups or in the Trash stay readable, and so do pictures and other files in the folder.`), saved);
+  await jlForm({ title: `Lock “${part.name}”`, button: "Lock it", fields: [one, two], note, go: async (say) => {
+    const wrong = jlPhraseWrong(one.value, two.value);
+    if (wrong) return wrong;
+    if (!tick.checked) return "Save the passphrase somewhere first, then tick the box.";
+    const { status, body } = await jrPost("lock", { name: part.id, lock: await jlWrap(jlRandom(32), one.value) });
+    if (status !== 200) return `${body?.error || "adlerOS can't be reached"}.`;
+    // The key as the lock file has it now, opened with your passphrase: nothing's encrypted with one that isn't kept.
+    const got = await jrQuery("/api/journal"), now = got.body?.parts?.find((p) => p.id === part.id), raw = now?.lock ? await jlUnwrap(now.lock, one.value) : null;
+    if (!raw) return "The lock couldn't be read back, so no entry was changed. Reload adlerOS and look at the part's menu.";
+    jl.keys.set(part.id, await jlUse(raw));
+    jl.touched = Date.now();
+    await jlSealed(now, await jlSealAll(now, say));
+    return { ok: true };
+  } });
+}
+// The readable ones in a locked part: from a try that stopped, or written by Luna or your phone.
+async function jlFinish(part) {
+  if (!jlCan()) return toast(JL_HTTPS);
+  if (!(await jrSave()) || (!jlOpen(part.id) && !(await jlUnlockDialog(part)))) return;
+  if (!(await confirmDialog({ title: `Encrypt ${jlMany(jlPlain(part).length)}?`, body: `With ${part.name}'s passphrase. The readable files are deleted for good. Older copies in backups or in the Trash stay readable.`, button: "Encrypt" }))) return;
+  await jlSealed(part, await jlSealAll(part, () => {}));
 }
 
 // ------------------------------------------------------------- asking
@@ -168,7 +239,7 @@ function jlForm({ title, fields, button, go, note }) {
       if (ok.disabled) return;
       ok.disabled = true;
       try {
-        const got = await go();
+        const got = await go((text) => { said.textContent = text; });
         if (typeof got === "string") { said.textContent = got; return; }
         answer = got;
         closeModal();

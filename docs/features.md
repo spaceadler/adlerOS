@@ -36,6 +36,7 @@ one, each still shows the files themselves. More in
 
 New in 1.5.0:
 
+- [Journal](#journal): right-click a part to lock it with a passphrase, or to delete it.
 - **[Links](#links)** on a page of their own, by subject: a course, a job or a project with
   everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
@@ -416,7 +417,9 @@ Your papers, from Paperless-ngx.
 - Search through every entry.
 - **Locked parts**, encrypted in your browser with a passphrase, that lock
   themselves after 10 minutes.
-- Changing the passphrase.
+- A part you have, locked later: a right click on it encrypts its entries and removes the
+  readable files, each one only after its encrypted copy was opened and compared.
+- Changing the passphrase, and deleting a part, which goes to the Trash.
 - **What the day was:** beside an entry, that day's photos, places (from Dawarich),
   events, finished tasks and music, to write from. It's only shown there, never written
   into the journal, and a locked part doesn't show it.

@@ -64,7 +64,7 @@ function jrBuild() {
   // Unsaved letters, as the page goes: written with the request that outlives it.
   addEventListener("pagehide", () => jrSave(true));
   // Encrypting can't finish as a page goes: the browser asks you first.
-  addEventListener("beforeunload", (e) => { if (jr.open?.locked && (jr.open.dirty || jr.open.saving)) e.preventDefault(); });
+  addEventListener("beforeunload", (e) => { if (jl.busy || (jr.open?.locked && (jr.open.dirty || jr.open.saving))) e.preventDefault(); });
   jlWatch(section);
   document.addEventListener("visibilitychange", () => { if (document.hidden) jrSave(); else if (isOpen("journal")) jrLoad(true); });
 }
@@ -145,6 +145,8 @@ function jrSide() {
   const row = (id, name, count, lock) => {
     const b = el("button", { type: "button", class: `mu-nav${!jr.hits && jr.part === id ? " on" : ""}` }, svg(id === "*" ? JR_ICONS.all : lock ? (jlOpen(id) ? JR_ICONS.unlocked : JR_ICONS.lock) : JR_ICONS.book), el("span", {}, name), el("em", { class: "ml-count" }, String(count)));
     b.addEventListener("click", () => jrPick(id));
+    const part = jr.data.parts.find((p) => p.id === id);
+    if (part) b.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY, jrPartMenu(part)); });
     return b;
   };
   const extra = el("button", { type: "button", class: "mu-nav mu-nav-new" }, svg(JR_ICONS.plus), el("span", {}, "New part"));
@@ -159,6 +161,19 @@ function jrPick(id) {
   winSave("adleros.journalPart", id);
   jrSide();
   jrRows();
+}
+// A part's menu: a right click on it. Its lock's items and Delete are in ⋯ too.
+function jrPartMenu(part) {
+  return [...jlPartItems(part), { label: "Show in Files", run: () => openFiles(part.folder) }, ...jrPartDelete(part)];
+}
+const jrPartDelete = (part) => (part?.id && jr.data.writable ? [{ label: "Delete this part…", destructive: true, run: () => jrDeletePart(part) }] : []);
+async function jrDeletePart(part) {
+  const n = part.entries.length;
+  if (!(await confirmDialog({ title: `Delete “${part.name}”?`, body: `${n ? `Its ${jlMany(n)} and everything else in its folder go` : "Its folder goes"} to the Trash in Files, where you can put it back.${part.lock ? " It stays encrypted there, so keep its passphrase." : ""}`, button: "Delete", destructive: true }))) return;
+  if (jr.open?.part.id === part.id) { if (!(await jrSave())) return; jr.open = null; }
+  if (await filesPost("delete", { paths: [part.folder] })) { jl.keys.delete(part.id); toast(`${part.name} is in the Trash.`); }
+  await jrLoad();
+  jrRead();
 }
 async function jrNewPart() {
   const made = await jlPartDialog();
@@ -221,7 +236,7 @@ function jrShell() {
 }
 function jrMoreButton() {
   const b = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(JR_ICONS.more));
-  b.addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, [...jlMenu(), { label: "Show in Files", run: () => openFiles(jr.data.folder) }, { label: "Use another folder…", run: jrPickFolder }]); });
+  b.addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, [...jlMenu(), { label: "Show in Files", run: () => openFiles(jr.data.folder) }, { label: "Use another folder…", run: jrPickFolder }, ...jrPartDelete(jr.data.parts.find((p) => p.id === jr.part))]); });
   return b;
 }
 function jrRows() {

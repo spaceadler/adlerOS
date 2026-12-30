@@ -15,6 +15,7 @@ import re
 from core.settings import load_settings, save_settings
 from core.util import write_private
 from features.files import WRITABLE, locate, place_path
+from features.links import links_gone
 from features.notes import folder_note, note_facts, vault_list, vault_walk
 
 ENTRY_DATE = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?!\d)")
@@ -22,6 +23,7 @@ FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 LINE_MAX = 180
 LOCK = ".journal-lock.json"
 LOCKED = ".md.locked"
+LOCKED_HEAD = b"adleros-journal-1\n"  # an encrypted entry's first line
 LOCK_TEXT = re.compile(r"[A-Za-z0-9+/=]{16,200}")
 
 
@@ -208,6 +210,45 @@ def journal_part(name, lock=None):
     if lock:
         write_private(top / name / LOCK, json.dumps(lock))
     return {"ok": True, "id": name}
+
+
+def journal_lock(name, lock):
+    """A lock for a part that has none. Its entries are readable until the
+    browser has encrypted each and says so (journal_sealed)."""
+    folder = journal_folder()
+    place, top = locate(folder) if folder else (None, None)
+    if not top or place not in WRITABLE or not (top / name).is_dir() or (top / name).is_symlink():
+        return {"error": "there's no such part"}
+    if part_lock(top / name) is not None:
+        return {"error": "it has a lock already"}
+    write_private(top / name / LOCK, json.dumps(lock))
+    return {"ok": True}
+
+
+def journal_sealed(path, mtime):
+    """The readable file of an entry that's encrypted now goes, for good: in
+    the Trash it could still be read. Only with its encrypted one beside it,
+    in a locked part, and if nobody changed it since the browser read it."""
+    folder = journal_folder()
+    top = locate(folder)[1] if folder else None
+    place, real = locate(path)
+    if not top or not real or place not in WRITABLE or not real.is_file() or real.suffix.lower() != ".md" or not real.is_relative_to(top):
+        return {"error": "that isn't an entry"}
+    inside = real.relative_to(top).parts
+    if len(inside) < 2 or not part_lock(top / inside[0]):
+        return {"error": "its part isn't locked"}
+    try:
+        with open(real.with_name(real.name[:-3] + LOCKED), "rb") as f:
+            sealed = f.read(len(LOCKED_HEAD)) == LOCKED_HEAD
+    except OSError:
+        sealed = False
+    if not sealed:
+        return {"error": "there's no encrypted one yet"}
+    if not isinstance(mtime, (int, float)) or abs(real.stat().st_mtime - mtime) > 0.001:
+        return {"error": "it was changed meanwhile"}
+    real.unlink()
+    links_gone("note", path)
+    return {"ok": True}
 
 
 def journal_relock(name, lock, was):
