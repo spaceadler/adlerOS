@@ -8,7 +8,7 @@
 // Uses $, el, svg, api, toast, showLock, openWindow, closeWindow,
 // registerWindow, registerNav, toggleWindow, sideToggle, confirmDialog,
 // nameDialog, filePicker, filesPost, openMenu, openLuna, openFiles, fileUrl,
-// winLoad, winSave, mdRender, mdDate, isOpen, jl… (journal-lock.js), and Mail's list styles (ml-).
+// winLoad, winSave, mdRender, mdDate, isOpen, jl… (journal-lock.js), jn… (journal-numbers.js), and Mail's list styles (ml-).
 "use strict";
 
 const JR_ICONS = {
@@ -31,6 +31,12 @@ async function openJournal() {
 async function jrToday(e) {
   await openJournal();
   if (jr.data?.folder) await jrNew(jrDay(new Date()), e);
+}
+// One of its entries, by its path (Your Year).
+async function openJournalAt(path) {
+  await openJournal();
+  const e = jr.data?.folder && jrAll().find((x) => x.path === path);
+  if (e) await jrOpen(e); else toast("That entry isn't there any more.");
 }
 function toggleJournal() { toggleWindow("journal", () => openJournal()); }
 function closeJournal() { jrSave().then((ok) => { if (ok) jlLockAll(); }); closeWindow("journal"); }
@@ -151,7 +157,7 @@ function jrSide() {
   };
   const extra = el("button", { type: "button", class: "mu-nav mu-nav-new" }, svg(JR_ICONS.plus), el("span", {}, "New part"));
   extra.addEventListener("click", jrNewPart);
-  $("jr-parts").replaceChildren(row("*", "All entries", jrAll().length), ...jr.data.parts.map((p) => row(p.id, p.name, p.entries.length, p.lock !== null)), ...(jr.data.writable ? [extra] : []));
+  $("jr-parts").replaceChildren(row("*", "All entries", jrAll().length), ...jr.data.parts.map((p) => row(p.id, p.name, p.entries.length, p.lock !== null)), ...(jr.data.writable ? [extra] : []), ...(jrAll().length ? [jnButton()] : []));
   jrMonth();
 }
 function jrPick(id) {
@@ -288,6 +294,8 @@ async function jrOpen(e, edit = false) {
   if (jr.open?.path !== e.path && !(await jrSave())) return;
   const o = { path: e.path, date: e.date, name: e.name, part: e.part, locked: e.locked, text: null, mtime: null, editing: false, dirty: false, writable: false };
   jr.open = o;
+  jn.on = false;
+  $("jn-open")?.classList.remove("on");
   if (e.date) { const d = jrAsDate(e.date); jr.month = new Date(d.getFullYear(), d.getMonth(), 1); }
   jrRows();
   jrMonth();
@@ -315,7 +323,8 @@ const jrFront = (text) => /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(text
 function jrRead() {
   const box = $("jr-reader"), o = jr.open;
   if (!box) return;
-  $("jr-split").classList.toggle("reading", Boolean(o));
+  $("jr-split").classList.toggle("reading", Boolean(o) || jn.on);
+  if (!o && jn.on) return jnDraw(box);
   if (!o) return box.replaceChildren(el("div", { class: "mu-empty" }, el("p", {}, jrAll().length ? "Pick an entry to read it." : jr.data.writable ? "Write your first entry with New entry." : "")));
   const icon = (name, label, run, off = false) => { const b = el("button", { type: "button", class: "mu-icon", title: label, "aria-label": label, ...(off ? { disabled: "" } : {}) }, svg(JR_ICONS[name])); b.addEventListener("click", run); return b; };
   const back = el("button", { type: "button", class: "mu-button secondary ml-back" }, svg(JR_ICONS.back), "Entries");

@@ -35,3 +35,32 @@
 .jl-more[hidden] { display: none; }
 .jl-more p { margin: 0; font-size: 13px; line-height: 1.45; opacity: 0.75; }
 .jl-tick { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+/* In numbers (journal-numbers.js). */
+.jn { display: grid; gap: 26px; max-width: 760px; padding-bottom: 40px; }
+.jn-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.jn-tiles div { padding: 14px 16px; border-radius: 14px; background: rgb(255 255 255 / 0.08); }
+.jn-tiles b { display: block; font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+.jn-tiles span, .jn-head span { color: rgb(255 255 255 / 0.65); font-size: 13px; }
+.jn-part h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.jn-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.jn-head h2 { margin: 0; }
+.jn-head span { flex: 1; }
+.jn-scroll { overflow-x: auto; scrollbar-width: thin; }
+.jn-year { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 2px; width: max-content; }
+.jn-year i, .jn-year button { padding: 0; border: 0; border-radius: 3px; background: rgb(255 255 255 / 0.07); }
+.jn-year i.none { background: none; }
+.jn-year button { background: color-mix(in srgb, var(--mu-accent) var(--much), rgb(255 255 255 / 0.12)); cursor: pointer; }
+.jn-year button:hover, .jn-year button:focus-visible { outline: 2px solid #fff; }
+.jn-line { display: flex; gap: 14px; align-items: baseline; box-sizing: border-box; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: start; }
+button.jn-line { cursor: pointer; }
+button.jn-line:hover b { text-decoration: underline; }
+.jn-line b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.jn-line span { color: rgb(255 255 255 / 0.65); font-size: 13.5px; }
+.jn-bars { display: flex; gap: 6px; align-items: flex-end; max-width: 460px; }
+.jn-bars div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; height: 122px; }
+.jn-bars em { margin-bottom: 3px; font-size: 11.5px; font-style: normal; font-weight: 650; }
+.jn-bars i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--mu-accent); }
+.jn-bars span { width: 100%; padding-top: 4px; border-top: 1px solid rgb(255 255 255 / 0.2); color: rgb(255 255 255 / 0.65); font-size: 12px; text-align: center; }
+.jn-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.jn-tags span { padding: 5px 11px; border-radius: 999px; background: rgb(255 255 255 / 0.1); font-size: 13.5px; }
+.jn-tags em { margin-left: 7px; color: rgb(255 255 255 / 0.6); font-style: normal; }

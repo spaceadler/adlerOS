@@ -1,14 +1,27 @@
 """Journal: your dated notes as a journal. An entry itself is read and
 saved over the files API (/api/files/text), like any note."""
+import datetime
+
 from web.router import get, post
 
 from features.files import good_name
+from features.journal_numbers import numbers
 from features.journal import good_lock, journal, journal_choose, journal_lock, journal_part, journal_relock, journal_sealed, journal_search, journal_start
 
 
 @get("/api/journal", storage=True)
 def everything(req):
     return req.send_json(200, journal())
+
+
+@get("/api/journal/numbers", storage=True)
+def in_numbers(req):
+    """?today=: how often and how much you've written, by part, and your tags."""
+    try:
+        today = datetime.date.fromisoformat(req.arg("today"))
+    except ValueError:
+        today = datetime.date.today()
+    return req.send_json(200, numbers(today=today))
 
 
 @get("/api/journal/search", storage=True)
