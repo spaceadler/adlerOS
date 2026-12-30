@@ -132,7 +132,9 @@ function renderDrawer() {
     const name = drawer.folder === "adleros" ? "adlerOS" : groupApps().find((c) => c.id === drawer.folder)?.name || "";
     return el("div", { class: "lib-head" }, back, el("h2", {}, name));
   })()] : [];
-  $("drawer-grid").replaceChildren(...head, ...own, ...items);
+  // adlerOS's own and the apps you installed, each under its name.
+  const title = (name, n) => (own.length && items.length ? [el("h2", { class: "drawer-title" }, name, el("small", {}, String(n)))] : []);
+  $("drawer-grid").replaceChildren(...head, ...title("adlerOS", own.length), ...own, ...title("Your apps", items.length), ...items);
   $("drawer-empty").hidden = items.length + own.length > 0;
   $("drawer-count").textContent = `${apps.length} app${apps.length === 1 ? "" : "s"}`;
 }
