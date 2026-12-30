@@ -496,6 +496,8 @@ button.row-link:focus-visible { outline: 2px solid rgb(255 255 255 / 0.7); outli
   outline: none;
   transition: background-color 0.2s, border-color 0.2s;
 }
+/* Several lines: a box, as a pill's corners cut into the text. */
+:where(textarea).field-input { height: auto; min-height: 76px; padding: 10px 14px; border-radius: 14px; line-height: 1.45; resize: vertical; }
 .field-input:hover { background: rgb(255 255 255 / 0.08); }
 .field-input:focus { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.1); }
 .field-input.changed { border-color: rgb(251 191 36 / 0.7); }
@@ -556,6 +558,7 @@ select.field-input option { background: #1e1e1e; color: #fff; }
 .dialog p { margin: -12px 0 22px; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / 0.65); }
 .dialog form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; text-align: left; }
 .dialog form .field-input { width: 100%; height: 42px; font-size: 14px; }
+.dialog form textarea.field-input { height: auto; }
 .dialog .error { margin: 0; min-height: 0; }
 .dialog .button-destructive.wide, .dialog .button-primary.wide { min-width: 140px; }
 .dialog.job { width: min(560px, 100%); text-align: left; }
