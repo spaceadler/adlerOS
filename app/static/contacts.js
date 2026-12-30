@@ -92,7 +92,8 @@ async function ctLoad() {
   [ct.dav, ct.status] = await Promise.all([ctGet("cards-status").catch((e) => ({ error: e.message })), ctGet("status").catch((e) => ({ error: e.message }))]);
   ctSource();
   if (!ctOnline()) { ct.list = []; ctList(); return ctShow({ kind: "connect" }, true); }
-  await ctLoadList();
+  await Promise.all([ctLoadList(), cfLoad()]);
+  ctList();
   ctRender();
 }
 
@@ -124,8 +125,12 @@ async function ctLoadList(again = false) {
 
 function ctAvatar(c, size = "") {
   if (c.photo) return el("img", { class: `ct-avatar${size ? ` ${size}` : ""}`, src: `/api/contacts/card-photo?id=${c.id}`, alt: "", loading: "lazy" });
-  return el("span", { class: `ct-avatar${size ? ` ${size}` : ""}`, style: c.color ? `background:${c.color}` : "", "aria-hidden": "true" },
+  const them = cfOf(c), plain = el("span", { class: `ct-avatar${size ? ` ${size}` : ""}`, style: c.color ? `background:${c.color}` : "", "aria-hidden": "true" },
     c.initials || (c.name || "?").slice(0, 1).toUpperCase());
+  if (!them) return plain;
+  const img = el("img", { class: `ct-avatar${size ? ` ${size}` : ""}`, src: `/api/gallery/face/${them.id}`, alt: "", loading: "lazy" });
+  img.addEventListener("error", () => img.replaceWith(plain));
+  return img;
 }
 
 // The people: in the side (a wide window), and on a phone the first page
@@ -145,7 +150,7 @@ function ctRows() {
     const on = ct.view.kind === "person" && ct.view.id === c.id;
     const b = el("button", { type: "button", class: `mu-nav ct-row${on ? " on" : ""}`, "data-id": c.id }, ctAvatar(c), el("span", {}, c.name));
     b.addEventListener("click", () => ctShow({ kind: "person", id: c.id }));
-    return menuOn(b, () => [{ label: "Open", run: () => b.click() }, { label: "Edit…", run: () => ctShow({ kind: "edit", id: c.id }) }, lkItem(lkPerson(c)), { label: "Copy the name", run: () => copyText(c.name) }]);
+    return menuOn(b, () => [{ label: "Open", run: () => b.click() }, { label: "Edit…", run: () => ctShow({ kind: "edit", id: c.id }) }, lkItem(lkPerson(c)), ...cfItems(c), { label: "Copy the name", run: () => copyText(c.name) }]);
   };
   if (starred.length && !ct.q) rows.push(el("h3", { class: "ct-letter" }, "Starred"), ...starred.map(row));
   let letter = "";
@@ -228,7 +233,7 @@ async function ctPersonPage(page, id) {
   });
   const sub = [p.nickname && `“${p.nickname}”`, [p.job, p.company].filter(Boolean).join(" at ")].filter(Boolean).join(" · ");
   const more = cmParts(p, { card: false, known: true });
-  const head = el("header", { class: "mu-head ct-head" }, ctAvatar(p, "big"),
+  const head = el("header", { class: "mu-head ct-head" }, cfAvatar(p),
     el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
     el("div", { class: "ct-actions" }, cmAddButton(), edit, del));
 
@@ -308,7 +313,7 @@ async function ctPersonPage(page, id) {
 function ctTogether(p, emails) {
   const last = el("p", { class: "vd-dim ct-last" }), parts = el("div"), found = [];
   const box = el("section", { class: "ct-section ct-together", hidden: "" }, el("h2", {}, "You and them"), last, parts);
-  const ask = async (part) => { const { status, body } = await api(`/api/contacts/together?${new URLSearchParams({ part, name: p.name, emails: emails.join(","), tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : null; };
+  const ask = async (part) => { const { status, body } = await api(`/api/contacts/together?${new URLSearchParams({ part, key: String(p.id), name: p.name, emails: emails.join(","), tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : null; };
   const touch = (at, how) => {
     if (!at) return;
     found.push([at, how]);
@@ -333,7 +338,7 @@ function ctTogether(p, emails) {
   });
   ask("photos").then((got) => {
     if (!got?.items.length) return;
-    put(slots[2], "Photos", el("div", { class: "ct-photos" }, ...got.items.map((a) => {
+    put(slots[2], "Photos", got.person ? cfAll(got.person) : "", el("div", { class: "ct-photos" }, ...got.items.map((a) => {
       const b = el("button", { type: "button", "aria-label": `A photo of ${p.name}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" }));
       b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: got.items }, a.id); });
       return b;
@@ -495,7 +500,7 @@ async function ctCardPage(page, id) {
     }
   }
   const more = cmParts(p, { card: true, known: Boolean(p.monica) });
-  page.replaceChildren(el("header", { class: "mu-head ct-head" }, ctAvatar(p, "big"), el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
+  page.replaceChildren(el("header", { class: "mu-head ct-head" }, cfAvatar(p), el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
     el("div", { class: "ct-actions" }, p.monicaOn ? cmAddButton() : "", edit, del)),
   el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim cm-none" }, "No number or email yet: Edit adds them.")]), more.reach),
   el("section", { class: "ct-section", ...(about.length ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about), more.ahead, more.family, more.past,

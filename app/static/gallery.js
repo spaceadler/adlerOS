@@ -488,6 +488,7 @@ async function gaPersonView(page, id) {
   img.addEventListener("error", () => img.remove());
   const head = el("header", { class: "ga-head ga-person-head" }, el("span", { class: "ga-face big" }, img),
     el("div", {}, el("p", { class: "ga-kicker" }, "Person"), el("h1", {}, p.name || "Unnamed")));
+  cfForGallery({ id, name: p.name || "" }).then((slot) => head.append(slot));
   await gaTimelineInto(page, { personId: id, order: "desc" }, { head });
 }
 

@@ -8,6 +8,7 @@ import ical
 from features.birthdays import is_birthdays
 from features.caldav import calendar_state
 from features.carddav import carddav_state
+from features.faces import faces_of
 from features.gallery import gallery_asset_lite, immich_json
 from features.mail import MailError, accounts, between
 from features.ready import words_in
@@ -82,21 +83,22 @@ def events(name, emails, viewer):
             "lastAt": past[0][0].timestamp() if past else None}
 
 
-def photos(name, emails, viewer):
-    """The newest with them, when Immich knows a face by this name."""
-    page, them = 1, None
-    while page and not them:
-        got = immich_json("people", {"withHidden": "false", "page": page, "size": 500})
-        them = next((p for p in got.get("people") or [] if name.strip() and (p.get("name") or "").strip().casefold() == name.strip().casefold()), None)
-        page = page + 1 if got.get("hasNextPage") and page < 20 else 0
+def photos(name, emails, viewer, key=""):
+    """The newest with them: whoever they are in Immich (features/faces.py)."""
+    them = faces_of(key, name)
     if not them:
         return {"items": []}
-    found = immich_json("search/metadata", body={"personIds": [them["id"]], "page": 1, "size": PHOTOS, "withExif": True, "order": "desc"}, method="POST")
-    return {"person": them["id"], "items": [gallery_asset_lite(a) for a in (found.get("assets") or {}).get("items") or []]}
+    items = []
+    for one in them[:4]:  # Immich looks for photos with all of the people it's given
+        found = immich_json("search/metadata", body={"personIds": [one], "page": 1, "size": PHOTOS, "withExif": True, "order": "desc"}, method="POST")
+        items += (found.get("assets") or {}).get("items") or []
+    newest = sorted({a["id"]: a for a in items}.values(), key=lambda a: a.get("localDateTime") or a.get("fileCreatedAt") or "", reverse=True)
+    return {"person": them[0], "items": [gallery_asset_lite(a) for a in newest[:PHOTOS]]}
 
 
 PARTS = {"mail": mail, "events": events, "photos": photos}
 
 
-def together(part, name, emails, zone):
-    return PARTS[part](name, emails, ical.named_zone(zone) or dt.timezone.utc)
+def together(part, name, emails, zone, key=""):
+    viewer = ical.named_zone(zone) or dt.timezone.utc
+    return photos(name, emails, viewer, key) if part == "photos" else PARTS[part](name, emails, viewer)

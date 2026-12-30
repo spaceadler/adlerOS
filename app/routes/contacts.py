@@ -11,6 +11,7 @@ from web.router import get, post
 
 from features.carddav import (CARD_ID, card_by_id, card_detail, card_public, card_write, carddav_state,
                               carddav_status, vcard_props)
+from features import faces
 from features.mail import MailError
 from features.together import PARTS, together
 from features.monica import (CONTACT_ID, contact_detail, contacts_connect, contacts_list, contacts_status,
@@ -18,6 +19,7 @@ from features.monica import (CONTACT_ID, contact_detail, contacts_connect, conta
 from features.monica_more import FILES, choices, file_add, more_delete, more_save, person_more, photo
 
 CHANGE = 64 * 1024
+FACES = 1000  # people from Immich the page gets, and all with a name
 
 
 def address_book(answer):
@@ -145,18 +147,44 @@ def a_photo(req):
 
 @get("/api/contacts/together")
 def with_you(req):
-    """?part=mail|events|photos&name=&emails=a,b&tz=: you and this person."""
+    """?part=mail|events|photos&name=&emails=a,b&tz=&key=: you and this person;
+    key, the contact's id, is for who they are in Immich."""
     part, emails = req.arg("part"), [e.strip() for e in req.arg("emails")[:2000].split(",") if e.strip()]
     if part not in PARTS or not req.arg("name").strip():
         return req.send_json(400, {"error": "a part and a name"})
     try:
-        return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64]))
+        return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64], req.arg("key")[:300]))
     except LookupError:
         return req.send_json(409, {"error": "That app isn't set up."})
     except MailError as e:
         return req.send_json(e.status, {"error": str(e)})
     except (urllib.error.HTTPError, OSError, ValueError, ElementTree.ParseError):
         return req.send_json(502, {"error": "It didn't answer."})
+
+
+@get("/api/contacts/faces")
+def the_faces(req):
+    """The people in Immich, and who you said a contact is among them."""
+    try:
+        everybody = faces.people(again=req.arg("again") == "1")
+    except LookupError:
+        return req.send_json(409, {"error": "Immich isn't connected"})
+    except (OSError, ValueError):
+        return req.send_json(502, {"error": "Immich didn't answer."})
+    kept = faces.picked()
+    mine = set(kept.values())
+    shown = [p for i, p in enumerate(everybody) if p["name"] or i < FACES or p["id"] in mine]
+    return req.send_json(200, {"people": shown, "picked": kept})
+
+
+@post("/api/contacts/face", body=CHANGE)
+def face(req):
+    """{key, person}: Immich's id, "" for none of them, null for the name's."""
+    try:
+        faces.pick(req.body.get("key"), req.body.get("person"))
+    except ValueError as e:
+        return req.send_json(400, {"error": str(e)})
+    return req.send_json(200, {"ok": True})
 
 
 @post("/api/contacts/connect", body=CHANGE)

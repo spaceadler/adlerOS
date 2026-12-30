@@ -78,3 +78,12 @@ button.cm-tag { cursor: pointer; }
 .cm-found .ct-row { width: 100%; }
 .dialog.cm-photo { width: auto; max-width: calc(100vw - 32px); }
 .cm-photo img { display: block; max-width: 100%; max-height: 70dvh; margin: 0 auto 16px; border-radius: 10px; }
+
+/* Who they are in Immich (contacts-faces.js). */
+.cf-avatar { flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.cf-avatar .ct-avatar { display: grid; }
+.cf-all { color: var(--mu-accent); padding: 0; margin: 0 0 8px; }
+.dialog.cf-pick { width: min(620px, calc(100vw - 32px)); max-width: none; }
+.cf-people { max-height: min(46vh, 420px); margin: 14px 0; overflow-y: auto; }
+.cf-none { display: grid; place-items: center; }
+.cf-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
