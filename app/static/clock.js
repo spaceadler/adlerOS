@@ -42,7 +42,7 @@ const clock = { built: false, tab: "world", editing: false, where: new Map(), sw
 function clData() {
   const d = winLoad(CL_KEY, {}) || {};
   const ended = d.ended && typeof d.ended === "object" ? d.ended : {};
-  return { cities: Array.isArray(d.cities) ? d.cities : ["Europe/London", "America/New_York", "Asia/Tokyo"],
+  return { cities: Array.isArray(d.cities) ? d.cities : [calZone()],
     alarms: Array.isArray(d.alarms) ? d.alarms : [], recents: Array.isArray(d.recents) ? d.recents : [],
     timers: Array.isArray(d.timers) ? d.timers : [], sw: d.sw || { startAt: null, acc: 0, laps: [] }, face: d.face === "analog" ? "analog" : "digital", ended };
 }
