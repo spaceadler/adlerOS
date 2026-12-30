@@ -23,7 +23,7 @@ def asked(req, find):
 
 @get("/api/lookback")
 def part(req):
-    """?part=events|tasks|photos|places|heard|tv|memos|calculator|home|mood|time&from=&to=&tz=: the days' own."""
+    """?part=events|tasks|photos|places|heard|tv|memos|calculator|home|mood|code|time&from=&to=&tz=: the days' own."""
     if req.arg("part") not in PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: lookback(req.arg("part"), req.arg("from"), req.arg("to"), req.arg("tz")[:64]))

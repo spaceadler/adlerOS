@@ -165,6 +165,7 @@ const TD_PARTS = [
     const got = await tdGet(`/api/recipes/plan?${new URLSearchParams({ from: tdYmd(new Date()), to: tdYmd(new Date()) })}`);
     return got?.plan.length ? got.plan.map((p) => tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", run: () => openRecipes(p.recipe ? { slug: p.recipe.slug } : { view: "week" }) })) : null;
   } },
+  { id: "code", title: "Code", open: () => openCode({ view: "lately" }), load: () => tdDone("code") },
   { id: "mood", title: "Mood", open: () => openMood(), async load() { // once you use it
     if (!winLoad("adleros.moodUsed", false)) return null;
     const got = await tdGet(`/api/mood?${new URLSearchParams({ from: tdYmd(new Date()), to: tdYmd(new Date()), tz: tdZone() })}`);
