@@ -41,8 +41,8 @@ def connected():
     return bool(url and user and password)
 
 
-def _send(url, path, method="GET", body=None, headers=None, timeout=30):
-    return urllib.request.urlopen(urllib.request.Request(f"{url}{path}", method=method, data=None if body is None else json.dumps(body).encode(),
+def _send(url, path, method="GET", body=None, headers=None, timeout=30, raw=None):
+    return urllib.request.urlopen(urllib.request.Request(f"{url}{path}", method=method, data=raw if body is None else json.dumps(body).encode(),
                                                          headers={"Content-Type": "application/json", **(headers or {})}), timeout=timeout)
 
 
@@ -56,8 +56,9 @@ def _log_in(who):
     _login.update({"for": who, "cookie": "; ".join(cookies), "code": code})
 
 
-def opened(path, method="GET", body=None, headers=None, who=None, timeout=30):
-    """ViniPlay's answer, logged in. An old login is made again, once."""
+def opened(path, method="GET", body=None, headers=None, who=None, timeout=30, raw=None):
+    """ViniPlay's answer, logged in. An old login is made again, once. raw:
+    bytes in place of a JSON body, for a file."""
     who = who or viniplay()
     if not all(who):
         raise LookupError("ViniPlay isn't connected")
@@ -67,7 +68,7 @@ def opened(path, method="GET", body=None, headers=None, who=None, timeout=30):
                 _log_in(who)
             cookie, code = _login["cookie"], _login["code"]
         try:
-            return _send(who[0], path, method, body, {"Cookie": cookie, "X-CSRF-Token": code, **(headers or {})}, timeout)
+            return _send(who[0], path, method, body, {"Cookie": cookie, "X-CSRF-Token": code, **(headers or {})}, timeout, raw)
         except urllib.error.HTTPError as e:
             # 401: it forgot us. 403 on a change may be an old code.
             if again or not (e.code == 401 or e.code == 403 and method != "GET"):
@@ -150,6 +151,11 @@ def _everything(again=False):
             _kept.update({"at": time.monotonic(), "for": who, "text": got.get("m3uContent") or "", "sources": sources,
                           "guide": {str(c): _shows(p) for c, p in guide.items()} if isinstance(guide, dict) else {}})
         return _kept
+
+
+def forget():
+    """Its sources changed: the channels and the guide are read again."""
+    _kept["for"] = None
 
 
 def _address(source):

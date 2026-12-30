@@ -228,7 +228,7 @@ function welcomeHow(l, s, st) {
     : l.id === "calendar" ? `Have a login for ${l.over}, and a calendar in it (your phone's calendar app can make one).`
       : l.id === "contacts" ? `Have a login for ${l.over}, and an address book in it (your phone's contacts app can make one).`
       : l.id === "videos" ? "Open Jellyfin and finish its wizard (that's your admin account), with a library on your videos' folder."
-        : l.id === "iptv" ? "Open ViniPlay and make your account, with a password you use nowhere else. Then add your playlist (M3U or Xtream) and the address of a TV guide (EPG) in its settings."
+        : l.id === "iptv" ? "Open ViniPlay and make your account, with a password you use nowhere else. Then connect it in Live TV, and add your playlist and a TV guide there."
         : l.id === "books" ? "Open Audiobookshelf, make your account, and give it a library on each folder: audiobooks, podcasts (a podcast library), books."
           : l.id === "mail" ? "Have your address and its password at hand. iCloud and Gmail want an app password, made on their site."
             : l.id === "places" ? "Open Dawarich and make your account. Then install its app on your phone and give it Dawarich's address and your key."

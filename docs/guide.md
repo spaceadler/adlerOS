@@ -936,13 +936,19 @@ TV channels over the internet, with a TV guide and recordings. Those two come fr
 
 1. Install ViniPlay, open it and make your account. Take a password you use nowhere else,
    since ViniPlay keeps it readable.
-2. In its settings, add your playlist (M3U or Xtream) and the address of a TV guide (EPG).
-3. In Live TV, open **TV guide** and press **Connect ViniPlay**. It wants the same login.
+2. In Live TV, open **TV guide** and press **Connect ViniPlay**. It wants the same login.
+3. Under **Playlists**, add what your provider gave you: a **Playlist** address (M3U), or an
+   **Xtream login**, which brings its guide. Then add a **TV guide**, an XMLTV address that
+   providers often call EPG. If your playlist names one, Live TV offers it.
+
+They're kept in ViniPlay, which reads them again every day. With a big guide the first time takes
+a few minutes. A channel has programs when the guide calls it by the same ID as the playlist does.
+iptv-org's free channels come without a guide.
 
 Without ViniPlay, Live TV plays playlists of your own. The first time, it opens on
 **Playlists**, where you add some: the address your provider gave you, an `.m3u` file in your
-storage, or iptv-org's free channels, by country. They stay beside ViniPlay's channels once
-it's connected.
+storage, or iptv-org's free channels, by country. Once ViniPlay is
+connected, **Move them to ViniPlay** takes them there, and your favorites stay.
 
 - Under each channel is what's on now. The one that plays also shows how far it is and what's next.
 - **TV guide** has your favorites or all channels along the hours, today or a day of the coming

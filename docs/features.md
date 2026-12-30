@@ -38,6 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.14:
 
+- **Playlists and TV guides from [Live TV](#live-tv)**: they go into ViniPlay without its own page.
 - **[This Day](#overview)**, a tab of Overview: what you were doing on this day in every year your apps know, and how
   you grew from year to year.
 - **Your song and each month's play in [Wrapped](#overview)** while their card is up.
@@ -572,11 +573,14 @@ Films, series and documentaries, from Jellyfin or your folders.
 ## Live TV
 
 - Connected to ViniPlay, its channels with what's on now and what's next.
+- Playlists (an address, a file or an Xtream login) and TV guides (XMLTV) added and removed in
+  Live TV, which puts them into ViniPlay and says how each is doing. A guide your playlist names
+  is offered, and playlists you had before move over with a button.
 - The TV guide: every channel along the hours, today and six days on, with a search for
   programs.
 - Recordings: a program with a click, or a channel from now on for as long as you say. They're
   made while adlerOS is closed too, and play in its window.
-- Without ViniPlay, or beside it, channels from M3U playlists: your provider's address, a file in
+- Without ViniPlay, channels from M3U playlists: your provider's address, a file in
   your storage, or iptv-org's free channels by country.
 - Groups, favorites and search.
 - Up and Down to change the channel.

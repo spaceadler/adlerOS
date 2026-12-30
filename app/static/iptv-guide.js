@@ -120,8 +120,8 @@ async function lgGuide(box) {
       b.addEventListener("click", () => c && lgShow(c, f.show));
       return b;
     }))] : []),
-    shown.length ? grid : el("p", { class: "vd-dim" }, iptv.q ? found.length ? "" : "No channel or program by that name." : g.group === "*" ? "No favorites with a guide yet. Pick All channels above." : "ViniPlay has no channels yet. Add your playlist in ViniPlay, under its settings."),
-    bare ? el("p", { class: "vd-dim" }, "Nothing is known about this day. The guide is an EPG address you give ViniPlay, under its settings.") : "", more);
+    shown.length ? grid : el("p", { class: "vd-dim" }, iptv.q ? found.length ? "" : "No channel or program by that name." : g.group === "*" ? "No favorites with a guide yet. Pick All channels above." : "ViniPlay has no channels yet. Add your playlist and a guide, or move the ones you have, under Playlists."),
+    bare ? el("p", { class: "vd-dim" }, "Nothing is known about this day. Under Playlists you can add another TV guide, or have ViniPlay read yours again.") : "", more);
   if (at != null) grid.scrollLeft = at;
 }
 
@@ -212,7 +212,7 @@ function lgWatch(r) {
 function lgCard(about) {
   const go = el("button", { type: "button", class: "mu-button primary" }, "Connect ViniPlay");
   go.addEventListener("click", () => ltConnect());
-  return el("div", { class: "vd-connect" }, el("p", {}, `${about} It's in the App Store. Give it your playlist and the address of a TV guide (EPG), then connect it here with your login. Until then, Live TV plays your own playlists.`), el("div", { class: "ct-add-row" }, go));
+  return el("div", { class: "vd-connect" }, el("p", {}, `${about} It's in the App Store. Make your account there, connect it here with that login, and then add your playlists and TV guides here. Until then, Live TV plays your own playlists.`), el("div", { class: "ct-add-row" }, go));
 }
 
 function ltConnect() {
@@ -236,5 +236,5 @@ function lgConnection() {
   if (!iptv.vini) return lgCard("With ViniPlay, Live TV has a TV guide and recordings.");
   const off = el("button", { type: "button", class: "mu-button secondary" }, "Disconnect");
   off.addEventListener("click", async () => { const got = await ltPost("viniplay", {}); if (got?.error && got.configured) return toast(got.error); iptv.on = {}; iptv.guide = {}; ltLoad(true); });
-  return el("div", { class: "vd-connect" }, el("p", {}, "ViniPlay is connected. Its channels are here with their guide, and playlists you add below are shown with them."), el("div", { class: "ct-add-row" }, off));
+  return el("div", { class: "vd-connect" }, el("p", {}, "ViniPlay is connected. What you add and remove here is kept in it."), el("div", { class: "ct-add-row" }, off));
 }

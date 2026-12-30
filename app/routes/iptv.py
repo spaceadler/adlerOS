@@ -9,7 +9,7 @@ import urllib.error
 
 from web.router import get, post
 
-from features import viniplay
+from features import iptv_sources, viniplay
 from features.iptv import (iptv_channel, iptv_channels, iptv_fetch, iptv_rewrite, iptv_save, iptv_settings, iptv_sign,
                            iptv_via)
 
@@ -63,6 +63,21 @@ def viniplay_connect(req):
         return req.send_json(409 if isinstance(e, LookupError) else 400, {"error": str(e.args[0])})
     except OSError:
         return req.send_json(502, {"error": "ViniPlay didn't answer. Is it running?"})
+
+
+@get("/api/iptv/sources")
+def sources(req):
+    """The playlists and TV guides in ViniPlay, without their logins, and whether it's reading them."""
+    return answered(req, iptv_sources.listed)
+
+
+@post("/api/iptv/sources", body=CHANGE)
+def change_sources(req):
+    """{do: add, kind: m3u|epg, url, name}, {do: add, kind: xtream, server, user,
+    password, name}, {do: remove, kind, id}, {do: move} your own playlists
+    there, {do: again}: read them all."""
+    do = iptv_sources.DO.get(req.body.get("do"))
+    return answered(req, lambda: do(req.body)) if do else req.send_json(400, {"error": "do: add, remove, move or again"})
 
 
 @get("/api/iptv/now")

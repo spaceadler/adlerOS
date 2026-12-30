@@ -310,6 +310,7 @@ function ltKeys(e) {
 // ------------------------------------------------------------- playlists
 
 function ltPlaylistsPage(box) {
+  if (iptv.vini) return lsPage(box); // they go into ViniPlay
   const rows = iptv.playlists.map((p) => ({ ...p }));
   const listBox = el("div", { class: "lt-playlists" });
   const draw = () => listBox.replaceChildren(...(rows.length ? rows.map((p, i) => {
