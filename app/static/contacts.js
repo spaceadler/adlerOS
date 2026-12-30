@@ -348,7 +348,7 @@ async function ctEditPage(page, id) {
   const last = input("last", p?.last || "", { maxlength: "100" });
   const nick = input("nickname", p?.nickname || "", { maxlength: "100" });
   const bday = input("birthday", p?.birthday ? (p.birthday.yearUnknown ? p.birthday.date.slice(5) : p.birthday.date) : "", { placeholder: "YYYY-MM-DD, or MM-DD", inputmode: "numeric" });
-  const desc = el("textarea", { class: "field-input", name: "description", rows: "3", maxlength: "2000" }, p?.description || "");
+  const desc = el("textarea", { class: "field-input", name: "description", rows: "3", maxlength: "255" }, p?.description || "");
   const save = el("button", { type: "submit", class: "mu-button primary" }, id ? "Save" : "Add");
   const cancel = el("button", { type: "button", class: "mu-button secondary" }, "Cancel");
   cancel.addEventListener("click", () => ctShow(id ? { kind: "person", id } : { kind: "home" }));

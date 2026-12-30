@@ -2,6 +2,7 @@
 your notes, and every change to them."""
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -145,9 +146,12 @@ def contact_fields_body(body):
     first = str(body.get("first") or "").strip()[:50]
     if not first:
         raise ValueError("A first name, at least.")
+    about = str(body.get("description") or "").strip()
+    if len(about) > 255:
+        raise ValueError(f"Monica keeps up to 255 letters about someone, and this is {len(about)}. A note can be longer.")
     out = {"first_name": first, "last_name": str(body.get("last") or "").strip()[:100] or None,
            "nickname": str(body.get("nickname") or "").strip()[:100] or None,
-           "description": str(body.get("description") or "").strip()[:2000] or None,
+           "description": about or None,
            "is_birthdate_known": False, "is_deceased": False, "is_deceased_date_known": False}
     bday = str(body.get("birthday") or "").strip()
     if bday:
@@ -159,6 +163,27 @@ def contact_fields_body(body):
     return out
 
 
+def contact_update(cid, body):
+    """Names, description and birthday, changed. Monica takes them all as one
+    and forgets what isn't sent, so what the page doesn't show goes along:
+    that they died, a birthday known only by an age, and the yearly reminders."""
+    new, was = contact_fields_body(body), monica_json(f"contacts/{cid}").get("data") or {}  # as it is now
+    dates = (was.get("information") or {}).get("dates") or {}
+    birth, died = dates.get("birthdate") or {}, dates.get("deceased_date") or {}
+    made = {(r.get("initial_date") or "")[5:10] for r in monica_json(f"contacts/{cid}/reminders", {"limit": 100}).get("data") or [] if not r.get("delible")}
+    if new["is_birthdate_known"]:
+        if birth.get("is_age_based") and str(body.get("birthday")).strip() == (birth.get("date") or "")[:10]:
+            new.update(birthdate_is_age_based=True, birthdate_age=time.localtime().tm_year - int(birth["date"][:4]))
+        new["birthdate_add_reminder"] = (birth.get("date") or "-")[5:10] in made
+    if was.get("is_dead"):
+        new["is_deceased"] = True
+        if died.get("date"):
+            y, m, d = map(int, died["date"][:10].split("-"))
+            new.update(is_deceased_date_known=True, deceased_date_day=d, deceased_date_month=m, deceased_date_year=None if died.get("is_year_unknown") else y,
+                       deceased_date_add_reminder=died["date"][5:10] in made)
+    return monica_json(f"contacts/{cid}", body=new, method="PUT")
+
+
 def contacts_write(what, body):
     cid = str(body.get("id") or "")
     if what in ("update", "delete", "field-add", "note-add") and not CONTACT_ID.fullmatch(cid):
@@ -167,7 +192,7 @@ def contacts_write(what, body):
         made = monica_json("contacts", body=contact_fields_body(body), method="POST").get("data") or {}
         return {"ok": True, "id": made.get("id")}
     if what == "update":
-        monica_json(f"contacts/{cid}", body=contact_fields_body(body), method="PUT")
+        contact_update(cid, body)
         return {"ok": True, "id": int(cid)}
     if what == "delete":
         monica_json(f"contacts/{cid}", method="DELETE")

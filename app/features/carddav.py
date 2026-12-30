@@ -18,7 +18,7 @@ from core.settings import install_setting
 from core.util import write_private
 from features import dav_folder
 from features.caldav import DAV, caldav_server, dav, dav_href, dav_raw, dav_responses
-from features.monica import contact_fields_body, monica_conn, monica_error, monica_json
+from features.monica import contact_fields_body, contact_update, monica_conn, monica_error, monica_json
 
 
 
@@ -446,8 +446,10 @@ def card_write(what, body):
                 mid = contacts_links().get(c["uid"] or c["id"])
                 if mid and all(monica_conn()):
                     m = monica_json(f"contacts/{mid}").get("data") or {}
-                    monica_json(f"contacts/{mid}", body=contact_fields_body({"first": f["first"] or f["company"], "last": f["last"], "nickname": f["nickname"],
-                                "birthday": f["birthday"], "description": m.get("description") or ""}), method="PUT")
+                    birth = ((m.get("information") or {}).get("dates") or {}).get("birthdate") or {}
+                    known = (birth.get("date") or "")[5 if birth.get("is_year_unknown") else 0:10]
+                    contact_update(mid, {"first": f["first"] or f["company"], "last": f["last"], "nickname": f["nickname"], "description": m.get("description") or "",
+                                         "birthday": f["birthday"] or ("" if c.get("birthday") else known)})  # one only Monica knows stays there
             except (urllib.error.HTTPError, OSError, ValueError, LookupError):
                 pass
             carddav_state(force=True)
