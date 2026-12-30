@@ -946,6 +946,19 @@
       "keywords": "connect token git forgejo repositories issues gitea"
     },
     {
+      "id": "conn-qbittorrent",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "archive",
+      "title": "Torrents: qBittorrent",
+      "description": "Your downloads, and adding new ones. Torrents needs it.",
+      "control": {
+        "type": "connection",
+        "service": "qbittorrent"
+      },
+      "keywords": "connect login password torrents downloads magnet qbittorrent"
+    },
+    {
       "id": "ai",
       "category": "ai",
       "icon": "key",

@@ -1,0 +1,28 @@
+/* Torrents (torrents.js, torrents-one.js): the list, one torrent, the dialogs. */
+.torrents-app { --mu-accent: #6fb1ff; }
+.torrents-app.qb-drop .td-main { box-shadow: inset 0 0 0 2px var(--mu-accent); }
+.qb-rate { font-variant-numeric: tabular-nums; }
+.qb-groups { margin-bottom: 12px; }
+.qb-row { padding: 9px 10px; }
+.qb-bar { display: block; height: 4px; margin: 6px 0 5px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 0.16); }
+.qb-bar i { display: block; height: 100%; border-radius: 2px; background: var(--mu-accent); }
+.qb-bar[data-state="done"] i { background: #58c97a; }
+.qb-bar[data-state="paused"] i { background: rgb(255 255 255 / 0.5); }
+.qb-bar[data-state="bad"] i { background: #ff7d73; }
+.qb-row .td-side { white-space: pre; }
+.qb-top { margin-bottom: 16px; }
+.qb-top p { min-height: 18px; margin: 0; color: rgb(255 255 255 / 0.7); font-size: 13.5px; }
+.qb-top .qb-bar { height: 6px; border-radius: 3px; }
+.qb-file { cursor: default; }
+.qb-file b { overflow-wrap: anywhere; }
+.qb-priority { flex: none; width: auto; min-height: 32px; }
+.qb-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 18px; margin: 6px 8px 8px; }
+.qb-facts dt { color: rgb(255 255 255 / 0.55); font-size: 12.5px; }
+.qb-facts dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; user-select: text; }
+.qb-field { display: block; margin-top: 10px; text-align: start; }
+.qb-field span { display: block; margin: 0 4px 4px; font-size: 13px; opacity: 0.7; }
+.qb-check { display: flex; align-items: center; gap: 9px; margin: 14px 4px 4px; font-size: 14px; text-align: start; }
+.qb-check input { flex: none; width: 18px; height: 18px; }
+.qb-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.qb-pick p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; text-align: start; }
+@container today (max-width: 560px) { .qb-row { flex-wrap: wrap; } .qb-row .td-words { flex: 1 1 100%; } }

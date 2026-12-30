@@ -35,3 +35,4 @@ mood	nomie	Nomie	NOMIE_COUCHDB_URL	login	optional
 recipes	mealie	Mealie	MEALIE_URL	token	optional
 web	4get	4get	FOURGET_URL	nothing	optional
 code	gitea	Gitea	GITEA_URL	token	optional
+torrents	qbittorrent	qBittorrent	QBITTORRENT_URL	login	optional
