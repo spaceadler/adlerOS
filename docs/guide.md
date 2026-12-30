@@ -1174,6 +1174,11 @@ entries from your journal, and each month by itself. A click opens the photo,
 the entry or the day. It's offered in November, and searching for "wrapped"
 opens it at any time.
 
+A month with a song plays it while its card is up. The speaker between the arrows
+silences that, and this browser remembers it. What you were playing in Music or
+Podcasts waits and goes on after, your queue stays as it was, and the song isn't counted
+as a play. The other cards are silent.
+
 Its music comes from what you play here and from Navidrome's own log of what
 was played, in any of its apps. adlerOS reads that log from Navidrome's
 folder in the homelab and never writes to it. The log says when a song was

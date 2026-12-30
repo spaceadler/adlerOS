@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from core.settings import install_setting
 from features.files import PLACES
 from features.journal_numbers import streak
-from features.music import music_library
+from features.music import music_dir, music_library
 from features.time_spent import listed, played
 
 TOP, MIX, LEAST = 10, 50, 30  # LEAST: seconds that count as having heard it
@@ -144,7 +144,7 @@ def music(first, last, viewer):
     new = [a for a in artists if a not in old] if old is not None else None
     lists, how = playlists(got, lib, first, last)
     here = {s["id"] for s in lib["songs"] or []}
-    return {"seconds": seconds, "plays": sum(p["times"] for p in got), "songs": best[:TOP], "different": len(songs), "mix": [s["item"] for s in best[:MIX] if s["item"] in here or not here],
+    return {"dir": music_dir()[0], "seconds": seconds, "plays": sum(p["times"] for p in got), "songs": best[:TOP], "different": len(songs), "mix": [s["item"] for s in best[:MIX] if s["item"] in here or not here],
             "artists": [[a, s, face[a]] for a, s in most(artists)], "artistsAll": len(artists),
             "albums": [{**a, "songs": len(a["songs"])} for a in sorted(full, key=lambda a: (-a["seconds"], a["title"]))[:TOP]],
             "genres": [list(g) for g in most(genres)], "genresAll": len(genres), "tagged": round(tagged / seconds, 2) if seconds else 0,

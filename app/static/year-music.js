@@ -1,7 +1,9 @@
 // Your Year's music: what you played in Music and, from Navidrome's log, in
 // its other apps (features/year_music.py). A card each for the hours, your
 // artists, songs, albums and genres, when you listened, and what from.
-// Uses el, yr… (year.js), ytLong, api, toast, music, musicLoad, musicPlayList.
+// And a month's song, playing while its card is up.
+// Uses el, svg, yr… (year.js), ytLong, api, toast, music, musicLoad, musicPlayList, muUrl,
+// pc, isOpen, closeWindow, winLoad, winSave.
 "use strict";
 
 const yrCover = (item, cls = "yr-cover") => { const i = el("img", { class: cls, src: `/api/music/cover?id=${encodeURIComponent(item)}`, alt: "", loading: "lazy" }); i.addEventListener("error", () => { i.style.visibility = "hidden"; }); return i; };
@@ -39,3 +41,64 @@ const YR_MUSIC = [
     radio.length ? yrSay("And on the radio") : null, radio.length ? yrTop(radio.slice(0, 3).map(([n, s]) => [n, ytLong(s)])) : null]); },
 ];
 const yrMusicCards = (m) => (m ? YR_MUSIC.map((draw) => draw(m)) : []);
+
+// ------------------------------------------------ a month's song, playing
+
+// On a player of its own: Music's queue stays as it was, and looking back
+// isn't counted as listening. What was playing waits, and goes on after.
+const YR_FADE = 900; // ms
+const yrTuned = { audio: null, item: "", waiting: null, fade: null };
+const yrTune = () => { const m = Object.keys(yr.months).find((k) => Number(k) && yr.months[k] === yr.at); return (m && yrEra("music", m)?.item) || ""; };
+const yrQuiet = () => Boolean(winLoad("adleros.wrapped", {}).quiet);
+
+function yrFade(to, then) {
+  const a = yrTuned.audio, from = a.volume, start = performance.now();
+  clearInterval(yrTuned.fade);
+  yrTuned.fade = setInterval(() => {
+    const at = Math.min(1, (performance.now() - start) / YR_FADE);
+    a.volume = from + (to - from) * at;
+    if (at === 1) { clearInterval(yrTuned.fade); then?.(); }
+  }, 50);
+}
+
+function yrPlayer() {
+  const a = yrTuned.audio = new Audio(), done = () => yrHear("");
+  a.addEventListener("ended", done);
+  a.addEventListener("error", () => { if (a.getAttribute("src")) done(); }); // its file is gone: silent
+  a.addEventListener("timeupdate", () => { if (yrTuned.item && !isOpen("year")) done(); });
+  // Something started in Music or Podcasts takes over.
+  for (const other of [music.audio, pc.audio]) other.addEventListener("play", () => { yrTuned.waiting = null; if (yrTuned.item) yrHear(""); });
+}
+
+// This song, or none.
+function yrHear(item) {
+  if (yrQuiet()) item = "";
+  if (item === yrTuned.item) return;
+  if (!yrTuned.audio) yrPlayer();
+  const a = yrTuned.audio;
+  yrTuned.item = item;
+  if (!item) {
+    const waiting = yrTuned.waiting;
+    yrTuned.waiting = null;
+    yrFade(0, () => a.pause());
+    waiting?.play().catch(() => {});
+    return;
+  }
+  const on = [music.audio, pc.audio].find((x) => !x.paused);
+  if (on) { yrTuned.waiting = on; on.pause(); }
+  a.src = muUrl(item);
+  a.volume = 0;
+  a.play().catch(() => {}); // the browser may want a click first
+  yrFade(music.audio.muted ? 0 : music.audio.volume);
+}
+
+// The button for it, on a month that has a song.
+function yrSound() {
+  if (!yrTune()) return "";
+  const quiet = yrQuiet(), label = quiet ? "Play the months' songs" : "Silence";
+  const b = el("button", { type: "button", class: "mu-icon yr-turn", title: label, "aria-label": label }, svg(YR_ICONS[quiet ? "quiet" : "sound"]));
+  b.addEventListener("click", () => { winSave("adleros.wrapped", { quiet: !quiet }); if (!quiet) yrHear(""); yrDraw(); });
+  return b;
+}
+
+function yrClose() { yrHear(""); return closeWindow("year"); }
