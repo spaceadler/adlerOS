@@ -96,7 +96,7 @@ function calKeepFocus(draw) {
 
 function toggleCalendar() { toggleWindow("calendar", () => openCalendar()); }
 
-// An event from elsewhere (search, Today): its day, and its details.
+// An event from elsewhere (search, Overview): its day, and its details.
 async function calGoTo({ id, start }) {
   await openCalendar();
   if (!cal.status?.ok) return;

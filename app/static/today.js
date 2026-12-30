@@ -1,4 +1,5 @@
-// Today: your day on one page, gathered from your apps. What's on, what's
+// Overview: your day on one page, gathered from your apps, with your week,
+// month and year and your links a button away. What's on, what's
 // due, whose birthday it is, new mail and news, how the house is, this day in
 // other years, and what you were in the middle of. Each part is asked for by
 // itself and drawn as it comes; one whose app isn't set up isn't there, and
@@ -23,23 +24,27 @@ function closeToday() { closeWindow("today"); }
 function tdBuild() {
   if (td.built) return;
   td.built = true;
-  const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Today" }, svg(TD_ICONS.close));
+  const close = el("button", { class: "sheet-close mu-close", type: "button", "aria-label": "Close Overview" }, svg(TD_ICONS.close));
   close.addEventListener("click", closeToday);
   const again = el("button", { type: "button", class: "mu-icon", title: "Look again", "aria-label": "Look again" }, svg(TD_ICONS.refresh));
   again.addEventListener("click", () => tdLoad());
   const week = el("button", { type: "button", class: "chip-button" }, "Your week");
   week.addEventListener("click", () => openWeek());
+  const month = el("button", { type: "button", class: "chip-button" }, "Your month");
+  month.addEventListener("click", () => openMonth());
   // Your year has its button from November until the end of January.
   const year = el("button", { type: "button", class: "chip-button", ...([10, 11, 0].includes(new Date().getMonth()) ? {} : { hidden: "" }) }, "Your year");
   year.addEventListener("click", () => openYear());
-  const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Today", hidden: "" },
+  const links = el("button", { type: "button", class: "chip-button" }, "Links");
+  links.addEventListener("click", () => openLinks());
+  const section = el("section", { id: "today", class: "sheet music-app today-app", "aria-label": "Overview", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close,
     el("main", { class: "td-main", id: "td-main", tabindex: "-1" },
-      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), year, week, again),
+      el("header", { class: "td-head" }, el("div", {}, el("p", { id: "td-date" }), el("h1", { id: "td-hello" })), el("p", { id: "td-weather", class: "td-weather" }), week, month, year, links, again),
       el("div", { class: "td-parts", id: "td-parts" })));
   document.body.insertBefore(section, $("modal"));
-  registerWindow("today", { title: "Today", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
+  registerWindow("today", { title: "Overview", close: closeToday, hide: () => closeWindow("today"), dock: "today", size: [1060, 740] });
   setInterval(() => { if (isOpen("today") && !document.hidden && Date.now() - td.at > TD_EVERY) tdLoad(); }, 30000);
 }
 

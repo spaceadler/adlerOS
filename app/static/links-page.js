@@ -5,7 +5,7 @@
 // are in the list, to search and unlink.
 // Uses $, el, svg, api, toast, openMenu, confirmDialog, links.js, bigEvents,
 // calGoTo, tkGoTo, rdButton, gaThumb, tdLine, tdTile, tdTime, tdYmd, tdDays,
-// winLoad, winSave, registerWindow, openWindow, closeWindow, toggleWindow.
+// winLoad, winSave, registerWindow, openWindow, closeWindow.
 "use strict";
 
 const LP_ICONS = { back: ["m15 18-6-6 6-6"], close: ["M18 6 6 18", "M6 6l12 12"], more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] };
@@ -23,7 +23,6 @@ function openLinks() {
   openWindow("links");
   lpLoad();
 }
-function toggleLinks() { toggleWindow("links", openLinks); }
 function closeLinks() { closeWindow("links"); }
 
 function lpBuild() {
@@ -36,7 +35,7 @@ function lpBuild() {
   document.body.insertBefore(el("section", { id: "links", class: "sheet music-app links-app", "aria-label": "Links", hidden: "" },
     el("div", { class: "sheet-bg", "aria-hidden": "true" }, el("div", { class: "sheet-wallpaper" }), el("div", { class: "sheet-tint" })),
     close, el("main", { class: "td-main lp-main", id: "lp-main", tabindex: "-1" })), $("modal"));
-  registerWindow("links", { title: "Links", close: closeLinks, hide: closeLinks, dock: "links", size: [980, 720] });
+  registerWindow("links", { title: "Links", close: closeLinks, hide: closeLinks, icon: "today", size: [980, 720] });
 }
 
 // Every link, and each thing with what it's linked to (Your Year's chapters too).

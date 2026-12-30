@@ -1,4 +1,4 @@
-"""The Today page (its other parts are the apps' own addresses)."""
+"""The Overview page (its other parts are the apps' own addresses)."""
 import urllib.error
 from xml.etree import ElementTree
 

@@ -1,4 +1,4 @@
-"""The Today page's own questions: the mail you haven't read and whose
+"""The Overview page's own questions: the mail you haven't read and whose
 birthday it is this week. The rest it asks each app for itself."""
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor

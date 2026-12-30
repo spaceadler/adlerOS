@@ -1,7 +1,7 @@
 // Time for your tasks: what's due is listed beside the calendar, and one
 // dragged onto free hours gets a slot there for doing it. Its due date stays
 // in Tasks: the calendar only has when you'll do it. Ticked off in either,
-// it's done in both. "Plan it…" (Tasks, Today, a click on one) offers the next
+// it's done in both. "Plan it…" (Tasks, Overview, a click on one) offers the next
 // free hours instead, for a phone or a keyboard.
 // Uses $, el, svg, api, toast, cal and its functions (calendar.js), tkSend's
 // address, openModal, closeModal, tdYmd, tdTime, lkZone.
@@ -189,7 +189,7 @@ async function plDialog(task) {
   draw();
 }
 
-// For Today: how much of the day is still free.
+// For Overview: how much of the day is still free.
 async function plToday() {
   const minutes = plFree(await plEvents(1), 1).reduce((n, g) => n + (g.e - g.s) / 60000, 0);
   return minutes >= 30 ? `${minutes >= 60 ? `${Math.round(minutes / 30) / 2} h` : `${Math.round(minutes)} min`} free until ${PL_TO}:00` : "";

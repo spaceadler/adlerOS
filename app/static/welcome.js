@@ -255,9 +255,8 @@ const welcomeStorage = {
 // The ones with nothing to connect, by their id in BUILT_IN, and what to say
 // of each here.
 const READY = [
-  ["today", "Your day on one page: what's on, what's due, new mail, and where you left off"],
+  ["today", "Your day on one page: what's on, what's due and new mail, with your week, month and year, and what you've linked"],
   ["time", "Where your time in adlerOS goes, with a limit for any app"],
-  ["links", "Each course, job or project on one page, from all your apps"],
   ["luna", "Your notes, linked to each other, as Markdown files in your storage"],
   ["journal", "Your dated notes, a day at a time. A part of it can be locked with a passphrase"],
   ["notepad", "Text and code files, to read and edit"],

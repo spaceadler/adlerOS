@@ -195,7 +195,7 @@ def parts(key, names, path, **query):
 
 # ------------------------------------------------------- across the apps
 
-@tool("all", "today", "Today", "Your day at once: events, what's due, birthdays, unread mail and what the house needs, from the apps this key may see. Start here for a plan of the day.")
+@tool("all", "today", "Your day", "Your day at once: events, what's due, birthdays, unread mail and what the house needs, from the apps this key may see. Start here for a plan of the day.")
 def today(key):
     from mcp.registry import TOOLS
     said = {"now": near(moment_now()), "timeZone": tz()}

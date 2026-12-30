@@ -73,7 +73,7 @@ async function openMail() {
 }
 function toggleMail() { toggleWindow("mail", () => openMail()); }
 function closeMail() { closeWindow("mail"); }
-// A message from elsewhere (search, Today): its account, its folder, and it open.
+// A message from elsewhere (search, Overview): its account, its folder, and it open.
 async function mlGoTo(m) {
   mlBuild();
   openWindow("mail");

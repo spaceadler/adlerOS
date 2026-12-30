@@ -58,8 +58,7 @@ const BUILTIN_PINS = {
   "adleros:hass": { name: "Home", icon: "hass", dock: "hass", open: () => toggleHass() },
   "adleros:iptv": { name: "Live TV", icon: "iptv", dock: "iptv", open: () => toggleIptv() },
   "adleros:clock": { name: "Clock", icon: "clock", dock: "clock", open: () => toggleClock() },
-  "adleros:today": { name: "Today", icon: "today", dock: "today", open: () => toggleToday() },
-  "adleros:links": { name: "Links", icon: "links", dock: "links", open: () => toggleLinks() },
+  "adleros:today": { name: "Overview", icon: "today", dock: "today", open: () => toggleToday() },
   "adleros:time": { name: "Your Time", icon: "time", dock: "time", open: () => toggleTime() },
   "adleros:phone": { name: "Phone", icon: "phone", dock: "phone", open: () => togglePhone() },
 };
@@ -172,7 +171,6 @@ function buildDock() {
   markDockOpen("clock", isOpen("clock"));
   markDockOpen("phone", isOpen("phone"));
   markDockOpen("today", isOpen("today"));
-  markDockOpen("links", isOpen("links"));
   markDockOpen("time", isOpen("time"));
   markDockOpen("notepad", [...pads.keys()].some((id) => isOpen(id)));
   winDock();

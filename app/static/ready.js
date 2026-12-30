@@ -13,7 +13,7 @@ function rdButton(ev) {
   return b;
 }
 
-// ev: an event, as the calendar or Today has it.
+// ev: an event, as the calendar or Overview has it.
 async function rdOpen(ev) {
   const start = new Date(ev.start), found = el("div", { class: "rd-found" }, el("p", { class: "lk-none" }, "Looking…"));
   const done = el("button", { type: "button", class: "button-secondary" }, "Close");

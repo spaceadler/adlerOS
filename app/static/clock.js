@@ -604,7 +604,7 @@ function clRing(r) {
   const stop = el("button", { type: "button", class: "cl-ringing-stop" }, "Stop");
   stop.addEventListener("click", () => {
     clRingEnd();
-    // The first one stopped in the morning: Today, with what the day has.
+    // The first one stopped in the morning: Overview, with what the day has.
     const h = new Date().getHours(), day = new Date().toLocaleDateString("sv-SE");
     if (r.kind !== "alarm" || h < 4 || h > 11 || winLoad("adleros.morning", true) === false || winLoad("adleros.morningSeen", "") === day) return;
     winSave("adleros.morningSeen", day);

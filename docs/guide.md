@@ -108,7 +108,7 @@ The first time anyone logs in, adlerOS welcomes you, in a few steps:
   Computer, the App Store, Settings, Live Usage, and the Terminal in admin
   mode), **Listen & Watch** (Music, Podcasts, Books, Videos, Live TV,
   Gallery), **Your Day** (Mail, News, Home, Calendar, Tasks, Clock,
-  Calculator, Voice Memos, Phone, Contacts, Today) and
+  Calculator, Voice Memos, Phone, Contacts, Overview) and
   **Notes & Documents** (Luna, Notepad, Documents, Journal). Then one page per
   collection, its name above it.
   **Core** (DNS, your proxy, the VPN: what your network needs) is only there
@@ -1044,9 +1044,10 @@ that calendar are left alone.
 - **When to leave**, for an event with an address, once you choose car, bike or
   foot in Settings.
 
-## Today
+## Overview
 
 Your day on one page: open it from All apps, the dock, or Alt+Space "today".
+Its buttons open your week, month and year, and your [links](#links).
 There's nothing to set up. Each part comes from the app it's named after, and
 an app you haven't connected isn't there.
 
@@ -1054,7 +1055,7 @@ an app you haven't connected isn't there.
 - **Tasks**: what's due today and what's late. The circle ticks one off.
 - **Birthdays** in the next seven days, from Contacts.
 - **Mail**: the newest unread in every account's inbox.
-- **Journal**: starts today's entry, or goes on with it. Today only knows that
+- **Journal**: starts today's entry, or goes on with it. Overview only knows that
   there is one, and never shows what it says.
 - **Home**: doors and windows left open, warnings, and how many lights are on.
   The weather at the top is Home Assistant's.
@@ -1067,8 +1068,13 @@ An event that's on several times is one line, with how often and when.
 Click a line to open that very thing, or a part's name for its app. It looks
 again every five minutes while it's open, or with the round arrow.
 
-**Your Week** opens from here too: what the week was, what's coming, and the
+**Your Week** is the week you're in: what it was so far, what's coming, and the
 tasks that have no time yet. A notification offers it on Sunday evening.
+**Your Month** shows a month from its first day to its last, so you can see what
+it holds before it starts. The arrows go to the months ahead. An event that's on
+three times or more is under *What repeats*, once. The rest is listed week by
+week, with what's due and birthdays. A click on a day opens it in Calendar.
+
 **Your Year** looks back on a whole year, as cards you tap through:
 highlights, your music, photos, chapters (what you've linked things to),
 entries from your journal, and each month by itself. A click opens the photo,
@@ -1224,7 +1230,7 @@ What you can do with it:
 - **Notes about people** are kept in Monica, a personal CRM. Connect it in
   Contacts with a token from Monica's Settings → API. Someone is added to
   Monica with your first note about them.
-- Birthdays turn up in [Calendar](#calendar), in [Today](#today) and as a
+- Birthdays turn up in [Calendar](#calendar), in [Overview](#overview) and as a
   notification that morning.
 
 - **You and them**, on a person's page, has the mails between you, the events
@@ -1239,7 +1245,7 @@ about, a note to its lecture. Use **Linked** on a contact, event, task or
 document, or **Links…** in the menu of anything else, then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
-The **Links** app puts them together by **subject**. A note with three links or more is one:
+**Links**, a button in [Overview](#overview), puts them together by **subject**. A note with three links or more is one:
 a course, a job, an application. What has something in the next 30 days comes first. Click
 one for its page: what's coming up and what's due, with **Get ready** for the next event,
 then its notes, papers, emails, people and photos, also those linked to its events and

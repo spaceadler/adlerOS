@@ -27,7 +27,7 @@ async function openJournal() {
   openWindow("journal");
   await jrLoad();
 }
-// Today's entry, to write (Today): the one there is, or a new one.
+// Today's entry, to write (Overview): the one there is, or a new one.
 async function jrToday(e) {
   await openJournal();
   if (jr.data?.folder) await jrNew(jrDay(new Date()), e);

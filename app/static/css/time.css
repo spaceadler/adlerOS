@@ -1,4 +1,4 @@
-/* Your Time (time.js): columns and bars in one colour, on Today's cards. */
+/* Your Time (time.js): columns and bars in one colour, on Overview's cards. */
 .time-app { --mu-accent: #5fb0ff; }
 .yt-main { display: flex; flex-direction: column; gap: 14px; }
 .yt-main > * { flex-shrink: 0; margin: 0; }

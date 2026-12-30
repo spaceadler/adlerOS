@@ -231,7 +231,7 @@ function ytTip(t) {
   const name = ytName(t.app), set = () => ytButton("Set a limit", (e) => ytLimitMenu(t.app, e));
   const [words, button] = t.kind === "late" ? [`${ytLong(t.minutes * 60)} of ${name} after 23:00 this week.`, set()]
     : t.kind === "more" ? [`${name} took ${ytLong(t.minutes * 60)} this week, up from ${ytLong(t.before * 60)}.`, set()]
-      : [`You look into ${name} ${t.times} times a day, for ${t.seconds} seconds. Today has what's new from all your apps at once.`, ytButton("Open Today", () => openToday())];
+      : [`You look into ${name} ${t.times} times a day, for ${t.seconds} seconds. Overview has what's new from all your apps at once.`, ytButton("Open Overview", () => openToday())];
   return el("div", { class: "td-part yt-tip" }, el("p", {}, words), button);
 }
 

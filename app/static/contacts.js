@@ -56,7 +56,7 @@ async function openContacts() {
 }
 function toggleContacts() { toggleWindow("contacts", () => openContacts()); }
 function closeContacts() { closeWindow("contacts"); }
-// Someone from elsewhere (search, Today).
+// Someone from elsewhere (search, Overview).
 async function ctGoTo(id) {
   await openContacts();
   if (ctOnline()) ctShow({ kind: "person", id });

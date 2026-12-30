@@ -29,14 +29,17 @@ one, each still shows the files themselves. More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Today](#today), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
 Since 1.5.0:
 
-- **[Your Year](#today)** to look back at: highlights, your music in full, chapters, each
+- **[Overview](#overview)**: your day, week, month and year, and your links, in one app.
+- **[Your Month](#overview)**: a month from its first day to its last, to see what's in it
+  before it starts.
+- **[Your Year](#overview)** to look back at: highlights, your music in full, chapters, each
   month with its song and photos, and things you wrote.
 - Your notes as numbers for it: a Base, a value like "hours:: 3", or a ticked item.
 - **[Journal](#journal) in numbers**, with a year of days to click.
@@ -44,21 +47,21 @@ Since 1.5.0:
 
 New in 1.5.0:
 
-- **[Links](#links)** on a page of their own, by subject: a course, a job or a project with
+- **[Links](#links)** on a page, by subject: a course, a job or a project with
   everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
 
 New in 1.4.0:
 
 - **[AI](#ai):** an AI app of yours can use your calendar, notes, tasks and the rest over MCP.
-- **[Your Year](#today)** in November: your year as cards you tap through, from what you
+- **[Your Year](#overview)** in November: your year as cards you tap through, from what you
   heard to what you finished.
 - **The house by your calendar:** lights off when an evening out starts, a scene when
-  your alarm rings, set in [Home](#home). Your first alarm of the day opens Today.
+  your alarm rings, set in [Home](#home). Your first alarm of the day opens Overview.
 - **When to leave** for an event in the [Calendar](#calendar), from where you are.
 - [Documents](#documents) finds the dates a paper sets you, and reminds you.
 - **Looking back:** what a day was beside its [Journal](#journal) entry, and
-  [Your Week](#today) on Sundays.
+  [Your Week](#overview) on Sundays.
 - **[Your Time](#your-time):** where your time in adlerOS goes, with limits.
 - **You and them** on a person's page in [Contacts](#contacts).
 - **Get ready** for an event in the [Calendar](#calendar): its notes, files and tasks, and
@@ -74,7 +77,7 @@ New in 1.3.0 and 1.2.0:
 
 - [Mail](#mail), [Calculator](#calculator), [Voice Memos](#voice-memos),
   [Journal](#journal), [News](#news) and [Home](#home), six new apps.
-- [Today](#today), your day on one page.
+- [Overview](#overview), your day on one page.
 - [Search](#search) that looks inside your mail, calendar, contacts, tasks and
   notes, and finds adlerOS's own apps.
 - [Mail](#mail) that saves what you're writing to Drafts as you go.
@@ -524,9 +527,10 @@ Your photos, from Immich.
 - Albums as zip files.
 - Without Immich, the photos in your folder, by month.
 
-## Today
+## Overview
 
-Your day on one page, gathered from your apps.
+Your day on one page, gathered from your apps, with your week, month and year
+and your [links](#links) a button away.
 
 - What's on today and tomorrow, and the tasks that are due or late, to tick off
   there.
@@ -538,7 +542,11 @@ Your day on one page, gathered from your apps.
 - The films, podcasts and books you're in the middle of.
 - An event that's on several times is one line, with how often and when: "5 times, Mon to
   Fri, 09:00". Your Week and a journal day's look back do the same.
-- **Your Week:** what it was (photos, places, events, what you finished and listened
+- **Your Month:** a month from its first day to its last, this one or any ahead. A small
+  calendar, what repeats said once, then week by week what's on, what's due and whose
+  birthday it is, with how much each event is linked to. A month that has begun also has
+  what it was so far.
+- **Your Week:** the one you're in: what it was so far (photos, places, events, what you finished and listened
   to) and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
 - **Your Year:** a year to remember, a card at a time. Make a playlist of what you played
@@ -652,7 +660,7 @@ so your phone has them too.
   before. Off until you choose how you go in Settings.
 - **Get ready:** an event's notes, slides and tasks on one page, found by its
   name (a course's first letters too), with the voice memo you made last time.
-  Today offers it for the next event.
+  Overview offers it for the next event.
 - Time zones, places, links and notes.
 - **Birthdays** from your contacts as all-day events, updated daily, with a
   switch to turn them off.
