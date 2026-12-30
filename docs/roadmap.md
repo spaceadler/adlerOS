@@ -26,6 +26,7 @@ and maintained by the people who make it:
 | Trips (an extra) | nothing, and AirTrail for your flights |
 | Mood (an extra) | nothing, or Nomie |
 | Recipes (an extra) | Mealie |
+| Web (an extra) | 4get |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

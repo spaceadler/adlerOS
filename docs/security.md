@@ -252,6 +252,13 @@ if you connect it, in `data/airtrail.json`. Both are readable by adlerOS's user 
 Its login is in `data/nomie.json` and **Recipes**' token for Mealie in `data/mealie.json`. The
 page never gets either, and only adlerOS's user can read the files.
 
+**Web** sends what you search for to your own 4get, which asks the search engines. Pictures and
+the icons of your favourites are fetched by 4get, and a page you read by adlerOS, so a site sees
+your server and not your device. Both are only asked for addresses out on the internet, and a
+page can't lead adlerOS into your own network with a redirect either. A page is cut down to its article and shown in a frame where
+nothing runs, at most 5 MB of it. Your favourites and recent searches are in `data/web.json`,
+readable by adlerOS's user only. Searches an AI makes over MCP aren't kept there.
+
 **Music's stations** are addresses you added (data/radio-stations.json).
 The server opens only those: a station's stream (or its playlist, to find
 the stream) is fetched and passed to your browser as it comes, so an

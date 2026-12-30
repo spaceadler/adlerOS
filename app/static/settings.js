@@ -157,6 +157,8 @@ const CONNECTIONS = {
   airtrail: { path: "/api/airtrail/status", own: "trips", open: () => tpConnect(), go: "Connect", paste: "Optional. Press Connect and paste a key, from AirTrail's Settings, Security. Trips then shows your flights." },
   nomie: { path: "/api/mood/status", own: "mood", open: () => feConnect(), go: "Connect", paste: "Optional. Press Connect and give it the login of the CouchDB behind Nomie. Without it, Mood keeps entries of its own.", state: (b) => (b.ok && !b.local ? { ok: true, label: "Connected" } : { label: b.error === "refused" ? "Login refused" : b.error ? "Not answering" : "Not connected" }) },
   mealie: { path: "/api/recipes/status", own: "recipes", open: () => rpConnect(), go: "Connect", paste: "Optional. Press Connect and paste a token, from your profile in Mealie, under API Tokens. Recipes then has what's in it." },
+  "4get": { path: "/api/web/status", own: "web", go: "Open Web", open: () => openWeb(), paste: "Optional. Web finds it by itself, and it needs no key. If it runs on another machine, its address goes in FOURGET_URL in the settings file.",
+    state: (b) => (b.ok ? { ok: true, label: "Connected" } : { label: { noapp: "Not installed", noapi: "Its API is off", captcha: "Wants a captcha" }[b.error] || "Not answering" }) },
   miniflux: { path: "/api/news/status", own: "news", paste: "Open News and press Connect Miniflux. It asks for a key, from Miniflux's Settings, API Keys.", state: connectedState },
   "home-assistant": { path: "/api/hass/status", own: "hass", paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
   mail: { path: "/api/mail/accounts", own: "mail", paste: "Open Mail and press Add an account.",

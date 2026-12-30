@@ -107,7 +107,8 @@ work in Luna.
 ![The desktop](screenshots/desktop.webp)
 
 - **The search bar** searches the web: your own SearXNG or 4get if adlerOS
-  finds one, else DuckDuckGo. Change where it goes in Settings → Web search.
+  finds one, else DuckDuckGo. Change where it goes in Settings → Web search,
+  or have it open in [Web](#web).
 - **Widgets:** up to three. Right-click the desktop (long-press on a phone) →
   **Edit widgets**, then tick the ones you want; they fill in from left to
   right in the order you pick them. Click a widget to open what it's about:
@@ -1365,6 +1366,28 @@ edit page takes them apart.
 
 The screen stays on in **Cook** when adlerOS is opened over HTTPS. Browsers don't allow it
 over plain HTTP.
+
+## Web
+
+Web needs [4get](https://git.lolcat.ca/lolcat/4get), a search engine you run yourself that asks
+the others for you. adlerOS finds it like your other apps. If it runs on another machine, put
+its address in the settings file as `FOURGET_URL`. It needs its API on (`API_ENABLED`) and its
+captcha off (`BOT_PROTECTION=0`), and the start page says so if they aren't.
+
+Type words to search, or an address to read that page. A click on a result reads it here, and
+with Ctrl, the middle button or a right click it opens in a tab. Pages made of more than words,
+like a shop or a map, belong in a tab, and so does anything you log in to.
+
+**When an engine says no:** the big ones turn 4get away now and then. Web then asks the next
+one by itself, and the button beside the tabs says who answered. Press it to always ask the same
+one. If that one fails, Web shows what it said, with others to try. Google's and
+Yandex's are never asked unless you pick them.
+
+**Instead of the search you have:** turn on **Web searches open in Web** in Settings, under
+Keyboard and search. The search bar, the widget and Search then open here.
+
+Keys: `/` for the bar, `J` and `K` for the results, `[` and `]` for back and forward, `S` for a
+favourite, `V` for the page in a tab.
 
 ## Links
 

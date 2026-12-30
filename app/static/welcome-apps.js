@@ -38,7 +38,7 @@ const TOPICS = [
   {
     title: "If you want them",
     text: "Extras. Nothing else needs them, and they wait in All apps, not in the dock.",
-    apps: [["trips", "Your trips and days out, each with all your apps have from it", "Mark a time you were away, and see what comes together"], ["mood", "How you are, how you slept and whatever else you keep track of. It reads Nomie's entries too", "Say how you are today"], ["recipes", "What's in Mealie to cook from, with the week's meals and the shopping list", "Add a recipe you like by its address, then press Cook"]],
+    apps: [["trips", "Your trips and days out, each with all your apps have from it", "Mark a time you were away, and see what comes together"], ["mood", "How you are, how you slept and whatever else you keep track of. It reads Nomie's entries too", "Say how you are today"], ["recipes", "What's in Mealie to cook from, with the week's meals and the shopping list", "Add a recipe you like by its address, then press Cook"], ["web", "Searching the web with your own 4get, and reading what you find without its clutter", "Search for something, then press a result to read it"]],
   },
 ];
 // Two of them share one connection.

@@ -8,7 +8,7 @@
 #   app   the app under it (its id in known-apps.tsv and the homelab's catalog)
 #   name  what that one is called
 #   address  the setting for where it runs, if it isn't among your apps here
-#   takes    what connects it: a key, a token or your login
+#   takes    what connects it: a key, a token or your login (nothing: it only has to be there)
 #
 # An app of adlerOS's with two has the main one first.
 #   tier     empty: recommended, since an app of adlerOS's is little without it.
@@ -32,3 +32,4 @@ live-usage	beszel	Beszel	BESZEL_URL	login
 trips	airtrail	AirTrail	AIRTRAIL_URL	key	optional
 mood	nomie	Nomie	NOMIE_COUCHDB_URL	login	optional
 recipes	mealie	Mealie	MEALIE_URL	token	optional
+web	4get	4get	FOURGET_URL	nothing	optional
