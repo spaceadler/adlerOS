@@ -78,3 +78,10 @@ button.yr-row:hover, .yr-entry:hover { background: rgb(255 255 255 / 0.2); }
 .yr-eras span { position: absolute; inset: auto 0 0; padding: 26px 10px 8px; background: linear-gradient(transparent, rgb(0 0 0 / 0.75)); }
 .yr-eras b, .yr-eras small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yr-eras small { font-size: 12px; opacity: 0.85; }
+/* Every calculation, as a till prints it (year-counted.js). */
+.yr-tape { box-sizing: border-box; width: 100%; max-width: 420px; max-height: 340px; margin: 0; padding: 18px 20px; overflow-y: auto; border-radius: 3px; background: #fbf9f2; color: #26241f; font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; list-style: none; box-shadow: 0 8px 26px rgb(0 0 0 / 0.35); scrollbar-width: thin; }
+.yr-tape li { display: flex; flex-wrap: wrap; gap: 0 14px; justify-content: space-between; }
+.yr-tape span, .yr-tape b { min-width: 0; overflow-wrap: anywhere; }
+.yr-tape b { margin-inline-start: auto; font-weight: 600; text-align: end; }
+.yr-tape .sum { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #26241f; }
+.yr-tape .bye { justify-content: center; margin: 12px 0 4px; text-align: center; }

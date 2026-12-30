@@ -653,10 +653,10 @@ Your rooms and devices, from Home Assistant.
 - The last day of any reading.
 - Arming and disarming an alarm with its code.
 - Asks before opening a lock, garage door or gate.
-- Updates for your devices.
-
 - What your home did: how often a light, a switch or a door went on or open, by the day,
   in your days and Your Year.
+- Updates for your devices.
+
 **Setting it up**
 
 - Adding devices: those found on your network, any brand by name, and Zigbee.
@@ -732,6 +732,7 @@ Your to-dos, from Vikunja.
 - A waveform to jump about in, 15 seconds back or on, and speed.
 - Rename, download and delete.
 - Sound files in your storage, synced and backed up like the rest.
+- The memos of a day beside that day, and a year's in Your Year.
 
 ## Phone
 

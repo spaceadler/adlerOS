@@ -17,7 +17,6 @@ from features.documents import paperless_json
 from features.files import locate
 from features.news import ask, news_alone, news_on
 from features.notes import CODE, TICK, note_facts, vault_list, vault_walk
-from features.ready import MEMOS
 from features.videos import jf_json, jf_user
 
 TOP, WRITTEN = 5, 1500  # WRITTEN: of your messages, how many are looked at for who they were to
@@ -196,22 +195,16 @@ def mail(first, last, viewer):
 
 
 def documents(first, last, viewer):
-    """What Paperless took in, and the memos you said."""
+    """What Paperless took in."""
     added, who = [], Counter()
-    try:
-        names, page = {c["id"]: c["name"] for c in paperless_json("correspondents/", {"page_size": 500}).get("results") or []}, 1
-        while page and page <= 20:
-            got = paperless_json("documents/", {"page": page, "page_size": 250, "added__date__gte": first, "added__date__lte": last, "fields": "id,added,correspondent"})
-            for d in got.get("results") or []:
-                added.append(str(d.get("added") or "")[:10])
-                who[names.get(d.get("correspondent"), "")] += 1
-            page = page + 1 if got.get("next") else 0
-    except LookupError:
-        pass
-    real = locate(MEMOS)[1]
-    memos = [f for f in real.rglob("*") if f.is_file() and not any(p.startswith(".") for p in f.relative_to(real).parts) and f.suffix.lower() in (".m4a", ".mp3", ".ogg", ".opus", ".webm", ".wav", ".flac")
-             and first <= dt.datetime.fromtimestamp(f.stat().st_mtime, viewer).date().isoformat() <= last] if real and real.is_dir() else []
-    return {"total": len(added), "months": by_month(d for d in added if len(d) == 10), "from": top(who), "memos": len(memos)} if added or memos else None
+    names, page = {c["id"]: c["name"] for c in paperless_json("correspondents/", {"page_size": 500}).get("results") or []}, 1
+    while page and page <= 20:
+        got = paperless_json("documents/", {"page": page, "page_size": 250, "added__date__gte": first, "added__date__lte": last, "fields": "id,added,correspondent"})
+        for d in got.get("results") or []:
+            added.append(str(d.get("added") or "")[:10])
+            who[names.get(d.get("correspondent"), "")] += 1
+        page = page + 1 if got.get("next") else 0
+    return {"total": len(added), "months": by_month(d for d in added if len(d) == 10), "from": top(who)} if added else None
 
 
 APPS = {"notes": notes, "videos": videos, "books": books, "news": news, "mail": mail, "documents": documents}

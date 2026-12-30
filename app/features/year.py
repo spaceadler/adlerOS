@@ -10,6 +10,7 @@ import time as clock
 from collections import Counter, defaultdict
 
 import ical
+from features import calculations, channels, house_days, memos
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.carddav import carddav_state
@@ -24,6 +25,7 @@ from features.year_music import music
 
 KEPT, TOP, FEW = 3600, 5, 4  # FEW: of a month
 PAGES = 40  # of a thousand photos
+AT_ONCE = ("tv", "memos", "calculator")  # quick to count and yours to clear: never from memory
 _lock = threading.Lock()
 _kept = {}  # (part, year, zone) -> (when, what)
 
@@ -54,11 +56,11 @@ def time(first, last, viewer):
 
 
 def heard(first, last, viewer):
-    """What played besides songs: a podcast and a series by their own name,
+    """What played besides songs and Live TV: a podcast and a series by their own name,
     not each episode's."""
-    of, seconds = {k: defaultdict(int) for k in ("station", "podcast", "book", "video", "channel")}, defaultdict(int)
+    of, seconds = {k: defaultdict(int) for k in ("station", "podcast", "book", "video")}, defaultdict(int)
     for p in played(first, last):
-        if p["kind"] != "song":
+        if p["kind"] in of:
             seconds[p["kind"]] += p["seconds"]
             of[p["kind"]][(p["of"] if p["kind"] in ("podcast", "video") else "") or p["title"]] += p["seconds"]
     return {"seconds": dict(seconds), **{k: top(v) for k, v in of.items()}} if seconds else None
@@ -168,7 +170,8 @@ def journal(first, last, viewer):
     return {**{k: got[k] for k in kept}, "memories": memories, "eras": eras}
 
 
-PARTS = {"time": time, "music": music, "heard": heard, "photos": photos, "places": places, "events": events, "tasks": tasks, "journal": journal, **APPS}
+PARTS = {"time": time, "music": music, "heard": heard, "photos": photos, "places": places, "events": events, "tasks": tasks, "journal": journal, **APPS,
+         "tv": channels.year, "memos": memos.year, "calculator": calculations.year, "home": house_days.year}
 
 
 def year(part, number, zone):
@@ -179,7 +182,7 @@ def year(part, number, zone):
         raise ValueError("a year that has begun")
     key, now = (part, number, str(viewer)), clock.monotonic()
     with _lock:
-        if key in _kept and now - _kept[key][0] < KEPT:
+        if part not in AT_ONCE and key in _kept and now - _kept[key][0] < KEPT:
             return {"found": _kept[key][1]}
     found = PARTS[part](f"{number}-01-01", min(dt.date(number, 12, 31), today).isoformat(), viewer)
     with _lock:

@@ -1097,6 +1097,10 @@ folder in the homelab and never writes to it. The log says when a song was
 played and not for how long, so the hours are the songs' lengths, or the time
 until the next one began.
 
+Calculator has a page of its own: the ones you made most, the most of each kind
+of calculator, the biggest number, a late one, and then every single one, on a
+till receipt. Voice Memos, Live TV and Home have a card once there's something.
+
 It counts what your notes keep track of too. There are three ways to write it:
 
 - **A Base.** Its notes are counted with their properties: a status is split
@@ -1354,18 +1358,18 @@ iPhone) the others. What you had is kept on this device: the letters, Ans,
 matrices, settings and the last 40 calculations (the round arrow at the top,
 or Up).
 
-The line you type on is an ordinary text box. A keyboard works, with `*`,
-`/`, `sqrt(`, `pi` and `sin(` as you'd type them, and Enter for **=**. The
-keys on the screen write where the caret is.
-
-### Basic
-
 Every calculation is also kept on your machine with its day, for looking back
 on a day and for [Your Year](#overview). That's each **=**, each form you work
 out, each formula in the spreadsheet and each function you draw. A click on one
 in a day puts it back on the line. What a browser had from before has no day,
 so Your Year lists it apart. **Clear history** clears that calculator's here
 and there, and **Everything** under SHIFT **9** clears them all.
+
+The line you type on is an ordinary text box. A keyboard works, with `*`,
+`/`, `sqrt(`, `pi` and `sin(` as you'd type them, and Enter for **=**. The
+keys on the screen write where the caret is.
+
+### Basic
 
 `200 + 10%` is 220, as on a phone. **±** at the top changes the last number's
 sign.
@@ -1567,18 +1571,18 @@ lights and the rest as they are now.
 - What you hide in Home Assistant is hidden here as well.
 - It looks again every five seconds while it's open.
 
-From the App Store, Home Assistant uses your machine's own network so it can
-find devices, and always listens on port 8123. If you give it a domain behind
-a proxy, it wants the proxy's address in its `trusted_proxies`.
-
-## Clock
-
 A look back on a day has what your home did: which lights, switches, players,
 doors and windows went on or open, how often and for how long. Home Assistant
 only remembers about ten days, so adlerOS counts each day once it's over and
 keeps the sums, which is how Your Year can tell a whole year. Motion and people
 aren't counted. It starts by itself when Home is connected, with the days Home
 Assistant still has.
+
+From the App Store, Home Assistant uses your machine's own network so it can
+find devices, and always listens on port 8123. If you give it a domain behind
+a proxy, it wants the proxy's address in its `trusted_proxies`.
+
+## Clock
 
 ![Clock](screenshots/apps/clock.webp)
 

@@ -29,6 +29,8 @@ function yrMarks() {
   add(yrMost(yrNumbers((m) => yrEra("photos", m)?.total)), (n) => `The most photos: ${yrNumber(n)}`);
   add(yrMost(yrNumbers((m) => yr.got.journal?.monthWords?.[m - 1])), (n) => `You wrote the most: ${yrMany(n, "word")}`);
   add(yrMost(yrNumbers((m) => yrEra("places", m)?.places)), (n) => `The most places: ${n}`);
+  add(yrMost(yrNumbers((m) => yrEra("calculator", m)?.total)), (n) => `The most sums: ${yrMany(n, "calculation")}`);
+  add(yrMost(yrNumbers((m) => yrEra("tv", m)?.seconds)), (s) => `The most Live TV: ${ytLong(s)}`);
   // The quietest one, among those that are over.
   const now = new Date(), over = yr.year < now.getFullYear() ? 12 : now.getMonth(), all = done.map((n, i) => n + on[i]).slice(0, over).filter(Boolean);
   if (all.length > 3) { const low = Math.min(...all), at = done.map((n, i) => n + on[i]).indexOf(low) + 1; if (all.filter((n) => n === low).length === 1) add([at, low], () => "Your quietest month"); }
@@ -61,6 +63,7 @@ function yrHighlights() {
     const high = Math.max(...j.week);
     if (j.days > 9 && high / j.days > 0.2) add(`${new Date(2026, 0, 5 + j.week.indexOf(high)).toLocaleDateString([], { weekday: "long" })}s`, `When you wrote the most, ${high} of ${j.days} days`);
   }
+  for (const { title, sub, run } of yrCountedHighlights()) add(title, sub, run);
   if (e?.often?.length) add(e.often[0][0], `In your calendar ${yrMany(e.often[0][1], "time")}`);
   if (w?.top.length && w.places > 1) add(w.top[0][0], `Where you spent the most time, ${ytLong(w.top[0][1] * 60)}`);
   if (mail?.to.length) add(mail.to[0][0], `You wrote to them the most, ${yrMany(mail.to[0][1], "email")}`);
@@ -147,7 +150,7 @@ const yrMonthCard = (m) => () => {
     song ? el("div", { class: "yr-sound" }, yrSong({ title: song.title, by: song.by, item: song.item }), el("p", {}, [song.artist && song.artist !== song.by ? `Mostly ${song.artist}` : "", song.genre, ytLong(song.seconds)].filter(Boolean).join(" · ")), yrButton("Play the month", () => yrPlay(song.songs, `${yrMonth(m - 1)} ${yr.year}`))) : null,
     entry ? yrEntry(entry, "You wrote") : null,
     el("div", { class: "yr-rows" }, ...(on?.once || []).map(([title, day]) => yrRow({ title: title || "(No title)", sub: yrDate(day), run: () => calGoTo({ id: "", start: day }) })), ...(on?.often?.length ? [yrRow({ title: on.often[0][0], sub: yrMany(on.often[0][1], "time") })] : []),
-      ...(count ? [yrRow({ title: `You finished ${yrMany(count, "thing")}`, sub: did.join(", ") })] : []), ...(places?.top.length || photos?.town ? [yrRow({ title: places?.top.join(", ") || photos.town, sub: "Where you were" })] : []), ...(saw.length ? [yrRow({ title: saw.join(", "), sub: "Watched and read" })] : []),
+      ...(count ? [yrRow({ title: `You finished ${yrMany(count, "thing")}`, sub: did.join(", ") })] : []), ...(places?.top.length || photos?.town ? [yrRow({ title: places?.top.join(", ") || photos.town, sub: "Where you were" })] : []), ...(saw.length ? [yrRow({ title: saw.join(", "), sub: "Watched and read" })] : []), ...yrCountedRows(m),
       ...(used?.app.length && used.seconds >= 3600 ? [yrRow({ title: ytName(used.app[0][0]), sub: "The app you used most", side: ytLong(used.app[0][1]), run: () => openTime({ span: "month", at: `${yr.year}-${String(m).padStart(2, "0")}-01` }) })] : [])),
     yrButton("All the months", () => yrTo(0))];
 };
