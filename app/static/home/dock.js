@@ -37,7 +37,7 @@ function nameChanged() {
   buildDock();
 }
 
-const BUILTIN_PINS = Object.fromEntries(BUILT_IN.map((a) => [`adleros:${a.id}`, { get name() { return a.name; }, icon: a.id, dock: a.id, open: () => ownToggle(a) }]));
+const BUILTIN_PINS = Object.fromEntries(BUILT_IN.map((a) => [`adleros:${a.id}`, { get name() { return a.name; }, icon: a.id, dock: a.id, open: () => ownToggle(a.id) }]));
 // A pin: an installed app, or one of those.
 const pinFor = (id) => appById(id) || (BUILTIN_PINS[id] && { id, builtin: BUILTIN_PINS[id] });
 const PHONE_DOCK = 4;

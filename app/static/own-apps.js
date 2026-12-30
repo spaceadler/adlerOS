@@ -50,7 +50,11 @@ const OWN_APPS = [
 const BUILT_IN = OWN_APPS.map((a) => ({ ...a, get name() { return a.id === "files" ? computerName() : a.name; }, open: () => window[a.open]() }));
 const ownApp = (id) => BUILT_IN.find((a) => a.id === id);
 const ownWindow = (a) => a.window || a.id;
-const ownToggle = (a) => (a.id === "notepad" ? openNotepad() // one a window: a new one each time
-  : (window[a.open.replace(/^open/, "toggle")] || (() => toggleWindow(ownWindow(a), () => window[a.open]())))());
+// A click in the dock: opens it, or hides it when it's in front.
+function ownToggle(id) {
+  if (id === "notepad") return openNotepad(); // one a window: a new one each time
+  const a = OWN_APPS.find((x) => x.id === id), toggle = window[a.open.replace(/^open/, "toggle")];
+  return toggle ? toggle() : toggleWindow(ownWindow(a), () => window[a.open]());
+}
 // Its icon: yours from the icons folder if there's one, else adlerOS's.
 const ownIcon = (id) => `/api/dock-icon/${id}`;
