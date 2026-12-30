@@ -224,9 +224,6 @@ minute. Changing your password doesn't end the keys, so remove those yourself.
 **Your Time** keeps how long each app was in front of you, by the hour, and the
 names of what you played, in `data/time.db`, readable only by you. Nothing of it
 leaves the machine. Its menu stops the counting and clears what's kept.
-**Places** keeps where and when each photo with a place was taken, from Immich, in
-`data/places.db`, and **Contacts** which person in Immich a contact is, in
-`data/contacts-faces.json`. Both are readable only by you.
 **Calculator** keeps every calculation with its day and result in `data/calculator.db`,
 readable only by you, for your days and Your Year. **Clear history** in it clears them.
 **Home** keeps how often each light, switch or door went on or open and for how long, by
@@ -236,7 +233,8 @@ None of it leaves the machine.
 **Places** keeps the points your phone sent, the places in them and the names you gave, in
 `data/places.db`, readable only by you. The points come from Dawarich, asked by the server
 with its API key (`data/dawarich.json`, also only yours), which the page never gets. Towns
-come from your own photos in Immich, so no address is looked up anywhere. The one thing that
+come from your own photos in Immich, whose places and times are kept in the same file, so no
+address is looked up anywhere. The one thing that
 goes outside is the street map, once you press **Show the streets**: your browser then
 fetches it from CARTO, which sees which area you look at, but not your points. Points you
 delete in Dawarich stay here if they're more than two days older than the newest one.
@@ -245,6 +243,8 @@ servers for an event's address and the way there, so they learn both ends of the
 rounded to about a metre, and nothing else about you. `GEOCODE_URL` (Nominatim) and
 `ROUTE_URL` (OSRM) in the settings file point it at your own instead. Addresses that were
 looked up are kept in `data/addresses.json`, readable only by you.
+**Contacts** keeps which person in Immich a contact is, in `data/contacts-faces.json`,
+readable only by you.
 **Links** between your things are in `data/links.json`: their names and where they
 are, not what's in them.
 

@@ -36,7 +36,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.26 to 2.37:
+New in 2.9 to 2.12:
 
 - **[Live TV with a TV guide and recordings](#live-tv)**, from ViniPlay: what's on now and next, the
   week ahead, and a program recorded with a click.
@@ -65,7 +65,7 @@ New in 2.26 to 2.37:
   it from A to Z, and All apps can be left out of it.
 - **[All apps](#dock-and-all-apps)** shows adlerOS's apps and the ones you installed apart.
 
-New in 2.17 to 2.25:
+New in 2.6 to 2.8:
 
 - **[Settings](#settings)** in pages: a list down the side, pages inside pages, and every
   service adlerOS connects to with how to connect it.
@@ -80,7 +80,7 @@ New in 2.17 to 2.25:
 - The installer offers the apps that adlerOS's own apps show first.
 - Weeks start on the day your browser's language says, everywhere.
 
-New in 2.7 to 2.16:
+New in 2.3 to 2.5:
 
 - **[Places](#places)**: where you've been, by day and by place, from the points your phone
   sends to Dawarich.
@@ -96,7 +96,7 @@ New in 2.7 to 2.16:
   everything about it.
 - **[Notifications](#notifications) by email**, for when adlerOS isn't in front of you.
 
-New in 2.0 to 2.6:
+New in 2.0 to 2.2:
 
 - **[AI](#ai):** an AI app of yours can use your calendar, notes, tasks and the rest over MCP.
 - **[Your Year](#overview)** in November: your year as cards you tap through, from what you
