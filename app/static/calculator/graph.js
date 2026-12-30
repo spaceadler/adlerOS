@@ -224,6 +224,7 @@ function cuGraphPanel(box) {
     const w = keep.win, zero = (v, span) => (Math.abs(v) < span * 1e-9 ? 0 : v);
     list = list.map((r) => (r.at ? { ...r, at: [zero(r.at[0], w.x1 - w.x0), zero(r.at[1], w.y1 - w.y0)] } : r));
     marks = list.map((r) => r.at).filter(Boolean);
+    if (list.length) cuKeep(`${title}: ${ofX().map((m) => m.text).join(", ")}`, list.map((r) => r.text || cuAt(...r.at)).join(", "));
     said.replaceChildren(el("b", {}, title), ...(list.length ? list.map((r) => el("div", { class: "cu-found" }, ...(r.i === undefined ? [] : [cuSwatch(color(r.i))]), r.text || cuAt(...r.at))) : [el("span", { class: "cu-hint" }, "None in sight. Zoom out, or move there.")]), ...(note ? [el("p", { class: "cu-hint" }, note)] : []));
     plot.draw();
   };
@@ -306,6 +307,9 @@ function cuGraphPanel(box) {
     const check = () => { const t = f.kind === "x" ? f.text.replace(/y/g, "x") : f.text; text.input.classList.toggle("wrong", Boolean(t.trim()) && cuFunction(t, {}) === undefined); };
     text.input.addEventListener("input", () => { f.text = text.input.value; check(); changed(); });
     const second = f.kind === "p" ? cuField(`Function ${i + 1}, y(t)`, f.text2 || "", { placeholder: "y(t)" }) : null;
+    // Written, not while it's being typed: a graph drawn.
+    const drew = () => { if (f.on && cuFunction(f.kind === "x" ? f.text.replace(/y/g, "x") : f.text, {}) && (!second || f.text2?.trim())) cuKeep(second ? `x(t) = ${f.text}, y(t) = ${f.text2}` : `${CU_KINDS.find(([k]) => k === f.kind)[1]} ${f.text.trim()}`, ""); };
+    for (const x of [text, second]) x?.input.addEventListener("change", drew);
     second?.input.addEventListener("input", () => { f.text2 = second.input.value; changed(); });
     const on = el("button", { type: "button", class: `cu-swatch${f.on ? "" : " off"}`, title: f.on ? "Hide it" : "Show it", "aria-label": f.on ? "Hide it" : "Show it", style: `--c: ${color(i)}` });
     on.addEventListener("click", () => { f.on = !f.on; rows(); changed(); });
@@ -349,7 +353,7 @@ function cuConicPanel(box) {
     return [el("dl", { class: "cu-values two" }, ...it.facts.flatMap(([n, v]) => [el("dt", {}, n), el("dd", {}, Array.isArray(v) ? (Array.isArray(v[0]) ? v.map((q) => cuAt(...q)).join(", ") : cuAt(...v)) : typeof v === "string" ? v.replaceAll("-", "−") : cuDecimal(v))]))];
   }, "Draw");
   box.querySelector(".cu-row").append(cuButton("Square", plot.square));
-  cu.panelGo();
+  cu.panelGo(false);
 }
 
 // ------------------------------------------------------------- recursion
@@ -433,8 +437,9 @@ function cuStatGraph(box) {
     } catch (e) { said.textContent = cuSaid(e); }
   };
   cuStatPanel(data);
-  box.replaceChildren(plot.canvas, el("div", { class: "cu-row" }, cuChoice(kinds, keep.draw, (v) => { keep.draw = v; cuSave(); go(); }, "Kind of graph"), cuButton("Draw", go, "primary")), said, data);
-  cu.panelGo = (quiet) => { if (quiet !== true) go(); };
+  box.replaceChildren(plot.canvas, el("div", { class: "cu-row" }, cuChoice(kinds, keep.draw, (v) => { keep.draw = v; cuSave(); go(); }, "Kind of graph"), cuButton("Draw", () => drawn(), "primary")), said, data);
+  const drawn = () => { paint = null; go(); if (paint) cuKeep(kinds.find(([k]) => k === keep.draw)[1], said.textContent); };
+  cu.panelGo = (quiet) => { if (quiet !== true) drawn(); };
   go();
 }
 
@@ -570,5 +575,5 @@ function cuThreePanel(box) {
     draw();
     return [el("p", { class: "cu-hint" }, `z from ${cuDecimal(calcEngine.tidy(all[0], 8))} to ${cuDecimal(calcEngine.tidy(all.at(-1), 8))}. Drag to turn it, scroll to come closer.`)];
   }, "Draw");
-  cu.panelGo();
+  cu.panelGo(false);
 }

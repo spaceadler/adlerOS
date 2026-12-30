@@ -1358,6 +1358,13 @@ keys on the screen write where the caret is.
 
 ### Basic
 
+Every calculation is also kept on your machine with its day, for looking back
+on a day and for [Your Year](#overview). That's each **=**, each form you work
+out, each formula in the spreadsheet and each function you draw. A click on one
+in a day puts it back on the line. What a browser had from before has no day,
+so Your Year lists it apart. **Clear history** clears that calculator's here
+and there, and **Everything** under SHIFT **9** clears them all.
+
 `200 + 10%` is 220, as on a phone. **±** at the top changes the last number's
 sign.
 

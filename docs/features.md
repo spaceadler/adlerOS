@@ -719,7 +719,8 @@ Your to-dos, from Vikunja.
 - **Graphing**, after the fx-CG50: up to 20 graphs, roots, turning points,
   crossings and areas, sliders, conics, recursion, statistics and tests, loans
   and interest, and 3D.
-- Your last 40 calculations.
+- Your last 40 calculations on each device, and all of them with their day, to look back
+  on and for Your Year.
 
 ## Voice Memos
 

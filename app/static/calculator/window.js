@@ -6,9 +6,10 @@
 // the caret. Under it the calculation stands as in a textbook (MathML), and
 // its result: exact where it can be, S⇔D for decimals. What works it out is
 // engine.js; the 991EX's other modes are in modes.js. What you had is kept on
-// this device: variables, Ans, matrices, settings, the last calculations.
+// this device: variables, Ans, matrices, settings, the last calculations. All
+// of those go to adlerOS too, with their day (kept.js).
 // Uses $, el, svg, toast, openMenu, openWindow, closeWindow, registerWindow,
-// toggleWindow, isOpen, winLoad, winSave, calcEngine.
+// toggleWindow, isOpen, winLoad, winSave, calcEngine, cuKeep, cuForget.
 "use strict";
 
 const CU_KEY = "adleros.calculator";
@@ -118,7 +119,9 @@ function cuMath(tree) {
 }
 const cuHow = (how = cu.how) => ({ mixed: cu.setup.mixed, polar: cu.setup.polar, symbols: cu.setup.symbols, decimal: !cu.setup.exact, ...how });
 // A value as a node, and its text to copy.
-const cuShow = (value, how, env = cuEnv()) => cuMath(calcEngine.show(value, env, cuHow(how)));
+// (said: what a node says, in one line.)
+const cuMathSaid = (tree) => Object.assign(cuMath(tree), { said: calcEngine.line(tree) });
+const cuShow = (value, how, env = cuEnv()) => cuMathSaid(calcEngine.show(value, env, cuHow(how)));
 const cuPlain = (value, how) => calcEngine.line(calcEngine.show(value, cuEnv(), cuHow(how)));
 const cuSaid = (e) => { if (!(e instanceof calcEngine.CalcError)) throw e; return e.message; };
 
@@ -220,6 +223,7 @@ function cuEquals() {
   if (!text) return;
   if (cu.view === "sci" && cu.mode === "base") return cuBaseEquals(text);
   let value;
+  const again = cu.done && cu.value; // = once more on the same line
   try {
     for (const part of text.split(":")) {
       value = calcEngine.run(part, cuEnv({ percent: cu.view === "basic" }));
@@ -231,7 +235,9 @@ function cuEquals() {
     }
   } catch (e) { cu.value = null; return cuResult(cuSaid(e)); }
   Object.assign(cu, { value, done: true, how: {}, at: -1 });
-  cu.history = [{ view: cu.view, text, said: cuPlain(value, cu.view === "basic" ? { decimal: true } : {}) }, ...cu.history.filter((h) => h.text !== text || h.view !== cu.view)].slice(0, 40);
+  const said = cuPlain(value, cu.view === "basic" ? { decimal: true } : {});
+  if (!again || said !== cu.history[0]?.said) cuKeep(text, said, value.re && !value.im ? value.re.v : null);
+  cu.history = [{ view: cu.view, text, said }, ...cu.history.filter((h) => h.text !== text || h.view !== cu.view)].slice(0, 40);
   cuSave();
   cuResult();
 }
@@ -268,10 +274,11 @@ async function cuCopy() {
   if (!text) return;
   try { await navigator.clipboard.writeText(text); toast("Copied."); } catch { toast("The browser didn't let it copy."); }
 }
+const cuClearView = () => cuForget(cu.view, `the ${cu.view === "basic" ? "Basic" : "Scientific"} calculator's history`);
 const cuHistoryMenu = (e) => cuMenu(e, cu.history.some((h) => h.view === cu.view)
   ? [...cu.history.filter((h) => h.view === cu.view).slice(0, 15).map((h) => ({ label: `${h.text} = ${h.said}`, run: () => { const box = $("cu-entry"); if (!box) return; box.value = h.text; cu.done = false; cuResult(); cuFocus(); } })),
-    { label: "Clear history", destructive: true, run: () => { cu.history = cu.history.filter((h) => h.view !== cu.view); cuSave(); } }]
-  : [{ label: "No calculations yet", muted: true, run: () => {} }]);
+    { label: "Clear history", destructive: true, run: cuClearView }]
+  : [{ label: "No calculations yet", muted: true, run: () => {} }, { label: "Clear what's kept", destructive: true, run: cuClearView }]);
 const CU_ICONS = { history: ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l3 2"], copy: ["M9 9h11v11H9z", "M5 15H4V4h11v1"], switch: ["M6 3h12v18H6z", "M9 7h6", "M9 12h.01", "M12 12h.01", "M15 12h.01", "M9 16h.01", "M12 16h.01", "M15 16h.01"] };
 const cuTool = (icon, label, run) => { const b = el("button", { type: "button", class: "cu-tool", title: label, "aria-label": label }, svg(CU_ICONS[icon])); b.addEventListener("click", run); return b; };
 
@@ -426,7 +433,7 @@ function cuFactors() {
 const cuReset = (e) => cuMenu(e, [
   { label: "Setup data", run: () => cuSet({ angle: "D", format: { k: "norm1" }, exact: true, mixed: false, polar: false, symbols: false, separator: false, comma: false, freq: false }) },
   { label: "Memory (letters, Ans, matrices, vectors)", run: () => { Object.assign(cu, { vars: {}, ans: null, preAns: null, stores: {} }); cuDraw(); cuFocus(); } },
-  { label: "Everything, history and tables too", destructive: true, run: () => { Object.assign(cu, { vars: {}, ans: null, preAns: null, stores: {}, history: [], data: {}, text: {}, baseAns: 0n }); cuSet({ angle: "D", format: { k: "norm1" }, exact: true, mixed: false, polar: false, symbols: false, separator: false, comma: false, freq: false }); cuDraw(); cuFocus(); } },
+  { label: "Everything, history and tables too", destructive: true, run: async () => { if (!await cuForget(null, "everything in Calculator")) return; Object.assign(cu, { vars: {}, ans: null, preAns: null, stores: {}, history: [], data: {}, text: {}, baseAns: 0n }); cuSet({ angle: "D", format: { k: "norm1" }, exact: true, mixed: false, polar: false, symbols: false, separator: false, comma: false, freq: false }); cuDraw(); cuFocus(); } },
 ]);
 
 // ------------------------------------------------------------- menus of things to write
@@ -459,7 +466,7 @@ const cuLetters = (tree) => [...new Set(tree.flat(Infinity).filter((t, i, all) =
 function cuAsk(title, rows, go, done) {
   const boxes = rows.map(([label, value]) => cuField(label, value));
   const said = el("div", { class: "cu-said", role: "status" });
-  const run = () => { try { said.replaceChildren(...go(boxes.map((b) => cuNumber(b.input)))); cuSave(); } catch (e) { said.textContent = cuSaid(e); } };
+  const run = () => { try { const nodes = go(boxes.map((b) => cuNumber(b.input))); said.replaceChildren(...nodes); cuKeep([done, ...rows.map(([label], i) => (label.endsWith("first guess") ? "" : `${label} = ${boxes[i].input.value}`))].filter(Boolean).join(", "), cuNodesSaid(nodes.slice(0, 1))); cuSave(); } catch (e) { said.textContent = cuSaid(e); } };
   const back = el("button", { type: "button", class: "mu-button secondary" }, "Back");
   back.addEventListener("click", () => { cu.panelGo = null; cuDraw(); if ($("cu-entry")) { $("cu-entry").value = done; cuResult(); } cuFocus(); });
   const ok = el("button", { type: "button", class: "mu-button primary" }, title);
@@ -499,7 +506,7 @@ function cuSolveAsk() {
     const v = calcEngine.sc(calcEngine.real(x));
     cu.vars[name] = v;
     cu.preAns = cu.ans; cu.ans = v;
-    return [cuMath(["mrow", ["mi", name], ["mo", "="], calcEngine.show(v, cuEnv(), { decimal: true })]), el("small", {}, `L − R = ${calcEngine.plainNumber(diff)}`)];
+    return [cuMathSaid(["mrow", ["mi", name], ["mo", "="], calcEngine.show(v, cuEnv(), { decimal: true })]), el("small", {}, `L − R = ${calcEngine.plainNumber(diff)}`)];
   }, text);
   if (names.length === 1) return ask(names[0]);
   openMenu(innerWidth / 2 - 90, innerHeight / 3, names.map((n) => ({ label: `Solve for ${n}`, run: () => ask(n) })));

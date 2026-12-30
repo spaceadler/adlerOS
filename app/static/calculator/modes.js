@@ -27,20 +27,30 @@ function cuPanel(box) {
   const draw = { base: cuBasePanel, matrix: (b) => cuStorePanel(b, "Mat"), vector: (b) => cuStorePanel(b, "Vct"), stat: cuStatPanel, dist: cuDistPanel, sheet: cuSheetPanel, table: cuTablePanel, eqn: cuEqnPanel, ineq: cuIneqPanel, ratio: cuRatioPanel }[cu.mode];
   if (draw) draw(box);
 }
-// A form with an answer under it: go() gives nodes, or throws.
+// A form's answers in one line, and what was put into it.
+const cuNodesSaid = (nodes) => nodes.map((n) => {
+  if (typeof n === "string" || n.said) return n.said || n;
+  if (n.matches("dl")) return [...n.querySelectorAll("dt")].map((t) => `${t.textContent} ${t.nextElementSibling.textContent}`).join(", ");
+  const inside = [...n.querySelectorAll("*")].map((c) => c.said).filter(Boolean);
+  return n.matches(".cu-scroll") ? `${n.querySelectorAll("tbody tr").length} rows` : inside.join(", ") || n.textContent;
+}).filter(Boolean).join(", ");
+const cuFormText = (box) => [[...box.querySelectorAll("select")].map((s) => s.selectedOptions[0]?.textContent).filter(Boolean).join(", "), [...box.querySelectorAll("input.cu-field")].filter((f) => f.value.trim()).map((f) => `${f.getAttribute("aria-label")} ${f.value.trim()}`).join(", ")].filter(Boolean).join(": ");
+// A form with an answer under it: go() gives nodes, or throws. quiet: true
+// when a setting changed, false when it's worked out by itself on opening.
 function cuForm(box, top, fields, go, label = "Solve") {
   const said = el("div", { class: "cu-said", role: "status" });
   let ran = false;
   const run = (quiet) => {
     if (quiet === true && !ran) return;
     ran = true;
-    try { said.replaceChildren(...go()); } catch (e) { said.textContent = cuSaid(e); }
+    const text = cuFormText(box);
+    try { const nodes = go(); said.replaceChildren(...nodes); if (quiet === undefined) cuKeep(text, cuNodesSaid(nodes)); } catch (e) { said.textContent = cuSaid(e); }
     cuSave();
   };
   cu.panelGo = run;
   box.replaceChildren(...top, ...fields, el("div", { class: "cu-row" }, cuButton(label, () => run(), "primary")), said);
 }
-const cuAnswer = (name, value, how) => el("div", { class: "cu-answer" }, cuMath(["mrow", ["mi", name], ["mo", "="], calcEngine.show(value, cuEnv({ complex: true }), { mixed: cu.setup.mixed, polar: cu.setup.polar, decimal: !cu.setup.exact, ...how })]));
+const cuAnswer = (name, value, how) => el("div", { class: "cu-answer" }, cuMathSaid(["mrow", ["mi", name], ["mo", "="], calcEngine.show(value, cuEnv({ complex: true }), { mixed: cu.setup.mixed, polar: cu.setup.polar, decimal: !cu.setup.exact, ...how })]));
 
 // ------------------------------------------------------------- Base-N
 
@@ -54,7 +64,9 @@ function cuBaseEquals(text) {
   try { cu.baseAns = calcEngine.baseRun(text, cu.base, { ans: cu.baseAns }); } catch (e) { return cuBaseShow(cuSaid(e)); }
   cu.done = true;
   cu.value = null;
-  cu.history = [{ view: "sci", text, said: calcEngine.baseText(cu.baseAns, cu.base) }, ...cu.history].slice(0, 40);
+  const said = calcEngine.baseText(cu.baseAns, cu.base);
+  cuKeep(text, `${said} (${cu.base})`, Number(cu.baseAns));
+  cu.history = [{ view: "sci", text, said }, ...cu.history].slice(0, 40);
   cuSave();
   cuBaseShow();
 }
@@ -125,18 +137,21 @@ function cuStatPanel(box) {
     return el("td", {}, f.input);
   }));
   for (let i = 0; i <= Math.max(3, keep.rows.length); i++) body.append(line(i));
-  const show = () => {
+  const show = () => { // whether there was something to work out
+    let good = false;
     try {
       const [list, kind] = cuStatData();
-      if (!list.length) return said.replaceChildren(el("p", { class: "cu-hint" }, "Type your data above first."));
+      if (!list.length) return said.replaceChildren(el("p", { class: "cu-hint" }, "Type your data above first.")) || false;
       const { values } = calcEngine.statistics(list, kind);
       const order = two ? ["Rega", "Regb", "Regc", "Regr", ...Object.keys(values).filter((k) => !k.startsWith("Reg"))] : ["x̄", "Σx", "Σx²", "σ²x", "σx", "s²x", "sx", "StatN", "minX", "Q₁", "Med", "Q₃", "maxX"];
       said.replaceChildren(el("dl", { class: "cu-values" }, ...order.filter((k) => values[k] !== undefined).flatMap((k) => [el("dt", {}, { Rega: "a", Regb: "b", Regc: "c", Regr: "r", StatN: "n" }[k] || k), el("dd", {}, cuDecimal(values[k]))])));
+      good = true;
     } catch (e) { said.textContent = cuSaid(e); }
     cuSave();
+    return good;
   };
   box.replaceChildren(el("div", { class: "cu-row" }, cuChoice([["one", "1-Variable"], ...calcEngine.REGRESSIONS.map(([name], i) => [String(i), name])], keep.kind, (v) => { keep.kind = v; cuSave(); cuStatPanel(box); }, "What to work out"),
-    cuButton("Results", show, "primary"), cuButton("Clear data", () => { keep.rows = []; cuSave(); cuStatPanel(box); })),
+    cuButton("Results", () => { if (show()) cuKeep(`${two ? calcEngine.REGRESSIONS[Number(keep.kind)][0] : "1-Variable"}: ${keep.rows.filter((r) => r.some((c) => c?.trim())).map((r) => columns.map(([, c]) => r[c]?.trim() || "0").join(" ")).join(", ")}`, cuNodesSaid([...said.children])); }, "primary"), cuButton("Clear data", () => { keep.rows = []; cuSave(); cuStatPanel(box); })),
   el("div", { class: "cu-scroll short" }, el("table", { class: "cu-table" }, el("thead", {}, el("tr", {}, el("th"), ...columns.map(([n]) => el("th", {}, n)))), body)), said);
 }
 
@@ -291,6 +306,7 @@ function cuSheetPanel(box) {
     const name = c + r, f = cuField(name);
     f.input.addEventListener("focus", () => { f.input.value = cells[name] || ""; formula.textContent = name; });
     f.input.addEventListener("input", () => { if (f.input.value.trim()) cells[name] = f.input.value; else delete cells[name]; });
+    f.input.addEventListener("change", () => { if (cells[name]?.trim()[0] === "=") try { const v = cuCell(cells, name); cuKeep(cells[name].trim(), cuDecimal(v), v); } catch { /* not a sum yet */ } });
     f.input.addEventListener("blur", () => { cuSave(); setTimeout(draw); });
     f.input.addEventListener("keydown", (e) => {
       const by = { Enter: [0, 1], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
