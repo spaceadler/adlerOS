@@ -7,7 +7,7 @@
 // A limit you set shows a page over the app once the day's time is up.
 // Uses $, el, svg, api, toast, wm, isOpen, openWindow, closeWindow,
 // registerWindow, lbMonday, lbPlus, openMenu, confirmDialog, nameDialog's look,
-// openModal, closeModal, phoneLayout, bigOn, carOn, music, pc, vd, iptv.
+// openModal, closeModal, phoneLayout, bigOn, carOn, music, pc, vd, iptv, big.
 "use strict";
 
 const YT_TICK = 5000, YT_TELL = 60000, YT_AWAY = 120000; // away: this long without a touch
@@ -35,8 +35,11 @@ function ytPlaying() {
   if (pc.np && !pc.audio.paused) on.push({ kind: pc.np.ep ? "podcast" : "book", item: `${pc.np.id}/${pc.np.ep || ""}`, title: pc.np.title, by: pc.np.author, of: pc.np.ep ? pc.np.show : "" });
   const v = vd.player;
   if (v && !v.video.paused) on.push({ kind: "video", item: String(v.item.id), title: v.item.name, by: "", of: v.item.series || "" });
-  const tv = iptv.playing && document.querySelector("#iptv video");
-  if (tv && !tv.paused) on.push({ kind: "channel", item: String(iptv.playing.c.id), title: iptv.playing.c.name, by: "", of: "" });
+  // Live TV in its window, and over the whole screen on a TV or in the car (bigui.js).
+  for (const [c, box] of [[iptv.playing?.c, "iptv"], [big.live?.list[big.live.i], "big-live"]]) {
+    const tv = c && document.querySelector(`#${box} video`);
+    if (tv && !tv.paused) on.push({ kind: "channel", item: String(c.id), title: c.name, by: "", of: "" });
+  }
   return on;
 }
 
