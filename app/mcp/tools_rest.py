@@ -8,7 +8,7 @@ from features.lookback import PARTS as LOOKS
 from features.year import PARTS as YEARS
 from mcp.ask import Failed, get, picture, post
 from mcp.registry import tool
-from mcp.shared import day, may_see, moment, near, short, tz
+from mcp.shared import day, may_see, moment as time_of, near, short, tz
 
 # --------------------------------------------------------------- photos
 
@@ -194,7 +194,7 @@ def tv_recordings(key):
 @tool("tv", "tv_record", "Record a program", "Records a channel between two times, like those of a program in the guide.", change=True,
       channel=("text", "The channel's id, from tv_on_now or tv_guide_search"), start=("time", "When it starts, like 2026-12-31T20:15"), stop=("time", "When it stops"))
 def tv_record(key, channel, start, stop):
-    first, last = (int(moment(x).timestamp()) for x in (start, stop))
+    first, last = (int(time_of(x).timestamp()) for x in (start, stop))
     # The guide's times may have seconds, which the times of the tools leave out.
     shows = get("/api/iptv/guide", ids=channel, **{"from": str(first - 60), "to": str(last + 60)})["shows"].get(channel) or [] if 0 < last - first <= 43200 else []
     same = next((p for p in shows if abs(p[0] - first) < 60 and abs(p[1] - last) < 60), None)
