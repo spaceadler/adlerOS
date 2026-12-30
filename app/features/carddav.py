@@ -18,7 +18,7 @@ from core.settings import install_setting
 from core.util import write_private
 from features import dav_folder
 from features.caldav import DAV, caldav_server, dav, dav_href, dav_raw, dav_responses
-from features.monica import contact_fields_body, contact_update, monica_conn, monica_error, monica_json
+from features.monica import contact_fields_body, contact_update, monica_conn, monica_contact, monica_error, monica_json, monica_notes
 
 
 
@@ -387,10 +387,9 @@ def card_detail(cid):
     try:
         mid = monica_for(c)
         if mid:
-            m = monica_json(f"contacts/{mid}").get("data") or {}
-            notes = monica_json(f"contacts/{mid}/notes", {"limit": 100}).get("data") or []
+            m = monica_contact(mid)
             out["monica"] = {"id": mid, "description": m.get("description") or "",
-                             "notes": [{"id": n.get("id"), "body": n.get("body") or "", "at": (n.get("created_at") or "")[:10]} for n in notes],
+                             "notes": monica_notes(mid),
                              "url": f"{monica_conn()[0]}/people/{m.get('hash_id') or mid}"}
     except urllib.error.HTTPError as e:
         if e.code == 404:  # gone from Monica: the link goes too
@@ -445,7 +444,7 @@ def card_write(what, body):
             try:
                 mid = contacts_links().get(c["uid"] or c["id"])
                 if mid and all(monica_conn()):
-                    m = monica_json(f"contacts/{mid}").get("data") or {}
+                    m = monica_contact(mid)
                     birth = ((m.get("information") or {}).get("dates") or {}).get("birthdate") or {}
                     known = (birth.get("date") or "")[5 if birth.get("is_year_unknown") else 0:10]
                     contact_update(mid, {"first": f["first"] or f["company"], "last": f["last"], "nickname": f["nickname"], "description": m.get("description") or "",

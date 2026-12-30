@@ -2,6 +2,7 @@
 your notes, and every change to them."""
 import json
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -31,18 +32,70 @@ def monica_conn():
     return url, token if isinstance(token, str) and token else None
 
 
-def monica_json(path, query=None, body=None, method="GET", token=None, timeout=20):
+def monica_json(path, query=None, body=None, method="GET", token=None, timeout=20, form=None):
+    """form: (content type, bytes) in place of a JSON body, for a file."""
     url, saved = monica_conn()
     token = token or saved
     if not url or not token:
         raise LookupError("Monica isn't connected")
     full = f"{url}/api/{path}" + (f"?{urllib.parse.urlencode(query)}" if query else "")
-    req = urllib.request.Request(full, method=method, data=json.dumps(body).encode() if body is not None else None,
+    kind, data = form or ("application/json", json.dumps(body).encode() if body is not None else None)
+    req = urllib.request.Request(full, method=method, data=data,
                                  headers={"Authorization": f"Bearer {token}", "Accept": "application/json",
-                                          **({"Content-Type": "application/json"} if body is not None else {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        raw = r.read()
+                                          **({"Content-Type": kind} if data is not None else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read()
+    finally:
+        if method != "GET":
+            monica_forget(path.split("/")[0])
     return json.loads(raw) if raw else {}
+
+
+# Monica answers 60 questions a minute (unless told otherwise), and a person's
+# page asks it up to a dozen, so an answer is kept for a short while. A change
+# made here drops what it touches; one made on Monica's own pages shows after
+# a minute at most.
+_kept = {}
+_kept_lock = threading.Lock()
+_changes = 0  # an answer from before a change isn't kept
+
+
+def monica_kept(path, query=None, seconds=60, only=lambda got: got):
+    key, now = (monica_conn(), path, tuple(sorted((query or {}).items()))), time.monotonic()
+    with _kept_lock:
+        for k in [k for k, (until, _) in _kept.items() if until <= now]:
+            del _kept[k]
+        if key in _kept:
+            return _kept[key][1]
+        before = _changes
+    got = only(monica_json(path, query))
+    with _kept_lock:
+        if _changes == before:
+            _kept[key] = (now + seconds, got)
+    return got
+
+
+def monica_forget(kind):
+    """After a change to that kind of thing. People themselves are dropped
+    with it, and reminders, which Monica makes of dates by itself."""
+    global _changes
+    with _kept_lock:
+        _changes += 1
+        for key in list(_kept):
+            parts = key[1].split("/")
+            if parts[0] == "contacts" and len(parts) == 2 or "reminders" in parts or kind != "contacts" and kind in parts:
+                del _kept[key]
+
+
+def monica_contact(cid):
+    """A person as Monica gives them, with how to reach them."""
+    return monica_kept(f"contacts/{cid}", {"with": "contactfields"}, 10).get("data") or {}
+
+
+def monica_notes(cid):
+    return [{"id": n.get("id"), "body": n.get("body") or "", "at": (n.get("created_at") or "")[:10]}
+            for n in monica_kept(f"contacts/{cid}/notes", {"limit": 100}).get("data") or []]
 
 
 def monica_error(e):
@@ -51,6 +104,8 @@ def monica_error(e):
     if isinstance(e, urllib.error.HTTPError):
         if e.code in (401, 403):
             return "Monica refused the token (made again, or deleted?)"
+        if e.code == 429:
+            return "Monica only takes so many questions a minute. Try again in a moment."
         try:
             said = json.loads(e.read() or b"{}")
             msg = said.get("error", {}).get("message") if isinstance(said.get("error"), dict) else said.get("message")
@@ -123,21 +178,20 @@ def contacts_list(query="", page=1):
 
 
 def contact_detail(cid):
-    c = monica_json(f"contacts/{cid}", {"with": "contactfields"}).get("data") or {}
+    c = monica_contact(cid)
     info = c.get("information") or {}
     birth = ((info.get("dates") or {}).get("birthdate") or {})
-    notes = monica_json(f"contacts/{cid}/notes", {"limit": 100}).get("data") or []
     return {**contact_card(c), "description": c.get("description") or "",
             "birthday": {"date": (birth.get("date") or "")[:10], "yearUnknown": bool(birth.get("is_year_unknown")),
                          "ageBased": bool(birth.get("is_age_based"))} if birth.get("date") else None,
-            "fields": [{"id": f.get("id"), "value": f.get("content") or f.get("data") or "",
+            "fields": [{"id": f.get("id"), "value": f.get("content") or f.get("data") or "", "typeId": (f.get("contact_field_type") or {}).get("id"),
                         "type": (f.get("contact_field_type") or {}).get("name") or "",
                         "kind": (f.get("contact_field_type") or {}).get("type") or ""} for f in c.get("contactFields") or c.get("contact_fields") or []],
             "addresses": [", ".join(x for x in (a.get("street"), a.get("city"), a.get("province"), a.get("postal_code"),
                                                 (a.get("country") or {}).get("name") if isinstance(a.get("country"), dict) else a.get("country")) if x)
                           for a in c.get("addresses") or []],
             "tags": [t.get("name") for t in c.get("tags") or [] if t.get("name")],
-            "notes": [{"id": n.get("id"), "body": n.get("body") or "", "at": (n.get("created_at") or "")[:10]} for n in notes],
+            "notes": monica_notes(cid),
             "url": monica_conn()[0] and f"{monica_conn()[0]}/people/{c.get('hash_id') or cid}"}
 
 
@@ -167,7 +221,7 @@ def contact_update(cid, body):
     """Names, description and birthday, changed. Monica takes them all as one
     and forgets what isn't sent, so what the page doesn't show goes along:
     that they died, a birthday known only by an age, and the yearly reminders."""
-    new, was = contact_fields_body(body), monica_json(f"contacts/{cid}").get("data") or {}  # as it is now
+    new, was = contact_fields_body(body), monica_json(f"contacts/{cid}").get("data") or {}  # as it is now, not as kept
     dates = (was.get("information") or {}).get("dates") or {}
     birth, died = dates.get("birthdate") or {}, dates.get("deceased_date") or {}
     made = {(r.get("initial_date") or "")[5:10] for r in monica_json(f"contacts/{cid}/reminders", {"limit": 100}).get("data") or [] if not r.get("delible")}

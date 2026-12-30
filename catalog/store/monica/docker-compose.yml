@@ -23,6 +23,9 @@ services:
       DB_USERNAME: monica
       DB_PASSWORD: ${DB_PASSWORD}
       APP_TIMEZONE: ${TZ}
+      # A person's page in Contacts asks up to a dozen questions at once;
+      # Monica's own limit is 60 a minute.
+      RATE_LIMIT_PER_MINUTE_API: "600"
     volumes:
       - ./data:/var/www/html/storage
   db:
