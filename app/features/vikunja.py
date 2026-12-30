@@ -1,4 +1,5 @@
 """Tasks with Vikunja: its login, its API, and a task as Tasks shows it."""
+import html as html_lib
 import json
 import re
 import urllib.error
@@ -85,13 +86,12 @@ def task_text(html):
     t = re.sub(r"(?i)</(div|li)>", "\n", t)
     t = re.sub(r"(?i)<li[^>]*>", "• ", t)
     t = re.sub(r"<[^>]+>", "", t)
-    t = t.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'").replace("&amp;", "&")
+    t = html_lib.unescape(t).replace("\xa0", " ")
     return re.sub(r"\n{3,}", "\n\n", t).strip()
 
 
 def task_html(text):
     """Text as Vikunja's editor writes it: a <p> a paragraph."""
-    import html as html_lib
     paras = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     return "".join(f"<p>{html_lib.escape(p).replace(chr(10), '<br>')}</p>" for p in paras)
 
