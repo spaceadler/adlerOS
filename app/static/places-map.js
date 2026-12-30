@@ -18,8 +18,9 @@ function wrMap({ dots, path = [] }) {
   const credit = el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO");
   const streets = el("button", { type: "button", class: "wr-streets" });
   streets.addEventListener("click", () => { map.streets = !map.streets; winSave(WR_MAP, { streets: map.streets }); say(); keyed(); });
-  const box = el("div", { class: "ga-map wr-map", tabindex: "0", role: "region", "aria-label": "Map" }, tiles, line, pins, el("div", { class: "ga-map-zoom" }, button("Zoom in", "plus", () => zoom(1)), button("Zoom out", "minus", () => zoom(-1))), streets, credit);
+  const box = el("div", { class: "ga-map wr-map", tabindex: "0", role: "region", "aria-label": "Map" }, tiles, line, pins, el("div", { class: "ga-map-zoom" }, button("Zoom in", "plus", () => zoom(1)), button("Zoom out", "minus", () => zoom(-1)), mapGrow(() => box, soonly)), streets, credit);
   const map = { z: 13, cx: 0.5, cy: 0.5, streets: winLoad(WR_MAP, {}).streets === true, images: new Map(), fitted: false, raf: 0 };
+  function soonly() { soon(); }
   const say = () => {
     credit.hidden = !map.streets;
     streets.textContent = map.streets ? "Hide the streets" : "Show the streets";
@@ -130,4 +131,62 @@ function wrMap({ dots, path = [] }) {
   });
   new ResizeObserver(soon).observe(box);
   return box;
+}
+
+// The button that lets a map grow over its whole window and go back to its
+// place. A stand-in keeps the place meanwhile, and what's in the middle stays
+// there, as the map is drawn again at every size on the way.
+const MAP_GROW = { big: ["M4 14v6h6", "M20 10V4h-6", "M14 10l6-6", "M4 20l6-6"], small: ["M10 20v-6H4", "M14 4v6h6", "M20 4l-6 6", "M4 20l6-6"] };
+const MAP_GROW_MS = 420;
+function mapGrow(boxOf, draw) {
+  const b = el("button", { type: "button", class: "ga-vbutton map-grow" });
+  let hold = null, big = false, moving = null, gone = null;
+  const say = () => { b.replaceChildren(svg(big ? MAP_GROW.small : MAP_GROW.big)); b.title = big ? "Make the map small again" : "Make the map as big as the window"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", String(big)); };
+  const px = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, `${v}px`]));
+  // Where something is in the window, in the window's own (zoomed) pixels.
+  const within = (sheet, r, k) => { const s = sheet.getBoundingClientRect(); return { left: (r.left - s.left) / k, top: (r.top - s.top) / k, width: r.width / k, height: r.height / k }; };
+  const key = (e) => {
+    if (e.key !== "Escape" || !big || !boxOf().contains(document.activeElement)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toggle();
+  };
+  function done(box) {
+    moving = null;
+    if (big) return;
+    window.removeEventListener("keydown", key, true);
+    gone?.disconnect();
+    box.classList.remove("map-big");
+    box.removeAttribute("style");
+    if (hold.isConnected) hold.replaceWith(box); else box.remove();
+    hold = null;
+    draw();
+  }
+  function toggle() {
+    const box = boxOf(), sheet = box.closest(".sheet"), k = drawnScale(box);
+    if (!sheet) return;
+    const from = within(sheet, box.getBoundingClientRect(), k), round = getComputedStyle(box).borderRadius, focused = box.contains(document.activeElement);
+    moving?.cancel();
+    big = !big;
+    if (big && !hold) {
+      hold = el("div", { class: `${box.className} map-hold`, "aria-hidden": "true" });
+      box.replaceWith(hold);
+      box.classList.add("map-big");
+      sheet.append(box);
+      window.addEventListener("keydown", key, true);
+      gone = new ResizeObserver(() => { if (!hold?.isConnected) { big = false; moving?.cancel(); done(box); } }); // its page went on to something else
+      gone.observe(hold);
+    }
+    const bar = sheet.querySelector(":scope > .win-bar"), top = bar?.offsetHeight ? within(sheet, bar.getBoundingClientRect(), k) : null, all = within(sheet, sheet.getBoundingClientRect(), k), at = top ? top.top + top.height : 0;
+    const to = big ? { left: 0, top: at, width: all.width, height: all.height - at } : within(sheet, hold.getBoundingClientRect(), k);
+    if (big) Object.assign(box.style, { left: "0", top: `${at}px`, width: "auto", height: "auto", right: "0", bottom: "0" });
+    say();
+    if (focused) (big ? box : b).focus({ preventScroll: true });
+    if (!box.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return done(box);
+    const run = moving = box.animate([{ ...px(from), borderRadius: round }, { ...px(to), borderRadius: big ? "0px" : getComputedStyle(hold).borderRadius }], { duration: MAP_GROW_MS, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: big ? "none" : "forwards" });
+    run.onfinish = () => { if (moving !== run) return; done(box); run.cancel(); };
+  }
+  b.addEventListener("click", toggle);
+  say();
+  return b;
 }

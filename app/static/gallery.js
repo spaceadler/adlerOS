@@ -1004,7 +1004,7 @@ async function gaMapView(page) {
     return b;
   };
   const box = el("div", { class: "ga-map", tabindex: "0", "aria-label": "Map of your photos" }, tiles, pins,
-    el("div", { class: "ga-map-zoom" }, zoomButton("Zoom in", "plus", 1), zoomButton("Zoom out", "minus", -1)),
+    el("div", { class: "ga-map-zoom" }, zoomButton("Zoom in", "plus", 1), zoomButton("Zoom out", "minus", -1), mapGrow(() => box, () => gallery.map?.redraw())),
     el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO"), panel);
   page.append(el("header", { class: "ga-head" }, el("h1", {}, "Map"), el("p", { class: "ga-dim" }, `${markers.length.toLocaleString()} photos with a place`)),
     ...(gallery.status?.mapKey ? [] : [el("p", { class: "ga-note" }, `The map's tiles need a key from CARTO (free): ask for one at carto.com/basemaps/apikey, then put it in ${settingsFile()} as CARTO_API_KEY=… (read as it changes: no restart). Until then the map says "API key required".`)]),

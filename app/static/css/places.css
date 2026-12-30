@@ -41,3 +41,7 @@
 .wr-tips { display: flex; flex-wrap: wrap; gap: 6px; }
 .wr-tips:not(:empty) { margin-top: 10px; }
 @container today (max-width: 760px) { .wr-two { grid-template-columns: minmax(0, 1fr); } .wr-map { height: 300px; order: -1; } .wr-lists .wr-map { order: 0; } }
+/* A map as big as its window (mapGrow). */
+.ga-map.map-big { position: absolute; z-index: 2; flex: none; min-height: 0; margin: 0; border-radius: 0; }
+.map-hold { visibility: hidden; }
+body:not(.wm) .map-big .wr-streets { right: 68px; }

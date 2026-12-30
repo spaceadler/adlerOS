@@ -1352,6 +1352,8 @@ key (in Dawarich, under Account).
 - **Show the streets** puts a street map under your places. It comes from CARTO,
   which then sees which area you look at. It's off until you press it, on each
   device.
+- **The arrows under the zoom buttons** let the map grow over the whole window, and go back to
+  its place. Escape does that too. Trips and Gallery have the same.
 
 A phone goes quiet when you stop moving, so a stay is mostly worked out from the
 silence between two points. Short stops in one spot, under half an hour, can be

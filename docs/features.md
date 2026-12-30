@@ -38,6 +38,7 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.13:
 
+- **Maps that grow** over their whole window with a button, in Places, Trips and Gallery.
 - **[Every app in Overview](#overview)**: your day, week, month and year and Wrapped have your
   commits, pull requests, recipes, mood, trips, torrents, synced files and the rest too.
 - **[Torrents](#torrents)**, an optional app: your downloads in qBittorrent, with adding, limits and
