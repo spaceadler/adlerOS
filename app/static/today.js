@@ -137,7 +137,7 @@ const tdSay = (text) => el("p", { class: "td-none" }, text);
 async function tdDone(part) {
   const today = tdYmd(new Date()), got = await tdGet(`/api/lookback?${new URLSearchParams({ part, from: today, to: today, tz: tdZone() })}`);
   const [, ...rows] = (got && LB_PARTS[part](got)) || [];
-  return rows.length ? [...rows.slice(0, 5), ...(got.total > 5 ? [tdSay(`${got.total} in all today.`)] : [])] : null;
+  return rows.length ? [...rows.slice(0, 5), ...(got.items?.length > 5 && got.total && part !== "photos" ? [tdSay(`${part === "code" ? moMany(got.total, "commit") : got.total} in all today.`)] : [])] : null;
 }
 
 // Each: its name, the icon and the opener of its app, and what's in it: a
@@ -220,6 +220,16 @@ const TD_PARTS = [
     return [...open.slice(0, 6).map((d) => tdLine({ title: d.name, side: haSaid(d), cls: "now", run: () => openHass() })),
       ...(lights ? [tdLine({ title: `${tdCount(lights, "light")} on`, run: () => openHass() })] : []), ...(open.length || lights ? [] : [tdSay("All quiet.")])];
   } },
+  { id: "finished", title: "Finished today", icon: "tasks", open: () => openTasks(), load: () => tdDone("tasks") },
+  { id: "luna", title: "Ticked off in your notes", open: () => openLuna(), load: () => tdDone("notes") },
+  { id: "gallery", title: "Photos from today", open: () => openGallery(), load: () => tdDone("photos") },
+  { id: "places", title: "Where you were", open: () => openPlaces(), load: () => tdDone("places") },
+  { id: "heard", title: "Listened and watched", icon: "music", open: () => openMusic(), load: () => tdDone("heard") },
+  { id: "iptv", title: "Live TV", open: () => openIptv(), load: () => tdDone("tv") },
+  { id: "documents", title: "Documents", open: () => openDocuments(), load: () => tdDone("documents") },
+  { id: "torrents", title: "Torrents", open: () => openTorrents(), load: () => tdDone("torrents") },
+  { id: "sync", title: "Sync", open: () => openSync(), load: () => tdDone("synced") },
+  { id: "at-home", title: "What your home did", icon: "hass", open: () => openHass(), load: () => tdDone("home") },
   { id: "calculator", title: "Calculator", open: () => openCalculator(), load: () => tdDone("calculator") },
   { id: "voice-memos", title: "Voice Memos", open: () => openVoiceMemos(), load: () => tdDone("memos") },
   { id: "news", title: "News", open: () => openNews(), async load() {

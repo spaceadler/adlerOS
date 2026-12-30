@@ -2,7 +2,8 @@
 // its highlights, music (year-music.js), photos, places, people, what you
 // finished and wrote, the chapters, and each month (year-months.js), and what
 // your notes keep track of (notes-numbers.js), and what Calculator, Voice
-// Memos, Live TV and Home counted (year-counted.js). Each app is asked by itself, and one with nothing has
+// Memos, Live TV and Home counted (year-counted.js), and Code, Torrents,
+// Sync, Recipes, Mood and Trips (year-made.js). Each app is asked by itself, and one with nothing has
 // no card. The last card sums it up and can be saved as a picture, which is
 // drawn here. In November a notification offers it; it opens at any time.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
@@ -12,8 +13,8 @@
 "use strict";
 
 const YR_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"] };
-const YR_PARTS = ["time", "music", "heard", "photos", "places", "events", "tasks", "journal", "notes", "videos", "books", "news", "mail", "documents", "tv", "memos", "calculator", "home"];
-const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Places", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tv: "Live TV", memos: "Voice Memos", calculator: "Calculator", home: "Home", tracked: "Bases", chapters: "Links" };
+const YR_PARTS = ["time", "music", "heard", "photos", "places", "events", "tasks", "journal", "notes", "videos", "books", "news", "mail", "documents", "tv", "memos", "calculator", "home", "code", "torrents", "synced", "recipes", "mood", "trips"];
+const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Places", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tv: "Live TV", memos: "Voice Memos", calculator: "Calculator", home: "Home", code: "Code", torrents: "Torrents", synced: "Sync", recipes: "Recipes", mood: "Mood", trips: "Trips", tracked: "Bases", chapters: "Links" };
 const YR_TONES = [["#3a1c71", "#a4336f"], ["#0b4f6c", "#1a7f72"], ["#7a2048", "#c0532b"], ["#1d2b64", "#5b3fa8"], ["#0f5132", "#2f7f4f"], ["#5b2a86", "#2d6cb5"], ["#803a1d", "#a8751a"], ["#123c69", "#7a2f6b"]];
 const yr = { built: false, year: 0, cards: [], months: {}, at: 0, ask: 0, got: {} };
 
@@ -61,8 +62,8 @@ async function yrLoad() {
   const failed = YR_PARTS.filter((p) => yr.got[p]?.failed), got = yr.got;
   for (const p of failed) got[p] = null;
   const cards = (part) => YR_CARDS.map(([of, draw]) => of === part && got[of] && draw(got[of]));
-  yr.cards = [() => yrFirst(failed), ...yrHighlightCards(), ...yrMusicCards(got.music), ...["heard", "photos", "places", "events"].flatMap(cards), ...(got.chapters || []).map(yrChapterCard), ...yrJournalCards(got.journal),
-    ...["tasks", "notes"].flatMap(cards), ...yrMemoCards(got.memos), ...(got.tracked || []).slice(0, 5).map(yrBaseCard), ...["books", "videos"].flatMap(cards), ...yrTvCards(got.tv), ...["news", "mail", "documents"].flatMap(cards), ...yrHomeCards(got.home), ...cards("time"), ...yrCalculatorCards(got.calculator)].filter(Boolean);
+  yr.cards = [() => yrFirst(failed), ...yrHighlightCards(), ...yrMusicCards(got.music), ...["heard", "photos", "places"].flatMap(cards), ...yrTripCards(got.trips), ...cards("events"), ...(got.chapters || []).map(yrChapterCard), ...yrJournalCards(got.journal), ...yrMoodCards(got.mood),
+    ...["tasks", "notes"].flatMap(cards), ...yrCodeCards(got.code), ...yrMemoCards(got.memos), ...(got.tracked || []).slice(0, 5).map(yrBaseCard), ...["books", "videos"].flatMap(cards), ...yrTvCards(got.tv), ...["news", "mail", "documents"].flatMap(cards), ...yrRecipeCards(got.recipes), ...yrHomeCards(got.home), ...yrSyncCards(got.synced), ...yrTorrentCards(got.torrents), ...cards("time"), ...yrCalculatorCards(got.calculator)].filter(Boolean);
   // The months come last, and a highlight can take you to one.
   yr.months = {};
   const months = yrWith();
@@ -166,9 +167,9 @@ async function yrPlaylist(button, items) {
 // ------------------------------------------------- the last card, a picture
 
 function yrSums() {
-  const { time: t, music: h, photos: p, places: w, events: e, tasks: k, journal: j, calculator: c } = yr.got;
+  const { time: t, music: h, photos: p, places: w, events: e, tasks: k, journal: j, calculator: c, code: g, torrents: iso, recipes: r, trips: away } = yr.got;
   return [h && ["Most heard", h.artists[0][0]], h && ["Your song", h.songs[0].title], h && ["Music", ytLong(h.seconds)], h?.genres.length && ["Genre", h.genres[0][0]], p && ["Photos and videos", yrNumber(p.total)],
-    w && (w.towns ? ["Towns", yrNumber(w.towns)] : ["Places", yrNumber(w.places)]), e && ["Events", yrNumber(e.total)], k && ["Tasks finished", yrNumber(k.total)], j && ["Days in the journal", yrNumber(j.days)], c?.total && ["Calculations", yrNumber(c.total)], t && ["Top app", ytName(t.apps[0][0])]].filter(Boolean);
+    w && (w.towns ? ["Towns", yrNumber(w.towns)] : ["Places", yrNumber(w.places)]), e && ["Events", yrNumber(e.total)], k && ["Tasks finished", yrNumber(k.total)], j && ["Days in the journal", yrNumber(j.days)], g?.total && ["Commits", yrNumber(g.total)], away && ["Trips", yrNumber(away.total)], r?.made && ["Recipes cooked", yrNumber(r.made)], iso && ["Linux ISO's", yrNumber(iso.total)], c?.total && ["Calculations", yrNumber(c.total)], t && ["Top app", ytName(t.apps[0][0])]].filter(Boolean);
 }
 function yrLast() {
   const sums = yrSums();

@@ -1,14 +1,16 @@
 // Looking back: beside a journal entry, a photo, a memo, a paper, a day in
 // Calendar and when you met someone, what your apps have from that day
 // (photos, places, events, tasks you finished, what you listened to and
-// watched, voice memos, calculations, what your home did); and
+// watched, voice memos, calculations, what your home did, your code, meals,
+// torrents and the rest); and
 // Your Week, the same for a week, with what's coming and still to plan. Only
 // shown: nothing is written into your journal. A locked part of the journal
 // doesn't show it.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, registerWindow,
 // tdLine, tdEvents, tdYmd, tdTime, tdDays, tdSay, lkRow, lkZone, ytLong, ytLines,
 // calGoTo, tkGoTo, plDialog, gaOpen, openGallery, rdMemo, cuAgain, cuSays, openHass,
-// openIptv, openCode, winLoad, winSave.
+// openIptv, openCode, winLoad, winSave, moMany, bytes, YR_DID, yrIsos, RP_MEALS
+// and the apps' open….
 "use strict";
 
 const LB_KEY = "adleros.lookback"; // whether a day's look-back is open, on this device
@@ -38,7 +40,19 @@ const LB_PARTS = {
   memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],
   calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: cuSays(c.text, c.said), sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],
   home: (got) => got.items.length && ["At home", ...got.items.slice(0, 6).map((d) => tdLine({ title: d.name, sub: `${LB_DID[d.kind] || "On"} ${d.times === 1 ? "once" : `${d.times} times`}`, side: d.seconds >= 60 ? ytLong(d.seconds) : "", run: () => openHass() }))],
-  code: (got, week) => got.items.length && [`Commits (${got.total})`, ...got.items.slice(0, 12).map((c) => tdLine({ title: c.title, sub: c.repo, side: lbAt(new Date(c.at) / 1000, week), run: () => openCode({ repo: c.repo, sha: c.sha }) }))],
+  code: (got, week) => (got.items.length || got.did.length) && [got.total ? `Code (${moMany(got.total, "commit")})` : "Code",
+    ...got.did.slice(-8).map((d) => tdLine({ title: d.kind === "repo" ? d.repo : d.title || d.repo, sub: d.kind === "repo" ? YR_DID.repo[0] : `${YR_DID[d.kind][0]}, ${d.repo}`, side: lbAt(new Date(d.at) / 1000, week), run: () => openCode({ repo: d.repo, n: d.n || 0 }) })),
+    ...got.items.slice(0, 12).map((c) => tdLine({ title: c.title, sub: c.repo, side: lbAt(new Date(c.at) / 1000, week), run: () => openCode({ repo: c.repo, sha: c.sha }) }))],
+  journal: (got, week) => got.entries && ["Journal", tdLine({ title: week ? `${moMany(got.entries, "entry", "entries")} on ${moMany(got.days, "day")}` : moMany(got.entries, "entry", "entries"), sub: got.parts.map(([name]) => name).join(", "), side: moMany(got.words, "word"), run: () => openJournal() })],
+  notes: (got, week) => got.total && [`Ticked off in your notes (${got.total})`, ...got.items.slice(-12).map((t) => tdLine({ title: t.title, side: week ? lbDay(`${t.day}T00:00`) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), run: () => openLuna() }))],
+  recipes: (got, week) => (got.items.length || got.plan.length) && ["Cooked and planned", ...got.items.map((r) => tdLine({ title: r.title, sub: "Cooked", side: week ? lbDay(`${r.day}T00:00`) : "", run: () => openRecipes({ slug: r.slug }) })),
+    ...got.plan.filter((p) => !got.items.some((r) => r.slug === p.slug && r.day === p.day)).slice(0, 14).map((p) => tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "Planned", side: week ? lbDay(`${p.day}T00:00`) : "", run: () => openRecipes(p.slug ? { slug: p.slug } : { view: "week" }) }))],
+  books: (got) => got.total && ["Books you finished", ...got.books.map(([title, by]) => tdLine({ title, sub: by, run: () => openBooks() }))],
+  mail: (got) => (got.sent || got.got) && ["Mail", tdLine({ title: `${moMany(got.sent, "email")} written`, sub: got.to.length ? `Mostly to ${got.to.slice(0, 2).map(([who]) => who).join(" and ")}` : "", side: `${got.got.toLocaleString()} came in`, run: () => openMail() })],
+  news: (got) => got.total && [`News (${got.total} read)`, ...got.feeds.slice(0, 4).map(([name, n]) => tdLine({ title: name, side: String(n), run: () => openNews() }))],
+  documents: (got) => got.total && ["Documents", tdLine({ title: `${moMany(got.total, "document")} came in`, sub: got.from.slice(0, 3).map(([who]) => who).join(", "), run: () => openDocuments() })],
+  torrents: (got) => got.total && ["Torrents", tdLine({ title: yrIsos(got.total), sub: bytes(got.size), run: () => openTorrents() })],
+  synced: (got) => got.total && ["Synced", ...got.folders.slice(0, 4).map(([name, n]) => tdLine({ title: name, side: moMany(n, "file"), run: () => openSync() })), ...(got.devices.length > 1 ? [el("p", { class: "lb-words" }, `Most came from ${got.devices[0][0]}.`)] : [])],
   mood: (got) => got.total && ["Mood", ...got.values.map(([name, emoji, n, uom, math, max]) => tdLine({ title: `${emoji} ${name}`.trim(), side: feSays({ type: uom === "timer" ? "timer" : math === "mean" && max ? "range" : "value", uom, max }, n), run: () => openMood() })), ...got.items.slice(0, 4).map((e) => el("p", { class: "lb-words", dir: "auto" }, e.text))],
   time: (got, week, from) => got.seconds >= 300 && [`In adlerOS (${ytLong(got.seconds)})`, ...ytLines(got.apps, week ? 5 : 3, { span: !week ? "day" : got.days > 7 ? "month" : "week", at: from })],
 };
@@ -61,7 +75,7 @@ async function lbFill(box, from, to, week, none = "", parts = Object.keys(LB_PAR
 // o: the open entry (journal.js). Null for a locked part's, and a month's.
 function lbBeside(o) {
   if (o.locked || o.sealed || o.part.lock || o.part.monthly) return null;
-  return lbThatDay(o.date, { title: o.date === tdYmd(new Date()) ? "What today was, from your apps" : "What this day was, from your apps", keep: "open" });
+  return lbThatDay(o.date, { title: o.date === tdYmd(new Date()) ? "What today was, from your apps" : "What this day was, from your apps", skip: ["journal"], keep: "open" });
 }
 
 // A day from your other apps, folded away until you open it: beside a journal

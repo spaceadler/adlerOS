@@ -9,6 +9,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from core.config import DATA
@@ -329,31 +330,114 @@ def notifications():
     return {"items": out}
 
 
-def days(first, last, viewer):
-    """Your commits of these days, on each repository's main branch."""
-    start, end = dt.datetime.combine(dt.date.fromisoformat(first), dt.time(), viewer), dt.datetime.combine(dt.date.fromisoformat(last) + dt.timedelta(days=1), dt.time(), viewer)
+def moments(first, last, viewer):
+    return dt.datetime.combine(dt.date.fromisoformat(first), dt.time(), viewer), dt.datetime.combine(dt.date.fromisoformat(last) + dt.timedelta(days=1), dt.time(), viewer)
+
+
+def yours():
+    """(your name in Gitea, every name and address your commits may carry)."""
     me = asked("user")
     mine = {str(me.get(k) or "").lower() for k in ("login", "full_name", "email")} - {""}
     try:
         mine |= {e["email"].lower() for e in asked("user/emails") or []}
     except urllib.error.HTTPError:
         pass  # a token that may not
-    span = {"since": start.isoformat(), "until": (end - dt.timedelta(seconds=1)).isoformat(), "limit": 50, "stat": "false", "verification": "false", "files": "false"}
+    return me["login"], mine
+
+
+def touched(start, most):
+    """The repositories something happened in since then, the latest first."""
+    return [r for r in pages("repos/search", {"sort": "updated", "order": "desc"}, most) if dt.datetime.fromisoformat(r["updated_at"]) >= start]
+
+
+def committed(repos, mine, start, end, most=50):
+    """Your commits on each repository's main branch, the first one first. One
+    that's in several (a fork) counts once."""
+    span = {"since": start.isoformat(), "until": (end - dt.timedelta(seconds=1)).isoformat(), "stat": "false", "verification": "false", "files": "false"}
 
     def of(r):
         try:
-            got = asked(f"{real(r['full_name'])}/commits", span) or []
+            got = [] if r.get("empty") else pages(f"{real(r['full_name'])}/commits", span, most)
         except urllib.error.HTTPError as e:
             if e.code in (404, 409):  # an empty one
                 return []
             raise
         author = lambda c: {who(c.get("author")).lower(), *(str(((c.get("commit") or {}).get("author") or {}).get(k) or "").lower() for k in ("name", "email"))} - {""}
         return [one(c, r["full_name"]) for c in got if author(c) & mine]
-    recent = [r for r in asked("repos/search", {"sort": "updated", "order": "desc", "limit": 50}).get("data") or [] if not r.get("empty") and dt.datetime.fromisoformat(r["updated_at"]) >= start]
     with ThreadPoolExecutor(4) as pool:
-        found = {(c["repo"], c["sha"]): c for part in pool.map(of, recent[:WORKED_ON]) for c in part}
-    items = sorted((c for c in found.values() if start <= dt.datetime.fromisoformat(c["at"]) < end), key=lambda c: dt.datetime.fromisoformat(c["at"]))
-    return {"items": [{k: c[k] for k in ("repo", "sha", "title", "at")} for c in items[:200]], "total": len(items)}
+        found = {}
+        for c in (c for part in pool.map(of, repos) for c in part):
+            found.setdefault(c["sha"], c)
+    return sorted((c for c in found.values() if start <= dt.datetime.fromisoformat(c["at"]) < end), key=lambda c: dt.datetime.fromisoformat(c["at"]))
+
+
+def did(repos, login, start, end, most=50):
+    """What else you did: repositories made, issues and pull requests opened,
+    closed and merged, and releases. [{kind, repo, title, at, n or tag}]."""
+    out = []
+
+    def add(kind, repo, title, at, **more):
+        if at and start <= dt.datetime.fromisoformat(at) < end:
+            out.append({"kind": kind, "repo": repo, "title": title, "at": at, **more})
+    for r in repos:
+        if who(r.get("owner")) == login:
+            add("repo", r["full_name"], r.get("description") or "", r.get("created_at"))
+    for i in pages("repos/issues/search", {"state": "all", "created": "true", "since": start.isoformat()}, most):
+        repo, pull = (i.get("repository") or {}).get("full_name") or "", i.get("pull_request")
+        kind, more = "pull" if pull else "issue", {"n": i["number"]}
+        add(f"{kind}-opened", repo, i.get("title") or "", i.get("created_at"), **more)
+        if pull and pull.get("merged"):
+            add("pull-merged", repo, i.get("title") or "", pull.get("merged_at") or i.get("closed_at"), **more)
+        else:
+            add(f"{kind}-closed", repo, i.get("title") or "", i.get("closed_at"), **more)
+
+    def released(r):
+        return r["full_name"], pages(f"{real(r['full_name'])}/releases", {"draft": "false"}, most)
+    with ThreadPoolExecutor(4) as pool:
+        for repo, list_ in pool.map(released, [r for r in repos if r.get("release_counter")]):
+            for x in list_:
+                if who(x.get("author")) == login:
+                    add("release", repo, x.get("name") or x.get("tag_name") or "", x.get("published_at") or x.get("created_at"), tag=x.get("tag_name") or "")
+    return sorted(out, key=lambda x: dt.datetime.fromisoformat(x["at"]))
+
+
+def days(first, last, viewer):
+    """Your commits of these days, on each repository's main branch, and what
+    else you did in them."""
+    start, end = moments(first, last, viewer)
+    login, mine = yours()
+    repos = touched(start, 50)
+    items = committed(repos[:WORKED_ON], mine, start, end)
+    return {"items": [{k: c[k] for k in ("repo", "sha", "title", "at")} for c in items[:200]], "total": len(items), "did": did(repos, login, start, end)[:100]}
+
+
+def year(first, last, viewer):
+    """Your year in code, for Your Year and Wrapped."""
+    start, end = moments(first, last, viewer)
+    login, mine = yours()
+    repos = touched(start, 200)
+    items, others = committed(repos, mine, start, end, 5000), did(repos, login, start, end, 500)
+    if not items and not others:
+        return None
+    language = {r["full_name"]: r.get("language") or "" for r in repos}
+    at = [dt.datetime.fromisoformat(c["at"]).astimezone(viewer) for c in items]
+    on, by_repo, by_language, hours, by_month = Counter(t.date() for t in at), Counter(c["repo"] for c in items), Counter(language.get(c["repo"]) for c in items), [0] * 24, defaultdict(list)
+    for t, c in zip(at, items):
+        hours[t.hour] += 1
+        by_month[t.month].append(c)
+    run = best = 0
+    for day in sorted(on):
+        run = run + 1 if day - dt.timedelta(days=1) in on else 1
+        best = max(best, run)
+    short = lambda c, t: {"repo": c["repo"], "sha": c["sha"], "title": c["title"], "day": t.date().isoformat(), "time": t.strftime("%H:%M")}
+    late = max((x for x in zip(items, at) if x[1].hour < 5), key=lambda x: (x[1].hour, x[1].minute), default=None)
+    kinds, busiest = Counter(x["kind"] for x in others), on.most_common(1)
+    eras = {m: {"total": len(x), "repo": Counter(c["repo"] for c in x).most_common(1)[0][0], "repos": len({c["repo"] for c in x})} for m, x in by_month.items()}
+    return {"total": len(items), "months": [len(by_month[m]) for m in range(1, 13)], "days": len(on), "streak": best, "hours": hours, "busiest": [busiest[0][0].isoformat(), busiest[0][1]] if busiest else None,
+            "repos": len(by_repo), "top": by_repo.most_common(5), "languages": [x for x in by_language.most_common(6) if x[0]][:5],
+            "first": short(items[0], at[0]) if items else None, "last": short(items[-1], at[-1]) if items else None, "late": short(*late) if late else None,
+            "new": [x["repo"] for x in others if x["kind"] == "repo"], "releases": [[x["repo"], x["title"], x["tag"]] for x in others if x["kind"] == "release"][-5:],
+            "did": {k: kinds[k] for k in ("repo", "pull-opened", "pull-merged", "issue-opened", "issue-closed", "release")}, "eras": eras}
 
 
 # ----------------------------------------------------------------- changes

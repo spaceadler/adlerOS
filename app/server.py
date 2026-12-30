@@ -41,6 +41,7 @@ from features.news import news_alone
 from features.news_local import news_keeper
 from features.places import places_keeper
 from features.shots import shots_keeper
+from features.kept_counts import counts_keeper
 from features.device import cpu_usage
 from features.maintenance import maint_scheduler
 from features.notifications import Watcher
@@ -72,6 +73,7 @@ def main():
     threading.Thread(target=news_keeper, args=(news_alone,), name="news", daemon=True).start()
     threading.Thread(target=places_keeper, name="places", daemon=True).start()
     threading.Thread(target=shots_keeper, name="shots", daemon=True).start()
+    threading.Thread(target=counts_keeper, name="counts", daemon=True).start()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()
     threading.Thread(target=maint_scheduler, name="maintenance", daemon=True).start()
     threading.Thread(target=page, name="joining", daemon=True).start()  # so the first visit doesn't wait for it

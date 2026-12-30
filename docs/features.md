@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync)[That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.9 to 2.12:
+New in 2.9 to 2.13:
 
+- **[Every app in Overview](#overview)**: your day, week, month and year and Wrapped have your
+  commits, pull requests, recipes, mood, trips, torrents, synced files and the rest too.
 - **[Torrents](#torrents)**, an optional app: your downloads in qBittorrent, with adding, limits and
   each file's priority.
 - **[Sync](#sync)**, an optional app: Syncthing's folders and devices, and its conflicts settled
@@ -601,7 +603,10 @@ year, [your time](#your-time) and your [links](#links).
 - Today's journal entry, to start or go on with.
 - How the house is: the weather, lights left on, doors and windows open.
 - Photos from this day in other years.
-- What you calculated and the voice memos you made today.
+- What you did today, from every app that has something: tasks finished and things ticked off in
+  your notes, commits, pull requests, issues and releases, photos, where you were, what you
+  listened to and watched, Live TV, documents, calculations, voice memos, meals, mood, what your
+  home did, files synced, and Linux ISO's installed (that's your torrents).
 - The films, podcasts and books you're in the middle of.
 - An event that's on several times is one line, with how often and when: "5 times, Mon to
   Fri, 09:00". Your Week and a journal day's look back do the same.
@@ -609,8 +614,7 @@ year, [your time](#your-time) and your [links](#links).
   calendar, what repeats said once, then week by week what's on, what's due and whose
   birthday it is, with how much each event is linked to. A month that has begun also has
   what it was so far.
-- **Your Week:** the one you're in: what it was so far (photos, places, events, what you finished and listened
-  to, Live TV, memos, calculations, your home) and what's coming, with the tasks that have no time yet, to plan there. A
+- **Your Week:** the one you're in: what it was so far, from all of the same apps, with your journal, books, mail and news in numbers, and what's coming, with the tasks that have no time yet, to plan there. A
   notification offers it on Sunday evening.
 - **Your Year:** a year on one page, this one or any before. Twelve small months that open
   theirs, the year in numbers from every app, and each month with what is on, its song and
@@ -628,8 +632,11 @@ year, [your time](#your-time) and your [links](#links).
   - **Month by month:** each with its song (and all of its music to play), photos, what
     was on, what you finished and what you wrote.
   - **What your notes keep track of:** each Base, with what its properties add up to.
-  - Photos, places, who you met, tasks, mail, documents, books, films, podcasts, articles
-    and where your time went.
+  - **Your code:** commits by month, days in a row, the repositories and languages, the latest hour
+    you were still at it, and the pull requests, issues, releases and new repositories.
+  - **Linux ISO's installed**, how big they were and how much you gave back.
+  - Photos, places, trips, who you met, mood, tasks, mail, documents, books, films, podcasts,
+    articles, recipes cooked, files synced and where your time went.
 
   A notification offers it in November, and search opens it (and any year
   before) at any time. It's put together on your machine and isn't kept.
@@ -660,7 +667,7 @@ Screen Time, with something to do about it.
 
 What your other apps have from a day, folded away until you open it: photos, places, events,
 finished tasks, what you listened to and watched, voice memos, calculations, what your
-home did, and app use.
+home did, commits, meals, mail and news in numbers, torrents, files synced, and app use.
 
 - Beside a [journal](#journal) entry.
 - Under a day in [Calendar](#calendar), and under the day you pick in its month on a phone.

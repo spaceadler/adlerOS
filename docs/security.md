@@ -229,7 +229,9 @@ readable only by you, for your days and Your Year. **Clear history** in it clear
 **Home** keeps how often each light, switch or door went on or open and for how long, by
 the day, in `data/house.db`, also only yours. Motion and people aren't counted. **Voice
 memos** are looked back on by their files' names and times, and nothing about them is kept.
-None of it leaves the machine.
+**Torrents** and **Sync** are counted every five minutes in `data/counts.db`, only yours too: when
+a torrent was done and how big it is, and how many files changed in each synced folder and on
+which device. The names of torrents and files aren't kept. None of it leaves the machine.
 **Places** keeps the points your phone sent, the places in them and the names you gave, in
 `data/places.db`, readable only by you. The points come from Dawarich, asked by the server
 with its API key (`data/dawarich.json`, also only yours), which the page never gets. Towns

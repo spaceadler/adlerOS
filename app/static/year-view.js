@@ -6,12 +6,13 @@
 // Uses $, el, svg, api, tdTab, tdLine, tdYmd, tdSame, calGoTo, tkGoTo, lkZone,
 // lbPlus, moMany, moStart, moDay, moOften, openMonth, openTime, openWrapped,
 // openMusic, openGallery, openPlaces, openTasks, openJournal, openVideos,
-// openPodcasts, openBooks, openTrips, ytLong, ytName, LB_ICONS, CAL_FIRST.
+// openPodcasts, openBooks, openTrips, the other apps' open…, cuSays, bytes, yrDid,
+// yrShort, yrIsos, yrTimes, ytLong, ytName, LB_ICONS, CAL_FIRST.
 "use strict";
 
 const YV_FEW = 5; // lines of a month, before the rest is a button
 const YV_OFTEN = 6; // times in a year: what repeats, not what stands out
-const YV_PARTS = ["time", "music", "photos", "places", "trips", "mood", "tasks", "journal", "videos", "heard", "books"];
+const YV_PARTS = ["time", "music", "photos", "places", "trips", "mood", "tasks", "journal", "notes", "code", "videos", "heard", "books", "tv", "news", "mail", "documents", "recipes", "memos", "calculator", "home", "synced", "torrents"];
 const yv = { year: 0, ask: 0 };
 
 // No year after this one: nothing is in it yet but birthdays.
@@ -91,6 +92,7 @@ function yvCard(m, slot, once, tasks, birthdays, today) {
 }
 
 // A year from an app in a few lines: [its name, what opens it, [line, under it, at the end], …].
+const yvDay = (day) => new Date(`${day}T00:00`).toLocaleDateString([], { day: "numeric", month: "long" });
 const yvTop = (list, side) => (list || []).slice(0, 3).map(([name, n]) => [name, "", side(n)]);
 const YV_CARDS = {
   time: (g) => ["Your Time", () => openTime({ span: "year", at: `${yv.year}-01-01` }), [ytLong(g.seconds), `In adlerOS, on ${moMany(g.days, "day")}`], ...g.apps.slice(0, 3).map(([app, s]) => [ytName(app), "", ytLong(s)])],
@@ -104,9 +106,23 @@ const YV_CARDS = {
   videos: (g) => ["Videos", () => openVideos(), [[g.films && moMany(g.films, "film"), g.episodes && moMany(g.episodes, "episode")].filter(Boolean).join(", ") || "Watched", ytLong(g.seconds)], ...yvTop(g.series, (n) => String(n))],
   heard: (g) => ["Podcasts and radio", () => openPodcasts(), [ytLong(Object.values(g.seconds).reduce((a, b) => a + b, 0)), "Podcasts, audiobooks, radio and videos"], ...yvTop([...(g.podcast || []), ...(g.book || []), ...(g.station || [])].sort((a, b) => b[1] - a[1]), ytLong)],
   books: (g) => ["Books", () => openBooks(), [`${moMany(g.total, "book")} finished`], ...g.books.slice(-3).map(([title, by]) => [title, by])],
+  notes: (g) => ["Notes", () => openLuna(), [`${moMany(g.total, "thing")} ticked off`, `Most on ${yvDay(g.busiest[0])}`]],
+  code: (g) => ["Code", () => openCode({ view: "lately" }), [moMany(g.total, "commit"), g.total ? `On ${moMany(g.days, "day")}, in ${moMany(g.repos, "repository", "repositories")}` : ""], ...yrDid(g.did).map((line) => [line]), ...g.top.slice(0, 3).map(([repo, n]) => [yrShort(repo), "", moMany(n, "commit")]), ...(g.languages.length ? [[g.languages.map(([l]) => l).join(", "), "Written in"]] : [])],
+  tv: (g) => ["Live TV", () => openIptv(), [ytLong(g.seconds), `On ${moMany(g.different, "channel")}`], ...g.channels.slice(0, 3).map((c) => [c.title, "", ytLong(c.seconds)])],
+  news: (g) => ["News", () => openNews(), [`${moMany(g.total, "article")} read`], ...yvTop(g.feeds, (n) => String(n))],
+  mail: (g) => ["Mail", () => openMail(), [`${moMany(g.sent, "email")} written`, `${g.got.toLocaleString()} came in`], ...yvTop(g.to, (n) => String(n))],
+  documents: (g) => ["Documents", () => openDocuments(), [`${moMany(g.total, "document")} kept`], ...yvTop(g.from, (n) => String(n))],
+  recipes: (g) => ["Recipes", () => openRecipes(), [g.made ? `${moMany(g.made, "recipe")} cooked` : `${moMany(g.planned, "meal")} planned`, g.made && g.planned ? `${moMany(g.planned, "meal")} planned` : ""], ...(g.often.length ? yvTop(g.often, (n) => `${n} times`) : g.some.slice(-3).map(([name]) => [name]))],
+  memos: (g) => ["Voice Memos", () => openVoiceMemos(), [moMany(g.total, "memo"), `The last one: ${g.last.name}`]],
+  calculator: (g) => ["Calculator", () => openCalculator(), [moMany(g.total || g.older.length, "calculation")], ...g.top.slice(0, 2).map(([text, said, n]) => [cuSays(text, said), "", yrTimes(n)])],
+  home: (g) => ["Home", () => openHass(), [`On, off and open ${yrTimes(g.times)}`, `Since ${yvDay(g.since)}`], ...g.top.slice(0, 3).map((d) => [d.name, "", yrTimes(d.times)])],
+  synced: (g) => ["Sync", () => openSync(), [`${moMany(g.total, "file")} synced`, `Counted since ${yvDay(g.since)}`], ...yvTop(g.folders, (n) => n.toLocaleString())],
+  torrents: (g) => ["Torrents", () => openTorrents(), [yrIsos(g.total), `${bytes(g.size)}${g.up ? `, and ${bytes(g.up)} shared` : ""}`]],
 };
 // A line in a month's card, from what an app has of that month.
 const YV_ERAS = {
+  code: (g) => tdLine({ title: moMany(g.total, "commit"), sub: `Mostly in ${yrShort(g.repo)}`, mark: el("i", { class: "yv-mark" }, "⌥"), run: () => openCode({ repo: g.repo }) }),
+  recipes: (g) => tdLine({ title: g.some.join(", "), sub: "Cooked or planned", mark: el("i", { class: "yv-mark" }, "♨"), run: () => openRecipes() }),
   music: (g) => tdLine({ title: g.title, sub: `${g.by} · the song of the month`, side: ytLong(g.seconds), mark: el("i", { class: "yv-mark" }, "♪"), run: () => openMusic() }),
   places: (g) => (g.top.length ? tdLine({ title: g.top.join(", "), sub: "Where you were", mark: el("i", { class: "yv-mark" }, "⌖"), run: () => openPlaces() }) : null),
 };

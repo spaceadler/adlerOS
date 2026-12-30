@@ -7,6 +7,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter, defaultdict
 
 from core.config import DATA
 from core.settings import install_setting, service_url
@@ -108,6 +109,40 @@ def plan(first, last):
     order = {m: i for i, m in enumerate(MEALS)}
     return {"plan": sorted(({"id": p["id"], "day": p["date"], "meal": p.get("entryType") or "dinner", "title": named(p.get("recipe")) or p.get("title") or p.get("text") or "", "recipe": lite(p["recipe"]) if p.get("recipe") else None}
                             for p in got.get("items") or []), key=lambda p: (p["day"], order.get(p["meal"], 9)))}
+
+
+def cooked(first, last, viewer):
+    """[(day, recipe)]: the recipes last made in these days, the first one first.
+    Mealie keeps one date for each, the last time."""
+    out = []
+    for r in everything()["recipes"]:
+        try:
+            day = dt.datetime.fromisoformat(str(r["made"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue  # never made
+        day = (day if day.tzinfo else day.replace(tzinfo=dt.timezone.utc)).astimezone(viewer).date().isoformat()
+        if first <= day <= last:
+            out.append((day, r))
+    return sorted(out, key=lambda x: x[0])
+
+
+def days(first, last, viewer):
+    """What was cooked and what was on the meal plan."""
+    return {"items": [{"slug": r["slug"], "title": r["name"], "day": day} for day, r in cooked(first, last, viewer)][:40],
+            "plan": [{"title": p["title"], "day": p["day"], "meal": p["meal"], "slug": (p["recipe"] or {}).get("slug") or ""} for p in plan(first, last)["plan"]][:60]}
+
+
+def year(first, last, viewer):
+    made, planned = cooked(first, last, viewer), [p for p in plan(first, last)["plan"] if p["title"]]
+    if not made and not planned:
+        return None
+    by_month, meals, on = defaultdict(list), Counter(p["title"] for p in planned), Counter(p["meal"] for p in planned)
+    for day, r in made:
+        by_month[int(day[5:7])].append(r["name"])
+    for p in planned:
+        by_month[int(p["day"][5:7])].append(p["title"])
+    return {"made": len(made), "planned": len(planned), "some": [[r["name"], r["slug"], day] for day, r in made[-5:]], "often": [x for x in meals.most_common(3) if x[1] > 1], "meals": on.most_common(3),
+            "tags": Counter(t for _, r in made for t in r["tags"]).most_common(3), "eras": {m: {"total": len(x), "some": list(dict.fromkeys(x))[-3:]} for m, x in by_month.items()}}
 
 
 def shopping():
