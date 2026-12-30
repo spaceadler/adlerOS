@@ -157,7 +157,7 @@ async function tpTrip(t) {
   tpAsk("/part", { id: t.id, part: "photos" }).then(({ found }) => {
     if (!still() || !found) return;
     say.textContent += `, ${moMany(found.total, "photo")}`;
-    photos.append(el("div", { class: "tp-strip" }, ...found.items.map((a) => { const b = el("button", { type: "button", "aria-label": `Photo, ${new Date(a.localDateTime || a.fileCreatedAt).toLocaleDateString([], { day: "numeric", month: "long" })}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" })); b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: found.items }, a.id); }); return b; })));
+    photos.append(el("div", { class: "tp-strip" }, ...found.items.map((a) => { const b = el("button", { type: "button", "aria-label": `Photo, ${new Date(a.localDateTime || a.fileCreatedAt).toLocaleDateString([], { day: "numeric", month: "long" })}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" })); b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: found.items }, a.id); gaAtDay(t.from); }); return b; })));
   }).catch(() => {});
   tpAsk("/where", { id: t.id }).then((d) => {
     if (!still() || !d.places.length && !d.seen.length) return;

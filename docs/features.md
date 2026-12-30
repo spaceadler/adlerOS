@@ -863,7 +863,7 @@ nothing of its own, and it waits in All apps until you pin it.
 - **Mark a trip:** a name and two days, for a day out, a holiday or a semester abroad.
 - **Its page:** the map, the towns one after the other and the [places](#places), photos,
   each day with what was on and what you wrote, recordings, what you listened to and
-  watched, what you finished.
+  watched, what you finished. A photo opens in Gallery, with the trip's first day behind it.
 - **Trips it noticed:** days far from home, at places you don't usually go to, offer
   themselves, also from your photos alone. One click marks them.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.

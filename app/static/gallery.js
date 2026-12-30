@@ -299,7 +299,7 @@ async function gaShowBucket(tl, b) {
 
 function gaDrawBucket(tl, b) {
   const width = tl.box.clientWidth;
-  b.body.replaceChildren(...gaLayout(b.assets, width).map((day) => el("div", { class: "ga-day" },
+  b.body.replaceChildren(...gaLayout(b.assets, width).map((day) => el("div", { class: "ga-day", "data-day": day.key },
     el("h3", { class: "ga-day-title" }, day.label),
     ...day.rows.map((row) => el("div", { class: "ga-row" }, ...row.map(({ a, w, h }) => gaTile(a, w, h, tl)))))));
   b.body.style.height = "";
@@ -851,6 +851,24 @@ async function gaReveal(id) {
       tile.classList.add("ga-found");
       tile.focus({ preventScroll: true });
       setTimeout(() => tile.classList.remove("ga-found"), 2400);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+// The timeline at a day (Trips' photos): the first photo from then on is in view.
+async function gaAtDay(ymd) {
+  gaShow({ kind: "photos" });
+  for (let tries = 0; tries < 60; tries++) {
+    const tl = gallery.timeline;
+    if (tl && gallery.view.kind === "photos") {
+      for (const b of tl.buckets.filter((x) => x.timeBucket.slice(0, 7) >= ymd.slice(0, 7)).reverse()) { // the newest is first in it
+        b.section.scrollIntoView({ block: "start" });
+        await gaShowBucket(tl, b);
+        const day = [...b.body.querySelectorAll(".ga-day")].filter((x) => x.dataset.day >= ymd).pop();
+        if (day) return day.scrollIntoView({ block: "start" });
+      }
       return;
     }
     await new Promise((r) => setTimeout(r, 150));
