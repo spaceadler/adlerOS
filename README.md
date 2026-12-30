@@ -15,6 +15,103 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 
 ### Overview
 
+| **Your Day**<br>![Your Day](docs/screenshots/overview/day.webp) | **Your Week**<br>![Your Week](docs/screenshots/overview/week.webp) |
+| :---: | :---: |
+| **Your Month**<br>![Your Month](docs/screenshots/overview/month.webp) | **Your Year**<br>![Your Year](docs/screenshots/overview/year.webp) |
+| **Your Time**<br>![Your Time](docs/screenshots/overview/time.webp) | **Links**<br>![Links](docs/screenshots/overview/links.webp) |
+| **Wrapped**<br>![Wrapped](docs/screenshots/overview/wrapped.webp) | **Wrapped, your music**<br>![Wrapped, your music](docs/screenshots/overview/wrapped-music.webp) |
+
+### Home screen
+
+| **Home screen**<br>![Home screen](docs/screenshots/desktop.webp) | **All apps**<br>![All apps](docs/screenshots/all-apps.webp) |
+| :---: | :---: |
+| **Search**<br>![Search](docs/screenshots/search.webp) | **Widgets**<br>![Widgets](docs/screenshots/widgets-picker.webp) |
+| **An app's menu**<br>![An app's menu](docs/screenshots/dock-menu.webp) | **Notifications**<br>![Notifications](docs/screenshots/notifications.webp) |
+| **App Store**<br>![App Store](docs/screenshots/app-store.webp) | **An app's logs**<br>![An app's logs](docs/screenshots/app-logs.webp) |
+| **Importing an app**<br>![Importing an app](docs/screenshots/import-file.webp) | **Live Usage**<br>![Live Usage](docs/screenshots/live-usage.webp) |
+| **Settings**<br>![Settings](docs/screenshots/settings.webp) | **Admin mode**<br>![Admin mode](docs/screenshots/admin-mode.webp) |
+| **Lock screen**<br>![Lock screen](docs/screenshots/lock.webp) | **Welcome**<br>![Welcome](docs/screenshots/welcome.webp) |
+| **Keyboard shortcuts**<br>![Keyboard shortcuts](docs/screenshots/keyboard-help.webp) | **Moving by keyboard**<br>![Moving by keyboard](docs/screenshots/keyboard-focus.webp) |
+| **Installing**<br>![Installing](docs/screenshots/install.webp) |   |
+
+### Built-in apps
+
+| **Files**<br>![Files](docs/screenshots/files.webp) | **Notepad**<br>![Notepad](docs/screenshots/editor.webp) |
+| :---: | :---: |
+| **Terminal**<br>![Terminal](docs/screenshots/terminal.webp) | **Luna**<br>![Luna](docs/screenshots/apps/luna.webp) |
+| **Luna's graph**<br>![Luna's graph](docs/screenshots/apps/luna-graph.webp) | **Music**<br>![Music](docs/screenshots/apps/music.webp) |
+| **Gallery**<br>![Gallery](docs/screenshots/apps/gallery.webp) | **Documents**<br>![Documents](docs/screenshots/apps/documents.webp) |
+| **Calendar**<br>![Calendar](docs/screenshots/apps/calendar.webp) | **Tasks**<br>![Tasks](docs/screenshots/apps/tasks.webp) |
+| **Videos**<br>![Videos](docs/screenshots/apps/videos.webp) | **Books**<br>![Books](docs/screenshots/apps/books.webp) |
+| **Podcasts**<br>![Podcasts](docs/screenshots/apps/podcasts.webp) | **Live TV**<br>![Live TV](docs/screenshots/apps/live-tv.webp) |
+| **Contacts**<br>![Contacts](docs/screenshots/apps/contacts.webp) | **Phone**<br>![Phone](docs/screenshots/apps/phone.webp) |
+| **Clock**<br>![Clock](docs/screenshots/apps/clock.webp) | **Mail**<br>![Mail](docs/screenshots/apps/mail.webp) |
+| **News**<br>![News](docs/screenshots/apps/news.webp) | **Home**<br>![Home](docs/screenshots/apps/home.webp) |
+| **Journal**<br>![Journal](docs/screenshots/apps/journal.webp) | **Places**<br>![Places](docs/screenshots/apps/places.webp) |
+| **Trips**<br>![Trips](docs/screenshots/apps/trips.webp) | **A trip**<br>![A trip](docs/screenshots/apps/trip.webp) |
+| **Recipes**<br>![Recipes](docs/screenshots/apps/recipes.webp) | **A recipe**<br>![A recipe](docs/screenshots/apps/recipe.webp) |
+| **Mood**<br>![Mood](docs/screenshots/apps/mood.webp) | **Mood, in numbers**<br>![Mood, in numbers](docs/screenshots/apps/mood-numbers.webp) |
+| **Calculator**<br>![Calculator](docs/screenshots/apps/calculator.webp) | **Voice Memos**<br>![Voice Memos](docs/screenshots/apps/voice-memos.webp) |
+
+### Desktop mode
+
+| **Three windows**<br>![Three windows](docs/screenshots/desktop-mode/windows.webp) | **Side by side**<br>![Side by side](docs/screenshots/desktop-mode/side-by-side.webp) |
+| :---: | :---: |
+| **Desktop**<br>![Desktop](docs/screenshots/desktop-mode/desktop.webp) | **Files over Gallery**<br>![Files over Gallery](docs/screenshots/desktop-mode.webp) |
+| **Control Center**<br>![Control Center](docs/screenshots/desktop-mode/control-center.webp) | **Search**<br>![Search](docs/screenshots/desktop-mode/search.webp) |
+| **All apps**<br>![All apps](docs/screenshots/desktop-mode/all-apps.webp) | **App Store**<br>![App Store](docs/screenshots/desktop-mode/app-store.webp) |
+| **Live Usage**<br>![Live Usage](docs/screenshots/desktop-mode/live-usage.webp) | **Settings**<br>![Settings](docs/screenshots/desktop-mode/settings.webp) |
+| **Files**<br>![Files](docs/screenshots/desktop-mode/files.webp) | **Luna**<br>![Luna](docs/screenshots/desktop-mode/luna.webp) |
+| **Music**<br>![Music](docs/screenshots/desktop-mode/music.webp) | **Gallery**<br>![Gallery](docs/screenshots/desktop-mode/gallery.webp) |
+| **Documents**<br>![Documents](docs/screenshots/desktop-mode/documents.webp) | **Calendar**<br>![Calendar](docs/screenshots/desktop-mode/calendar.webp) |
+| **Tasks**<br>![Tasks](docs/screenshots/desktop-mode/tasks.webp) | **Videos**<br>![Videos](docs/screenshots/desktop-mode/videos.webp) |
+| **Books**<br>![Books](docs/screenshots/desktop-mode/books.webp) | **Podcasts**<br>![Podcasts](docs/screenshots/desktop-mode/podcasts.webp) |
+| **Live TV**<br>![Live TV](docs/screenshots/desktop-mode/live-tv.webp) | **Contacts**<br>![Contacts](docs/screenshots/desktop-mode/contacts.webp) |
+| **Phone**<br>![Phone](docs/screenshots/desktop-mode/phone.webp) | **Clock**<br>![Clock](docs/screenshots/desktop-mode/clock.webp) |
+
+### TV mode
+
+| **Home**<br>![Home](docs/screenshots/modes/tv-home.webp) | **Control Center**<br>![Control Center](docs/screenshots/modes/tv-control-center.webp) |
+| :---: | :---: |
+| **Videos**<br>![Videos](docs/screenshots/modes/tv-videos.webp) | **Live TV**<br>![Live TV](docs/screenshots/modes/tv-live-tv.webp) |
+| **Music**<br>![Music](docs/screenshots/modes/tv-music.webp) | **Podcasts**<br>![Podcasts](docs/screenshots/modes/tv-podcasts.webp) |
+| **Photos**<br>![Photos](docs/screenshots/modes/tv-photos.webp) | **Books**<br>![Books](docs/screenshots/modes/tv-books.webp) |
+| **Calendar**<br>![Calendar](docs/screenshots/modes/tv-calendar.webp) |   |
+
+### Car mode
+
+| **Home**<br>![Home](docs/screenshots/modes/car-home.webp) | **Music**<br>![Music](docs/screenshots/modes/car-music.webp) |
+| :---: | :---: |
+| **Phone**<br>![Phone](docs/screenshots/modes/car-phone.webp) | **Calendar**<br>![Calendar](docs/screenshots/modes/car-calendar.webp) |
+
+### StandBy
+
+| **Widgets**<br>![Widgets](docs/screenshots/modes/standby-widgets.webp) | **Photos**<br>![Photos](docs/screenshots/modes/standby-photos.webp) |
+| :---: | :---: |
+| **Clock**<br>![Clock](docs/screenshots/modes/standby-clock.webp) | **Analog**<br>![Analog](docs/screenshots/modes/standby-analog.webp) |
+| **World**<br>![World](docs/screenshots/modes/standby-world.webp) | **Solar**<br>![Solar](docs/screenshots/modes/standby-solar.webp) |
+
+### On a phone
+
+| **Home screen**<br>![Home screen](docs/screenshots/phone-desktop.webp) | **App Library**<br>![App Library](docs/screenshots/phone-library.webp) | **Music**<br>![Music](docs/screenshots/phone/music.webp) | **Gallery**<br>![Gallery](docs/screenshots/phone/gallery.webp) |
+| :---: | :---: | :---: | :---: |
+| **Videos**<br>![Videos](docs/screenshots/phone/videos.webp) | **Podcasts**<br>![Podcasts](docs/screenshots/phone/podcasts.webp) | **Calendar**<br>![Calendar](docs/screenshots/phone/calendar.webp) | **Tasks**<br>![Tasks](docs/screenshots/phone/tasks.webp) |
+| **Files**<br>![Files](docs/screenshots/phone/files.webp) | **Luna**<br>![Luna](docs/screenshots/phone/luna.webp) |   |   |
+
+</details>
+
+> Your homelab as one computer: a desktop, an App Store for your Docker apps, and one page that puts your whole day, week and year together from all of them. On any machine with Docker, and your compose files stay yours.
+
+![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
+![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
+![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
+![Status](https://img.shields.io/badge/Status-v2.36.4-brightgreen)
+
+<!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
+![adlerOS desktop](docs/screenshots/desktop.webp)
+
+## Overview
+
 adlerOS makes your homelab feel like a computer of its own. Open it in a browser and you get a desktop styled like macOS: a dock, windows you drag and snap, and every Docker app you run as an app you can open, start, stop and update. It sits **on top of** your homelab, never instead of it: everything keeps working with adlerOS stopped.
 
 What makes it more than a dashboard:
