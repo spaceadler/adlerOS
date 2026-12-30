@@ -24,9 +24,6 @@ git clone https://github.com/spaceadler/adleros.git
 cd adleros && ./install.sh
 ```
 
-(The same code is at `https://git.spaceadler.com/spaceadler/adleros.git`,
-where it's pushed first.)
-
 Any folder works (`~/adleros` too). Next to your other apps it's one of them:
 its compose file, settings and data in its own folder. It never lists itself,
 though, so you can't stop it from inside it.

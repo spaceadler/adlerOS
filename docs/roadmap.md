@@ -22,6 +22,7 @@ and maintained by the people who make it:
 | Mail | your mail server (IMAP) |
 | Journal | the notes in your storage |
 | News | Miniflux |
+| Places | Dawarich |
 | Home | Home Assistant |
 
 New apps follow the same rule: the service does the work and keeps the

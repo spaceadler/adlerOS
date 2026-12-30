@@ -781,7 +781,7 @@ def record_for(file, folder_name, svc, info, own, apps, svcs=()):
     # says whether it's up.
     check = port or next(iter(svc.get("ports") or []), None)
     # Unknown: the folder's name, each word capitalised; one named like a
-    # website (spaceadler.com) stays as it is, and with no port of its own
+    # website (example.com) stays as it is, and with no port of its own
     # (a tunnel serves it) that website is its address.
     site = re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", folder_name.lower()) is not None
     name = info["name"] if info else folder_name if site else " ".join(w[:1].upper() + w[1:] for w in re.split(r"[-_ ]+", folder_name) if w)

@@ -13,11 +13,22 @@ scroll to load, so a folder of hundreds is fine.
 
 ## Dock icons
 
-The four fixed dock items (All apps, App Store, Settings, Live Usage) have
-icons drawn for adlerOS. To use your own, put `app-drawer`, `app-store`,
-`settings` or `live-usage` with `.svg`, `.png` or `.webp` in `icons/` (in a
-homelab: `containers/core/os/icons/`), then `docker compose up -d`. A square
-image works best; the dock doesn't round it for you.
+Each of adlerOS's own apps has an icon drawn for it, `app/static/dock/<id>.svg`.
+To use your own, put one by the same name (`music`, `app-store`, `app-drawer` for
+All apps) with `.svg`, `.png` or `.webp` in `icons/` (in a homelab:
+`containers/core/os/icons/`), then `docker compose up -d`. It's used everywhere the app
+shows. A square image works best; the dock doesn't round it for you.
+
+## adlerOS's own apps
+
+`app/static/own-apps.js` has each of them once: its name, what it's about, the words
+search finds it by, what opens it and its page on the home screen. All apps, the
+dock, the menus, the TV, the car and the server read it there, so a new app is one line
+in it. `catalog/built-on.tsv` says which app of yours each one shows (below).
+
+`python3 catalog/check.py` looks for lists that have drifted apart: an app without
+its icon or its line in the tour, a setting that isn't in `.env.example`, a count in the docs
+that's no longer true.
 
 App icons come from [dashboard-icons](https://github.com/homarr-labs/dashboard-icons),
 fetched once and kept in `data/icons/`. An app it doesn't have an icon for
@@ -30,7 +41,8 @@ coloured tile with its initials.
 
 `app/static/widgets-catalog.json` lists the widgets **Edit widgets** offers.
 Each has a `type` (how it's drawn: `four-stats`, `three-stats`, `progress`,
-`gauges`, `list`, `text-button`, `clock`), the named `value`s it shows (from
+`gauges`, `list`, `app-list`, `app-picture`, `now-playing`, `search`,
+`text-button`, `clock`), the named `value`s it shows (from
 `VALUES` in `app/static/widgets.js`, which read `GET /api/widgets`), and what
 clicking it opens (`live-usage`, `app-store`, `settings`, `settings:<row>`).
 Add an entry to offer a new combination; add to `VALUES` for a new number.

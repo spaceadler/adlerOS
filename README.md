@@ -141,7 +141,7 @@ The web app has **no Docker and no root access**. A compromised home screen can 
 ```mermaid
 flowchart TB
     compose["your compose files<br/>(COMPOSE_ROOTS)"] -->|"docker compose config<br/>(starts nothing)"| imgs["images"]
-    imgs --> known{"in catalog/known-apps.tsv?<br/>(146 apps)"}
+    imgs --> known{"in catalog/known-apps.tsv?<br/>(about 150 apps)"}
     known -->|yes| col["its collection:<br/>Media, Knowledge, Life…"]
     known -->|no| extras["Extras, named after its folder"]
     imgs -.->|"Postgres, Redis…"| folded["folded into the app<br/>that needs them"]
