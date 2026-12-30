@@ -92,9 +92,9 @@ async function ctLoad() {
   [ct.dav, ct.status] = await Promise.all([ctGet("cards-status").catch((e) => ({ error: e.message })), ctGet("status").catch((e) => ({ error: e.message }))]);
   ctSource();
   if (!ctOnline()) { ct.list = []; ctList(); return ctShow({ kind: "connect" }, true); }
-  await Promise.all([ctLoadList(), cfLoad()]);
-  ctList();
+  await ctLoadList();
   ctRender();
+  cfLoad().then(cfShow); // the faces come when Immich has answered
 }
 
 async function ctLoadList(again = false) {

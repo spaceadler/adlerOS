@@ -10,6 +10,13 @@ async function cfLoad(again = false) {
   ct.faces = status === 200 ? { ...body, byName: new Map(body.people.filter((p) => p.name).reverse().map((p) => [cfCalled(p.name), p])), byId: new Map(body.people.map((p) => [p.id, p])) } : null;
 }
 
+function cfShow() {
+  if (!ct.faces) return;
+  ctList();
+  const head = $("ct-main")?.querySelector(".ct-head > .ct-avatar.big");
+  if (head && ct.view.kind === "person" && ct.person?.id === ct.view.id) head.replaceWith(cfAvatar(ct.person));
+}
+
 // Who a contact is in Immich: {id, name}, or null.
 function cfOf(c) {
   if (!ct.faces || !c) return null;
