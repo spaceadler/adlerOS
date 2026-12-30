@@ -6,7 +6,7 @@
 
 [![adlerOS in motion: the desktop, Overview, Wrapped, trips and recipes](docs/video/preview.webp)](docs/video/adleros.webm)
 
-**Watch it:** [the desktop and its files, in a minute and a half](docs/video/adleros.webm) · [Overview, places, trips, mail, home, recipes and the phone](docs/video/overview-and-more.webm)
+**Watch it:** [the desktop and its files, in a minute and a half](docs/video/adleros.webm) · [Overview, Wrapped, code, torrents, sync, places, trips, mail, home, recipes and the phone](docs/video/overview-and-more.webm)
 
 <details>
   <summary>Screenshots</summary>
@@ -20,6 +20,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 | **Your Month**<br>![Your Month](docs/screenshots/overview/month.webp) | **Your Year**<br>![Your Year](docs/screenshots/overview/year.webp) |
 | **Your Time**<br>![Your Time](docs/screenshots/overview/time.webp) | **Links**<br>![Links](docs/screenshots/overview/links.webp) |
 | **Wrapped**<br>![Wrapped](docs/screenshots/overview/wrapped.webp) | **Wrapped, your music**<br>![Wrapped, your music](docs/screenshots/overview/wrapped-music.webp) |
+| **Wrapped, your code**<br>![Wrapped, your code](docs/screenshots/overview/wrapped-code.webp) | **Wrapped, for open source**<br>![Wrapped, Linux ISO's installed](docs/screenshots/overview/wrapped-isos.webp) |
 
 ### Home screen
 
@@ -52,6 +53,8 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 | **Recipes**<br>![Recipes](docs/screenshots/apps/recipes.webp) | **A recipe**<br>![A recipe](docs/screenshots/apps/recipe.webp) |
 | **Mood**<br>![Mood](docs/screenshots/apps/mood.webp) | **Mood, in numbers**<br>![Mood, in numbers](docs/screenshots/apps/mood-numbers.webp) |
 | **Calculator**<br>![Calculator](docs/screenshots/apps/calculator.webp) | **Voice Memos**<br>![Voice Memos](docs/screenshots/apps/voice-memos.webp) |
+| **Web**<br>![Web](docs/screenshots/apps/web.webp) | **Code**<br>![Code](docs/screenshots/apps/code.webp) |
+| **Torrents**<br>![Torrents](docs/screenshots/apps/torrents.webp) | **Sync**<br>![Sync](docs/screenshots/apps/sync.webp) |
 
 ### Desktop mode
 
@@ -105,7 +108,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v2.12.7-brightgreen)
+![Status](https://img.shields.io/badge/Status-v2.13.3-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)
@@ -129,9 +132,9 @@ Your calendar knows your appointments, your photos know where you were, your mus
 
 ![Your Day in Overview: events, tasks, mail, a trip and tonight's dinner on one page](docs/screenshots/overview/day.webp)
 
-- **Your Day** is what it opens with: what's next and when to leave for it, what's due, who wrote, what's for dinner, how the house is, and whether today's journal entry is still to write.
-- **Your Week** and **Your Month** add what happened: the places you were, what you listened to and watched, the photos you took, with anything that repeats counted once instead of listed ten times.
-- **Your Year** is the whole year on one page, a square for each day. Its **Wrapped** button turns it into slides, like the music services do, except it's made of everything you run, on your own machine, whenever you like.
+- **Your Day** is what it opens with: what's next and when to leave for it, what's due, who wrote, what's for dinner, how the house is, and whether today's journal entry is still to write. Further down is what you did: tasks finished, commits, photos, meals, files synced and the rest.
+- **Your Week** and **Your Month** add what happened: the places you were, what you listened to and watched, the photos you took, the code you committed, with anything that repeats counted once instead of listed ten times.
+- **Your Year** is the whole year on one page, a square for each day. Its **Wrapped** button turns it into slides, like the music services do, except it's made of everything you run, on your own machine, whenever you like. Your commits, pull requests and releases are in it, and so is how many Linux ISO's you installed.
 - **Your Time** says where your hours in adlerOS went, by day, week, month or year, with limits for the apps you'd like less of.
 - **Links** ties things together across apps: a lecture to its notes, a person to a document, a task to the event it's for. Whatever you open then shows what belongs to it. Right-click a link to undo it.
 

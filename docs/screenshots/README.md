@@ -72,12 +72,13 @@ Clock and Phone.
 | `recipes.webp`, `recipe.webp` | The recipes, and one with its ingredients and steps |
 | `mood.webp`, `mood-numbers.webp` | Today's entry, and the year in numbers |
 | `calculator.webp`, `voice-memos.webp` | The two small ones |
+| `web.webp`, `code.webp`, `torrents.webp`, `sync.webp` | Web, a repository in Code, Torrents and Sync |
 
 ## Overview
 
 `overview/` has a picture for each tab: `day.webp`, `week.webp`, `month.webp`,
-`year.webp`, `time.webp` and `links.webp`, and two of Wrapped's slides,
-`wrapped.webp` and `wrapped-music.webp`. The README shows them.
+`year.webp`, `time.webp` and `links.webp`, and four of Wrapped's slides,
+`wrapped.webp`, `wrapped-music.webp`, `wrapped-code.webp` and `wrapped-isos.webp`. The README shows them.
 
 ## Modes
 
@@ -106,7 +107,7 @@ Clock and Phone.
 | File | What it shows |
 | --- | --- |
 | `adleros.webm` | The desktop, files that are the same on the computer and the phone, and the apps underneath |
-| `overview-and-more.webm` | Overview, Wrapped, Places, Trips, Mail, Links, Home, Recipes, Mood and the phone |
+| `overview-and-more.webm` | Overview, Wrapped, Web, Code, Torrents, Sync, Places, Trips, Mail, Links, Home, Recipes, Mood and the phone |
 
 ## The photos
 
