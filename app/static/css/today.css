@@ -1,4 +1,4 @@
-/* Today (today.js): cards from each app, as many columns as fit. */
+/* Overview (today.js): cards from each app, as many columns as fit. */
 .today-app { --mu-accent: #ff9f5a; }
 .td-main { position: relative; z-index: 2; flex: 1; min-height: 0; padding: 26px 32px 60px; overflow-y: auto; outline: none; container: today / inline-size; }
 .td-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 20px; }
@@ -56,3 +56,22 @@ body:not(.wm) .td-head { padding-right: 44px; }
 .lb-day summary { color: rgb(255 255 255 / 0.6); font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .lb-parts { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 @container today (max-width: 640px) { .lb-week { grid-template-columns: minmax(0, 1fr); } }
+
+/* Your Month (month.js). */
+.mo-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 4px 6px; text-align: center; }
+.mo-grid > b { padding: 4px 0; color: rgb(255 255 255 / 0.5); font-size: 11.5px; font-weight: 600; }
+.mo-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 46px; padding: 0; border: 0; border-radius: 11px; background: rgb(255 255 255 / 0.05); color: #fff; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.mo-grid button:hover { background: rgb(255 255 255 / 0.14); }
+.mo-grid button.today { box-shadow: inset 0 0 0 2px var(--mu-accent); font-weight: 750; }
+.mo-grid button.past { opacity: 0.5; }
+.mo-grid button:focus-visible { outline: 2px solid var(--mu-accent); }
+.mo-grid span { display: flex; gap: 3px; align-items: center; height: 11px; }
+.mo-grid i.on, .mo-key i.on { box-sizing: border-box; min-width: 7px; height: 7px; border-radius: 6px; background: #6aa9f7; color: #0b1a30; font-size: 9.5px; font-style: normal; font-weight: 800; line-height: 11px; }
+.mo-grid i.on:not(:empty) { height: 11px; padding: 0 4px; }
+:is(.mo-grid, .mo-key) i:is(.due, .born), .mo-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #ffb35c; }
+:is(.mo-grid, .mo-key) i.born, .mo-dot.born { border-radius: 2px; background: #6fd6a2; }
+.mo-key { display: flex; gap: 6px; align-items: center; margin: 8px 8px 0; color: rgb(255 255 255 / 0.6); font-size: 12.5px; }
+.mo-key i:not(:first-child) { margin-left: 10px; }
+.mo-weeks { margin-top: 14px; }
+.mo-past { opacity: 0.6; }
+.mo-none { margin-top: 18px; }
