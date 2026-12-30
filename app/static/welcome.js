@@ -262,7 +262,8 @@ const TOUR = [
   {
     spot: "#dock",
     view: () => ({ title: "The dock", body: [welcomeText("What you use most, up to 24 apps, then All apps. Drag an app in, or right-click one to take it out."),
-      welcomeText("The App Store is where you start, stop, update and install apps, and read their logs.")] }),
+      welcomeText("The App Store is where you start, stop, update and install apps, and read their logs. Live Usage shows how hard the machine is working and which app it is."),
+      welcomeText("Two more wait until you want them. Firefox, from the App Store, is a whole browser that runs on your machine. Terminal is a shell on it, off until you switch it on there.")] }),
   },
   {
     spot: "#search-open",
