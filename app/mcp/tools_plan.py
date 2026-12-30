@@ -270,7 +270,7 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 # ---------------------------------------------------------------- links
 
-SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you"}
+SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web"}
 
 
 def linkable(key, kind, its_key):
@@ -280,10 +280,10 @@ def linkable(key, kind, its_key):
         raise Failed(f"this key can't see that {kind}")
 
 
-KEYS = "an event's uid, a task's, person's, document's, photo's, place's or trip's id, a note's or file's path, a mail's link id"
+KEYS = "an event's uid, a task's, person's, document's, photo's, place's or trip's id, a note's or file's path, a mail's link id, a web page's address"
 
 
-@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers, photos, places and trips.",
+@tool("links", "links_of", "What it's linked to", "What a thing is linked to: mails, tasks, events, people, notes, files, papers, photos, places, trips and web pages.",
       kind=("text", f"What it is: {', '.join(KINDS)}"), of=("text", f"Which one: {KEYS}"))
 def links_of(key, kind, of):
     linkable(key, kind, of)
@@ -322,7 +322,7 @@ def end(kind, its_key, title):
 
 @tool("links", "links_add", "Link two things", "Links two things, so each shows the other in adlerOS.", change=True,
       kind=("text", f"What the first is: {', '.join(KINDS)}"), of=("text", f"Which one: {KEYS}"), to_kind=("text", "What the second is"), to=("text", "Which one"),
-      title_=("text", "The first one's name, for a mail or a photo"), to_title_=("text", "The second one's name, for a mail or a photo"))
+      title_=("text", "The first one's name, for a mail, a photo or a web page"), to_title_=("text", "The second one's name, for a mail, a photo or a web page"))
 def links_add(key, kind, of, to_kind, to, title="", to_title=""):
     linkable(key, kind, of)
     linkable(key, to_kind, to)

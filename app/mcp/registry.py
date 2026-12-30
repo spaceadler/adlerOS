@@ -22,6 +22,7 @@ APPS = {
     "home": ("Home", "Your rooms and devices. It can't open a lock, a door or an alarm system"),
     "clock": ("Clock", "Your alarms"),
     "recipes": ("Recipes", "Recipes, the week's meals and the shopping lists, in Mealie"),
+    "web": ("Web", "Searching the web, with your 4get"),
     "machine": ("This machine", "Your apps, how the machine is doing, and notifications"),
     "mail": ("Mail", "Your email. It can write drafts and never sends"),
     "journal": ("Journal", "What you wrote, except in locked parts"),
