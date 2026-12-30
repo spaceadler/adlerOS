@@ -33,7 +33,7 @@ def known(kind, given):
 def sync_status(key):
     got = get("/api/sync/all")
     return {"folders": [{**short(f, "id", "name", "type", "state", "error", "files", "bytes", "need", "needBytes", "errors"), "last_change": f["last"]["at"], "devices": [d["name"] for d in f["devices"]]} for f in got["folders"]],
-            "devices": [{**short(d, "id", "name", "connected", "paused", "seen", "way", "need", "needBytes"), "has_percent": round(d["has"], 1), "folders": [f["name"] for f in d["folders"]]} for d in got["devices"]],
+            "devices": [{**short(d, "id", "name", "connected", "paused", "seen", "way", "need", "needBytes"), "has_percent": None if d["has"] is None else round(d["has"], 1), "folders": [f["name"] for f in d["folders"]]} for d in got["devices"]],
             "asking": {"devices": [d["name"] for d in got["asking"]["devices"]], "folders": [f["name"] for f in got["asking"]["folders"]]}}
 
 

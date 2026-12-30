@@ -189,7 +189,7 @@ function syDevices() {
   const { devices, me } = sy.all;
   const rows = devices.map((d) => {
     const go = () => syGo({ view: "device", id: d.id });
-    const line = tdLine({ title: d.name, sub: [d.paused ? "Paused" : d.connected ? d.way : d.seen ? `Last seen ${tdAgo(d.seen)}` : "Never seen", d.folders.length ? moMany(d.folders.length, "folder") : "No folders", d.connected && sySpeed(d)].filter(Boolean).join(" · "), side: d.folders.length ? (d.need ? `${syPercent(d.has)}, ${bytes(d.needBytes)} to go` : "Has everything") : "",
+    const line = tdLine({ title: d.name, sub: [d.paused ? "Paused" : d.connected ? d.way : d.seen ? `Last seen ${tdAgo(d.seen)}` : "Never seen", d.folders.length ? moMany(d.folders.length, "folder") : "No folders", d.connected && sySpeed(d)].filter(Boolean).join(" · "), side: d.folders.length ? (d.has === null ? "Counting…" : d.need ? `${syPercent(d.has)}, ${bytes(d.needBytes)} to go` : "Has everything") : "",
       mark: el("i", { class: `sy-dot ${d.paused ? "off" : d.connected ? "good" : ""}`, title: d.paused ? "Paused" : d.connected ? "Connected" : "Not connected" }), run: go, menu: () => [{ label: "Open", run: go }, ...syDeviceMenu(d)] });
     line.dataset.k = `device-${d.id}`;
     return line;

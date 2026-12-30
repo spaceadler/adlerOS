@@ -8,10 +8,12 @@ import ipaddress
 import json
 import re
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait as futures_wait
 
 from core.config import DATA
 from core.settings import install_setting, service_url
@@ -188,6 +190,41 @@ def asking():
     return {"devices": devices, "folders": folders, "ignored": [{"id": i, "name": n} for i, n in ignored.items()]}
 
 
+# How much a device has takes Syncthing half a minute with 100,000 files on a
+# Pi. So it's asked one at a time, waited for only a moment, and asked again
+# after as long as it took times 30.
+_shares, _counting, _counter = {}, {}, ThreadPoolExecutor(1)
+_shares_lock = threading.Lock()
+
+
+def _count(who, query):
+    began, got = time.monotonic(), None
+    try:
+        got = asked("db/completion", query, login=who, wait=300)
+    except (OSError, ValueError):
+        pass
+    took = time.monotonic() - began
+    with _shares_lock:
+        old = _shares.get((who, *query.items()))
+        _shares[(who, *query.items())] = (time.monotonic() + max(took * 30, 0 if got else 60), got or old and old[1])
+        _counting.pop((who, *query.items()), None)
+
+
+def shares(queries):
+    """What each of them has, in the order asked: None while it's still being counted."""
+    who, wait = syncthing(), []
+    keys = [(who, *q.items()) for q in queries]
+    with _shares_lock:
+        for q, k in zip(queries, keys):
+            if k not in _counting and _shares.get(k, (0,))[0] <= time.monotonic():
+                _counting[k] = _counter.submit(_count, who, q)
+            if k in _counting:
+                wait.append(_counting[k])
+    futures_wait(wait, timeout=1.5)
+    with _shares_lock:
+        return [_shares.get(k, (0, None))[1] for k in keys]
+
+
 def everything():
     """All folders and devices, and who asks. inBytes and outBytes are since
     each connected: the page makes a speed of two looks."""
@@ -196,15 +233,16 @@ def everything():
         status, folders, devices, conns, seen, stats, pending = ask("system/status"), ask("config/folders"), ask("config/devices"), ask("system/connections"), ask("stats/device"), ask("stats/folder"), pool.submit(asking)
         me, folders, devices, conns, seen, stats = status.result()["myID"], folders.result(), devices.result(), conns.result()["connections"], seen.result(), stats.result()
         others = [d for d in devices if d["deviceID"] != me]
-        has = pool.map(lambda d: asked("db/completion", {"device": d["deviceID"]}), others)
+        has = pool.submit(shares, [{"device": d["deviceID"]} for d in others])
         states = pool.map(folder_status, folders)
         names, out = called(devices), []
-        for d, c in zip(others, has):
+        for d, c in zip(others, has.result()):
+            counted, c = c is not None, c or {}
             i = d["deviceID"]
             conn = conns.get(i) or {}
             on = bool(conn.get("connected"))
             out.append({"id": i, "name": names[i], "paused": bool(d.get("paused")), "connected": on, "seen": when((seen.get(i) or {}).get("lastSeen")), "address": conn.get("address") or "" if on else "", "way": reach(conn.get("address"), conn.get("type") or "", conn.get("isLocal")) if on else "",
-                        "version": conn.get("clientVersion") or "", "at": conn.get("at") or "", "inBytes": conn.get("inBytesTotal") or 0, "outBytes": conn.get("outBytesTotal") or 0, "has": c.get("completion", 0), "needBytes": c.get("needBytes") or 0, "need": (c.get("needItems") or 0) + (c.get("needDeletes") or 0),
+                        "version": conn.get("clientVersion") or "", "at": conn.get("at") or "", "inBytes": conn.get("inBytesTotal") or 0, "outBytes": conn.get("outBytesTotal") or 0, "has": c.get("completion", 0) if counted else None, "needBytes": c.get("needBytes") or 0, "need": (c.get("needItems") or 0) + (c.get("needDeletes") or 0),
                         "folders": [{"id": f["id"], "name": f.get("label") or f["id"]} for f in folders if any(x["deviceID"] == i for x in f.get("devices") or [])]})
         rows = [folder_lite(f, s, stats.get(f["id"]) or {}, names, me) for f, s in zip(folders, states)]
         return {"me": {"id": me, "name": names.get(me, "")}, "folders": sorted(rows, key=lambda f: f["name"].lower()), "devices": sorted(out, key=lambda d: d["name"].lower()), "asking": pending.result()}
@@ -232,12 +270,8 @@ def folder(given):
     out = {**folder_lite(conf, folder_status(conf), stats.get(given) or {}, names, me), "missing": [], "wrong": [], "local": [], "ignores": None}
     if out["paused"]:
         return out
-    for d in out["devices"]:
-        try:
-            c = asked("db/completion", {"folder": given, "device": d["id"]})
-            d |= {"has": c.get("completion", 0), "needBytes": c.get("needBytes") or 0, "remote": c.get("remoteState") or ""}
-        except urllib.error.HTTPError:
-            d |= {"remote": "unknown"}
+    for d, c in zip(out["devices"], shares([{"folder": given, "device": d["id"]} for d in out["devices"]])):
+        d |= {"has": c.get("completion", 0), "needBytes": c.get("needBytes") or 0, "remote": c.get("remoteState") or ""} if c else {"has": None, "needBytes": 0, "remote": "unknown"}
     file = lambda f: {"path": f.get("name") or "", "size": f.get("size") or 0, "gone": bool(f.get("deleted"))}
     page = {"folder": given, "page": 1, "perpage": LISTED}
     try:
