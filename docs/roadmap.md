@@ -39,7 +39,35 @@ App Store, so another install can have the app too.
 
 ## Planned
 
-Nothing new for now: every app on the list is there.
+In this order, once the work on Overview that's under way now is done and
+tested:
+
+1. **Chats on a person's page.** Contacts already shows the mails, events and
+   photos you share with someone. Your chats from Matrix join them: when you
+   last talked, how often, and on which app. adlerOS suggests which account is
+   whose, and you confirm it once.
+2. **Who's waiting for you**, in Your Day: the people you haven't answered yet,
+   and for how long.
+3. **The rest of what you share:** trips you took together, places you were at
+   the same time, and tasks linked to them. It says when it's only a guess.
+4. **What goes together, for everything.** Mood already compares days with
+   something and days without it. This does the same with people, trips, places,
+   music and sleep, such as "your mood was higher on days with a friend". It
+   needs enough days before it says anything, shows how many it counted, and
+   says what happened together, not what caused what.
+5. **Suggestions** built on that, each with its reason: someone to write to,
+   somewhere to go back to, a trip that fits a free weekend, a good time for a
+   task. You can turn off any kind of them.
+6. **All of it in Wrapped:** the people, trips and patterns of your year.
+7. **All of it over MCP**, as names, dates and counts. What your messages say
+   stays out unless you turn it on.
+8. **Games.** First older consoles that run in your browser, with your own
+   games. Then games streamed from a PC with a good graphics card, to your
+   phone or any other screen.
+9. **Virtual machines** in a window, such as Windows or another Linux, on a
+   machine that's strong enough for them.
+
+Everything in 1 to 7 is worked out on your own server.
 
 ## For every app: offline mode
 
