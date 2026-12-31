@@ -61,11 +61,15 @@ tested:
 6. **All of it in Wrapped:** the people, trips and patterns of your year.
 7. **All of it over MCP**, as names, dates and counts. What your messages say
    stays out unless you turn it on.
-8. **Games.** First older consoles that run in your browser, with your own
-   games. Then games streamed from a PC with a good graphics card, to your
-   phone or any other screen.
-9. **Virtual machines** in a window, such as Windows or another Linux, on a
-   machine that's strong enough for them.
+8. **Games:** older consoles that run in your browser through EmulatorJS, with
+   your own games. The server only keeps the games and your saves.
+9. **Small virtual machines:** a light Linux in a window, through QEMU, to try
+   things in and throw away.
+10. **A Bitcoin node** in the App Store, with its state in adlerOS: how far it
+    has synced, its peers and the latest block. It holds no wallet.
+
+Maybe later, on a PC with a good graphics card: new games streamed to your
+phone or any other screen, and bigger virtual machines such as Windows.
 
 Everything in 1 to 7 is worked out on your own server.
 
