@@ -65,8 +65,6 @@ tested:
    your own games. The server only keeps the games and your saves.
 9. **Small virtual machines:** a light Linux in a window, through QEMU, to try
    things in and throw away.
-10. **A Bitcoin node** in the App Store, with its state in adlerOS: how far it
-    has synced, its peers and the latest block. It holds no wallet.
 
 Maybe later, on a PC with a good graphics card: new games streamed to your
 phone or any other screen, and bigger virtual machines such as Windows.
