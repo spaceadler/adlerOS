@@ -38,6 +38,8 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 New in 2.9 to 2.14:
 
+- **Matrix in the [App Store](#app-store)**: your WhatsApp, Instagram, Telegram, Signal and Discord chats in one
+  place, on your own machine.
 - **Playlists and TV guides from [Live TV](#live-tv)**: they go into ViniPlay without its own page.
 - **[This Day](#overview)**, a tab of Overview: what you were doing on this day in every year your apps know, and how
   you grew from year to year.
@@ -317,8 +319,8 @@ A bedside clock and photo frame, over whichever mode you were in.
 - *Update available* when [Cup](https://github.com/sergi0g/cup) knows of a
   newer image.
 - Changing the address an app opens at.
-- **23 apps to install:** Actual Budget, Audiobookshelf, Firefox, FreshRSS,
-  Home Assistant, IT Tools, Jellyfin, Kavita, linkding, Mealie, Memos,
+- **24 apps to install:** Actual Budget, Audiobookshelf, Firefox, FreshRSS,
+  Home Assistant, IT Tools, Jellyfin, Kavita, linkding, Matrix, Mealie, Memos,
   Miniflux, Monica, n8n, Navidrome, PairDrop, qBittorrent, SearXNG,
   Stirling-PDF, Syncthing, Uptime Kuma, Vikunja and ViniPlay. In
   [spaceadler/homelab](https://github.com/spaceadler/homelab), the homelab's

@@ -1,0 +1,53 @@
+# Element (the page) and Synapse (the server) on one address, so there's one
+# name to set up and nothing cross-origin. The proxy in front says whether
+# you came over HTTPS.
+map $http_x_forwarded_proto $chats_scheme {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+map $http_upgrade $chats_connection {
+    default upgrade;
+    ""      close;
+}
+
+server {
+    listen 8080;
+    listen [::]:8080;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 200m;
+
+    # Docker's own DNS: Synapse is found again after it was recreated.
+    resolver 127.0.0.11 valid=10s;
+    set $synapse http://synapse:8008;
+
+    # Who may show it in a frame: itself, and FRAME_ORIGINS from .env.
+    add_header Content-Security-Policy "frame-ancestors 'self' ${FRAME_ORIGINS}" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control "no-cache";
+
+    # Not /_synapse/admin: that stays inside this stack.
+    location ~ ^/(_matrix|_synapse/client)/ {
+        proxy_pass $synapse;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $chats_scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $chats_connection;
+        proxy_read_timeout 1h;
+        proxy_buffering off;
+    }
+
+    # Element's settings, for whatever address you opened it at.
+    location = /config.json {
+        default_type application/json;
+        return 200 '{"default_server_config":{"m.homeserver":{"base_url":"$chats_scheme://$http_host"}},"disable_custom_urls":true,"disable_guests":true,"disable_3pid_login":true,"default_federate":false,"brand":"Element","default_theme":"dark","room_directory":{"servers":[]},"setting_defaults":{"UIFeature.registration":false,"UIFeature.passwordReset":false,"UIFeature.identityServer":false,"UIFeature.voip":false,"UIFeature.feedback":false}}';
+    }
+    location ~ ^/config\..+\.json$ { return 404; }
+
+    # Named after their contents, so they never change.
+    location /bundles/ {
+        expires 30d;
+    }
+}

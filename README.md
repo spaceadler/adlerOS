@@ -108,7 +108,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v2.14.1-brightgreen)
+![Status](https://img.shields.io/badge/Status-v2.14.2-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)

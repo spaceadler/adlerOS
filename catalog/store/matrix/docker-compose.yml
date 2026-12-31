@@ -1,0 +1,123 @@
+# Matrix: your chats in one place. Synapse keeps them, Element is the page, and
+# a bridge each links WhatsApp, Instagram, Telegram, Signal and Discord.
+# setup/setup.py writes every config on the first start. SERVER_NAME can't be
+# changed after that. Element needs HTTPS in front of it.
+x-bridge: &bridge
+  restart: unless-stopped
+  depends_on:
+    synapse:
+      condition: service_healthy
+  environment:
+    TZ: ${TZ}
+
+services:
+  web:
+    image: ghcr.io/element-hq/element-web:v1.12.38
+    restart: unless-stopped
+    ports:
+      - "${PORT}:8080"
+    environment:
+      ELEMENT_WEB_PORT: "8080"
+      FRAME_ORIGINS: ${FRAME_ORIGINS:-}
+    volumes:
+      - ./setup/web:/etc/nginx/templates:ro
+
+  synapse:
+    image: ghcr.io/element-hq/synapse:v1.167.1
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
+      TZ: ${TZ}
+    volumes:
+      - ./synapse:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fSs", "http://localhost:8008/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 3m
+      start_interval: 5s
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: matrix
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - ./db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "matrix"]
+      interval: 10s
+      start_period: 30s
+
+  # These two do their job and stop.
+  setup:
+    image: ghcr.io/element-hq/synapse:v1.167.1
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python", "/setup/setup.py"]
+    environment:
+      SERVER_NAME: ${SERVER_NAME}
+      MATRIX_USER: ${MATRIX_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+    volumes:
+      - ./setup:/setup:ro
+      - ./synapse:/work/synapse
+      - ./bridges:/work/bridges
+  account:
+    image: ghcr.io/element-hq/synapse:v1.167.1
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      synapse:
+        condition: service_healthy
+    environment:
+      MATRIX_USER: ${MATRIX_USER}
+      MATRIX_PASSWORD: ${MATRIX_PASSWORD}
+    entrypoint: ["sh", "-c", 'register_new_matrix_user -c /data/homeserver.yaml --exists-ok --admin -u "$$MATRIX_USER" -p "$$MATRIX_PASSWORD" http://synapse:8008']
+    volumes:
+      - ./synapse:/data:ro
+
+  whatsapp:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/whatsapp:v26.12
+    volumes:
+      - ./bridges/whatsapp:/data
+  instagram:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/meta:ig-v26.12
+    volumes:
+      - ./bridges/instagram:/data
+  signal:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/signal:v26.12
+    volumes:
+      - ./bridges/signal:/data
+  discord:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/discord:v0.7.8
+    volumes:
+      - ./bridges/discord:/data
+  # Waits, doing nothing, until .env has your keys from https://my.telegram.org.
+  telegram:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/telegram:v26.12
+    environment:
+      TZ: ${TZ}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+    entrypoint: ["sh", "-c", 'if [ -z "$$TELEGRAM_API_ID" ]; then echo "No TELEGRAM_API_ID in .env yet, waiting"; exec sleep infinity; fi; exec /docker-run.sh']
+    init: true
+    volumes:
+      - ./bridges/telegram:/data

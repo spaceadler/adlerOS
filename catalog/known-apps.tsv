@@ -140,6 +140,7 @@ wekanteam/wekan|wekan	wekan	WeKan	productivity	di:wekan	Kanban boards	-
 kanboard/kanboard|kanboard	kanboard	Kanboard	productivity	di:kanboard	Kanban boards	-
 etherpad/etherpad|etherpad	etherpad	Etherpad	productivity	di:etherpad	Collaborative text editing	-
 mattermost/mattermost-team-edition	mattermost	Mattermost	productivity	di:mattermost	Team chat	-
+element-hq/element-web|vectorim/element-web|element-web	matrix	Matrix	productivity	di:element	Your chats in one place, with bridges to other chat apps	-
 nodered/node-red|node-red	node-red	Node-RED	productivity	di:node-red	Flow-based automation	1880
 
 # life: places, trips, money, food, health, home

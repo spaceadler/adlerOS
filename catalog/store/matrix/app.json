@@ -1,0 +1,8 @@
+{
+  "name": "Matrix",
+  "collection": "productivity",
+  "icon": "di:element",
+  "about": "Your chats in one place: WhatsApp, Instagram, Telegram, Signal and Discord",
+  "port": 8778,
+  "firstRun": "Open it over HTTPS (Element needs that). Log in as me; the password is MATRIX_PASSWORD in its .env. Then start a chat with @whatsappbot, @instagrambot, @signalbot or @discordbot and send it: help. Telegram needs your own keys in .env first."
+}
