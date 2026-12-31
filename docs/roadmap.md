@@ -72,6 +72,10 @@ tested:
     audiobooks and radio, with your covers and lists on the car's screen.
     Messages, Places and Home could follow. Android Auto draws every app with
     its own layouts, so Car mode stays for cars without it.
+13. **Find my phone:** a button that asks your phone for an exact position
+    through Home Assistant, shows it on the map with how accurate and how old
+    it is, and then lets the phone go back to saving battery. It can ring the
+    phone too. The phone has to be on and online.
 
 Maybe later, on a PC with a good graphics card: new games streamed to your
 phone or any other screen, and bigger virtual machines such as Windows.
