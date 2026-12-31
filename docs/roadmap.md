@@ -67,6 +67,11 @@ tested:
    things in and throw away.
 10. **A Bitcoin node** in the App Store, with its state in adlerOS: how far it
     has synced, its peers and the latest block. It holds no wallet.
+11. **An Android app** (an APK) of adlerOS, for phones.
+12. **Android Auto**, as part of that app: music first, then podcasts,
+    audiobooks and radio, with your covers and lists on the car's screen.
+    Messages, Places and Home could follow. Android Auto draws every app with
+    its own layouts, so Car mode stays for cars without it.
 
 Maybe later, on a PC with a good graphics card: new games streamed to your
 phone or any other screen, and bigger virtual machines such as Windows.
