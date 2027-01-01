@@ -1568,6 +1568,32 @@ devices, and **Resume everything** also resumes the ones you had paused before.
 **Changes** go back to when Syncthing started, because it doesn't keep them longer. A command of
 your own for old versions can only be set in Syncthing.
 
+## AI
+
+Open it from All apps or Alt+Space "AI". It needs a connection first, under **Connections**
+in its window or in **Settings → Connections → AI**:
+
+- **A model on your own computer.** With [Ollama](https://ollama.com), the address is
+  `http://<that computer's Tailscale IP>:11434/v1` and no key is needed. Ollama has to listen on that
+  address (`OLLAMA_HOST`), and the computer has to be on. Nothing leaves your own machines.
+- **A company's**, with the key you got there. What you write, and what it looks up for you, goes to
+  that company.
+
+**Test** says in plain words whether it works, and **List its models** shows what there is. You can
+keep several. When one doesn't answer, the chat says why, and you pick another from the menu at
+the top.
+
+Pick the apps for a chat under **Apps**. A small model does better with a few. **Yes** and **No**
+on a card are about that one change, with everything in it written out. Writing something new
+while a card waits counts as a no.
+
+**Auto mode** is in the chat's menu (the three dots). It's only for small new things, and the red
+bar with its **Stop** is there for as long as it's on. Most apps hold words from outside, such as
+mail, documents and the calendar, and it ends when one of them has answered.
+
+**What it changed**, under Connections, lists every change from every chat, and the switch there
+stops all of them. Deleting a chat (right-click or long press) deletes its words for good.
+
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's

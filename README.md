@@ -108,7 +108,7 @@ Taken on a demo install, where everything is made up: the people, the tasks, the
 ![Runtime](https://img.shields.io/badge/Runtime-Python_stdlib_%2B_plain_JS-blue)
 ![Platform](https://img.shields.io/badge/Platform-any_Docker_host-green)
 ![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange)
-![Status](https://img.shields.io/badge/Status-v2.15.3-brightgreen)
+![Status](https://img.shields.io/badge/Status-v2.16.0-brightgreen)
 
 <!-- screenshot: the desktop, at 1440×900 or larger, see docs/screenshots/README.md -->
 ![adlerOS desktop](docs/screenshots/desktop.webp)
@@ -215,7 +215,7 @@ One compose file holding two apps becomes two apps, each starting and stopping o
 | **Overview** | Your day, week, month and year from all your apps, Wrapped, your screen time, and links between things |
 | **Manage** | The App Store (start, stop, restart, update, logs, delete, install), import of apps it didn't find, websites as apps, Live Usage |
 | **Work** | Desktop mode (windows you drag and snap), My Computer, Notepad, Luna (Obsidian-style notes), Mail, Journal, a terminal, Firefox from the store |
-| **AI** | Your own AI app can use all of it over MCP, with a key for the apps you pick ([AI (MCP)](docs/mcp.md)) |
+| **AI** | A chat with your own model or key that looks things up in your apps and asks before it changes anything. And your own AI app can use all of it over MCP, with a key for the apps you pick ([AI (MCP)](docs/mcp.md)) |
 | **Control** | Keyboard first, so a TV and a keyboard are enough (`?` for keys); admin mode, behind your password, for restart, shut down and deletes |
 
 | **App Store**<br>![App Store](docs/screenshots/app-store.webp) | **Mail**<br>![Mail](docs/screenshots/apps/mail.webp) |
