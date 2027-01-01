@@ -26,11 +26,16 @@ INLINE = {"image/jpeg", "image/png", "image/apng", "image/gif", "image/webp", "i
 THUMBS = {"96": (96, 96, "crop"), "320": (320, 240, "scale"), "800": (800, 600, "scale")}
 
 
+# Yours for Chats, all off to begin with. tell_text: notifications say what a
+# message says. quiet: nobody sees that you've read something.
+CHOICES = ("tell_text", "quiet")
+
+
 def chats_status():
     conn = api.matrix()
     ready, error = chats_sync.state()
     return {"connected": bool(conn), "url": conn["url"] if conn else api.found_matrix(), "user": conn["user"] if conn else "", "ready": ready, "error": error,
-            "tell_text": bool(conn) and conn.get("tell_text") is True}
+            **{k: bool(conn) and conn.get(k) is True for k in CHOICES}}
 
 
 def chats_connect(user, password, url=""):
@@ -40,9 +45,8 @@ def chats_connect(user, password, url=""):
     return chats_status()
 
 
-def chats_tell(text):
-    """Whether notifications say what a message says."""
-    api.change(tell_text=text is True)
+def chats_choose(given):
+    api.change(**{k: given[k] is True for k in CHOICES if k in given})
     return chats_status()
 
 
@@ -279,7 +283,9 @@ def send_file(room_id, source, length, name, mime, txn, caption="", reply="", si
 def mark_read(room_id, event_id, quiet=False):
     """Read up to here. quiet: the others aren't told (and nor is the app behind the bridge)."""
     api.good(EVENT, event_id, "The message")
-    api.ask("POST", api.room_path(room_id, "read_markers"), body={"m.fully_read": event_id, "m.read.private" if quiet else "m.read": event_id})
+    conn = connected()
+    quiet = quiet or conn.get("quiet") is True
+    api.ask("POST", api.room_path(room_id, "read_markers"), body={"m.fully_read": event_id, "m.read.private" if quiet else "m.read": event_id}, conn=conn)
     chats_sync.was_read(room_id)
     return {"ok": True}
 

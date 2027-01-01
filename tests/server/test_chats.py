@@ -365,6 +365,12 @@ class Tells(ChatsCase):
         self.came(DM, "hi", ANN)
         self.assertEqual(self.look(), [("Ann (WhatsApp)", "hi")])
         self.assertFalse(self.good("POST", "settings", {"tell_text": "yes"})["tell_text"])
+        # Read without telling: kept here, so a device that doesn't know doesn't tell either.
+        got = self.good("POST", "settings", {"quiet": True, "url": "http://elsewhere", "token": "x"})
+        self.assertEqual((got["quiet"], got["tell_text"], got["url"]), (True, False, self.s.url))
+        self.good("POST", "read", {"room": DM, "id": self.hello})
+        self.assertNotIn("m.read", self.s.markers[-1][-1])
+        self.assertIn("m.read.private", self.s.markers[-1][-1])
         self.assertTrue(self.good("GET", "status")["connected"])
 
     def test_what_tells_nothing(self):
