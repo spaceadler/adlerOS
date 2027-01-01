@@ -225,6 +225,44 @@ test("files go with the words under the first, and not when they're too big", as
   assert.equal(asked("send").length, 0);
 });
 
+const seg = (kind, ...body) => [0xff, kind, (body.length + 2) >> 8, (body.length + 2) & 255, ...body];
+const letters = (text) => [...text].map((c) => c.charCodeAt(0));
+// Exif with a turn of 6 and a place, as a phone writes it, in either order of bytes.
+const exif = (little) => {
+  const n = (v, size) => { const out = Array.from({ length: size }, (_, i) => v >>> (8 * (size - 1 - i)) & 255); return little ? out.reverse() : out; };
+  return [...letters("Exif"), 0, 0, ...letters(little ? "II" : "MM"), ...n(42, 2), ...n(8, 4), ...n(2, 2), ...n(0x8825, 2), ...n(4, 2), ...n(1, 4), ...n(60, 4), ...n(0x0112, 2), ...n(3, 2), ...n(1, 4), ...n(6, 2), 0, 0, ...n(0, 4), ...letters("PLACE 31.9N")];
+};
+const scan = [...seg(0xda, 1, 2, 3), 1, 0xff, 0, 0xff, 0xd0, 7, 0xff, 0xff, 0xc4, 0, 3, 9, ...seg(0xda, 4), 5];
+
+test("a photo goes without the place it was taken, and the right way up", async () => {
+  await open();
+  const clean = page.get("chNoPlace"), kept = [...seg(0xe2, ...letters("ICC_PROFILE"), 0, 1), ...seg(0xdb, 8, 8)];
+  for (const little of [true, false]) {
+    const photo = Uint8Array.from([0xff, 0xd8, ...seg(0xe1, ...exif(little)), ...seg(0xe1, ...letters("http://ns.adobe.com/xap/1.0/ PLACE")), ...seg(0xed, ...letters("PLACE")), ...seg(0xfe, ...letters("PLACE")), ...kept, ...scan, 0xff, 0xd9, ...letters("a film with a PLACE")]);
+    const out = clean(photo), text = String.fromCharCode(...out);
+    assert.ok(!text.includes("PLACE") && !text.includes("adobe"));
+    assert.equal(page.get("chTurn")(out.subarray(12)), 6);
+    assert.deepEqual([...out.slice(38)], [...kept, ...scan, 0xff, 0xd9]);
+    assert.deepEqual([...clean(out)], [...out]);
+  }
+  const png = (kind, ...body) => [0, 0, 0, body.length, ...letters(kind), ...body, 1, 2, 3, 4], head = [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10];
+  assert.deepEqual([...clean(Uint8Array.from([...head, ...png("IHDR", 1), ...png("eXIf", 9), ...png("iTXt", 9), ...png("IDAT", 2), ...png("IEND"), 7]))], [...head, ...png("IHDR", 1), ...png("IDAT", 2), ...png("IEND")]);
+  assert.throws(() => clean(Uint8Array.from([0xff, 0xd8, 0xff, 0xe1, 0xff, 0xff, 1])), /damaged/);
+  assert.throws(() => clean(Uint8Array.from([0xff, 0xd8, 1, 2, 3])), /damaged/);
+  assert.deepEqual([...clean(Uint8Array.from([1, 2, 3]))], [1, 2, 3]);
+
+  const photo = Uint8Array.from([0xff, 0xd8, ...seg(0xe1, ...exif(true)), ...scan, 0xff, 0xd9]);
+  const jpeg = Object.assign(new Blob([photo], { type: "image/jpeg" }), { name: "a.jpg" });
+  page.get("chAttach")(ROOM, [jpeg, { name: "a.mp4", size: 5, type: "video/mp4" }]);
+  assert.equal(all(".ch-place").length, 1);
+  await write("here");
+  for (let i = 0; i < 20 && asked("file", "PUT").length < 2; i++) await page.settle();
+  const sent = asked("file", "PUT").map((a) => a.body ?? a.options?.body);
+  assert.equal(sent.length, 2);
+  assert.ok(!(await sent[0].text()).includes("PLACE"));
+  assert.ok(photo.length > sent[0].size);
+});
+
 test("an old chat and an encrypted one can't be written in", async () => {
   await open({ chats: [chat({ encrypted: true })], archive: [chat({ id: "!o:test", name: "Hut trip" })] });
   assert.equal($("ch-text"), null);

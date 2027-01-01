@@ -4,7 +4,7 @@
 // A bridge obeys what's written in its own chat, and in any chat a line that
 // starts with its word (!wa). Those are asked about first, every time; the
 // server refuses them without that (409, bot).
-// Uses chats.js, chats-room.js, $, el, svg, toast, bytes, confirmDialog.
+// Uses chats.js, chats-room.js, chats-photo.js, $, el, svg, toast, bytes, confirmDialog.
 "use strict";
 
 const CH_MOST = 100 * 1024 * 1024; // bytes a file may have, as on the server
@@ -50,7 +50,7 @@ function chWith() {
   const off = (label, run) => { const b = el("button", { type: "button", class: "ch-icon", title: label, "aria-label": label }, svg(CH_ICONS.close)); b.addEventListener("click", run); return b; };
   const d = chDraft(r.id);
   box.replaceChildren(...(r.reply ? [el("div", { class: "ch-answering" }, chQuote(r.reply, () => chJump(r.reply.id)), off("Don't answer it", () => chReply(null)))] : []),
-    ...d.files.map((f) => el("div", { class: "ch-adding" }, svg(CH_ICONS.file), el("span", { dir: "auto" }, f.name), el("small", {}, bytes(f.size)), off("Leave it out", () => { d.files = d.files.filter((x) => x !== f); chWith(); }))));
+    ...d.files.map((f) => el("div", { class: "ch-adding" }, svg(CH_ICONS.file), el("span", { dir: "auto" }, f.name), el("small", {}, bytes(f.size)), chHolds(f.type) ? el("small", { class: "ch-place" }, "It may say where it was taken") : "", off("Leave it out", () => { d.files = d.files.filter((x) => x !== f); chWith(); }))));
 }
 function chReply(m) {
   if (!ch.room) return;
@@ -118,9 +118,10 @@ async function chDeliver(o) {
   }
 }
 async function chPut(o) {
-  const f = o.file, size = (o.size ||= await chMeasure(f));
+  // JPEG and PNG go without the place they were taken (chats-photo.js).
+  const f = o.file, body = (o.clean ||= /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name || "") ? new Blob([chNoPlace(new Uint8Array(await f.arrayBuffer()))], { type: f.type }) : f), size = (o.size ||= await chMeasure(f));
   const query = new URLSearchParams({ room: o.room, name: f.name || "photo.png", txn: o.txn, ...(o.text ? { caption: o.text } : {}), ...(o.reply ? { reply: o.reply.id } : {}), ...size, ...(o.bot ? { bot: "1" } : {}) });
-  return chApi(`file?${query}`, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body: f });
+  return chApi(`file?${query}`, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream" }, body });
 }
 // A picture's size, so the other side can leave room for it. Without one it goes too.
 async function chMeasure(file) {
