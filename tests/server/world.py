@@ -297,6 +297,13 @@ def no_address_book():
     carddav._carddav.update(key=None)
 
 
+def more_events(*events):
+    """More in the calendar than there is."""
+    file = STORAGE / "Calendars" / "home.ics"
+    file.write_text(file.read_text().replace("END:VCALENDAR", "".join(events) + "END:VCALENDAR"), newline="")
+    caldav._caldav.update(key=None)
+
+
 @contextlib.contextmanager
 def without(*settings):
     """As if these were never set up."""

@@ -1,7 +1,7 @@
 """A day, a week and how the years compare: the parts that are new in 2.15."""
 import unittest
 
-from world import P, World, Y, ZONE, asked, away, kept_counts, options, without
+from world import P, World, Y, ZONE, asked, away, event, kept_counts, lookback, more_events, options, without
 
 
 class Days(World):
@@ -43,6 +43,10 @@ class Days(World):
                 self.assertEqual(self.look(part, f"{Y}-01-01", f"{Y}-02-01")[0], 400)
                 self.assertEqual(self.look(part, "then", "now")[0], 400)
         self.assertEqual(self.look("nothing")[0], 404)
+
+    def test_an_event_after_midnight_is_the_new_day(self):
+        more_events(event("ev-late-0001", "Night swim", f"{Y}0525T003000", f"{Y}0525T013000"))
+        self.assertEqual([[e["title"] for e in lookback.lookback("events", f"{Y}-05-{d}", f"{Y}-05-{d}", ZONE)["items"]] for d in (24, 25, 26)], [[], ["Night swim"], []])
 
 
 class Grown(World):
