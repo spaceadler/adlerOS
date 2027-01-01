@@ -147,13 +147,13 @@ def a_photo(req):
 
 @get("/api/contacts/together")
 def with_you(req):
-    """?part=mail|events|photos&name=&emails=a,b&tz=&key=: you and this person;
+    """?part=mail|events|photos|over&name=&emails=a,b&phones=&tz=&key=: you and this person;
     key, the contact's id, is for who they are in Immich."""
     part, emails = req.arg("part"), [e.strip() for e in req.arg("emails")[:2000].split(",") if e.strip()]
     if part not in PARTS or not req.arg("name").strip():
         return req.send_json(400, {"error": "a part and a name"})
     try:
-        return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64], req.arg("key")[:300]))
+        return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64], req.arg("key")[:300], req.arg("phones")[:2000].split(",")))
     except LookupError:
         return req.send_json(409, {"error": "That app isn't set up."})
     except MailError as e:

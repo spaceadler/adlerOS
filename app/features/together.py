@@ -1,10 +1,11 @@
 """You and a person: the mails between you, the events with them and the
-photos they're in. Found by their addresses and their name, asked when their
+photos they're in, and how it went over the years (features/company.py). Found by their addresses and their name, asked when their
 page is open, and nothing of it is kept."""
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 import ical
+from features import company
 from features.birthdays import is_birthdays
 from features.caldav import calendar_state
 from features.carddav import carddav_state
@@ -96,9 +97,11 @@ def photos(name, emails, viewer, key=""):
     return {"person": them[0], "items": [gallery_asset_lite(a) for a in newest[:PHOTOS]]}
 
 
-PARTS = {"mail": mail, "events": events, "photos": photos}
+PARTS = {"mail": mail, "events": events, "photos": photos, "over": company.over}
 
 
-def together(part, name, emails, zone, key=""):
+def together(part, name, emails, zone, key="", phones=()):
     viewer = ical.named_zone(zone) or dt.timezone.utc
+    if part == "over":
+        return company.over(name, emails, viewer, key, phones)
     return photos(name, emails, viewer, key) if part == "photos" else PARTS[part](name, emails, viewer)

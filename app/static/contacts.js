@@ -299,7 +299,7 @@ async function ctPersonPage(page, id) {
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
     el("section", { class: "ct-section", ...(about.length || more.about.childElementCount ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about),
     more.ahead, more.family, more.past,
-    ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value)),
+    ctOver(p), ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value)),
     el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
     more.life, more.gifts, more.files,
     el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes), more.say);
@@ -344,6 +344,24 @@ function ctTogether(p, emails) {
       return b;
     })));
   });
+  return box;
+}
+
+// You and them over the years: a line for each year, your trips together and
+// the towns (features/company.py). Hidden until there's something. Monica's
+// people have their numbers and emails in fields, a card has a list of each.
+function ctOver(p) {
+  const box = el("section", { class: "ct-section ct-over", hidden: "" }, el("h2", {}, "Over the years"));
+  const of = (kind) => (p.fields ? p.fields.filter((f) => f.kind === kind || new RegExp(kind === "phone" ? "phone" : "mail", "i").test(f.type)) : p[`${kind}s`] || []).map((f) => f.value).join(",");
+  api(`/api/contacts/together?${new URLSearchParams({ part: "over", key: String(p.id), name: p.name, emails: of("email"), phones: of("phone"), tz: lkZone() })}`).then(({ status, body: g }) => {
+    if (status !== 200 || !g.years.length) return;
+    const count = { photos: ["photo"], events: ["event"], calls: ["call"], together: ["thing you did", "things you did"] };
+    const line = (y) => tdLine({ title: String(y.year), sub: Object.entries(count).filter(([k]) => y[k]).map(([k, say]) => moMany(y[k], ...say)).join(", "), side: moMany(y.days, "day"), run: () => openYear(y.year) });
+    const since = new Date(`${g.since}T00:00`).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
+    box.append(el("p", { class: "vd-dim ct-last" }, `${moMany(g.days, "day")} together that adlerOS knows of, the first on ${since}.${g.towns.length > 1 ? ` Mostly in ${new Intl.ListFormat("en").format(g.towns.slice(0, 3).map(([t]) => t))}.` : ""}`), ...g.years.map(line),
+      ...(g.trips.length ? [el("h3", { class: "lk-title" }, "Trips together"), ...g.trips.map((t) => tdLine({ title: t.title, sub: tpDates(t), side: moMany(t.days, "day"), run: () => openTrips({ id: t.id }) }))] : []), lbThatDay(g.since, { title: "The first day, from your apps" }) || "");
+    box.hidden = false;
+  }).catch((e) => console.error("over the years", e));
   return box;
 }
 
@@ -504,7 +522,7 @@ async function ctCardPage(page, id) {
     el("div", { class: "ct-actions" }, p.monicaOn ? cmAddButton() : "", edit, del)),
   el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim cm-none" }, "No number or email yet: Edit adds them.")]), more.reach),
   el("section", { class: "ct-section", ...(about.length ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about), more.ahead, more.family, more.past,
-  ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
+  ctOver(p), ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
   cmLoad(more);
 }
 

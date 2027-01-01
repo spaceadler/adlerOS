@@ -234,11 +234,11 @@ def contacts_person(key, id, together=False):
     said = person(c)
     if c.get("monica"):
         said["about"] = {"description": c["monica"].get("description", ""), "notes": [short(n, "body", "at") for n in c["monica"].get("notes") or []], **known(id)}
-    app = {"mail": "mail", "events": "calendar", "photos": "photos"}
+    needs = {"mail": ("mail",), "events": ("calendar",), "photos": ("photos",), "over": ("calendar", "photos", "you")}  # over the years is made of all three
     for part in WITH if together else ():
-        if app.get(part) in key["apps"]:
+        if part in needs and set(needs[part]) <= set(key["apps"]):
             try:
-                said[part] = get("/api/contacts/together", part=part, name=c["name"], emails=",".join(said.get("emails", [])), tz=tz())
+                said[part] = get("/api/contacts/together", part=part, name=c["name"], emails=",".join(said.get("emails", [])), phones=",".join(said.get("phones", [])), key=str(id), tz=tz())
             except Failed as e:
                 said[part] = str(e)
     return said
