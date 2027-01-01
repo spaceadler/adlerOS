@@ -272,7 +272,7 @@ function acPickDialog(c) {
   const list = (secret) => el("div", { class: "ac-picks" }, ...boxes.filter(([a]) => a.private === secret).map(([, , row]) => row));
   const done = acButton("Done", async () => { if (await acPick(c, boxes.filter(([, box]) => box.checked).map(([a]) => a.id))) closeModal(); }, "button-primary wide");
   openModal(el("div", { class: "dialog material ac-dialog", role: "dialog", "aria-modal": "true", "aria-label": "What it can look in" }, el("h2", {}, "What can it look in?"),
-    el("p", {}, "Only in this chat. A small model does better with a few."), list(false), el("h3", {}, "Private"), el("p", { class: "ac-note" }, "With one of these in a chat, every search on the web asks you first, also after you take it out again."), list(true),
+    el("p", {}, "Only in this chat. A small model does better with a few. When it can read anything of yours, every search on the web asks you first, also after you take that app out again."), list(false), el("h3", {}, "Private"), el("p", { class: "ac-note" }, "These are never picked for you."), list(true),
     el("div", { class: "dialog-actions" }, acButton("Cancel", closeModal, "button-secondary"), done)));
 }
 

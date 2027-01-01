@@ -74,7 +74,7 @@ function acCard(c, x) {
   const node = el("article", { class: `ac-card level-${x.level}${x.state === "waiting" ? " waiting" : ""}`, "aria-label": `${x.search ? "A search" : "A change"}: ${x.title}` });
   const kind = x.search ? "Wants to search outside" : x.level >= 3 ? "Wants to change something. Look closely" : x.auto ? "Done in auto mode" : "Wants to add something";
   node.append(el("header", {}, acAppIcon(x.app), el("div", {}, el("strong", {}, x.title), el("small", {}, x.state === "waiting" || x.auto ? kind : acAppName(x.app)))), acFields(x.fields));
-  if (x.search) node.append(el("p", { class: "ac-note" }, "Nothing changes, but this is a chat with private things in it, and these words go out to the internet."));
+  if (x.search) node.append(el("p", { class: "ac-note" }, "Nothing changes, but this chat can read things of yours, and these words go out to the internet."));
   else if (x.out) node.append(el("p", { class: "ac-note" }, "This also goes out to the internet."));
   if (x.level >= 3 && (x.state === "waiting" || x.state === "outdated")) node.append(...acWide(x));
   if (!x.search && x.state === "waiting") node.append(el("p", { class: "ac-note" }, x.undoable ? "You can undo it here afterwards, as long as nobody changed it since." : "It can't be undone here."));
@@ -143,7 +143,7 @@ function acAutoDialog(c) {
   openModal(el("div", { class: "dialog material ac-warn", role: "alertdialog", "aria-modal": "true", "aria-label": "Turn on auto mode" }, el("h2", {}, "Let it work without asking?"),
     el("p", {}, "In this chat, for 15 minutes or 20 changes, it adds things without showing you first."),
     el("h3", {}, "It will do by itself"), say("Add tasks, events, notes, alarms and mail drafts", "Add to a person, a meal plan, a shopping list or your playlists", "Link things, and mark new trips"),
-    el("h3", {}, "It still asks"), say("Before it changes anything that's there", "For files, devices, downloads and whatever others can see", "Before it searches outside in a chat with private apps"),
+    el("h3", {}, "It still asks"), say("Before it changes anything that's there", "For files, devices, downloads and whatever others can see", "Before it searches outside in a chat that can read things of yours"),
     el("h3", {}, "What can go wrong"), say("It can misunderstand you, and do that up to 20 times", "Not everything can be undone here. What can't, you clean up by hand in its app", "A wrong event or note can look like one of yours later"),
     el("p", {}, "It ends by itself when a change doesn't work, when you leave this chat or switch the connection, and as soon as words from outside come in, like a mail or an event."),
     el("p", {}, "Type AUTO to turn it on."), form, el("div", { class: "dialog-actions" }, acButton("Cancel", closeModal, "button-secondary"), on)));

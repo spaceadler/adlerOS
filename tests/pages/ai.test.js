@@ -1,13 +1,13 @@
 // The AI app's window: an answer that comes in broken-up pieces, yes and no,
 // auto mode, and Markdown from somebody who means harm.
 //
-//     node tests/pages/test_ai.js
+//     node tests/pages/ai.test.js
 //
-// No browser and no server: page.js has a small document, and the server's
+// No browser and no server: ai-page.js has a small document, and the server's
 // answers are made up here.
 "use strict";
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
-const { page, STATIC } = require("./page.js");
+const { page, STATIC } = require("./ai-page.js");
 
 const SCRIPTS = ["ai-app-text.js", "ai-app-cards.js", "ai-app-setup.js", "ai-app-talk.js", "ai-app.js"];
 const wait = (ms = 0) => new Promise((done) => setTimeout(done, ms));
@@ -380,11 +380,15 @@ test("Markdown that's only Markdown", () => {
 });
 
 test("text made to be slow or deep isn't", () => {
-  for (const text of ["*".repeat(20000), "[".repeat(20000), "`".repeat(20001), "**a".repeat(7000), "__a ".repeat(6000), "[a](".repeat(6000), ">".repeat(5000), "- ".repeat(5000), "|".repeat(20000) + "\n" + "|-".repeat(9000), "![".repeat(9000), "https://".repeat(3000), "_a".repeat(9000), "~~x".repeat(7000), "# " + "#".repeat(20000) + "x", "- - ".repeat(4000) + "x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i)}- x`).join("\n")]) {
+  for (const text of ["*".repeat(20000), "[".repeat(20000), "`".repeat(20001), "**a".repeat(7000), "__a ".repeat(6000), "[a](".repeat(6000), ">".repeat(5000), "- ".repeat(5000), "|".repeat(20000) + "\n" + "|-".repeat(9000), "![".repeat(9000), "https://".repeat(3000), "_a".repeat(9000), "~~x".repeat(7000), "# " + "#".repeat(20000) + "x", "# a" + " ".repeat(20000) + "x", "a|b\n" + " ".repeat(20000) + "x", "- " + " ".repeat(20000) + "x", "> " + " ".repeat(20000) + "x", " ".repeat(20000) + "x", "-" + " ".repeat(20000) + "x", "- - ".repeat(4000) + "x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i)}- x`).join("\n")]) {
     const from = performance.now();
     drawn(text);
     assert.ok(performance.now() - from < 3000, `${text.slice(0, 12)} took ${Math.round(performance.now() - from)} ms`);
   }
+});
+
+test("a headline's closing #s aren't shown", () => {
+  for (const [text, says] of [["# One", "One"], ["## Two ##", "Two"], ["### C# and F#", "C# and F#"], ["# ###", ""]]) assert.equal(drawn(text).node.textContent, says);
 });
 
 test("only what changed is drawn again", () => {

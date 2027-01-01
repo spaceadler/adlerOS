@@ -39,9 +39,18 @@ class Words(Safe):
         self.assertEqual(self.settle(chat, card["id"])[0], 400)
         self.assertEqual(RAN, [("web_look", {"words": "bread"})])
 
-    def test_without_private_apps_it_searches_at_once(self):
-        events = self.say("Look it up", calls(("web_look", {"words": "bread"})), OK, apps=("tasks", "web"))
+    def test_with_nothing_of_yours_it_searches_at_once(self):
+        events = self.say("Look it up", calls(("web_look", {"words": "bread"})), OK, apps=("web",))
         self.assertEqual((events[-1]["why"], len(RAN)), ("done", 1))
+
+    def test_every_app_thats_yours_makes_a_search_ask(self):
+        """Not only the private ones: a scanned letter can give orders, and a file can be read out."""
+        for app in (*registry.APPS, "chats", "something new"):
+            self.assertEqual(ai_rules.private(["web", app]), app not in ai_rules.NOT_YOURS, app)
+        for app in ("files", "documents", "notes", "contacts", "calendar", "tasks", "machine", *ai_rules.PRIVATE):
+            self.assertTrue(ai_rules.private([app]), app)
+        events = self.say("Look it up", calls(("web_look", {"words": "bread"})), apps=("tasks", "web"))
+        self.assertEqual((events[-1]["why"], RAN), ("waiting", []))
 
     def test_unticking_the_private_app_brings_nothing_back(self):
         chat = self.say("Hi", OK, apps=("mail", "web"))[0]["id"]

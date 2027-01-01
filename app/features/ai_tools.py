@@ -30,9 +30,12 @@ def every_tool():
 
 
 def short(text):
-    """A tool's description for a model: its first sentences."""
+    """A tool's description for a model: its first sentences, and of a very long
+    one its first words."""
     while len(text) > ABOUT and ". " in text:
         text = text.rsplit(". ", 1)[0]
+    if len(text) > ABOUT + 100:
+        text = text[:ABOUT + 100].rsplit(" ", 1)[0].rstrip(",:;") + " and more"
     return text if text.endswith(".") else f"{text}."
 
 

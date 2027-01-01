@@ -98,6 +98,14 @@ const AC_ROW = (line) => line.replace(/\\\|/g, "\u0000").trim().replace(/^\||\|$
 
 // The text in parts that stand for themselves: {kind, src, …}. While an answer
 // comes, only the parts that changed are drawn again.
+// A headline without the #s some put after it. By hand, since a pattern for it
+// takes minutes on a line made of nothing but #s.
+function acBare(text) {
+  let end = text.trimEnd().length;
+  while (end && text[end - 1] === "#") end--;
+  return (end && /\S/.test(text[end - 1]) ? text : text.slice(0, end)).trim();  // F# keeps its own
+}
+
 function acBlocks(text) {
   const lines = String(text).replace(/\r\n?/g, "\n").split("\n"), out = [];
   let i = 0;
@@ -114,15 +122,15 @@ function acBlocks(text) {
       take("code", from, { code, says: fence[2].trim() });
       continue;
     }
-    const head = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*$/);
-    if (head) { i++; take("head", from, { level: head[1].length, text: head[2] }); continue; }
+    const head = line.match(/^\s{0,3}(#{1,6})\s(.*)$/);
+    if (head) { i++; take("head", from, { level: head[1].length, text: acBare(head[2]) }); continue; }
     if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { i++; take("line", from); continue; }
     if (/^\s{0,3}>/.test(line)) {
       while (i < lines.length && /^\s{0,3}>/.test(lines[i])) i++;
       take("quote", from, { text: lines.slice(from, i).map((l) => l.replace(/^\s{0,3}>\s?/, "")).join("\n") });
       continue;
     }
-    if (line.includes("|") && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1] || "") && AC_ROW(line).length === AC_ROW(lines[i + 1]).length) {
+    if (line.includes("|") && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/.test((lines[i + 1] || "").trim()) && AC_ROW(line).length === AC_ROW(lines[i + 1]).length) {
       i += 2;
       while (i < lines.length && lines[i].includes("|") && lines[i].trim()) i++;
       take("table", from, { rows: [line, ...lines.slice(from + 2, i)].map(AC_ROW) });

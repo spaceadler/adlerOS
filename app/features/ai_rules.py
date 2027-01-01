@@ -5,9 +5,10 @@ model says. Four levels (PLAN.md, "What the AI may do"):
 that's there, touches files, or reaches devices or other people. 4 isn't for
 the AI app, and that's also every tool nobody gave a level here.
 
-OUT are the tools that send words out of the house. Where a private app is or
-was in the chat they wait for a yes, whatever their level, so a mail that talks
-a model into searching the web for your secrets gets nothing out.
+OUT are the tools that send words out of the house. They only run by themselves
+in a chat with nothing but NOT_YOURS in it. Where any other app is or was, they
+wait for a yes, whatever their level: a scanned letter or a mail that talks a
+model into searching the web for your secrets gets nothing out.
 
 PLACE is whose words an app's answers hold. Another's are put in a frame for
 the model, with a mark it can't know before, and end auto mode."""
@@ -16,7 +17,8 @@ import secrets
 from mcp.registry import PRIVATE as MARKED
 
 LOOK, SMALL, WIDE, NEVER = 1, 2, 3, 4
-PRIVATE = (*MARKED, "chats")
+PRIVATE = (*MARKED, "chats")  # never picked for you
+NOT_YOURS = ("web", "news", "tv", "music", "media", "recipes")  # what's in these says nothing of you worth stealing
 
 LEVELS = {
     # -------------------------------------------------- 1: only looks
@@ -146,7 +148,9 @@ def level(tool, args=None):
 
 
 def private(apps):
-    return any(a in PRIVATE for a in apps)
+    """Whether something of yours can be read in a chat with these. An app
+    nobody thought of counts as yours."""
+    return any(a not in NOT_YOURS for a in apps)
 
 
 def outside(app):
