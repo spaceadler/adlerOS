@@ -270,13 +270,15 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 # ---------------------------------------------------------------- links
 
-SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents"}
+SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents",
+            "call": "contacts", "alarm": "clock", "device": "home", "entry": "journal", "song": "music", "album": "music", "playlist": "music", "episode": "media", "audiobook": "media",
+            "book": "media", "film": "media", "series": "media", "recording": "tv", "article": "news", "feed": "news", "memo": "files"}
 
 
 def linkable(key, kind, its_key):
     if kind not in KINDS:
         raise Failed(f"kind: one of {', '.join(KINDS)}")
-    if SHOWN_IN[kind] not in key["apps"] or kind in ("note", "file") and not may_see(key, its_key):
+    if SHOWN_IN.get(kind) not in key["apps"] or kind in ("note", "file", "memo") and not may_see(key, its_key):
         raise Failed(f"this key can't see that {kind}")
 
 
@@ -322,7 +324,7 @@ def end(kind, its_key, title):
         title = get("/api/code/issue", repo=repo, n=n)["title"]
     elif kind == "torrent":
         title = get("/api/torrents/one", id=its_key)["name"]
-    elif kind in ("note", "file"):
+    elif kind in ("note", "file", "memo"):
         title = its_key.rsplit("/", 1)[-1].removesuffix(".md" if kind == "note" else "")
     return {"kind": kind, "key": its_key, "title": title or kind, "at": at}
 

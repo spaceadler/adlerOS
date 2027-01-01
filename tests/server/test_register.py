@@ -62,6 +62,12 @@ class Rules(unittest.TestCase):
         got = register.find("x", UTC)[0]
         self.assertEqual((got["mail"][0].outside, got["mine"][0].outside), (True, False))
 
+    def test_what_happened_is_marked_too(self):
+        for app, outside, thing in (("a", True, None), ("b", False, Thing("b", "1", "B", outside=True)), ("c", False, Thing("c", "1", "C"))):
+            register.register(App(app, (app,), outside=outside, events={"x": "X"}, lately=lambda since, viewer, t=thing: [Happened("1", "x", 1, t, "words")]))
+        got = register.lately(0, UTC)[0]
+        self.assertEqual([got[a][0].outside for a in "abc"], [True, True, False])
+
     def test_a_kind_thats_not_its_own(self):
         self.put("a", [Thing("b", "1", "B")])
         self.assertEqual(register.find("x", UTC)[1], {"a": "didn't answer"})
@@ -115,6 +121,13 @@ class Trips(World):
 
 
 class EveryApp(unittest.TestCase):
+    def test_an_ai_knows_whose_each_kind_is(self):
+        from features.links import KINDS
+        from mcp.registry import APPS
+        from mcp.tools_plan import SHOWN_IN
+        self.assertEqual(set(KINDS) - set(SHOWN_IN), set())
+        self.assertEqual(set(SHOWN_IN.values()) - set(APPS), set())
+
     def test_they_keep_to_the_contract(self):
         from features.links import KINDS
         for app in register.APPS.values():

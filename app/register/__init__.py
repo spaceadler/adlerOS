@@ -47,7 +47,8 @@ class Thing:
     key: str
     title: str
     at: dict = field(default_factory=dict)
-    start: str = ""                # "2027-01-02", or with the time and zone; "" when it has no day
+    start: str = ""                # "2027-01-02", or with the time and zone; "" when it has no day. Of what
+                                   # has none of its own (a song, a book), when you last had it
     end: str = ""                  # the last day or moment; "" when it's the start's
     where: tuple = ()              # of Place
     who: tuple = ()                # the contacts' ids
@@ -77,6 +78,7 @@ class Happened:
     at: float                      # seconds, as time.time()
     thing: Optional[Thing] = None
     words: str = ""                # what a notification would say
+    outside: bool = False          # somebody else's words are in it
 
 
 @dataclass(frozen=True)
@@ -124,7 +126,9 @@ def marked(app, got):
         raise ValueError(f"{app.id} gave a {thing.kind}")
     if thing and app.outside and not thing.outside:
         thing = Thing(**{**vars(thing), "outside": True})
-    return Happened(got.id, got.event, got.at, thing, got.words) if isinstance(got, Happened) else thing
+    if not isinstance(got, Happened):
+        return thing
+    return Happened(got.id, got.event, got.at, thing, got.words, got.outside or app.outside or bool(thing and thing.outside))
 
 
 def everyone(what, *args, apps=None, patience=PATIENCE):
@@ -185,3 +189,4 @@ def get(kind, key, viewer):
 
 from register import trips  # noqa: E402,F401  (each app's file, which puts itself in)
 from register import calendar, clock, contacts, home, journal, mail, phone, tasks  # noqa: E402,F401
+from register import books, gallery, iptv, music, news, podcasts, videos, voice_memos  # noqa: E402,F401
