@@ -162,9 +162,12 @@ class Stand(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         body = json.loads(raw) if raw[:1] == b"{" else {}
         asked.append((app, path, body or q))
-        said = None if app in away else answer(path, q, body)
+        try:
+            status, said = (503, None) if app in away else (200, answer(path, q, body))
+        except (KeyError, StopIteration):  # it has no such thing
+            status, said = 404, None
         said = said if isinstance(said, bytes) else json.dumps(said).encode()
-        self.send_response(503 if app in away else 200)
+        self.send_response(status)
         self.send_header("Content-Length", str(len(said)))
         self.end_headers()
         self.wfile.write(said)
