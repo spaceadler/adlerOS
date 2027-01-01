@@ -64,6 +64,14 @@ class Server:
         return "OK", out
 
 
+class Dates(unittest.TestCase):
+    def test_a_date_without_a_zone_is_utc(self):
+        noon = int(dt.datetime(2025, 5, 10, 12, tzinfo=dt.timezone.utc).timestamp())
+        for said in ("Sat, 10 May 2025 12:00:00 -0000", "Sat, 10 May 2025 12:00:00", "Sat, 10 May 2025 12:00:00 GMT", "Sat, 10 May 2025 14:00:00 +0200"):
+            self.assertEqual(mail.when(said), noon, said)
+        self.assertEqual([mail.when(x) for x in (None, "", "soon", "Sat, 99 May 2025 12:00:00 -0000")], [None] * 4)
+
+
 class Mail(World):
     def setUp(self):
         super().setUp()
