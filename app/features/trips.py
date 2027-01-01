@@ -213,4 +213,9 @@ def year(first, last, viewer):
     return {"total": len(mine), "days": days, "longest": long, "eras": {}}
 
 
+def days(first, last, viewer):
+    """The ones these days are in."""
+    return {"items": [{k: t[k] for k in ("id", "title", "from", "to")} for t in sorted(load()["trips"], key=lambda t: t["from"]) if overlap((t["from"], t["to"]), (first, last))]}
+
+
 PARTS["trips"] = year  # a part of Your Year; here, since the trips are made of the others

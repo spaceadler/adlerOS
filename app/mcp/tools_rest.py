@@ -262,10 +262,10 @@ def you_time(key, **a):
 
 
 # Which app each part of looking back shows.
-PART_OF = {"words": "journal", "finished": "tasks", "commits": "code", "events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home", "code": "code", "notes": "notes", "recipes": "recipes", "torrents": "torrents", "synced": "sync", "books": "media"}
+PART_OF = {"words": "journal", "finished": "tasks", "commits": "code", "events": "calendar", "tasks": "tasks", "photos": "photos", "journal": "journal", "mail": "mail", "news": "news", "documents": "documents", "memos": "files", "home": "home", "code": "code", "notes": "notes", "recipes": "recipes", "torrents": "torrents", "synced": "sync", "books": "media", "videos": "media", "calls": "contacts", "people": "contacts"}
 
 
-@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, your commits, pull requests and issues, what you cooked, wrote and ticked off, books, mail, news and documents in numbers, torrents, files synced, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
+@tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, your commits, pull requests and issues, what you cooked, wrote and ticked off, books, mail, news and documents in numbers, torrents, files synced, who you were with, your calls, the trip it was in, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
 def you_look_back(key, **a):
     first = day(a.get("from"), -1)
     return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first})
@@ -317,7 +317,7 @@ def you_year(key, year):
     return parts(key, YEARS, "/api/year", year=year)
 
 
-@tool("you", "you_growth", "How years compare", "The same days in every year there is, side by side: photos, seconds of music, words in the journal, places, things finished, events, commits and mood. For how someone's life changed from year to year.",
+@tool("you", "you_growth", "How years compare", "The same days in every year there is, side by side: photos, seconds of music, words in the journal, places, things finished, events, commits, mood, people, calls, days away and the rest your apps count. For how someone's life changed from year to year.",
       span=("text", "How long: month (30 days), season (91) or year (365), up to the day"), day_=("day", "The last day. Today when left out"))
 def you_growth(key, span, **a):
     if span not in SPANS:
@@ -364,10 +364,10 @@ def unread():
     return {**short(got, "total", "unread"), "newest": [short(m, "subject", "from", "date") for m in (got.get("items") or got.get("messages") or [])[:10]]}
 
 
-@tool("all", "search_everything", "Search everything", "Looks for words in every app this key may see at once: events, tasks, people, notes, mail, files.", words=("text", "The words"))
+@tool("all", "search_everything", "Search everything", "Looks for words in every app this key may see at once: events, tasks, people, notes, mail, trips, places, recipes, documents, code, torrents, files.", words=("text", "The words"))
 def search_everything(key, words):
     said = {}
-    for part, app in (("events", "calendar"), ("tasks", "tasks"), ("people", "contacts"), ("notes", "notes"), ("mail", "mail")):
+    for part, app in (("events", "calendar"), ("tasks", "tasks"), ("people", "contacts"), ("notes", "notes"), ("mail", "mail"), ("trips", "you"), ("places", "you"), ("recipes", "recipes"), ("documents", "documents"), ("code", "code"), ("torrents", "torrents")):
         if app in key["apps"]:
             try:
                 found = get("/api/search/inside", **{"in": part, "q": words, "tz": tz()})["items"]

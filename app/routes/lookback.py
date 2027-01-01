@@ -24,7 +24,7 @@ def asked(req, find):
 
 @get("/api/lookback")
 def part(req):
-    """?part=events|tasks|photos|places|heard|tv|memos|calculator|home|mood|code|time&from=&to=&tz=: the days' own."""
+    """?part=events|tasks|photos|places|heard|tv|memos|calculator|home|mood|code|calls|people|trips|videos|time&from=&to=&tz=: the days' own."""
     if req.arg("part") not in PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: lookback(req.arg("part"), req.arg("from"), req.arg("to"), req.arg("tz")[:64]))
@@ -32,7 +32,7 @@ def part(req):
 
 @get("/api/year")
 def a_year(req):
-    """?part=time|music|heard|photos|places|events|tasks|journal|notes|videos|books|news|mail|documents|tv|memos|calculator|home|mood|trips&year=&tz=: {found}, null when there's nothing."""
+    """?part=time|music|heard|photos|places|events|tasks|journal|notes|videos|books|news|mail|documents|tv|memos|calculator|home|mood|trips|calls|people&year=&tz=: {found}, null when there's nothing."""
     if req.arg("part") not in YEAR_PARTS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: year(req.arg("part"), int(req.arg("year")), req.arg("tz")[:64]))
@@ -46,7 +46,7 @@ def the_years(req):
 
 @get("/api/years/grown")
 def how_it_grew(req):
-    """?part=photos|music|words|places|finished|events|commits|mood&day=&span=month|season|year&tz=: that much in the same days of each year."""
+    """?part=photos|music|words|places|finished|events|commits|mood|people|calls|trips|… (features/years.py)&day=&span=month|season|year&tz=: that much in the same days of each year."""
     if req.arg("part") not in GROWN or req.arg("span") not in SPANS:
         return req.send_json(404, {"error": "there's no such part"})
     return asked(req, lambda: grown(req.arg("part"), req.arg("day"), req.arg("span"), req.arg("tz")[:64]))

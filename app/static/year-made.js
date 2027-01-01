@@ -1,10 +1,10 @@
 // Wrapped's cards from the apps you make and keep things with: Code (commits,
 // repositories, pull requests, issues, releases), Torrents, Sync, Recipes,
-// Mood and Trips, with their highlights and what each month has of them. And
+// Mood, Trips, Contacts (who you were with) and Phone, with their highlights and what each month has of them. And
 // the lines Overview has of the same.
 // Uses el, yr… (year.js, year-months.js, year-counted.js), bytes, tdLine,
 // moMany, feSays, openCode, openTorrents, openSync, openRecipes, openMood,
-// openTrips.
+// openTrips, openPhone, ctGoTo, openContacts.
 "use strict";
 
 // What everyone downloads.
@@ -38,21 +38,29 @@ const yrMoodCards = (m) => (!m ? [] : [() => [yrSay(m.usual == null ? "You kept 
 
 const yrTripCards = (t) => (!t ? [] : [() => [yrSay("You went away"), yrBig(yrTimes(t.total)), yrSay(`${yrMany(t.days, "day")} in all.`), yrTop(t.longest.map(([title, n]) => [title, yrMany(n, "day")])), yrButton("Open Trips", () => openTrips())]]);
 
+const yrPeopleCards = (p) => (!p ? [] : [() => [yrSay("You were around"), yrBig(yrMany(p.total, "person", "people")), yrSay(`On ${yrMany(p.days, "day")} that adlerOS knows of, from your photos, events and calls.`),
+  el("div", { class: "yr-rows" }, ...p.people.map(([name, n, id], i) => yrRow({ title: name, sub: i ? "" : "The one you were with the most", side: yrMany(n, "day"), run: () => (id == null ? openGallery() : ctGoTo(id)) }))), yrButton("Open Contacts", () => openContacts())]]);
+
+const yrCallCards = (c) => (!c ? [] : [() => [yrSay("You were on the phone"), yrBig(yrTimes(c.total)), c.them ? yrSay(`${yrNumber(c.them)} of those times they called you.`) : null, yrTop(c.people.map(([name, n]) => [name, yrTimes(n)])), yrMonths(c.months, (v) => yrMany(v, "call")),
+  c.busiest[1] > 2 ? yrSay(`${yrDate(c.busiest[0])} was the day with the most, ${yrNumber(c.busiest[1])}.`) : null, yrButton("Open Phone", () => openPhone("recents"))]]);
+
 // ------------------------------------------------ highlights and months
 
 function yrMadeHighlights() {
-  const { code: c, torrents: t, recipes: r, trips: w } = yr.got, out = [], month = (day) => () => yrTo(Number(day.slice(5, 7)));
+  const { code: c, torrents: t, recipes: r, trips: w, people: p, calls: k } = yr.got, out = [], month = (day) => () => yrTo(Number(day.slice(5, 7)));
   if (c?.busiest?.[1] > 9) out.push({ title: yrDate(c.busiest[0]), sub: `${yrNumber(c.busiest[1])} commits in one day`, run: month(c.busiest[0]) });
   if (c?.streak > 6) out.push({ title: `${c.streak} days in a row`, sub: "Your longest run of commits", run: () => openCode({ view: "lately" }) });
   if (c?.late) out.push({ title: c.late.title, sub: `Committed at ${c.late.time}, on ${yrDate(c.late.day)}`, run: () => openCode({ repo: c.late.repo, sha: c.late.sha }) });
   if (t) out.push({ title: yrIsos(t.total), sub: `${bytes(t.size)} in all`, run: () => openTorrents() });
   if (r?.often[0]?.[1] > 2) out.push({ title: r.often[0][0], sub: `On the meal plan ${yrTimes(r.often[0][1])}`, run: () => openRecipes() });
   if (w?.longest[0]?.[1] > 2) out.push({ title: w.longest[0][0], sub: `Your longest trip, ${yrMany(w.longest[0][1], "day")}`, run: () => openTrips() });
+  if (p?.people[0]?.[1] > 4) out.push({ title: p.people[0][0], sub: `You were with them on ${yrNumber(p.people[0][1])} days`, run: () => (p.people[0][2] == null ? openGallery() : ctGoTo(p.people[0][2])) });
+  if (k?.busiest[1] > 4) out.push({ title: yrDate(k.busiest[0]), sub: `${yrNumber(k.busiest[1])} calls in one day`, run: month(k.busiest[0]) });
   return out;
 }
 
 function yrMadeRows(m) {
-  const c = yrEra("code", m), t = yrEra("torrents", m), s = yrEra("synced", m), r = yrEra("recipes", m), f = yrEra("mood", m);
-  return [c && yrRow({ title: yrMany(c.total, "commit"), sub: c.repos > 1 ? `Mostly in ${yrShort(c.repo)}, of ${c.repos} repositories` : `In ${yrShort(c.repo)}` }), r && yrRow({ title: r.some.join(", "), sub: "Cooked or planned" }), t && yrRow({ title: yrIsos(t.total), sub: bytes(t.size) }),
+  const c = yrEra("code", m), t = yrEra("torrents", m), s = yrEra("synced", m), r = yrEra("recipes", m), f = yrEra("mood", m), p = yrEra("people", m), k = yrEra("calls", m);
+  return [p && yrRow({ title: p.some.join(", "), sub: p.total > p.some.length ? `Who you were with, and ${p.total - p.some.length} more` : "Who you were with" }), k && yrRow({ title: yrMany(k.total, "call"), sub: k.some.join(", ") }), c && yrRow({ title: yrMany(c.total, "commit"), sub: c.repos > 1 ? `Mostly in ${yrShort(c.repo)}, of ${c.repos} repositories` : `In ${yrShort(c.repo)}` }), r && yrRow({ title: r.some.join(", "), sub: "Cooked or planned" }), t && yrRow({ title: yrIsos(t.total), sub: bytes(t.size) }),
     f?.usual != null && yrRow({ title: feSays({ type: "range", max: yr.got.mood.of }, f.usual), sub: `${yr.got.mood.main}, on average` }), s && yrRow({ title: yrMany(s.total, "file"), sub: "Synced between your devices" })].filter(Boolean);
 }

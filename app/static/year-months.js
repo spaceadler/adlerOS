@@ -130,7 +130,7 @@ const yrJournalCards = (j) => (j ? [
 
 // ------------------------------------------------------- month by month
 
-const YR_ERAS = ["music", "photos", "events", "tasks", "notes", "journal", "places", "videos", "books", "code", "recipes", "mood", "torrents"];
+const YR_ERAS = ["music", "photos", "events", "tasks", "notes", "journal", "places", "videos", "books", "code", "recipes", "mood", "torrents", "people", "calls"];
 const yrWith = () => Array.from({ length: 12 }, (_, i) => i + 1).filter((m) => YR_ERAS.some((p) => yrEra(p, m)));
 function yrTo(month) { const at = yr.months[month]; if (at) { yr.at = at; yrDraw(); } }
 

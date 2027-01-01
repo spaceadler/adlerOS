@@ -25,7 +25,10 @@ const LB_DID = { door: "Opened", window: "Opened", cover: "Opened", valve: "Open
 
 // Each part: its title and rows, or null when there's nothing. week: with
 // the day beside each.
+const LB_WITH = { photos: "in photos", events: "at an event", calls: "on the phone", together: "together" };
 const LB_PARTS = {
+  trips: (got) => got.items.length && ["On a trip", ...got.items.map((t) => tdLine({ title: t.title, sub: tpDates(t), run: () => openTrips({ id: t.id }) }))],
+  people: (got, week) => got.total && [`Who you were with (${got.total})`, ...got.items.slice(0, 10).map((p) => tdLine({ title: p.name, sub: p.how.map((h) => LB_WITH[h]).join(", ").replace(/^./, (c) => c.toUpperCase()), side: week ? moMany(p.days, "day") : "", run: () => (p.id == null ? openGallery() : ctGoTo(p.id)) }))],
   photos: (got) => got.items.length && [`Photos (${got.total})`, el("div", { class: "ct-photos" }, ...got.items.map((a) => {
     const b = el("button", { type: "button", "aria-label": `Photo, ${new Date(a.localDateTime || a.fileCreatedAt).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" })}` }, el("img", { src: `/api/gallery/thumb/${a.id}`, alt: "", loading: "lazy" }));
     b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: got.items }, a.id); });
@@ -36,6 +39,8 @@ const LB_PARTS = {
   tasks: (got, week) => got.items.length && [`Finished (${got.items.length})`, ...got.items.slice(0, 40).map((t) => tdLine({ title: t.title, side: week ? lbDay(t.doneAt) : "", mark: el("i", { class: "lb-tick", "aria-hidden": "true" }, "✓"), of: lkTask(t), run: () => tkGoTo(t) }))],
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos() }[p.kind] }))],
+  calls: (got, week) => got.total && [`Calls (${got.total})`, ...got.items.slice(-10).map((c) => tdLine({ title: c.name, sub: [c.them ? "Called you" : "You called", c.text].filter(Boolean).join(" · "), side: c.at ? lbAt(c.at, week) : week ? lbDay(`${c.day}T00:00`) : "", run: () => (c.person == null ? openPhone("recents") : ctGoTo(c.person)) }))],
+  videos: (got) => got.items.length && ["Watched", ...got.items.slice(0, 8).map((v) => tdLine({ title: v.title, sub: v.kind === "series" ? moMany(v.times, "episode") : "", run: () => openVideos() }))],
   tv: (got) => got.items.length && ["Live TV", ...got.items.slice(0, 6).map((c) => tdLine({ title: c.title, sub: c.times > 1 ? `${c.times} times` : "", side: ytLong(c.seconds), run: () => openIptv() }))],
   memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],
   calculator: (got, week) => got.items.length && [`Calculated (${got.total})`, ...got.items.slice(0, 8).map((c) => tdLine({ title: cuSays(c.text, c.said), sub: c.times > 1 ? `${c.times} times` : "", side: lbAt(c.at, week), run: () => cuAgain(c) }))],

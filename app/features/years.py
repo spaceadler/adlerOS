@@ -6,9 +6,10 @@ import datetime as dt
 import sqlite3
 import threading
 import time as clock
+from collections import defaultdict
 
 import ical
-from features import gitea, mood
+from features import company, gitea, mood
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events, calendar_state
 from features.gallery import immich_json
@@ -16,7 +17,8 @@ from features.journal import sections
 from features.journal_numbers import numbers
 from features.places import began as places_began, between
 from features.tasks import tasks_done
-from features.time_spent import spent
+from features.time_spent import played, spent
+from features.year import PARTS as YEAR
 from features.year_apps import ticked
 from features.year_music import listens
 
@@ -116,6 +118,13 @@ def mood_in(a, b, viewer):
     return round(got.get("usual") or 0, 2)
 
 
+def of_year(part, count):
+    """One that Your Year counts already, for these days."""
+    def look(a, b, viewer):
+        return count(YEAR[part](a.isoformat(), b.isoformat(), viewer) or defaultdict(int))
+    return look
+
+
 GROWN = {
     "photos": photos_in,
     "music": lambda a, b, viewer: sum(p["seconds"] for p in listens(a.isoformat(), b.isoformat(), viewer)[0]),
@@ -124,6 +133,23 @@ GROWN = {
     "finished": finished,
     "events": events_in,
     "mood": mood_in,
+    "people": lambda a, b, viewer: company.days(a.isoformat(), b.isoformat(), viewer)["total"],
+    "calls": of_year("calls", lambda g: g["total"]),
+    "trips": of_year("trips", lambda g: g["days"]),
+    "heard": lambda a, b, viewer: sum(p["seconds"] for p in played(a.isoformat(), b.isoformat()) if p["kind"] in ("podcast", "book")),
+    "videos": of_year("videos", lambda g: g["seconds"]),
+    "tv": of_year("tv", lambda g: g["seconds"]),
+    "books": of_year("books", lambda g: g["total"]),
+    "news": of_year("news", lambda g: g["total"]),
+    "mail": of_year("mail", lambda g: g["sent"]),
+    "documents": of_year("documents", lambda g: g["total"]),
+    "recipes": of_year("recipes", lambda g: g["made"]),
+    "memos": of_year("memos", lambda g: g["total"]),
+    "calculator": of_year("calculator", lambda g: g["total"]),
+    "home": of_year("home", lambda g: g["times"]),
+    "torrents": of_year("torrents", lambda g: g["total"]),
+    "synced": of_year("synced", lambda g: g["total"]),
+    "time": lambda a, b, viewer: sum(r[3] for r in spent(a.isoformat(), b.isoformat())["rows"]),
 }
 
 

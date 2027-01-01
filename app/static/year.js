@@ -13,8 +13,8 @@
 "use strict";
 
 const YR_ICONS = { close: ["M18 6 6 18", "M6 6l12 12"], left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"], sound: ["M11 5 6 9H3v6h3l5 4z", "M15.5 8.5a5 5 0 0 1 0 7", "M18.5 5.5a9 9 0 0 1 0 13"], quiet: ["M11 5 6 9H3v6h3l5 4z", "m16 9 5 6", "m21 9-5 6"] };
-const YR_PARTS = ["time", "music", "heard", "photos", "places", "events", "tasks", "journal", "notes", "videos", "books", "news", "mail", "documents", "tv", "memos", "calculator", "home", "code", "torrents", "synced", "recipes", "mood", "trips"];
-const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Places", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tv: "Live TV", memos: "Voice Memos", calculator: "Calculator", home: "Home", code: "Code", torrents: "Torrents", synced: "Sync", recipes: "Recipes", mood: "Mood", trips: "Trips", tracked: "Bases", chapters: "Links" };
+const YR_PARTS = ["time", "music", "heard", "photos", "places", "events", "tasks", "journal", "notes", "videos", "books", "news", "mail", "documents", "tv", "memos", "calculator", "home", "code", "torrents", "synced", "recipes", "mood", "trips", "people", "calls"];
+const YR_NAMES = { time: "Your Time", music: "Music", heard: "Podcasts and radio", photos: "Gallery", places: "Places", events: "Calendar", tasks: "Tasks", journal: "Journal", notes: "Notes", videos: "Videos", books: "Books", news: "News", mail: "Mail", documents: "Documents", tv: "Live TV", memos: "Voice Memos", calculator: "Calculator", home: "Home", code: "Code", torrents: "Torrents", synced: "Sync", recipes: "Recipes", mood: "Mood", trips: "Trips", people: "Contacts", calls: "Phone", tracked: "Bases", chapters: "Links" };
 const YR_TONES = [["#3a1c71", "#a4336f"], ["#0b4f6c", "#1a7f72"], ["#7a2048", "#c0532b"], ["#1d2b64", "#5b3fa8"], ["#0f5132", "#2f7f4f"], ["#5b2a86", "#2d6cb5"], ["#803a1d", "#a8751a"], ["#123c69", "#7a2f6b"]];
 const yr = { built: false, year: 0, cards: [], months: {}, at: 0, ask: 0, got: {} };
 
@@ -64,7 +64,7 @@ async function yrLoad() {
   for (const p of failed) got[p] = null;
   music.dir ||= got.music?.dir; // a month's song plays before Music has its library
   const cards = (part) => YR_CARDS.map(([of, draw]) => of === part && got[of] && draw(got[of]));
-  yr.cards = [() => yrFirst(failed), ...yrHighlightCards(), ...yrMusicCards(got.music), ...["heard", "photos", "places"].flatMap(cards), ...yrTripCards(got.trips), ...cards("events"), ...(got.chapters || []).map(yrChapterCard), ...yrJournalCards(got.journal), ...yrMoodCards(got.mood),
+  yr.cards = [() => yrFirst(failed), ...yrHighlightCards(), ...yrMusicCards(got.music), ...["heard", "photos", "places"].flatMap(cards), ...yrTripCards(got.trips), ...yrPeopleCards(got.people), ...yrCallCards(got.calls), ...cards("events"), ...(got.chapters || []).map(yrChapterCard), ...yrJournalCards(got.journal), ...yrMoodCards(got.mood),
     ...["tasks", "notes"].flatMap(cards), ...yrCodeCards(got.code), ...yrMemoCards(got.memos), ...(got.tracked || []).slice(0, 5).map(yrBaseCard), ...["books", "videos"].flatMap(cards), ...yrTvCards(got.tv), ...["news", "mail", "documents"].flatMap(cards), ...yrRecipeCards(got.recipes), ...yrHomeCards(got.home), ...yrSyncCards(got.synced), ...yrTorrentCards(got.torrents), ...cards("time"), ...yrCalculatorCards(got.calculator)].filter(Boolean);
   // The months come last, and a highlight can take you to one.
   yr.months = {};

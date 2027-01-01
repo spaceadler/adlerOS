@@ -11,6 +11,8 @@ const YS_SPANS = { month: ["Month", "The 30 days up to"], season: ["Season", "Th
 const YS_GROWN = {
   photos: ["Photos and videos", (n) => n.toLocaleString()], music: ["Music", (n) => ytLong(n)], words: ["Words in your journal", (n) => n.toLocaleString()], places: ["Places you were at", (n) => n.toLocaleString()],
   finished: ["Things you finished", (n) => n.toLocaleString()], events: ["Events", (n) => n.toLocaleString()], commits: ["Commits", (n) => n.toLocaleString()], mood: ["Mood, on average", (n) => n.toLocaleString([], { maximumFractionDigits: 1 })],
+  people: ["People you were with", (n) => n.toLocaleString()], calls: ["Calls", (n) => n.toLocaleString()], trips: ["Days on trips", (n) => n.toLocaleString()], videos: ["Films and series", (n) => ytLong(n)], heard: ["Podcasts and audiobooks", (n) => ytLong(n)], tv: ["Live TV", (n) => ytLong(n)],
+  books: ["Books finished", (n) => n.toLocaleString()], news: ["Articles read", (n) => n.toLocaleString()], mail: ["Emails written", (n) => n.toLocaleString()], documents: ["Documents", (n) => n.toLocaleString()], recipes: ["Recipes cooked", (n) => n.toLocaleString()], memos: ["Voice memos", (n) => n.toLocaleString()], calculator: ["Calculations", (n) => n.toLocaleString()], home: ["Things that went on at home", (n) => n.toLocaleString()], torrents: ["Linux ISO's", (n) => n.toLocaleString()], synced: ["Files synced", (n) => n.toLocaleString()], time: ["Time in adlerOS", (n) => ytLong(n)],
 };
 const ys = { day: null, ask: 0 };
 const ysKept = () => { const k = winLoad(YS_KEY, {}); return { view: YS_VIEWS[k.view] ? k.view : "day", span: YS_SPANS[k.span] ? k.span : "month" }; };
@@ -82,19 +84,23 @@ async function ysGrown(box, ask) {
     return b;
   }));
   box.append(el("div", { class: "ys-bar" }, spans, el("p", {}, `${YS_SPANS[span][1]} ${ysSay(ys.day)}, in each year`)), cards, end);
-  await Promise.all(Object.entries(YS_GROWN).map(async ([part, [name, says]]) => {
+  const all = Object.entries(YS_GROWN).map(([part, [name, says]]) => {
     const slot = el("section", { class: "td-part ys-card", hidden: "" });
     cards.append(slot);
-    const { status, body } = await api(`/api/years/grown?${new URLSearchParams({ part, day, span, tz: lkZone() })}`).catch(() => ({ status: 0 }));
-    if (ask !== ys.ask) return;
-    if (status !== 200 && status !== 409) { slot.append(el("h2", { class: "lb-title" }, name), el("p", { class: "td-none" }, "Didn't answer.")); slot.hidden = false; return; }
-    const got = body?.years || [];
-    if (got.filter(([, n]) => n).length < 2) { if (got.length) young.push(name); return; }
-    slot.append(...ysCard(name, got, says));
-    slot.hidden = false;
-  }));
+    return async () => {
+      const { status, body } = await api(`/api/years/grown?${new URLSearchParams({ part, day, span, tz: lkZone() })}`).catch(() => ({ status: 0 }));
+      if (ask !== ys.ask) return;
+      if (status !== 200 && status !== 409) { slot.append(el("h2", { class: "lb-title" }, name), el("p", { class: "td-none" }, "Didn't answer.")); slot.hidden = false; return; }
+      const got = body?.years || [];
+      if (got.filter(([, n]) => n).length < 2) { if (got.length) young.push(name); return; }
+      slot.append(...ysCard(name, got, says));
+      slot.hidden = false;
+    };
+  });
+  // Four at a time: together they'd ask every app at once.
+  await Promise.all([0, 1, 2, 3].map(async () => { while (all.length && ask === ys.ask) await all.shift()(); }));
   if (ask !== ys.ask) return;
-  end.textContent = young.length ? `Only one year of these so far, so there's nothing to hold them against yet: ${new Intl.ListFormat("en").format(young.map((x) => x.toLowerCase()))}.` : cards.querySelector(".ys-card:not([hidden])") ? "" : "Your apps have only one year so far. This fills up as the years go by.";
+  end.textContent = young.length ? `Only one year of these so far, so there's nothing to hold them against yet: ${new Intl.ListFormat("en").format(young.map((x) => x.replace(/^./, (c) => c.toLowerCase())))}.` : cards.querySelector(".ys-card:not([hidden])") ? "" : "Your apps have only one year so far. This fills up as the years go by.";
 }
 
 // A number and a column for each year, the last one strongest.

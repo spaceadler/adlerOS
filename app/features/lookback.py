@@ -7,7 +7,7 @@ import time as clock
 from collections import defaultdict
 
 import ical
-from features import calculations, channels, gitea, house_days, kept_counts, memos, mood, recipes, year_apps
+from features import calculations, calls, channels, company, gitea, house_days, kept_counts, memos, mood, recipes, trips, year_apps
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.gallery import gallery_asset_lite, immich_json
@@ -113,8 +113,17 @@ def counted(part):
     return look
 
 
+def videos(first, last, viewer):
+    """What Jellyfin says you watched to the end, but for what played in
+    adlerOS: that's in what you heard and watched, with how long."""
+    got, here = counted("videos")(first, last, viewer), {x.casefold() for p in played(first, last) if p["kind"] == "video" for x in (p["title"], p["of"]) if x}
+    items = [["film", name, 1] for name in got.get("some") or []] + [["series", name, n] for name, n in got.get("series") or []]
+    return {"items": [{"kind": k, "title": t, "times": n} for k, t, n in items if t.casefold() not in here]}
+
+
 PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "heard": heard, "tv": channels.days, "memos": memos.days, "calculator": calculations.days, "home": house_days.days, "mood": mood.days, "code": gitea.days, "recipes": recipes.days, "journal": journal, "notes": notes, "books": counted("books"), "mail": counted("mail"), "news": counted("news"),
-         "documents": counted("documents"), "torrents": kept_counts.torrent_days, "synced": kept_counts.sync_days, "time": time}
+         "documents": counted("documents"), "torrents": kept_counts.torrent_days, "synced": kept_counts.sync_days, "time": time,
+         "calls": calls.days, "people": company.days, "trips": trips.days, "videos": videos}
 
 
 def lookback(part, first, last, zone):
