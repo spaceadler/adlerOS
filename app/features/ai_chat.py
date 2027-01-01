@@ -8,6 +8,7 @@ out of a chat with private ones, becomes a card that waits for your yes
 another app, switch the connection or begin a chat."""
 import hashlib
 import json
+import secrets
 import time
 
 from features import ai_auto, ai_change, ai_connections, ai_log, ai_rules, ai_talk
@@ -159,6 +160,17 @@ def by_now(chat):
     return next((m["by"] for m in reversed(messages_of(chat)) if m["role"] == "assistant"), {})
 
 
+def own_ids(chat, answer):
+    """Some servers number each answer's calls from nought again. Here an id is
+    one call's in the whole chat, so one that was there gets another."""
+    had = {c["id"] for m in messages_of(chat) if m["role"] == "assistant" for c in m["calls"]}
+    for call in answer["calls"]:
+        if call["id"] in had:
+            call["id"] = f"call_{secrets.token_hex(8)}"
+            answer["raw"] = None  # it has the old id in it
+        had.add(call["id"])
+
+
 def loop(chat, connection, emit, stop):
     """Asks the model until it has answered, waits for you, or has to stop."""
     by = {"id": connection["id"], "name": connection["name"], "model": connection["model"]}
@@ -182,6 +194,7 @@ def loop(chat, connection, emit, stop):
             break
         # Cut off in the middle, its calls aren't whole.
         whole = answer["why"] == "done"
+        own_ids(chat, answer)
         calls, why = answer["calls"] if whole else [], answer["why"]
         number = write(chat, "assistant", answer["text"], by=by, calls=calls, raw=answer["raw"] if whole else None, seal=seal if whole and answer["raw"] else None, why=why)
         if not calls:

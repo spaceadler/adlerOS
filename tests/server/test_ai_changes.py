@@ -147,6 +147,21 @@ class Changes(Case):
             self.assertRegex(tool.name, r"^[a-zA-Z0-9_-]{1,64}$")
             self.assertLessEqual(len(ai_tools.short(tool.about)), ai_tools.ABOUT + 120, tool.name)
 
+    def test_ids_that_come_again(self):
+        """A server that starts at nought with each answer, twice in one even."""
+        self.connect()
+        one = openai(*openai_call("tasks_look", {"words": "a"}, "call_0"), finish="tool_calls")
+        two = openai(*openai_call("tasks_look", {"words": "b"}, "call_0"), *openai_call("tasks_make", {"title": "c"}, "call_0", 1), finish="tool_calls")
+        events = self.say("Go", one, two)
+        chat, card = events[0]["id"], self.one(events, "change")
+        Model.script = [openai({"content": "ok"})]
+        self.ask("POST", "/api/ai/change", {"chat": chat, "id": card["id"], "yes": True})
+        said = self.sent()["messages"]
+        called = [c["id"] for m in said for c in m.get("tool_calls") or []]
+        self.assertEqual((len(called), len(set(called)), [m["tool_call_id"] for m in said if m["role"] == "tool"]), (3, 3, called))
+        opened = self.ask("GET", f"/api/ai/chat?id={chat}")[1]["messages"]
+        self.assertEqual([len(m["looked"]) for m in opened[1:]], [1, 1, 0])
+
 
 if __name__ == "__main__":
     unittest.main()
