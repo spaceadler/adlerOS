@@ -66,7 +66,7 @@ def numbers():
 
 def made(first, last, viewer, known=None):
     """The calls of these days, the first one first. One you made and then
-    wrote down as well is one call. known: whose some numbers are, as numbers()
+    wrote down as well is one call. id: Monica's, of one you wrote down. known: whose some numbers are, as numbers()
     says it, for when there's no address book."""
     start, end = (int(dt.datetime.combine(d, dt.time(), viewer).timestamp()) for d in (dt.date.fromisoformat(first), dt.date.fromisoformat(last) + dt.timedelta(days=1)))
     whose, find, wrote = {**(known or {}), **numbers()}, None, []
@@ -74,7 +74,7 @@ def made(first, last, viewer, known=None):
         day, them = on(c.get("called_at")), c.get("contact") or {}
         if first <= day <= last:
             find = find or app_ids()
-            wrote.append({"day": day, "at": None, "number": "", "person": find(them), "name": them.get("complete_name") or them.get("first_name") or "?", "them": bool(c.get("contact_called")), "text": (c.get("content") or "")[:300]})
+            wrote.append({"id": c.get("id"), "day": day, "at": None, "number": "", "person": find(them), "name": them.get("complete_name") or them.get("first_name") or "?", "them": bool(c.get("contact_called")), "text": (c.get("content") or "")[:300]})
     said = Counter((c["day"], c["name"].casefold()) for c in wrote if not c["them"])
     with _kept as db:
         rows = db.execute("SELECT at, number, name FROM calls WHERE at >= ? AND at < ? ORDER BY at", (start, end)).fetchall()
@@ -85,7 +85,7 @@ def made(first, last, viewer, known=None):
         if said[day, called.casefold()] > 0:
             said[day, called.casefold()] -= 1
             continue
-        out.append({"day": day, "at": at, "number": number, "person": person, "name": called or number, "them": False, "text": ""})
+        out.append({"id": None, "day": day, "at": at, "number": number, "person": person, "name": called or number, "them": False, "text": ""})
     return sorted(out + wrote, key=lambda c: (c["day"], c["at"] or 0))
 
 
