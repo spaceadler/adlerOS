@@ -75,6 +75,20 @@ class Rules(unittest.TestCase):
         self.assertEqual((list(got), len(got["a"])), (["a"], register.MOST))
         self.assertEqual(register.find("  ", UTC), ({}, {}))
 
+    def test_the_newest_of_what_happened(self):
+        register.register(App("a", ("a",), events={"x": "X"}, lately=lambda since, viewer: [Happened(str(n), "x", n) for n in range(300)]))
+        got = register.lately(0, UTC)[0]["a"]
+        self.assertEqual((len(got), got[0].id, got[-1].id), (register.MOST, "100", "299"))
+
+    def test_one_that_ends_at_midnight(self):
+        def days(start, end=""):
+            return Thing("a", "1", "A", start=start, end=end).days()
+        self.assertEqual(days("2027-01-01T22:00:00+01:00", "2027-01-02T00:00:00+01:00"), ("2027-01-01", "2027-01-01"))
+        self.assertEqual(days("2027-01-01T22:00:00+01:00", "2027-01-02T00:30:00+01:00"), ("2027-01-01", "2027-01-02"))
+        self.assertEqual(days("2027-01-01", "2027-01-03"), ("2027-01-01", "2027-01-03"))
+        self.assertEqual(days("2027-01-01T00:00:00+01:00"), ("2027-01-01", "2027-01-01"))
+        self.assertIsNone(days(""))
+
     def test_days_that_arent(self):
         for first, last in (("then", "now"), ("2027-01-02", "2027-01-01"), ("1900-01-01", "2027-01-01")):
             with self.assertRaises(ValueError):

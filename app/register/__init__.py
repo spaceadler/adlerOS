@@ -56,8 +56,14 @@ class Thing:
     outside: bool = False          # somebody else's words
 
     def days(self):
-        """The first and last day, or None."""
-        return (self.start[:10], (self.end or self.start)[:10]) if self.start else None
+        """The first and last day, or None. One that ends at midnight isn't on
+        the day that begins then."""
+        if not self.start:
+            return None
+        first, last = self.start[:10], (self.end or self.start)[:10]
+        if last > first and self.end[11:16] == "00:00":
+            last = (dt.date.fromisoformat(last) - dt.timedelta(days=1)).isoformat()
+        return first, last
 
     def said(self):
         return asdict(self)
@@ -108,7 +114,8 @@ def asked(app, what, *args):
     got = getattr(app, what)(*args)
     if what == "get":
         return got and marked(app, got)
-    return [marked(app, x) for x in list(got)[:MOST]]
+    got = list(got)
+    return [marked(app, x) for x in (got[-MOST:] if what == "lately" else got[:MOST])]  # of what happened, the newest
 
 
 def marked(app, got):
@@ -162,6 +169,9 @@ def between(first, last, viewer, apps=None):
 
 
 def lately(since, viewer, apps=None):
+    """What happened since then. A mail server or Home Assistant can be some
+    seconds late with something, so ask from a few minutes before the last
+    time and know by the ids what you had already."""
     return everyone("lately", min(float(since), time.time()), viewer, apps=apps)
 
 
