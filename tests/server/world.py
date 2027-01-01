@@ -127,11 +127,11 @@ def monica(path, q, body):
 
 
 def mealie(path, q, body):
-    return {"items": RECIPES if path == "recipes" else []}
+    return next((r for r in RECIPES if path == f"recipes/{r['slug']}"), {"items": RECIPES if path == "recipes" else []})
 
 
 def gitea(path, q, body):
-    return {"user": {"login": "toni", "full_name": "Toni Sample", "email": "toni@example.org"}, "user/emails": [], "user/starred": REPOS[1:], "repos/search": {"data": REPOS}}.get(path, [])
+    return {"user": {"login": "toni", "full_name": "Toni Sample", "email": "toni@example.org"}, "user/emails": [], "user/starred": REPOS[1:], "repos/search": {"data": REPOS}, **{f"repos/{x['full_name']}": x for x in REPOS}}.get(path, [])
 
 
 def qbittorrent(path, q, body):
@@ -141,6 +141,8 @@ def qbittorrent(path, q, body):
 def paperless(path, q, body):
     if path == "correspondents/":
         return {"results": [{"id": 1, "name": "Lake Mutual"}]}
+    if path != "documents/":
+        return next(d for d in PAPERS if path == f"documents/{d['id']}/")
     if "query" in q:
         return {"results": [d for d in PAPERS if q["query"].casefold() in d["title"].casefold()][:int(q["page_size"])]}
     return {"results": [d for d in PAPERS if q["added__date__gte"] <= d["added"][:10] <= q["added__date__lte"]], "next": None}
