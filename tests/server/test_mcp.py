@@ -58,6 +58,10 @@ class Tools(World):
         got = self.tool("search_everything", ("you", "torrents"), words="kayak")
         self.assertEqual((len(got["trips"]), type(got["torrents"])), (2, str))
 
+    def test_notifications_without_what_chats_told(self):
+        write("notifications.json", {"items": [{"id": str(n), "time": 5, "kind": kind, "title": kind, "body": "words", "open": "", "read": False} for n, kind in enumerate(("chats", "tasks"))]})
+        self.assertEqual([n["title"] for n in self.tool("machine_notifications", ("machine",))["notifications"]], ["tasks"])
+
     def test_bad_input(self):
         self.assertIn("isn't a day", self.tool("you_look_back", **{"from": "then"}))
         self.assertIn("month, season or year", self.tool("you_growth", span="week"))
