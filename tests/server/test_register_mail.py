@@ -10,7 +10,7 @@ from unittest import mock
 from world import DATA, HERE, World, Y, at, card
 
 import register
-from features import mail
+from features import mail, mail_find
 
 HOSTILE = "x'); DROP TABLE mail;-- <script>alert(1)</script>"
 SECRET = "the body nobody may see"
@@ -129,6 +129,12 @@ class Mail(World):
         self.assertGreater(len(everything), 8)
         self.assertNotIn(SECRET, json.dumps([t.said() for t in everything]))
         self.assertTrue(all(t.outside for t in everything) and register.APPS["mail"].private)
+
+    def test_an_id_with_strange_letters(self):
+        """A Message-ID is plain letters: one that isn't can't be looked for, so that mail can't be linked."""
+        self.server.letters[0]["head"] = self.server.letters[0]["head"].replace("<one@", "<\u00fcne@")
+        self.assertEqual([mail_find.mail_id("m1", "INBOX", "9", uid) for uid in "123"], ["", "<two@example.org>", ""])
+        self.assertEqual([t.title for t in self.ask("find", "boat")], ["Re: The boat"])
 
     def test_away(self):
         mail.forget("m1")
