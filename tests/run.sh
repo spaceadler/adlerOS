@@ -4,7 +4,7 @@
 # folder in memory. Nothing of yours is read, asked or changed.
 #
 #   tests/run.sh            all of them, at the same time
-#   tests/run.sh server     one of them (or: ai, chats, pages)
+#   tests/run.sh server     one of them (or: register, ai, chats, pages)
 #
 # AI and Chats have a made-up world of their own, so each runs by itself.
 #
@@ -12,7 +12,7 @@
 repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 out=$(mktemp -d) || exit 1
 trap 'rm -rf "$out"' EXIT
-trap 'for p in server ai chats pages; do docker rm -f "adleros-tests-$p-$$"; done >/dev/null 2>&1; exit 130' INT TERM
+trap 'for p in server register ai chats pages; do docker rm -f "adleros-tests-$p-$$"; done >/dev/null 2>&1; exit 130' INT TERM
 
 contained() {  # its name, then what docker run takes
   name=$1; shift
@@ -24,7 +24,8 @@ python_tests() {  # its name, then the files
     python:3.13-alpine python -m unittest "$@"
 }
 files() { (cd "$repo/tests/server" && ls test_*.py) | grep "$@"; }
-server() { python_tests server $(files -vE '^test_(ai|chats)'); }
+server() { python_tests server $(files -vE '^test_(ai|chats|register)'); }
+register() { python_tests register $(files '^test_register'); }
 ai() { python_tests ai $(files '^test_ai'); }
 chats() { python_tests chats $(files '^test_chats'); }
 pages() {
@@ -32,9 +33,9 @@ pages() {
 }
 
 case ${1:-all} in
-  all) parts="server ai pages"; files '^test_chats' >/dev/null && parts="$parts chats" ;;
-  server|ai|chats|pages) parts=$1 ;;
-  *) echo "server, ai, chats, pages, or nothing for all of them" >&2; exit 2 ;;
+  all) parts="server ai pages"; files '^test_register' >/dev/null && parts="$parts register"; files '^test_chats' >/dev/null && parts="$parts chats" ;;
+  server|register|ai|chats|pages) parts=$1 ;;
+  *) echo "server, register, ai, chats, pages, or nothing for all of them" >&2; exit 2 ;;
 esac
 for part in $parts; do
   { "$part" >"$out/$part" 2>&1; echo $? >"$out/$part.ended"; } &
