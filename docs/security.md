@@ -257,7 +257,7 @@ rounded to about a metre, and nothing else about you. `GEOCODE_URL` (Nominatim) 
 looked up are kept in `data/addresses.json`, readable only by you.
 **Contacts** keeps which person in Immich a contact is, in `data/contacts-faces.json`,
 readable only by you.
-**Links** between your things are in `data/links.json`: their names and where they
+**Links** between your things are in `data/links.db`: their names and where they
 are, not what's in them.
 
 **Trips** keeps each trip's name, days, note and list in `data/trips.json`, and AirTrail's key,
