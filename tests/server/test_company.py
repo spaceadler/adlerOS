@@ -29,6 +29,17 @@ class With(World):
     def test_a_first_name_two_people_have_is_nobody(self):
         self.assertEqual(self.days(f"{Y}-05-13", f"{Y}-05-13")["total"], 0)
 
+    def test_a_name_two_contacts_have_is_nobody(self):
+        """Nor is an address two have; the first name they share isn't the one's either."""
+        file = world.STORAGE / "Contacts" / "people.vcf"
+        file.write_text(file.read_text() + "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:card-mira-0002\r\nFN:Mira Falk\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nUID:card-office-0001\r\nFN:The Office\r\nEMAIL:jonas@example.org\r\nEND:VCARD\r\n", newline="")
+        world.carddav._carddav.update(key=None)
+        names = company.named(company.everybody())
+        self.assertEqual((names.get(("mira", "falk")), names.get(("mira",)), names["toni",]), (None, None, (card("Toni Sample"), "Toni Sample")))
+        got = company.with_you(f"{Y}-05-10", f"{Y}-05-12", HERE)
+        self.assertEqual({who for _, who, name, how in got if how in ("photos", "events")}, {None})  # a face nobody is linked to
+        self.assertEqual([x for x in got if x[3] == "events"], [])
+
     def test_a_birthday_isnt_being_with_them(self):
         self.assertEqual([p["name"] for p in self.days(f"{Y}-05-14", f"{Y}-05-14")["items"]], ["Jonas Brandt"])  # his call
 
