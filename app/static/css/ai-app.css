@@ -1,0 +1,190 @@
+/* AI (ai-app.js): Music's side and buttons (music.css), and a chat. */
+.ai-app { --mu-accent: #8f7bff; --ac-line: rgb(255 255 255 / 0.08); --ac-face: rgb(255 255 255 / 0.07); }
+.ai-app [hidden] { display: none; }
+.ai-app .ac-main { display: flex; flex-direction: column; overflow: hidden; }
+.ac-new { flex-shrink: 0; justify-content: center; margin: 0 2px 10px; }
+.ac-to-setup { flex-shrink: 0; margin-top: auto; }
+#ac-chats { min-height: 0; flex: 1; overflow-y: auto; }
+#ac-chats .mu-nav span { flex: 1; }
+.ac-in { display: inline-flex; align-items: center; gap: 7px; }
+.ac-dot { animation: ac-wait 1.4s ease-in-out infinite; }
+.ac-dot::before { content: "\2022"; }
+@keyframes ac-wait { 50% { opacity: 0.35; } }
+
+.ac-chat, .ac-page { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.ac-page { gap: 16px; overflow-y: auto; padding: 0 24px 40px; }
+.ac-page > * { flex-shrink: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+.ac-head { display: flex; align-items: center; gap: 8px; padding: 12px 18px; }
+.ac-page > .ac-head { padding: 12px 0 0; }
+.ac-head h1 { flex: 1; min-width: 0; overflow: hidden; margin: 0; font-size: 16px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+body:not(.wm) .ai-app .ac-head { padding-right: 56px; }
+.ac-to-chats { display: none; }
+.ac-con-button { display: inline-flex; align-items: center; max-width: 55%; }
+#ac-con { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+#ac-con :is(b, span) { overflow: hidden; text-overflow: ellipsis; }
+#ac-con svg, .ac-chip svg { flex-shrink: 0; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Auto mode is meant to be seen. */
+.ac-auto { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 18px; background: #b3201f; color: #fff; font-size: 13.5px; }
+.ac-auto span { flex: 1; font-variant-numeric: tabular-nums; }
+.ac-auto-stop { height: 30px; padding: 0 16px; border: 0; border-radius: 15px; background: #fff; color: #8d1413; font: inherit; font-weight: 700; cursor: pointer; }
+
+.ac-talk { display: flex; flex: 1; flex-direction: column; gap: 18px; min-height: 0; overflow: hidden auto; padding: 10px 24px 24px; outline: none; }
+.ac-talk > * { flex-shrink: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+.ac-talk .ac-empty { flex: 1; height: auto; }
+.ac-message { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.ac-message > div:empty, .ac-message > small:empty { display: none; }
+.ac-message.user { align-items: flex-end; }
+.ac-message.user > div { max-width: 82%; padding: 9px 14px; border-radius: 18px; background: color-mix(in srgb, var(--mu-accent) 42%, transparent); white-space: pre-wrap; user-select: text; }
+.ac-text { user-select: text; }
+.ac-text > :first-child { margin-top: 0; }
+.ac-text > :last-child { margin-bottom: 0; }
+.ac-text :is(p, ul, ol, blockquote) { margin: 0 0 10px; }
+.ac-text :is(h3, h4, h5, h6) { margin: 18px 0 8px; font-size: 16px; line-height: 1.35; }
+.ac-text h3 { font-size: 18px; }
+.ac-text :is(ul, ol) { padding-left: 24px; }
+.ac-text li > :is(p, ul, ol) { margin: 4px 0; }
+.ac-text blockquote { padding-left: 14px; border-left: 3px solid rgb(255 255 255 / 0.2); color: rgb(255 255 255 / 0.75); }
+.ac-text hr { height: 1px; margin: 16px 0; border: 0; background: var(--ac-line); }
+.ac-text :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: rgb(0 0 0 / 0.3); font-size: 0.9em; }
+.ac-code { margin: 0 0 12px; border-radius: 10px; background: rgb(0 0 0 / 0.34); overflow: hidden; }
+.ac-code-head { display: flex; justify-content: space-between; padding: 6px 12px; color: rgb(255 255 255 / 0.5); font-size: 12px; }
+.ac-code pre { margin: 0; overflow-x: auto; padding: 4px 12px 12px; font-size: 13px; line-height: 1.5; }
+.ac-copy, .ac-to { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ac-copy:hover, .ac-to:hover { color: #fff; text-decoration: underline; }
+.ac-table { overflow-x: auto; margin: 0 0 12px; }
+.ac-table table { border-collapse: collapse; font-size: 14px; }
+.ac-table :is(th, td) { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--ac-line); text-align: left; vertical-align: top; }
+.ac-link { display: inline; padding: 0; border: 0; background: none; color: #b9adff; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ac-link:hover { text-decoration: underline; }
+.ac-link small { color: rgb(255 255 255 / 0.55); font-size: 0.85em; }
+.ac-link small:first-child { color: inherit; font-size: 1em; }
+.ac-picture { color: rgb(255 255 255 / 0.6); font-style: italic; }
+.ac-hidden { padding: 0 4px; border-radius: 4px; background: #b3201f; color: #fff; font: 600 11px/1.4 ui-monospace, monospace; unicode-bidi: isolate; direction: ltr; }
+.ac-by, .ac-busy { color: rgb(255 255 255 / 0.42); font-size: 12px; }
+.ac-busy { animation: ac-wait 1.8s ease-in-out infinite; }
+.ac-thought { color: rgb(255 255 255 / 0.55); font-size: 13px; }
+.ac-thought p { max-height: 240px; overflow-y: auto; margin: 6px 0 0; white-space: pre-wrap; }
+
+.ac-looks, .ac-cards { display: flex; flex-direction: column; gap: 6px; }
+.ac-cards { gap: 12px; }
+.ac-icon { flex-shrink: 0; width: 20px; height: 20px; object-fit: contain; }
+.ac-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ac-look { border-radius: 10px; background: rgb(255 255 255 / 0.045); font-size: 13px; }
+.ac-look summary { display: flex; align-items: center; gap: 8px; padding: 6px 10px; list-style: none; cursor: pointer; }
+.ac-look summary::-webkit-details-marker { display: none; }
+.ac-look summary > span:not(.ac-icon) { flex: 1; }
+.ac-look small, .ac-look em { color: rgb(255 255 255 / 0.5); font-style: normal; font-size: 12px; }
+.ac-look.bad em, .ac-wrong { color: #ff9b93; }
+.ac-look > :not(summary) { margin: 0 10px 10px 38px; }
+
+.ac-card { padding: 14px 16px; border-radius: 16px; background: var(--ac-face); font-size: 14px; }
+.ac-card.waiting { background: rgb(255 255 255 / 0.11); }
+.ac-card.level-3.waiting { background: rgb(214 138 30 / 0.2); box-shadow: inset 4px 0 0 #e09a2f; }
+.ac-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ac-card header .ac-icon { width: 32px; height: 32px; }
+.ac-card header div { display: grid; line-height: 1.3; }
+.ac-card header small, .ac-note { color: rgb(255 255 255 / 0.6); font-size: 12.5px; }
+.ac-note { margin: 10px 0 0; }
+.ac-fields { display: grid; grid-template-columns: minmax(70px, auto) minmax(0, 1fr); gap: 5px 14px; margin: 0; }
+.ac-fields dt { color: rgb(255 255 255 / 0.5); }
+.ac-fields dd { max-height: 260px; overflow-y: auto; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.ac-says { display: block; font-weight: 600; }
+.ac-id { color: rgb(255 255 255 / 0.45); font-size: 12px; }
+.ac-card section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ac-line); }
+.ac-card h4 { margin: 0 0 4px; font-size: 13px; }
+.ac-card section :is(p, ul) { margin: 0; font-size: 13px; }
+.ac-card section ul { padding-left: 18px; }
+.ac-turn { display: grid; gap: 2px; margin-bottom: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-turn > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; }
+.ac-turn > div > span { max-height: 180px; overflow-y: auto; }
+.ac-turn small { color: rgb(255 255 255 / 0.5); }
+.ac-card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.ac-card footer > :first-child { flex: 1; }
+.ac-card footer :is(.button-primary, .button-secondary) { width: auto; min-width: 84px; height: 36px; padding: 0 18px; font-size: 14px; }
+.ac-card footer button:disabled { opacity: 0.45; pointer-events: none; }
+.ac-wait, .ac-end { color: rgb(255 255 255 / 0.65); font-size: 13px; }
+.ac-end.done { color: #7fdc9a; }
+.ac-end:is(.failed, .unclear, .outdated) { color: #ffb38a; }
+.ac-stopped { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 14px; background: var(--ac-face); font-size: 14px; }
+.ac-stopped p { flex: 1 1 260px; margin: 0; overflow-wrap: anywhere; }
+
+.ac-foot { padding: 0 24px max(14px, env(safe-area-inset-bottom)); }
+.ac-foot > * { max-width: 760px; margin-inline: auto; }
+.ac-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 96px; overflow-y: auto; margin-bottom: 8px; }
+.ac-chip { height: 28px; padding: 0 9px; border: 0; border-radius: 14px; background: var(--ac-face); color: rgb(255 255 255 / 0.85); font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.ac-chip:hover { background: rgb(255 255 255 / 0.14); }
+.ac-chip:disabled { opacity: 0.5; }
+.ac-chip .ac-icon { width: 16px; height: 16px; }
+.ac-chip.private { background: rgb(224 154 47 / 0.24); }
+.ac-chip small { color: #ffcf8a; }
+.ac-write { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 0; }
+.ac-write .field-input { flex: 1; min-width: 0; height: auto; min-height: 42px; max-height: 190px; padding: 10px 14px; border-radius: 21px; font-size: 15px; line-height: 1.45; resize: none; field-sizing: content; }
+.ac-send { display: grid; flex-shrink: 0; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: var(--mu-accent); color: #fff; cursor: pointer; }
+.ac-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ac-lead { margin-block: 0; color: rgb(255 255 255 / 0.7); font-size: 14px; line-height: 1.5; }
+.ac-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ac-box { padding: 18px; border-radius: 16px; background: var(--ac-face); font-size: 14px; line-height: 1.5; }
+.ac-box h2 { margin: 0 0 8px; font-size: 16px; }
+.ac-box p { margin: 0 0 12px; color: rgb(255 255 255 / 0.72); overflow-wrap: anywhere; }
+.ac-switch { display: flex; align-items: center; gap: 16px; }
+.ac-switch div { flex: 1; }
+.ac-switch p { margin: 0; }
+.ac-cons { display: grid; gap: 10px; }
+.ac-con { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--ac-face); }
+.ac-con.on { background: color-mix(in srgb, var(--mu-accent) 24%, transparent); }
+.ac-con > :first-child { display: grid; flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.ac-con small, .ac-field small { color: rgb(255 255 255 / 0.5); font-size: 12.5px; }
+.ac-used { font-size: 12.5px; }
+.ac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ac-said { margin: 0; color: rgb(255 255 255 / 0.7); font-size: 13px; overflow-wrap: anywhere; }
+.ac-said:empty { display: none; }
+.ac-said.bad { color: #ff9b93; }
+.ac-form { display: grid; gap: 14px; }
+.ac-field { display: grid; gap: 5px; font-size: 13.5px; }
+.ac-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.ac-log { display: grid; margin-block: 0; padding: 0; list-style: none; }
+.ac-log li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ac-line); font-size: 14px; }
+.ac-log li > div { display: grid; flex: 1; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.ac-log :is(div span, small, .ac-to, em) { color: rgb(255 255 255 / 0.55); font-size: 12.5px; font-style: normal; }
+.ac-log li:is(.failed, .unclear, .running) em { color: #ffb38a; }
+
+.dialog:is(.ac-dialog, .ac-warn) { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; text-align: left; }
+:is(.ac-dialog, .ac-warn) h2 { margin-bottom: 10px; }
+:is(.ac-dialog, .ac-warn) h3 { margin: 16px 0 6px; font-size: 14px; }
+:is(.ac-dialog, .ac-warn) :is(p, li) { font-size: 13.5px; line-height: 1.5; }
+.ac-warn ul { margin: 0; padding-left: 20px; }
+.ac-warn .dialog-actions, .ac-dialog .dialog-actions { margin-top: 16px; }
+.ac-warn .button-destructive:disabled { opacity: 0.4; pointer-events: none; }
+.ac-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; margin-top: 8px; }
+.ac-pick { display: flex; align-items: center; gap: 10px; padding: 6px 4px; cursor: pointer; }
+.ac-pick > span:last-child { display: grid; min-width: 0; font-size: 13.5px; }
+.ac-pick small { color: rgb(255 255 255 / 0.55); font-size: 12px; }
+
+:is(.ai-app, .ac-dialog, .ac-warn) :is(.ac-chip, .ac-send, .ac-link, .ac-copy, .ac-to, .ac-auto-stop, summary, .mu-nav, .mu-icon, .mu-button, .chip-button):focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .ac-busy, .ac-dot { animation: none; } }
+/* iOS zooms in on a field with smaller letters. */
+@media (pointer: coarse) { .ac-write .field-input { font-size: 16px; } .ac-chip { height: 34px; border-radius: 17px; } }
+
+/* A phone: the chats have the whole window, behind a button. */
+@container sheet (max-width: 640px) {
+  .ai-app .mu-side { display: none; }
+  .ai-app .mu-shell { grid-template-rows: minmax(0, 1fr); }
+  .ai-app .ac-main { grid-row: 1; }
+  .ai-app .mu-shell.listing .mu-side { display: flex; flex-direction: column; align-items: stretch; overflow: hidden; padding: 14px 12px max(14px, env(safe-area-inset-bottom)); border: 0; -webkit-mask: none; mask: none; }
+  .ai-app .mu-shell.listing .ac-main { display: none; }
+  .ai-app .mu-shell.listing .mu-side-nav { flex-direction: column; }
+  .ai-app .mu-shell.listing .mu-nav { width: 100%; padding: 11px 10px; }
+  body:not(.wm) .ai-app .listing .ac-new { margin-right: 44px; }
+  .ac-to-chats { display: grid; }
+  .ac-head { padding: 10px 12px; }
+  .ac-talk, .ac-foot { padding-inline: 14px; }
+  .ac-page { padding-inline: 14px; }
+  .ac-two { grid-template-columns: 1fr; }
+  /* Who answers is always there in full, so it has a line of its own. */
+  .ac-chat > .ac-head { flex-wrap: wrap; }
+  .ac-con-button { order: 1; max-width: 100%; }
+  .ac-chips { flex-wrap: nowrap; overflow-x: auto; }
+  .ac-chip { flex-shrink: 0; }
+}

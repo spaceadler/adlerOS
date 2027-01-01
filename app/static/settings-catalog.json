@@ -972,6 +972,19 @@
       "keywords": "connect key folders devices synchronize syncthing"
     },
     {
+      "id": "conn-ai",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "sparkle",
+      "title": "AI: your models",
+      "description": "A model on your own computer, or a key from a company. AI needs one.",
+      "control": {
+        "type": "connection",
+        "service": "ai"
+      },
+      "keywords": "connect key model ollama openai anthropic claude gpt llm assistant chat"
+    },
+    {
       "id": "ai",
       "category": "ai",
       "icon": "key",
