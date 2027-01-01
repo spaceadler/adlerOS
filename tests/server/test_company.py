@@ -1,7 +1,7 @@
 """Who you were with, and you and one person over the years."""
 import unittest
 
-from world import DATA, HERE, MIRA, MIRA_AGAIN, P, World, Y, ZONE, asked, away, card, company, no_address_book, options, photo, without, write
+from world import DATA, HERE, MIRA, MIRA_AGAIN, P, World, Y, ZONE, asked, away, card, company, event, more_events, no_address_book, options, photo, without, write
 import world
 
 EMAILS, PHONES = ["mira@example.org"], ["079 555 01 01"]
@@ -31,6 +31,11 @@ class With(World):
 
     def test_a_birthday_isnt_being_with_them(self):
         self.assertEqual([p["name"] for p in self.days(f"{Y}-05-14", f"{Y}-05-14")["items"]], ["Jonas Brandt"])  # his call
+
+    def test_an_event_after_midnight_is_the_new_day(self):
+        more_events(event("ev-late-0001", "Supper with Mira", f"{Y}0525T003000", f"{Y}0525T013000"))
+        self.assertEqual([self.days(f"{Y}-05-{d}", f"{Y}-05-{d}")["total"] for d in (24, 25, 26)], [0, 1, 0])
+        self.assertEqual(company.with_you(f"{Y}-05-25", f"{Y}-05-25", HERE), [(f"{Y}-05-25", card("Mira Falk"), "Mira Falk", "events")])
 
     def test_what_hasnt_happened_yet_doesnt_count(self):
         soon = world.TODAY + world.dt.timedelta(days=2)

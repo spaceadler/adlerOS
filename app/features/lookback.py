@@ -31,7 +31,7 @@ def span(first, last, viewer):
 
 def events(first, last, viewer):
     got = calendar_events({"from": [first], "to": [last], "tz": [str(viewer)]})["events"]
-    return {"items": [{k: e[k] for k in ("id", "uid", "title", "start", "end", "allDay", "location")} for e in got if not is_birthdays(e.get("href") or "") and e["start"][:10] >= first]}
+    return {"items": [{k: e[k] for k in ("id", "uid", "title", "start", "end", "allDay", "location")} for e in got if not is_birthdays(e.get("href") or "") and company.day_of(e["start"], viewer) >= first]}
 
 
 def tasks(first, last, viewer):

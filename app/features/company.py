@@ -64,6 +64,12 @@ def taken(asset):
     return (asset.get("localDateTime") or asset.get("fileCreatedAt") or "")[:10]
 
 
+def day_of(start, viewer):
+    """The day an event begins, where you are: a calendar says it in UTC."""
+    at = dt.datetime.fromisoformat(start)
+    return (at.astimezone(viewer) if at.tzinfo else at).date().isoformat()
+
+
 def occasions(first, last, viewer, people, names):
     """(day, the event, {who was at it}) of the ones that began already."""
     by_mail, longest, now = {e: (who, name) for who, name, emails in people for e in emails}, max(map(len, names), default=0), dt.datetime.now(viewer)
@@ -76,7 +82,8 @@ def occasions(first, last, viewer, people, names):
             invited = {by_mail[e] for x in item["events"] for e in x.get("people") or () if e in by_mail}
             for o in ical.expand(item["events"], a, z, viewer):
                 start = dt.datetime.fromisoformat(o["start"])
-                if o["start"][:10] < first or (start if start.tzinfo else start.replace(tzinfo=viewer)) > now:
+                day = day_of(o["start"], viewer)
+                if not first <= day <= last or (start if start.tzinfo else start.replace(tzinfo=viewer)) > now:
                     continue
                 here = set(invited)
                 for text in (o["title"], o["description"]):
@@ -85,7 +92,7 @@ def occasions(first, last, viewer, people, names):
                         continue
                     here |= {names[tuple(words[i:i + n])] for n in range(1, longest + 1) for i in range(len(words) - n + 1) if tuple(words[i:i + n]) in names}
                 if here:
-                    yield o["start"][:10], o, here
+                    yield day, o, here
 
 
 def with_you(first, last, viewer):
