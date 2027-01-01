@@ -11,12 +11,14 @@
 # Ends with 1 when a test failed.
 repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 out=$(mktemp -d) || exit 1
+# One run at a time, and after everything else that wants the processor.
+exec 9>"/tmp/adleros-tests-$(id -u).lock" && { command -v flock >/dev/null && flock 9; }
 trap 'rm -rf "$out"' EXIT
 trap 'for p in server register ai chats pages; do docker rm -f "adleros-tests-$p-$$"; done >/dev/null 2>&1; exit 130' INT TERM
 
 contained() {  # its name, then what docker run takes
   name=$1; shift
-  docker run --rm --name "adleros-tests-$name-$$" --network none --memory 300m --read-only --cap-drop ALL --user "$(id -u):$(id -g)" --tmpfs /tmp -v "$repo:/repo:ro" "$@"
+  docker run --rm --name "adleros-tests-$name-$$" --network none --memory 300m --cpu-shares 64 --cpus 1 --read-only --cap-drop ALL --user "$(id -u):$(id -g)" --tmpfs /tmp -v "$repo:/repo:ro" "$@"
 }
 python_tests() {  # its name, then the files
   name=$1; shift
