@@ -36,8 +36,14 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.14:
+New in 2.9 to 2.15:
 
+- **Who you were with, your calls, trips, films and series in [Overview](#overview)**: in your days, weeks, months and
+  years, and in Wrapped.
+- **Over the years** on a person's page in [Contacts](#contacts): every year with them, your trips together and the
+  towns you were in.
+- **[Search](#search) in six more apps**: Trips, Places, Recipes, Documents, Code and Torrents.
+- **Every app in How it grew**, a part of [This Day](#overview): 25 numbers, a year next to the one before.
 - **Matrix in the [App Store](#app-store)**: your WhatsApp, Instagram, Telegram, Signal and Discord chats in one
   place, on your own machine.
 - **Playlists and TV guides from [Live TV](#live-tv)**: they go into ViniPlay without its own page.
@@ -192,8 +198,9 @@ New in 1.3.0 and 1.2.0:
 - Alt+Space, `/` or the Search pill.
 - Finds every app, adlerOS's own and the installed ones, every setting, and
   files and folders by name.
-- Looks inside your apps: contacts, events, tasks, the text of your notes, and
-  the mail of every account. Picking one opens it in its app.
+- Looks inside your apps: contacts, events, tasks, the text of your notes, the
+  mail of every account, trips, places, recipes, documents, repositories and
+  torrents. Picking one opens it in its app.
 - A file opens where it belongs: a song in Music, a picture in the Viewer, a
   folder in My Computer.
 - The last result searches the web.
@@ -618,8 +625,11 @@ year, [your time](#your-time) and your [links](#links).
 - Photos from this day in other years.
 - What you did today, from every app that has something: tasks finished and things ticked off in
   your notes, commits, pull requests, issues and releases, photos, where you were, what you
-  listened to and watched, Live TV, documents, calculations, voice memos, meals, mood, what your
+  listened to and watched, films and series from Jellyfin's other apps, Live TV, who you were with,
+  calls, the trip you're on, documents, calculations, voice memos, meals, mood, what your
   home did, files synced, and Linux ISO's installed (that's your torrents).
+- **Who you were with** comes from the people in your photos, your events, your calls and what
+  you wrote down in Monica. It's only looked up, and nothing is written anywhere.
 - The films, podcasts and books you're in the middle of.
 - An event that's on several times is one line, with how often and when: "5 times, Mon to
   Fri, 09:00". Your Week and a journal day's look back do the same.
@@ -634,8 +644,8 @@ year, [your time](#your-time) and your [links](#links).
   where you were.
 - **This Day:** what you were doing on this day last year, two years ago and on back to the first year there is,
   from all your apps, with the arrows for other days and **Its week** for the days around it.
-  **How it grew** has your photos, music, words, places, finished things, events, commits and mood in the same
-  month, season or year of each year, side by side.
+  **How it grew** has 25 numbers from your apps in the same month, season or year of each year, side by side: photos,
+  music, words, places, people, calls, days on trips, films, books, mail, commits, mood and the rest.
 - **Wrapped**, a button in Your Year: the year to remember, a card at a time. Make a playlist of what you played
   most, or save the last card as a picture. Your most played song and each month's
   play while their card is up, the rest is silent. It has:
@@ -653,7 +663,7 @@ year, [your time](#your-time) and your [links](#links).
   - **Your code:** commits by month, days in a row, the repositories and languages, the latest hour
     you were still at it, and the pull requests, issues, releases and new repositories.
   - **Linux ISO's installed**, how big they were and how much you gave back.
-  - Photos, places, trips, who you met, mood, tasks, mail, documents, books, films, podcasts,
+  - Photos, places, trips, who you were with, calls, who you met, mood, tasks, mail, documents, books, films, podcasts,
     articles, recipes cooked, files synced and where your time went.
 
   A notification offers it in November, and search opens it (and any year
@@ -825,6 +835,8 @@ Your to-dos, from Vikunja.
 - Calls go to the device's own phone.
 - The keypad says whose number you're typing.
 - Favorites and recents are the same on every device.
+- The calls you make from adlerOS are counted in Overview. Removing one from Recents takes it
+  out there too. Your phone's own list stays on the phone.
 
 ## Contacts
 
@@ -844,6 +856,8 @@ server, the one your phone keeps.
 - Without an address book, the people in Monica alone.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.
+- **Over the years:** how many days you had together, since when, what there was of it in each
+  year, your trips together and the towns you were in most.
 - **Who they are in Immich:** somebody with the same name in your photos is linked by
   itself. Click their picture to pick another face or say it isn't them.
 - A contact without a picture has their face from Immich, and a person in
@@ -882,7 +896,8 @@ nothing of its own, and it waits in All apps until you pin it.
 - **Mark a trip:** a name and two days, for a day out, a holiday or a semester abroad.
 - **Its page:** the map, the towns one after the other and the [places](#places), photos,
   each day with what was on and what you wrote, recordings, what you listened to and
-  watched, what you finished. A photo opens in Gallery, with the trip's first day behind it.
+  watched, what you finished, who you were with, calls, recipes, code, mail and documents. A
+  photo opens in Gallery, with the trip's first day behind it.
 - **Trips it noticed:** days far from home, at places you don't usually go to, offer
   themselves, also from your photos alone. One click marks them.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.

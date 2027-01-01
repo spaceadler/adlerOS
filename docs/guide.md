@@ -357,9 +357,10 @@ you change something in My Computer, so a file that just arrived some other
 way (Syncthing) may take a while.
 
 From two letters on it looks inside Contacts (names, numbers, addresses),
-Calendar (what's coming up first, then the past) and Tasks, and from three
-in your notes' text and your mail (Inbox, Sent and Archive of every
-account). Picking one opens that person, event, task, note or email. Mail
+Calendar (what's coming up first, then the past), Tasks and Trips, and from
+three in your notes' text, Places, Recipes, Documents, Code, Torrents and your
+mail (Inbox, Sent and Archive of every account). Picking one opens that very
+thing in its app. Mail
 answers a moment later than the rest, since your mail servers do the
 looking. An app that isn't set up is left out, and one that doesn't answer
 says so.
@@ -1181,8 +1182,9 @@ to other days, and **Its week** takes the three days before and after too. Years
 down are asked as you get to them, and the ones with nothing are only named at the end.
 
 **How it grew** there holds the years against each other: how many photos, how much music,
-how many words in your journal, places, things finished, events and commits, and your mood
-on average, in the same month, season or year up to that day. A number shows once two years
+how many words in your journal, people, calls, places, days on trips, things finished, events
+and commits, your mood on average and the rest your apps count, 25 numbers in all, in the
+same month, season or year up to that day. A number shows once two years
 have it, so this gets better the longer you use your apps. It's only counted, and nothing is
 kept or sent anywhere.
 
@@ -1379,6 +1381,10 @@ What you can do with it:
 
 - **You and them**, on a person's page, has the mails between you, the events
   with them and the photos they're in.
+- **Over the years**, above it, is a line for each year with them: how many days, and the photos,
+  events, calls and things you did together that they're counted from. Your trips together and
+  the towns you were in are under it. It needs the person's face, number or email to go by,
+  so link their face first if their name isn't the same in Immich.
 - **Their photos** come from Immich. Somebody with the same name there is taken for the same
   person. If it isn't, click the picture at the top of their page: **Find them in the photos…**
   or **Somebody else in the photos…** picks another face, and **Not them in the photos** links
@@ -1906,7 +1912,8 @@ number that's no one's gets a page of its own, with its star), never a
 call by accident; the green button on its right calls. The **Keypad** says whose number you're typing; hold 0 for +, hold ⌫ to clear,
 and your keyboard (or a paste) types too. Favorites and Recents (the calls
 made from adlerOS: a page can't read the phone's own list) are the same on
-every device.
+every device. Overview counts these calls too, and **Remove from Recents** or
+**Clear** takes them out of it again.
 
 **In the car** (Car mode's Phone tile, or its rail), Phone is drawn big,
 after CarPlay's: **Favorites** as faces, one tap to call; **Recents**, a tap
