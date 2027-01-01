@@ -55,13 +55,23 @@ def monicas(kind):
     return found
 
 
+def only_one(pairs):
+    """{what: whose} of (what, (id, name)) pairs, without what two people
+    have: it can't be told which of them it is."""
+    found = defaultdict(dict)
+    for what, whose in pairs:
+        found[what][whose[0]] = whose
+    return {what: next(iter(whose.values())) for what, whose in found.items() if len(whose) == 1}
+
+
 def numbers():
-    """{a number's end: (the contact's id, their name)}."""
+    """{a number's end: (the contact's id, their name)}. One that two contacts
+    have is nobody's."""
     try:
         cards = carddav_state()[1]
     except (LookupError, OSError, ValueError):
         return {}
-    return {tail(p["value"]): (c["id"], c["name"]) for c in cards for p in c["phones"] if len(tail(p["value"])) > 5}
+    return only_one((tail(p["value"]), (c["id"], c["name"])) for c in cards for p in c["phones"] if len(tail(p["value"])) > 5)
 
 
 def made(first, last, viewer, known=None):

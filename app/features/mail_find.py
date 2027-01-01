@@ -14,6 +14,13 @@ SHOWN = ("inbox", "sent", "archive")  # where Search looks too
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
+def its_id(head):
+    """A message's own ID, "" when there's none to find it by: one with other
+    letters than an ID may have can't be asked for."""
+    found = " ".join(str(head["Message-ID"] or "").split())
+    return found if found.isascii() else ""
+
+
 def mail_id(account_id, folder, validity, uid):
     if not uid.isdigit():
         raise MailError("There's no such message.", 404)
@@ -24,7 +31,7 @@ def mail_id(account_id, folder, validity, uid):
         head = next((literal for _, literals in fetched(data) for _, literal in literals), None)
         if head is None:
             raise MailError("That message isn't there any more.", 404)
-        return " ".join((email.message_from_bytes(head)["Message-ID"] or "").split())
+        return its_id(email.message_from_bytes(head))
     return with_box(account_id, work)
 
 

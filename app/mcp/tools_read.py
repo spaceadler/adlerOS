@@ -64,16 +64,17 @@ def notes_append(key, path, text):
 
 @tool("journal", "journal_entries", "Journal entries", "Your journal between two days, up to 31, with the text. Locked parts are left out.", from_=("day", "The first day. A week ago when left out"), to_=("day", "The last day. Today when left out"))
 def journal_entries(key, **a):
-    from features.journal import sections
+    from features.journal import open_entries
     first, last = day(a.get("from"), -6), day(a.get("to"))
-    found = [{"day": e["date"], "part": p["name"], "text": cut(e["text"])} for p in sections()[3] if not p.get("lock") for e in p["entries"]
-             if e["date"] and not e["locked"] and first <= e["date"] <= last]
+    found = [{"day": e["date"], "part": p["name"], "text": cut(e["text"])} for p, e in open_entries()
+             if e["date"] and first <= e["date"] <= last]
     return {"entries": sorted(found, key=lambda e: e["day"])[-31:]}
 
 
 @tool("journal", "journal_search", "Search the journal", "Journal entries with these words. Locked parts are left out.", words=("text", "The words"))
 def journal_search(key, words):
-    return {"entries": get("/api/journal/search", q=words)["hits"][:40]}
+    from features.journal import journal_search as search
+    return {"entries": search(words[:200])[:40]}
 
 
 # ---------------------------------------------------------------- files

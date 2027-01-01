@@ -4,7 +4,7 @@
 tests/run.sh
 ```
 
-It takes less than a minute on a busy Raspberry Pi 4 and needs only Docker. Two small containers start side by side, one for the server and one for the page, and are gone afterwards. They have no network, see this folder read-only and keep their data in memory, so nothing of yours is read or changed. It prints each part's results by itself and ends with 1 when something failed. `tests/run.sh server` or `tests/run.sh pages` runs one of them.
+It takes less than a minute on a busy Raspberry Pi 4 and needs only Docker. Small containers start side by side, one each for the server, AI, Chats and the page, and are gone afterwards. They have no network, see this folder read-only and keep their data in memory, so nothing of yours is read or changed. It prints each part's results by itself and ends with 1 when something failed. `tests/run.sh server` runs one of them (or `ai`, `chats`, `pages`).
 
 **server/** checks the Python side with its own `unittest`. `world.py` is a made-up life: a few people, their photos, calls, events and trips, and one small server that stands in for Immich, Monica, Mealie, Gitea, qBittorrent, Paperless and Jellyfin. Each test starts with that same life. The requests go through adlerOS's real request handler, logged in, and the AI tools through `/mcp` with a key. Mail is the one app that's replaced inside adlerOS, since it would need a mail server.
 

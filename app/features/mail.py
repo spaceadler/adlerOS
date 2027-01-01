@@ -4,6 +4,7 @@ with its attachments. The mail stays on the server; here only the logins
 are kept (data/mail.json), which messages you pinned (data/mail-pins.json)
 and, in memory, the last few messages opened."""
 import base64
+import datetime as dt
 import email
 import imaplib
 import json
@@ -464,9 +465,11 @@ def people(values):
 
 
 def when(value):
-    """A Date header (or a server's own date) in seconds, or None."""
+    """A Date header (or a server's own date) in seconds, or None. One that
+    doesn't say its zone ("-0000") is UTC, as mail has it."""
     try:
-        return int(parsedate_to_datetime(str(value)).timestamp())
+        at = parsedate_to_datetime(str(value))
+        return int((at if at.tzinfo else at.replace(tzinfo=dt.timezone.utc)).timestamp())
     except (TypeError, ValueError, IndexError, OverflowError, OSError):
         return None
 

@@ -6,7 +6,7 @@ import datetime as dt
 import re
 from collections import Counter, defaultdict
 
-from features.journal import FRONT, first_line, sections
+from features.journal import FRONT, first_line, open_entries, sections
 from features.notes import note_facts_of
 
 START = 420  # letters of an entry to remember it by
@@ -28,7 +28,7 @@ def remembered(first, last):
     """Entries to look at again: the first you wrote then, the longest of
     each part, one with the tag you used most, and each month's longest."""
     found = [(p, e, len(FRONT.sub("", e["text"], count=1).split()), {t.lower() for t in (*properties(e["text"])[1], *note_facts_of(e["text"])["tags"])})
-             for p in sections()[3] if not p.get("lock") for e in p["entries"] if e["date"] and len(e["date"]) == 10 and first <= e["date"] <= last and not e["locked"]]
+             for p, e in open_entries() if e["date"] and len(e["date"]) == 10 and first <= e["date"] <= last]
     found = [x for x in found if x[2]]
     # A tag nearly every entry of a part has only says which part it is.
     of_part, all_tags = Counter(p["id"] for p, *_ in found), Counter()
@@ -101,7 +101,7 @@ def numbers(first="", last="9999", today=None):
     said, longest = defaultdict(Counter), None
     entries = words = 0
     for part in sections()[3]:
-        if part.get("lock"):
+        if part["lock"] is not None:
             locked.append(part["name"])
             continue
         n = w = 0

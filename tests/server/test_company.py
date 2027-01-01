@@ -1,7 +1,7 @@
 """Who you were with, and you and one person over the years."""
 import unittest
 
-from world import DATA, HERE, MIRA, MIRA_AGAIN, P, World, Y, ZONE, asked, away, card, company, no_address_book, options, photo, without, write
+from world import DATA, HERE, MIRA, MIRA_AGAIN, P, World, Y, ZONE, asked, away, card, company, event, more_events, no_address_book, options, photo, without, write
 import world
 
 EMAILS, PHONES = ["mira@example.org"], ["079 555 01 01"]
@@ -29,8 +29,24 @@ class With(World):
     def test_a_first_name_two_people_have_is_nobody(self):
         self.assertEqual(self.days(f"{Y}-05-13", f"{Y}-05-13")["total"], 0)
 
+    def test_a_name_two_contacts_have_is_nobody(self):
+        """Nor is an address two have; the first name they share isn't the one's either."""
+        file = world.STORAGE / "Contacts" / "people.vcf"
+        file.write_text(file.read_text() + "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:card-mira-0002\r\nFN:Mira Falk\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nUID:card-office-0001\r\nFN:The Office\r\nEMAIL:jonas@example.org\r\nEND:VCARD\r\n", newline="")
+        world.carddav._carddav.update(key=None)
+        names = company.named(company.everybody())
+        self.assertEqual((names.get(("mira", "falk")), names.get(("mira",)), names["toni",]), (None, None, (card("Toni Sample"), "Toni Sample")))
+        got = company.with_you(f"{Y}-05-10", f"{Y}-05-12", HERE)
+        self.assertEqual({who for _, who, name, how in got if how in ("photos", "events")}, {None})  # a face nobody is linked to
+        self.assertEqual([x for x in got if x[3] == "events"], [])
+
     def test_a_birthday_isnt_being_with_them(self):
         self.assertEqual([p["name"] for p in self.days(f"{Y}-05-14", f"{Y}-05-14")["items"]], ["Jonas Brandt"])  # his call
+
+    def test_an_event_after_midnight_is_the_new_day(self):
+        more_events(event("ev-late-0001", "Supper with Mira", f"{Y}0525T003000", f"{Y}0525T013000"))
+        self.assertEqual([self.days(f"{Y}-05-{d}", f"{Y}-05-{d}")["total"] for d in (24, 25, 26)], [0, 1, 0])
+        self.assertEqual(company.with_you(f"{Y}-05-25", f"{Y}-05-25", HERE), [(f"{Y}-05-25", card("Mira Falk"), "Mira Falk", "events")])
 
     def test_what_hasnt_happened_yet_doesnt_count(self):
         soon = world.TODAY + world.dt.timedelta(days=2)

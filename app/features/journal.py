@@ -9,6 +9,7 @@ A locked part is the exception: the browser encrypts its entries
 passphrase never reaches this server."""
 import datetime
 import json
+import os
 import posixpath
 import re
 
@@ -16,12 +17,11 @@ from core.settings import load_settings, save_settings
 from core.util import write_private
 from features.files import WRITABLE, locate, place_path
 from features.links import links_gone
-from features.notes import folder_note, note_facts, vault_list, vault_walk
+from features.notes import LOCK, folder_note, note_facts, vault_list, vault_walk
 
 ENTRY_DATE = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?!\d)")
 FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 LINE_MAX = 180
-LOCK = ".journal-lock.json"
 LOCKED = ".md.locked"
 LOCKED_HEAD = b"adleros-journal-1\n"  # an encrypted entry's first line
 LOCK_TEXT = re.compile(r"[A-Za-z0-9+/=]{16,200}")
@@ -39,7 +39,7 @@ def part_lock(folder):
     try:
         lock = json.loads((folder / LOCK).read_text())
     except FileNotFoundError:
-        return None
+        return False if os.path.lexists(folder / LOCK) else None  # a link that leads nowhere
     except (OSError, ValueError):
         return False
     return lock if good_lock(lock) else False
@@ -147,6 +147,13 @@ def sections():
     return folder, vault, place in WRITABLE, out
 
 
+def open_entries():
+    """(part, entry) of what may be read outside the Journal window: nothing
+    of a part with a lock, nor of one whose lock can't be read, even if its
+    file there is readable."""
+    return [(p, e) for p in sections()[3] if p["lock"] is None for e in p["entries"] if not e["locked"]]
+
+
 def journal():
     """Everything the window lists: no entry's text, only how it starts."""
     folder, vault, writable, parts = sections()
@@ -160,19 +167,19 @@ def journal():
     return {"folder": folder, "vault": vault, "writable": writable, "parts": said}
 
 
-def journal_search(q):
-    """The entries with every word of q in them, and the line that has one."""
+def journal_search(q, window=False):
+    """The entries with every word of q in them, and the line that has one.
+    window: for the Journal window, which looks in a locked part's readable
+    files too. What's encrypted the browser looks through itself."""
     words = q.lower().split()[:10]
     hits = []
-    for p in sections()[3] if words else []:
-        for e in p["entries"]:
-            if e["locked"]:
-                continue  # the browser looks through those itself, once unlocked
-            body = FRONT.sub("", e["text"], count=1)
-            low = f"{e['name']}\n{body}".lower()
-            if all(w in low for w in words):
-                line = next((x.strip() for x in body.splitlines() if any(w in x.lower() for w in words)), "")
-                hits.append({"path": e["path"], "line": line[:LINE_MAX]})
+    found = [] if not words else [(p, e) for p in sections()[3] for e in p["entries"] if not e["locked"]] if window else open_entries()
+    for _, e in found:
+        body = FRONT.sub("", e["text"], count=1)
+        low = f"{e['name']}\n{body}".lower()
+        if all(w in low for w in words):
+            line = next((x.strip() for x in body.splitlines() if any(w in x.lower() for w in words)), "")
+            hits.append({"path": e["path"], "line": line[:LINE_MAX]})
     return hits
 
 

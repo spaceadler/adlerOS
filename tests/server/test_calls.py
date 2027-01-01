@@ -3,7 +3,7 @@ import json
 import stat
 import unittest
 
-from world import DATA, DIALLED, P, World, Y, ZONE, HERE, at, away, calls, card, no_address_book, without
+from world import DATA, DIALLED, P, STORAGE, World, Y, ZONE, HERE, at, away, calls, card, carddav, no_address_book, without
 
 from features.clock import SYNCED, clock_set
 
@@ -36,6 +36,19 @@ class Keeping(World):
     def test_only_yours_to_read(self):
         self.dialled()
         self.assertEqual(stat.S_IMODE((DATA / "calls.db").stat().st_mode), 0o600)
+
+
+class Whose(World):
+    def test_a_number_two_contacts_have_is_nobodys(self):
+        file = STORAGE / "Contacts" / "people.vcf"
+        home = "TEL;TYPE=HOME:+41 44 555 07 07\n"
+        file.write_text(file.read_text().replace("FN:Mira Falk\n", f"FN:Mira Falk\n{home}TEL;TYPE=WORK:0795550101\n").replace("FN:Lena Ott\n", f"FN:Lena Ott\n{home}"))
+        carddav._carddav.update(key=None)
+        got = calls.numbers()
+        self.assertNotIn(calls.tail("0445550707"), got)
+        self.assertEqual(got[calls.tail("0795550101")], (card("Mira Falk"), "Mira Falk"))  # twice on one card is still hers
+        calls.keep([{"at": at(f"{Y}-05-10", "09:00") * 1000, "number": "0445550707", "name": "Lake house"}])
+        self.assertEqual([(c["person"], c["name"]) for c in calls.made(f"{Y}-05-10", f"{Y}-05-10", HERE)], [(None, "Lake house")])
 
 
 class Forgetting(World):

@@ -37,10 +37,10 @@ def everybody():
 
 def named(people):
     """{the words that call someone: (id, name)}: their whole name, or the
-    first one when nobody else has it."""
-    whole = {tuple(words_in(name)): (who, name) for who, name, _ in people if words_in(name)}
-    first = Counter(words[0] for words in whole)
-    return whole | {words[:1]: them for words, them in whole.items() if len(words) > 1 and len(words[0]) > 2 and first[words[0]] == 1 and words[:1] not in whole}
+    first one when nobody else has it. A name two of them have is nobody's."""
+    every = [(tuple(words_in(name)), (who, name)) for who, name, _ in people if words_in(name)]
+    whole, first = calls.only_one(every), Counter(words[0] for words, _ in every)
+    return whole | {words[:1]: them for words, them in whole.items() if len(words) > 1 and len(words[0]) > 2 and first[words[0]] == 1}
 
 
 def yours():
@@ -64,9 +64,15 @@ def taken(asset):
     return (asset.get("localDateTime") or asset.get("fileCreatedAt") or "")[:10]
 
 
+def day_of(start, viewer):
+    """The day an event begins, where you are: a calendar says it in UTC."""
+    at = dt.datetime.fromisoformat(start)
+    return (at.astimezone(viewer) if at.tzinfo else at).date().isoformat()
+
+
 def occasions(first, last, viewer, people, names):
     """(day, the event, {who was at it}) of the ones that began already."""
-    by_mail, longest, now = {e: (who, name) for who, name, emails in people for e in emails}, max(map(len, names), default=0), dt.datetime.now(viewer)
+    by_mail, longest, now = calls.only_one((e, (who, name)) for who, name, emails in people for e in emails), max(map(len, names), default=0), dt.datetime.now(viewer)
     a, z = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
     calendars, there = calendar_state()
     for c in calendars:
@@ -76,7 +82,8 @@ def occasions(first, last, viewer, people, names):
             invited = {by_mail[e] for x in item["events"] for e in x.get("people") or () if e in by_mail}
             for o in ical.expand(item["events"], a, z, viewer):
                 start = dt.datetime.fromisoformat(o["start"])
-                if o["start"][:10] < first or (start if start.tzinfo else start.replace(tzinfo=viewer)) > now:
+                day = day_of(o["start"], viewer)
+                if not first <= day <= last or (start if start.tzinfo else start.replace(tzinfo=viewer)) > now:
                     continue
                 here = set(invited)
                 for text in (o["title"], o["description"]):
@@ -85,7 +92,7 @@ def occasions(first, last, viewer, people, names):
                         continue
                     here |= {names[tuple(words[i:i + n])] for n in range(1, longest + 1) for i in range(len(words) - n + 1) if tuple(words[i:i + n]) in names}
                 if here:
-                    yield o["start"][:10], o, here
+                    yield day, o, here
 
 
 def with_you(first, last, viewer):
@@ -97,7 +104,7 @@ def with_you(first, last, viewer):
 
     def photos():
         kept = {pid: key for key, pid in faces.picked().items() if pid}
-        whole = {tuple(words_in(name)): (who, name) for who, name, _ in people}
+        whole = {words: them for words, them in names.items() if words == tuple(words_in(them[1]))}
         by_id = {str(who): (who, name) for who, name, _ in people}
         for asset in pictures(first, last, viewer):
             for p in asset.get("people") or []:

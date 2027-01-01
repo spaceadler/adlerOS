@@ -168,6 +168,8 @@ const CONNECTIONS = {
   "home-assistant": { path: "/api/hass/status", own: "hass", paste: "Open Home. It asks for a long-lived access token, from your profile in Home Assistant, under Security.", state: connectedState },
   mail: { path: "/api/mail/accounts", own: "mail", paste: "Open Mail and press Add an account.",
     state: (b) => (b.accounts?.length ? { ok: true, label: `${b.accounts.length} account${b.accounts.length === 1 ? "" : "s"}` } : { label: "No accounts" }) },
+  ai: { path: "/api/ai/connections", own: "ai", open: () => acOpenSetup(), go: "Set up", paste: "Optional. Press Set up and give the address of a model on your own computer, or a key from a company. What you ask a company's model leaves your house.",
+    state: (b) => { const c = (b.connections || []).find((x) => x.id === b.inUse); return c ? { ok: true, label: c.name } : { label: b.connections?.length ? "None in use" : "No connection" }; } },
   beszel: { path: "/api/widgets", app: "Machine numbers", go: "Open Live Usage", open: () => toggleUsage(), key: "BESZEL_EMAIL and BESZEL_PASSWORD (your Beszel login)",
     state: (b) => { const s = b.data?.system || {}; return s.source === "beszel" ? { ok: true, label: "Connected" } : { label: { nologin: "Needs your login", refused: "Login refused", unreachable: "Not answering", nobeszel: "No Beszel", nosystem: "Not watching this machine" }[s.beszel?.error] || "Not connected", why: "CPU, memory, storage and temperature are measured by adlerOS meanwhile." }; } },
   iptv: { path: "/api/iptv/settings", own: "iptv", paste: "Open Live TV, then Playlists. It takes an M3U address, a .m3u file or free channels.",

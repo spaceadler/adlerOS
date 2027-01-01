@@ -89,7 +89,7 @@ differ("known-apps.tsv", known & {r[1] for r in rows}, {r[1] for r in rows}, "se
 layered = set(re.findall(r'^    id: "([\w-]+)"', read("app/static/welcome-apps.js").split("const LAYERED", 1)[1].split("\n];", 1)[0], re.M))
 differ("welcome-apps.js LAYERED", layered - {"mail"}, {r[0] for r in rows if len(r) == 5} - {"podcasts", "live-usage"}, "app over a service")
 connected = set(re.findall(r'^  "?([\w-]+)"?: \{ path:', read("app/static/settings.js").split("const CONNECTIONS", 1)[1].split("\n};", 1)[0], re.M))
-differ("settings.js CONNECTIONS", {"paperless-ngx" if c == "paperless" else c for c in connected} - {"carto", "mail", "iptv"}, {r[1] for r in rows}, "service")
+differ("settings.js CONNECTIONS", {"paperless-ngx" if c == "paperless" else c for c in connected} - {"carto", "mail", "iptv", "ai"}, {r[1] for r in rows}, "service")
 python = {p: p.read_text() for p in [*(ROOT / "app").rglob("*.py"), *(ROOT / "agent").glob("*.py")]}
 for path, code in python.items():
     if re.search(r'next\(\(a for a in installed_apps\(\) if a\["id"\] (==|in) \(?"', code):
