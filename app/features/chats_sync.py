@@ -18,7 +18,8 @@ import urllib.error
 from core.config import DATA
 from core.kept import Kept
 from features import chats_api as api
-from features.chats_rooms import STATE, Room, content_of, is_message, relation
+from features.chats_clean import ROOM, as_count, as_dict, as_list, events
+from features.chats_rooms import STATE, Room, is_message
 
 WAIT, FIRST, PAGE = 30, 300, 250  # seconds Synapse holds a question, seconds the first may take, events read at once
 RETRY, RETRY_MOST, PAUSE, REST = 2, 300, 0.2, 60
@@ -46,6 +47,7 @@ class Chats:
     def __init__(self, conn):
         self.conn, self.me = conn, conn["user"]
         self.rooms, self.directs, self.invites = {}, set(), set()
+        self.bots = set()  # the bridges' own users
         self.lastless = []  # chats whose last message isn't known yet
         self.ready, self.error = False, ""
         self.stop = threading.Event()  # the login is another one now, or none
@@ -69,64 +71,80 @@ def bump(rooms):
 
 # --------------------------------------------------------- what Synapse says
 
+def joined(got):
+    """[(its id, what's new in it)] of a sync's answer."""
+    return [(r, as_dict(v)) for r, v in as_dict(as_dict(got.get("rooms")).get("join")).items() if ROOM.fullmatch(r)]
+
+
+def part_of(r, name):
+    return events(as_dict(r.get(name)).get("events"))
+
+
+def account(r, kind):
+    """The newest content of one kind in account data, which is yours alone, or None."""
+    return next((as_dict(e.get("content")) for e in reversed(as_list(as_dict(r.get("account_data")).get("events"))) if isinstance(e, dict) and e.get("type") == kind), None)
+
+
 def apply(chats, got):
     """Under _news: a sync's answer into the list. Gives the chats that changed."""
-    for e in (got.get("account_data") or {}).get("events") or []:
-        if e.get("type") == "m.direct":
-            chats.directs = {r for ids in content_of(e).values() if isinstance(ids, list) for r in ids if isinstance(r, str)}
-    rooms = got.get("rooms") or {}
-    joined, left = rooms.get("join") or {}, rooms.get("leave") or {}
-    chats.invites = (chats.invites | set(rooms.get("invite") or {})) - set(joined) - set(left)
-    moved = list(left)
-    for room_id, r in joined.items():
+    directs, rooms = account(got, "m.direct"), as_dict(got.get("rooms"))
+    if directs is not None:
+        chats.directs = {r for ids in directs.values() for r in as_list(ids) if isinstance(r, str)}
+    left, moved = set(as_dict(rooms.get("leave"))), []
+    chats.invites = (chats.invites | set(as_dict(rooms.get("invite")))) - {r for r, _ in joined(got)} - left
+    for room_id, r in joined(got):
         room = chats.rooms.get(room_id)
         if not room:
-            room = chats.rooms[room_id] = Room(room_id)
-        room.summary(r.get("summary") or {})
-        before, unread = (room.unread, room.mentions), r.get("unread_notifications") or {}
-        room.unread, room.mentions = unread.get("notification_count", room.unread), unread.get("highlight_count", room.mentions)
-        for e in (r.get("account_data") or {}).get("events") or []:
-            if e.get("type") == "m.tag":
-                tags = content_of(e).get("tags")
-                room.tags = tuple(tags) if isinstance(tags, dict) else ()
-        for e in (r.get("state") or {}).get("events") or []:
-            room.note(e)
-        for e in (r.get("timeline") or {}).get("events") or []:
-            if "state_key" in e:
-                room.note(e)
-            elif e.get("type") == "m.room.redaction":
-                if room.last and room.last["id"] in (e.get("redacts"), content_of(e).get("redacts")):
-                    room.last = None
-            else:
-                room.saw(e, chats.me)
-        # Somebody else having read it changes nothing here.
-        if before != (room.unread, room.mentions) or r.get("summary") or any((r.get(k) or {}).get("events") for k in ("timeline", "state", "account_data")):
-            moved.append(room_id)
+            room = chats.rooms[room_id] = Room(room_id, chats.bots)
+        try:
+            if apply_room(chats, room, r):
+                moved.append(room_id)
+        except Exception as e:  # one chat's odd event is no reason to miss the others
+            print(f"chats: one chat couldn't be read ({type(e).__name__})", flush=True)
         if not room.last and not room.encrypted() and room_id not in chats.lastless:
             chats.lastless.append(room_id)
     for room_id in left:
         chats.rooms.pop(room_id, None)
-    return moved
+    return [*moved, *left]
+
+
+def apply_room(chats, room, r):
+    """Whether anything changed in it. Somebody else having read it changes nothing."""
+    summary, unread, tags = as_dict(r.get("summary")), as_dict(r.get("unread_notifications")), account(r, "m.tag")
+    state, line, before = part_of(r, "state"), part_of(r, "timeline"), (room.unread, room.mentions)
+    room.summary(summary)
+    if "notification_count" in unread:
+        room.unread, room.mentions = as_count(unread["notification_count"]), as_count(unread.get("highlight_count"))
+    if tags is not None:
+        room.tags = tuple(as_dict(tags.get("tags")))
+    for e in (*state, *line):
+        if "state_key" in e:
+            bot = room.note(e)
+            if bot:
+                chats.bots.add(bot)
+        elif e["type"] == "m.room.redaction":
+            if room.last and room.last["id"] in (e.get("redacts"), e["content"].get("redacts")):
+                room.last = None
+        else:
+            room.saw(e, chats.me)
+    return bool(before != (room.unread, room.mentions) or summary or tags is not None or state or line)
 
 
 # ------------------------------------------------------------------ counting
 
-def count(db, chats, room_id, events):
+def count(db, chats, room_id, some):
     """Who wrote, by the day. The bridges' own words, and your commands to them, aren't messages."""
     room = chats.rooms.get(room_id)
     if room and room.bot():
         return
-    for e in events:
-        sender, at = e.get("sender"), e.get("origin_server_ts")
-        if not is_message(e) or content_of(e).get("msgtype") == "m.notice" or not isinstance(sender, str) or not isinstance(at, int) or room and room.is_bot(sender):
+    for e in some:
+        sender, at = e["sender"], e["origin_server_ts"]
+        if not at or not is_message(e) or e["content"].get("msgtype") == "m.notice" or room and room.is_bot(sender):
             continue
-        try:
-            day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
-        except (OverflowError, ValueError, OSError):
-            continue
+        day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
         db.execute("INSERT INTO days VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1", (room_id, day, sender))
-        side = "mine" if sender == chats.me else "theirs"
-        db.execute(f"UPDATE sides SET {side} = MAX({side}, ?) WHERE room = ?", (at, room_id))
+        mine = sender == chats.me
+        db.execute("UPDATE sides SET mine = MAX(mine, ?), theirs = MAX(theirs, ?) WHERE room = ?", (at if mine else 0, 0 if mine else at, room_id))
 
 
 def count_sync(chats, got, since):
@@ -134,11 +152,11 @@ def count_sync(chats, got, since):
     with _kept as db:
         if chats.stop.is_set():
             return
-        for room_id, r in ((got.get("rooms") or {}).get("join") or {}).items():
-            line = r.get("timeline") or {}
+        for room_id, r in joined(got):
+            line = as_dict(r.get("timeline"))
             new = db.execute("INSERT OR IGNORE INTO sides (room) VALUES (?)", (room_id,)).rowcount
-            count(db, chats, room_id, line.get("events") or [])
-            if line.get("limited") and line.get("prev_batch"):
+            count(db, chats, room_id, events(line.get("events")))
+            if line.get("limited") and isinstance(line.get("prev_batch"), str):
                 db.execute("INSERT INTO gaps (room, at, until) VALUES (?, ?, ?)", (room_id, line["prev_batch"], "" if new else since or ""))
         db.execute("INSERT OR REPLACE INTO here VALUES ('next', ?)", (got["next_batch"],))
 
@@ -187,8 +205,8 @@ def fill_gap(chats):
     with _kept as db:
         if chats.stop.is_set():
             return False
-        count(db, chats, room_id, got.get("chunk") or [])
-        if got.get("end") and got["end"] != at:
+        count(db, chats, room_id, events(got.get("chunk")))
+        if isinstance(got.get("end"), str) and got["end"] != at:
             db.execute("UPDATE gaps SET at = ? WHERE id = ?", (got["end"], gap_id))
         else:
             db.execute("DELETE FROM gaps WHERE id = ?", (gap_id,))
@@ -210,10 +228,10 @@ def find_last(chats):
         except ValueError:
             got = {}
         with _news:
-            for e in got.get("state") or []:
-                if e.get("state_key") not in room.members:
+            for e in events(got.get("state")):
+                if "state_key" in e and e["state_key"] not in room.members:
                     room.note(e)
-            for e in got.get("chunk") or []:
+            for e in events(got.get("chunk")):
                 room.saw(e, chats.me)
             if room.last:
                 bump([room.id])
@@ -233,12 +251,12 @@ def take(chats, got, since, counted=True):
     with _news:
         if chats.stop.is_set():
             return None
-        moved = apply(chats, got)
+        moved, chats.error = apply(chats, got), ""  # with the list, so nobody sees new chats and an old error
     if counted:
         count_sync(chats, got, since)
     with _news:
         # Once the list is complete, whoever is waiting hears of it, news or not.
-        complete, chats.error = not chats.ready and counted, ""
+        complete = not chats.ready and counted
         chats.ready = chats.ready or counted
         if moved or complete:
             bump(moved)
@@ -326,7 +344,7 @@ def chat_list():
 
 def chat(room_id):
     """(its entry in the list, {user: (name, picture)}), or KeyError."""
-    api.good(api.ROOM, room_id, "The chat")
+    api.good(ROOM, room_id, "The chat")
     with _news:
         room = _chats.rooms.get(room_id) if _chats and _chats.ready else None
         if not room:

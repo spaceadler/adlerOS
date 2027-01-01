@@ -1,22 +1,24 @@
 """Chats, over a Matrix server (Synapse) whose bridges bring in WhatsApp,
 Instagram, Telegram, Signal and Discord: a chat's messages, sending one, its
 photos and files, and search. The login is in chats_api.py, the list and the
-one connection in chats_sync.py. It never deletes, leaves, invites or calls."""
+one connection in chats_sync.py, and what others wrote is made safe in
+chats_clean.py. It never deletes, leaves, invites or calls, and never fetches
+an address that's in a message."""
 import json
-import re
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 from features import chats_api as api
 from features import chats_sync
-from features.chats_rooms import content_of, is_message, media_ref, relation, said, words
+from features.chats_clean import EVENT, GEO, MEDIA, MIME, ROOM, as_count, as_dict, as_list, events, media_ref, plain, relation, reply_to, safe_name
+from features.chats_rooms import COMMAND, is_message, new_content, person, said
 
 PAGE, PAGE_MOST, TRIES = 40, 100, 5
 TEXT, KEY = 40000, 64  # bytes of a message (Matrix takes 64 KB with everything around it), letters of a reaction
-FILE_MOST = 100 * 1024 * 1024
+FILE_MOST, MEDIA_MOST, THUMB_MOST = 100 * 1024 * 1024, 300 * 1024 * 1024, 20 * 1024 * 1024  # sent, opened, and a small picture
+WHO_MOST = 50  # names told of a reaction
 ANSWERED = 15  # messages that were answered, fetched for one page
 SHOWN = ("m.room.message", "m.sticker", "m.reaction")
-MIME = re.compile(r"[a-z]+/[a-z0-9][a-z0-9.+-]{0,100}")
 # What may open in the page: pictures, sound and films that can't run anything.
 INLINE = {"image/jpeg", "image/png", "image/apng", "image/gif", "image/webp", "image/avif",
           "video/mp4", "video/webm", "video/ogg", "video/quicktime",
@@ -53,30 +55,33 @@ def number(value):
 
 def file_of(content):
     """A message's file, by its reference for /api/chats/media/. "" in media: it can't be shown (encrypted, or gone)."""
-    info = content.get("info")
-    info = info if isinstance(info, dict) else {}
-    return {"media": media_ref(content.get("url")), "thumb": media_ref(info.get("thumbnail_url")), "name": words(content.get("filename"), 255) or words(content.get("body"), 255),
-            "type": words(info.get("mimetype"), 100), "size": number(info.get("size")), "w": number(info.get("w")), "h": number(info.get("h")), "duration": number(info.get("duration"))}
+    info = as_dict(content.get("info"))
+    mime = info.get("mimetype")
+    return {"media": media_ref(content.get("url")), "thumb": media_ref(info.get("thumbnail_url")), "name": safe_name(content.get("filename")) or safe_name(content.get("body")) or "file",
+            "type": mime if isinstance(mime, str) and MIME.fullmatch(mime) else "", "size": number(info.get("size")), "w": number(info.get("w")), "h": number(info.get("h")), "duration": number(info.get("duration"))}
 
 
 def newest_edit(event, edits):
     """The content it was last changed to by whoever wrote it, or None."""
-    given = ((event.get("unsigned") or {}).get("m.relations") or {}).get("m.replace")
-    of = [e for e in (given, *edits) if isinstance(e, dict) and e.get("sender") == event.get("sender") and e.get("type", event["type"]) == event["type"] and isinstance(content_of(e).get("m.new_content"), dict)]
-    return content_of(max(of, key=lambda e: (e.get("origin_server_ts") or 0, e.get("event_id") or "")))["m.new_content"] if of else None
+    of = [e for e in (event.get("edit"), *edits) if new_content(e, event)]
+    return new_content(max(of, key=lambda e: (e["origin_server_ts"], e["event_id"])), event) if of else None
+
+
+def name_in(people, user):
+    return people.get(user, ("", ""))[0] or user[1:].split(":")[0]
 
 
 def shown(event, people, me, edits=()):
-    sender, c = event.get("sender") or "", content_of(event)
-    new = newest_edit(event, edits)
-    kind, text = said({**new, "m.relates_to": relation(c)} if new else c, event["type"] == "m.sticker")
-    name, picture = people.get(sender, ("", ""))
-    out = {"id": event.get("event_id"), "sender": sender, "name": name or sender[1:].split(":")[0], "picture": picture, "mine": sender == me, "time": event.get("origin_server_ts") or 0,
+    sender, new = event["sender"], newest_edit(event, edits)
+    c = new or event["content"]
+    kind, text = said(c, event["type"] == "m.sticker")
+    out = {"id": event["event_id"], "sender": sender, "name": name_in(people, sender), "picture": people.get(sender, ("", ""))[1], "mine": sender == me, "time": event["origin_server_ts"],
            "kind": kind, "text": text, "edited": bool(new), "reply": None, "file": None, "reactions": []}
     if kind in ("image", "video", "audio", "file", "sticker"):
-        out["file"] = file_of(new or c)
+        out["file"] = file_of(c)
     if kind == "location":
-        out["place"] = words((new or c).get("geo_uri"), 200)
+        place = c.get("geo_uri")
+        out["place"] = place.split(";")[0] if isinstance(place, str) and GEO.fullmatch(place.split(";")[0]) else ""
     return out
 
 
@@ -84,24 +89,20 @@ def grouped(reactions, people, me):
     """[{key, count, mine, who}] of reaction events to one message; the same one twice from somebody counts once."""
     keys = {}
     for e in reactions:
-        keys.setdefault(words(relation(content_of(e)).get("key"), KEY), set()).add(e.get("sender") or "")
-    return [{"key": k, "count": len(who), "mine": me in who, "who": sorted(people.get(w, ("", ""))[0] or w[1:].split(":")[0] for w in who)} for k, who in keys.items() if k]
+        keys.setdefault(relation(e["content"])[2], set()).add(e["sender"])
+    return [{"key": k, "count": len(who), "mine": me in who, "who": sorted(name_in(people, w) for w in who)[:WHO_MOST]} for k, who in keys.items() if k]
 
 
 def people_in(state, known):
     """{user: (name, picture)}: the chat's, and those who wrote these messages."""
-    out = dict(known)
-    for e in state or []:
-        if e.get("type") == "m.room.member" and isinstance(e.get("state_key"), str):
-            out[e["state_key"]] = (words(content_of(e).get("displayname"), 200), media_ref(content_of(e).get("avatar_url")))
-    return out
+    return {**known, **{e["state_key"]: person(e["content"]) for e in state if e["type"] == "m.room.member" and "state_key" in e}}
 
 
 def answered(room_id, ids, conn):
     """The messages that were answered and aren't on this page."""
     def one(event_id):
         try:
-            return event_id, api.ask("GET", api.room_path(room_id, f"event/{api.part(event_id)}"), timeout=10, conn=conn)
+            return event_id, next(iter(events([api.ask("GET", api.room_path(room_id, f"event/{api.part(event_id)}"), timeout=10, conn=conn)])), None)
         except (OSError, ValueError):
             return event_id, None
     if not ids:
@@ -110,23 +111,20 @@ def answered(room_id, ids, conn):
         return {i: e for i, e in pool.map(one, ids) if e}
 
 
-def dressed(room_id, events, state, known, conn):
+def dressed(room_id, some, state, known, conn):
     """Events, newest first, as the page's messages, and the reactions to
-    messages that aren't among them: those are older, so they come first."""
+    messages that aren't among them: those are older, so they come first. A
+    message shows what it answers and no further, so answers in a circle end."""
     me, people = conn["user"], people_in(state, known)
-    edits, reactions, by_id = {}, {}, {e.get("event_id"): e for e in events}
-    for e in events:
-        rel = relation(content_of(e))
-        if rel.get("rel_type") == "m.replace":
-            edits.setdefault(rel.get("event_id"), []).append(e)
-        elif e.get("type") == "m.reaction" and rel.get("rel_type") == "m.annotation" and isinstance(rel.get("event_id"), str):
-            reactions.setdefault(rel["event_id"], []).append(e)
-    said_ones, replies = [e for e in events if is_message(e)], {}
-    for e in said_ones:
-        to = relation(content_of(e)).get("m.in_reply_to")
-        to = to.get("event_id") if isinstance(to, dict) else None
-        if isinstance(to, str) and api.EVENT.fullmatch(to) and not relation(content_of(e)).get("is_falling_back"):
-            replies[e["event_id"]] = to
+    edits, reactions, by_id = {}, {}, {e["event_id"]: e for e in some}
+    for e in some:
+        how, to, _ = relation(e["content"])
+        if how == "m.replace" and to:
+            edits.setdefault(to, []).append(e)
+        elif e["type"] == "m.reaction" and how == "m.annotation" and to:
+            reactions.setdefault(to, []).append(e)
+    said_ones = [e for e in some if is_message(e)]
+    replies = {e["event_id"]: to for e in said_ones if (to := reply_to(e["content"]))}
     missing = list(dict.fromkeys(to for to in replies.values() if to not in by_id))[:ANSWERED]
     by_id.update(answered(room_id, missing, conn))
     out = []
@@ -134,7 +132,7 @@ def dressed(room_id, events, state, known, conn):
         m = shown(e, people, me, edits.get(e["event_id"], ()))
         if e["event_id"] in replies:
             to = by_id.get(replies[e["event_id"]])
-            old = shown(to, people, me, edits.get(to.get("event_id"), ())) if to and is_message(to) else {}
+            old = shown(to, people, me, edits.get(to["event_id"], ())) if to and is_message(to) else {}
             m["reply"] = {"id": replies[e["event_id"]], "name": old.get("name", ""), "mine": old.get("mine", False), "kind": old.get("kind", ""), "text": old.get("text", "")[:300]}
         m["reactions"] = grouped(reactions.pop(e["event_id"], ()), people, me)
         out.append(m)
@@ -147,35 +145,35 @@ def chat_messages(room_id, before="", after="", most=PAGE):
     conn, (entry, known) = connected(), chats_sync.chat(room_id)
     if entry["encrypted"]:
         return {"room": room_id, "encrypted": True, "messages": [], "older": "", "newer": "", "late": {}}
-    at, events, state = before or after, [], []
+    at, some, state = before or after, [], []
     if at:
         api.good(api.TOKEN, at, "The place")
     way, which = "f" if after and not before else "b", json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})
     for _ in range(TRIES):  # a page can be all reactions, or empty
         got = api.ask("GET", api.room_path(room_id, "messages"), {"dir": way, "limit": max(1, min(most, PAGE_MOST)), "filter": which, **({"from": at} if at else {})}, conn=conn)
-        events += got.get("chunk") or []
-        state += got.get("state") or []
+        some += events(got.get("chunk"))
+        state += events(got.get("state"))
         on = got.get("end") or ""
         on = "" if on == at else on
-        if not on or any(is_message(e) for e in events):
+        if not on or any(is_message(e) for e in some):
             break
         at = on
     if way == "f":
-        events.reverse()
-    messages, late = dressed(room_id, events, state, known, conn)
+        some.reverse()
+    messages, late = dressed(room_id, some, state, known, conn)
     return {"room": room_id, "encrypted": False, "messages": messages, "older": on if way == "b" else "", "newer": on if way == "f" else "", "late": late}
 
 
 def chat_around(room_id, event_id, most=PAGE):
     """A message (found by search) with what was said around it."""
     conn, (entry, known) = connected(), chats_sync.chat(room_id)
-    api.good(api.EVENT, event_id, "The message")
+    api.good(EVENT, event_id, "The message")
     if entry["encrypted"]:
         return {"room": room_id, "encrypted": True, "messages": [], "older": "", "newer": "", "late": {}}
     got = api.ask("GET", api.room_path(room_id, f"context/{api.part(event_id)}"),
                   {"limit": max(2, min(most, PAGE_MOST)), "filter": json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})}, conn=conn)
-    events = [*reversed(got.get("events_after") or []), *([got["event"]] if isinstance(got.get("event"), dict) else []), *(got.get("events_before") or [])]
-    messages, late = dressed(room_id, events, got.get("state"), known, conn)
+    some = [*reversed(events(got.get("events_after"))), *events([got.get("event")]), *events(got.get("events_before"))]
+    messages, late = dressed(room_id, some, events(got.get("state")), known, conn)
     return {"room": room_id, "encrypted": False, "messages": messages, "older": got.get("start") or "", "newer": got.get("end") or "", "late": late}
 
 
@@ -188,35 +186,50 @@ def connected():
 
 # ------------------------------------------------------------------ sending
 
-def put_event(room_id, kind, content, txn):
-    """txn: the page's own id for this one message. Synapse gives the same
-    answer to the same id, so sending it again after a lost answer is safe."""
+class ToBot(ValueError):
+    """What's being sent is a command to a bridge, and nobody said that it may be."""
+
+
+def may_send(room_id, txn, words="", bot=False):
+    """The login, if this may be sent there. A bridge obeys what's written in
+    its own chat, and in any chat what starts with its word (!wa): it can log
+    you out or delete chats. So that needs bot, which the page sends after asking."""
     conn, (entry, _) = connected(), chats_sync.chat(room_id)
     if entry["encrypted"]:
         raise ValueError("This chat is encrypted. Write in it with Element.")
     api.good(api.TXN, txn, "The message's own id")
+    if bot is not True and (entry["bot"] or COMMAND.search(words)):
+        raise ToBot("The bridge takes this for a command.")
+    return conn
+
+
+def put_event(conn, room_id, kind, content, txn):
+    """txn: the page's own id for this one message. Synapse gives the same
+    answer to the same id, so sending it again after a lost answer is safe."""
     got = api.ask("PUT", api.room_path(room_id, f"send/{kind}/{txn}"), body=content, conn=conn)
     return {"ok": True, "id": got.get("event_id") or ""}
 
 
 def replying(event_id):
-    return {"m.relates_to": {"m.in_reply_to": {"event_id": api.good(api.EVENT, event_id, "The message it answers")}}} if event_id else {}
+    return {"m.relates_to": {"m.in_reply_to": {"event_id": api.good(EVENT, event_id, "The message it answers")}}} if event_id else {}
 
 
-def send_text(room_id, text, reply, txn):
+def send_text(room_id, text, reply, txn, bot=False):
     if not isinstance(text, str) or not text.strip():
         raise ValueError("There's nothing in it.")
     if len(text.encode("utf-8", "replace")) > TEXT:
         raise ValueError("That's too long for one message.")
-    return put_event(room_id, "m.room.message", {"msgtype": "m.text", "body": text, "m.mentions": {}, **replying(reply)}, txn)
+    conn = may_send(room_id, txn, text, bot)
+    return put_event(conn, room_id, "m.room.message", {"msgtype": "m.text", "body": text, "m.mentions": {}, **replying(reply)}, txn)
 
 
-def send_reaction(room_id, event_id, key, txn):
-    api.good(api.EVENT, event_id, "The message")
+def send_reaction(room_id, event_id, key, txn, bot=False):
+    api.good(EVENT, event_id, "The message")
     if not isinstance(key, str) or not key.strip() or len(key) > KEY:
         raise ValueError("Pick a reaction.")
+    conn = may_send(room_id, txn, bot=bot)
     try:
-        return put_event(room_id, "m.reaction", {"m.relates_to": {"rel_type": "m.annotation", "event_id": event_id, "key": key.strip()}}, txn)
+        return put_event(conn, room_id, "m.reaction", {"m.relates_to": {"rel_type": "m.annotation", "event_id": event_id, "key": key.strip()}}, txn)
     except urllib.error.HTTPError as e:
         if e.code == 400 and api.errcode(e)[0] == "M_DUPLICATE_ANNOTATION":
             return {"ok": True, "id": ""}  # it's there already
@@ -236,15 +249,13 @@ class Some:
         return got
 
 
-def send_file(room_id, source, length, name, mime, txn, caption="", reply="", sizes=None):
+def send_file(room_id, source, length, name, mime, txn, caption="", reply="", sizes=None, bot=False):
     """A photo or a file, passed on to Synapse as it arrives and then sent to
     the chat. sizes: {w, h, duration} as the page measured them."""
-    conn, (entry, _) = connected(), chats_sync.chat(room_id)
-    if entry["encrypted"]:
-        raise ValueError("This chat is encrypted. Write in it with Element.")
-    api.good(api.TXN, txn, "The message's own id")
-    if not isinstance(name, str) or not 0 < len(name) <= 255 or not name.isprintable() or "/" in name:
+    name = safe_name(name)
+    if not name:
         raise ValueError("a file name")
+    conn = may_send(room_id, txn, f"{caption}\n{name}", bot)
     if len(caption.encode("utf-8", "replace")) > TEXT:
         raise ValueError("That's too long for one message.")
     answer = replying(reply)
@@ -255,12 +266,12 @@ def send_file(room_id, source, length, name, mime, txn, caption="", reply="", si
     kind = mime.split("/")[0]
     kind = kind if mime in INLINE else "file"
     info = {"mimetype": mime, "size": length, **{k: v for k, v in (sizes or {}).items() if v}}
-    return put_event(room_id, "m.room.message", {"msgtype": f"m.{kind}", "body": caption.strip() or name, "filename": name, "url": uri, "info": info, "m.mentions": {}, **answer}, txn)
+    return put_event(conn, room_id, "m.room.message", {"msgtype": f"m.{kind}", "body": caption.strip() or name, "filename": name, "url": uri, "info": info, "m.mentions": {}, **answer}, txn)
 
 
 def mark_read(room_id, event_id, quiet=False):
     """Read up to here. quiet: the others aren't told (and nor is the app behind the bridge)."""
-    api.good(api.EVENT, event_id, "The message")
+    api.good(EVENT, event_id, "The message")
     api.ask("POST", api.room_path(room_id, "read_markers"), body={"m.fully_read": event_id, "m.read.private" if quiet else "m.read": event_id})
     chats_sync.was_read(room_id)
     return {"ok": True}
@@ -268,23 +279,53 @@ def mark_read(room_id, event_id, quiet=False):
 
 # ----------------------------------------------------------- photos, and search
 
+class Passed:
+    """Synapse's answer, cut off when it's bigger than it may be."""
+    def __init__(self, answer, most):
+        self.answer, self.headers, self.status, self.left = answer, answer.headers, answer.status, most
+
+    def read(self, most):
+        got = self.answer.read(min(most, self.left))
+        self.left -= len(got)
+        return got
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.answer.close()
+
+
 def open_media(ref, width="", byte_range=""):
-    """A photo or a file, still open; width: a small one of a photo."""
-    found = api.MEDIA.fullmatch(ref)
-    if not found or width and width not in THUMBS:
+    """A photo or a file, still open; width: a small one of a photo. Only what
+    lies in your own Synapse: for another server's it would go and ask there."""
+    conn, found = connected(), MEDIA.fullmatch(ref)
+    if not found or found[1] != conn["user"].split(":", 1)[1] or width and width not in THUMBS:
         raise ValueError("no such file")
-    where, query = f"{api.part(found[1])}/{found[2]}", None
+    where, query, most = f"{api.part(found[1])}/{found[2]}", None, THUMB_MOST if width else MEDIA_MOST
     if width:
         w, h, method = THUMBS[width]
         query = {"width": w, "height": h, "method": method}
-    return api.ask_open("GET", f"client/v1/media/{'thumbnail' if width else 'download'}/{where}", query, headers={"Accept": "*/*", **({"Range": byte_range} if byte_range else {})}, timeout=60)
+    r = api.ask_open("GET", f"client/v1/media/{'thumbnail' if width else 'download'}/{where}", query, headers={"Accept": "*/*", **({"Range": byte_range} if byte_range else {})}, timeout=60, conn=conn)
+    if (r.length or 0) > most:
+        r.close()
+        raise ValueError("That file is too big to open here.")
+    return Passed(r, most)
+
+
+def media_name(headers):
+    """The name to save it under."""
+    try:
+        return safe_name(headers.get_filename()) or "file"
+    except (ValueError, LookupError, TypeError):
+        return "file"
 
 
 def chats_search(q, room_id="", at=""):
     """Messages with these words, newest first, by Synapse's own search."""
     conn, which = connected(), {"types": ["m.room.message"], "limit": 30}
     if room_id:
-        which["rooms"] = [api.good(api.ROOM, room_id, "The chat")]
+        which["rooms"] = [api.good(ROOM, room_id, "The chat")]
     if at:
         api.good(api.TOKEN, at, "The place")
     if not q.strip():
@@ -292,20 +333,20 @@ def chats_search(q, room_id="", at=""):
     got = api.ask("POST", "client/v3/search", {"next_batch": at} if at else None, {"search_categories": {"room_events": {
         "search_term": q.strip()[:200], "keys": ["content.body"], "order_by": "recent", "filter": which,
         "event_context": {"before_limit": 0, "after_limit": 0, "include_profile": True}}}}, timeout=60, conn=conn)
-    found, names, out, seen = ((got.get("search_categories") or {}).get("room_events") or {}), chats_sync.chat_names(), [], set()
-    for r in found.get("results") or []:
-        e = r.get("result") or {}
-        profiles = (r.get("context") or {}).get("profile_info") or {}
-        people = {u: (words(p.get("displayname"), 200), media_ref(p.get("avatar_url"))) for u, p in profiles.items() if isinstance(p, dict)}
-        rel, event_id, edit = relation(content_of(e)), e.get("event_id"), False
-        if rel.get("rel_type") == "m.replace" and isinstance(content_of(e).get("m.new_content"), dict):
-            # An edit is a message of its own there: shown as the one it changed.
-            e, event_id, edit = {**e, "content": content_of(e)["m.new_content"]}, rel.get("event_id"), True
-        if event_id in seen or not is_message(e):
-            continue
-        seen.add(event_id)
-        name, app, old = names.get(e.get("room_id"), ("", "", False))
-        m = shown(e, people, conn["user"])
-        out.append({**{k: m[k] for k in ("sender", "name", "picture", "mine", "time", "kind", "text", "file")}, "id": event_id, "edited": edit or m["edited"],
-                    "room": e.get("room_id") or "", "chat": name, "app": app, "archived": old})
-    return {"results": out, "count": found.get("count") or 0, "words": [w for w in found.get("highlights") or [] if isinstance(w, str)], "next": found.get("next_batch") or ""}
+    found, names, out, seen = as_dict(as_dict(got.get("search_categories")).get("room_events")), chats_sync.chat_names(), [], set()
+    for r in map(as_dict, as_list(found.get("results"))):
+        for e in events([r.get("result")]):
+            people = {u: person(as_dict(p)) for u, p in as_dict(as_dict(r.get("context")).get("profile_info")).items()}
+            how, to, _ = relation(e["content"])
+            edit = bool(how == "m.replace" and to and isinstance(e["content"].get("m.new_content"), dict))
+            if edit:  # an edit is a message of its own there: shown as the one it changed
+                e = {**e, "content": {k: v for k, v in e["content"]["m.new_content"].items() if k != "m.relates_to"}, "event_id": to}
+            if e["event_id"] in seen or not is_message(e):
+                continue
+            seen.add(e["event_id"])
+            name, app, old = names.get(e.get("room_id"), ("", "", False))
+            m = shown(e, people, conn["user"])
+            out.append({**{k: m[k] for k in ("id", "sender", "name", "picture", "mine", "time", "kind", "text", "file")}, "edited": edit or m["edited"],
+                        "room": e.get("room_id") or "", "chat": name, "app": app, "archived": old})
+    on = found.get("next_batch")
+    return {"results": out, "count": as_count(found.get("count")), "words": [w for w in map(plain, as_list(found.get("highlights"))) if w], "next": on if isinstance(on, str) else ""}

@@ -1,11 +1,12 @@
 """Chats: WhatsApp, Instagram, Telegram, Signal and Discord in one window, over
 Matrix. Its list, a chat's messages and files, sending, and search."""
 import urllib.error
+import urllib.parse
 
 from web.router import get, post, put
-from web.upstream import Upstream, asks, attachment, content_type
+from web.upstream import Upstream, asks, content_type
 
-from features.chats import (FILE_MOST, INLINE, chat_around, chat_messages, chats_connect, chats_disconnect, chats_search, chats_status, mark_read, open_media, send_file,
+from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_search, chats_status, mark_read, media_name, open_media, send_file,
                             send_reaction, send_text)
 from features.chats_api import NotMatrix, errcode
 from features.chats_sync import chat_list, news
@@ -96,25 +97,33 @@ def media(req):
     with open_media(req.rest, req.arg("w"), req.headers.get("Range") or "") as r:
         kind = content_type(r)
         inline = kind in INLINE and req.arg("download") != "1"
-        name = "".join(c for c in attachment(r) if c.isprintable())
+        name = f"attachment; filename*=UTF-8''{urllib.parse.quote(media_name(r.headers), safe='')}"
         req.pass_on(r, kind if kind in INLINE else "application/octet-stream", status=r.status, copy=("Content-Length", "Content-Range", "Accept-Ranges"),
                     disposition="inline" if inline else name, cache="private, max-age=86400")
+
+
+def sending(req, send):
+    """A bridge's command that nobody said may go: 409 and bot, so the page asks and sends it again with bot."""
+    try:
+        return req.send_json(200, send())
+    except ToBot as e:
+        return req.send_json(409, {"error": str(e), "bot": True})
 
 
 @post("/api/chats/send", body=262144)
 @asks(SYNAPSE)
 def send(req):
-    """{room, text, txn, reply?}: txn is the page's own id for this message, the same when it tries again."""
+    """{room, text, txn, reply?, bot?}: txn is the page's own id for this message, the same when it tries again."""
     b = req.body
-    return req.send_json(200, send_text(b.get("room"), b.get("text"), b.get("reply"), b.get("txn")))
+    return sending(req, lambda: send_text(b.get("room"), b.get("text"), b.get("reply"), b.get("txn"), b.get("bot") is True))
 
 
 @post("/api/chats/react")
 @asks(SYNAPSE)
 def react(req):
-    """{room, id, key, txn}"""
+    """{room, id, key, txn, bot?}"""
     b = req.body
-    return req.send_json(200, send_reaction(b.get("room"), b.get("id"), b.get("key"), b.get("txn")))
+    return sending(req, lambda: send_reaction(b.get("room"), b.get("id"), b.get("key"), b.get("txn"), b.get("bot") is True))
 
 
 @post("/api/chats/read")
@@ -128,9 +137,9 @@ def read(req):
 @put("/api/chats/file")
 @asks(SYNAPSE)
 def file(req):
-    """?room=&name=&txn=&caption=&reply=&w=&h=&duration=, the file as the body, its kind as Content-Type."""
+    """?room=&name=&txn=&caption=&reply=&w=&h=&duration=&bot=1, the file as the body, its kind as Content-Type."""
     length = req.length()
     if not 0 < length <= FILE_MOST:
         return req.send_json(413 if length > FILE_MOST else 400, {"error": "Files up to 100 MB." if length > FILE_MOST else "The file is empty."})
     sizes = {k: number(req.arg(k), 10 ** 9) for k in ("w", "h", "duration")}
-    return req.send_json(200, send_file(req.arg("room"), req.rfile, length, req.arg("name"), content_type(req), req.arg("txn"), req.arg("caption"), req.arg("reply"), sizes))
+    return sending(req, lambda: send_file(req.arg("room"), req.rfile, length, req.arg("name"), content_type(req), req.arg("txn"), req.arg("caption"), req.arg("reply"), sizes, req.arg("bot") == "1"))

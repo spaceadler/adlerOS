@@ -12,13 +12,10 @@ import urllib.request
 from core.config import DATA
 from core.settings import install_setting, service_url
 from core.util import write_private
+from features.chats_clean import ROOM, USER
 
 FILE = DATA / "matrix.json"
 URL = re.compile(r"https?://[^\s/?#@]+(/[^\s?#]*)?")
-SERVER = r"[A-Za-z0-9\[][A-Za-z0-9.:\[\]-]{0,254}"
-ROOM = re.compile(rf"![A-Za-z0-9._~=+/-]{{1,200}}(:{SERVER})?")  # since version 12 a room's id names no server
-EVENT = re.compile(rf"\$[A-Za-z0-9._~=+/-]{{1,200}}(:{SERVER})?")
-MEDIA = re.compile(rf"({SERVER})/([A-Za-z0-9_-]{{1,255}})")
 TXN = re.compile(r"[A-Za-z0-9_-]{8,64}")
 TOKEN = re.compile(r"[!-~]{1,1000}")  # a place in a chat, as Synapse wrote it
 ANSWER_MAX = 64 * 1024 * 1024
@@ -77,7 +74,7 @@ def ask(method, path, query=None, body=None, headers=None, timeout=30, conn=None
             got = json.loads(r.read(ANSWER_MAX))
         except http.client.HTTPException as e:
             raise OSError(f"Synapse broke off: {type(e).__name__}") from None
-        except ValueError:
+        except (ValueError, RecursionError):
             raise NotMatrix from None
     if not isinstance(got, dict):
         raise NotMatrix
@@ -89,8 +86,9 @@ def errcode(e):
     try:
         said = json.loads(e.read(10000))
         wait = said.get("retry_after_ms")
-        return str(said.get("errcode") or ""), wait if isinstance(wait, int) and wait > 0 else 0
-    except (OSError, ValueError, AttributeError, http.client.HTTPException):
+        code = said.get("errcode")
+        return code if isinstance(code, str) and re.fullmatch(r"[A-Z_]{1,60}", code) else "", wait if isinstance(wait, int) and wait > 0 else 0
+    except (OSError, ValueError, AttributeError, RecursionError, http.client.HTTPException):
         return "", 0
 
 
@@ -122,7 +120,7 @@ def connect(user, password, url=""):
         raise ValueError("Matrix isn't among your apps here, so give its address too.")
     got = ask("POST", "client/v3/login", conn={"url": at}, body={
         "type": "m.login.password", "identifier": {"type": "m.id.user", "user": user}, "password": password, "initial_device_display_name": "adlerOS"})
-    if not isinstance(got.get("access_token"), str) or not isinstance(got.get("user_id"), str):
+    if not isinstance(got.get("access_token"), str) or not isinstance(got.get("user_id"), str) or not USER.fullmatch(got["user_id"]):
         raise NotMatrix
     with _lock:
         before = matrix()
