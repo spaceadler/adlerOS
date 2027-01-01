@@ -8,6 +8,7 @@ from pathlib import Path
 
 from core.config import DATA
 from core.util import write_private
+from features.calls import keep
 
 
 
@@ -64,4 +65,6 @@ def clock_set(body, file=CLOCK_FILE):
         if at >= (now.get("at") or 0):  # an older change doesn't undo a newer one
             now = {"at": at, "data": data}
             write_private(file, json.dumps(now))
+            if file == SYNCED["phone"]:
+                keep(data.get("recents") or [])
         return now

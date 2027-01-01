@@ -4,6 +4,7 @@ and StandBy's sense of where you are."""
 from web.router import get, post
 
 from features.car import car_places, car_places_set
+from features.calls import forget
 from features.clock import SYNCED, clock_get, clock_set, standby_where
 
 
@@ -31,6 +32,19 @@ def synced(name):
 
 synced("clock")
 synced("phone")
+
+
+@post("/api/phone/forget", body=1024)
+def forget_calls(req):
+    """{at, number}: a call you removed from Recents; {all: true}: every one."""
+    b = req.body
+    if b.get("all") is True:
+        forget()
+    elif type(b.get("at")) in (int, float) and 0 < b["at"] < 4e12 and b.get("number"):
+        forget(b["at"], b["number"])
+    else:
+        return req.send_json(400, {"error": "at and number, or all"})
+    return req.send_json(200, {"ok": True})
 
 
 @get("/api/standby/where")

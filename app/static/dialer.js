@@ -44,6 +44,8 @@ function phSave(d) {
   dial.sendTimer = setTimeout(() => api("/api/phone", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ at: winLoad(PH_AT_KEY, Date.now()), data: winLoad(PH_KEY, {}) }) }).catch(() => {}), 300);
 }
+// What you take out of Recents is gone from Overview and Wrapped too.
+const phForget = (what) => api("/api/phone/forget", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(what) }).catch(() => {});
 // The server's copy when it's newer; this one, the first time.
 async function phSync() {
   const r = await api("/api/phone").catch(() => null);
@@ -220,10 +222,10 @@ function phRecents(main) {
     return phRow(name || r.number, `↗ ${who ? PH_TYPES[who.type] || who.type : name ? r.number : "phone"}`, () => {
       if (who) dial.person = who.id; else dial.number = r.number;
       phRender();
-    }, side, [...phMenu(r.number, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phRender(); } }]);
+    }, side, [...phMenu(r.number, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phForget({ at: r.at, number: r.number }); phRender(); } }]);
   });
   const clear = el("button", { type: "button", class: "cl-text-button" }, "Clear");
-  clear.addEventListener("click", () => { const y = phData(); y.recents = []; phSave(y); phRender(); });
+  clear.addEventListener("click", () => { const y = phData(); y.recents = []; phSave(y); phForget({ all: true }); phRender(); });
   main.replaceChildren(el("div", { class: "mu-page ph-page" }, el("header", { class: "mu-head cl-head" }, el("h1", {}, "Recents"), d.recents.length ? clear : ""),
     ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "No calls yet. The ones made from adlerOS show here (your phone's own list is the phone's).")])));
 }
