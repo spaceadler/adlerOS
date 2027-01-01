@@ -174,4 +174,4 @@ def get(kind, key, viewer):
 
 
 from register import trips  # noqa: E402,F401  (each app's file, which puts itself in)
-from register import books, gallery, music, podcasts, videos, voice_memos  # noqa: E402,F401
+from register import books, gallery, iptv, music, podcasts, videos, voice_memos  # noqa: E402,F401
