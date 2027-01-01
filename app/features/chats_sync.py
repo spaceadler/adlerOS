@@ -29,7 +29,7 @@ LISTENERS = 8  # windows that may wait for news at once
 
 _none = {"not_types": ["*"]}
 FILTER = {"presence": _none, "account_data": {"types": ["m.direct"]},
-          "room": {"account_data": {"types": ["m.tag"]}, "ephemeral": {"types": ["m.receipt"]},
+          "room": {"account_data": _none, "ephemeral": {"types": ["m.receipt"]},
                    "state": {"types": list(STATE), "lazy_load_members": True},
                    "timeline": {"types": [*MESSAGES, "m.reaction", "m.room.redaction", "m.room.encrypted", *STATE], "limit": 50, "lazy_load_members": True}}}
 FIRST_FILTER = {**FILTER, "room": {**FILTER["room"], "timeline": {**FILTER["room"]["timeline"], "types": [*MESSAGES, *STATE], "limit": 8}}}
@@ -95,7 +95,7 @@ def apply(chats, got):
     for room_id, r in joined(got):
         room = chats.rooms.get(room_id)
         if not room:
-            room = chats.rooms[room_id] = Room(room_id, chats.bots)
+            room = chats.rooms[room_id] = Room(room_id, chats.bots, chats.me)
         try:
             if apply_room(chats, room, r):
                 moved.append(room_id)
@@ -110,13 +110,11 @@ def apply(chats, got):
 
 def apply_room(chats, room, r):
     """Whether anything changed in it. Somebody else having read it changes nothing."""
-    summary, unread, tags = as_dict(r.get("summary")), as_dict(r.get("unread_notifications")), account(r, "m.tag")
+    summary, unread = as_dict(r.get("summary")), as_dict(r.get("unread_notifications"))
     state, line, before = part_of(r, "state"), part_of(r, "timeline"), (room.unread, room.mentions)
     room.summary(summary)
     if "notification_count" in unread:
         room.unread, room.mentions = as_count(unread["notification_count"]), as_count(unread.get("highlight_count"))
-    if tags is not None:
-        room.tags = tuple(as_dict(tags.get("tags")))
     for e in (*state, *line):
         if "state_key" in e:
             bot = room.note(e)
@@ -127,7 +125,7 @@ def apply_room(chats, room, r):
                 room.last = None
         else:
             room.saw(e, chats.me)
-    return bool(before != (room.unread, room.mentions) or summary or tags is not None or state or line)
+    return bool(before != (room.unread, room.mentions) or summary or state or line)
 
 
 # ------------------------------------------------------------------ counting

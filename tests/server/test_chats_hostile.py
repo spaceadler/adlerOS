@@ -8,7 +8,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import test_chats as t
-from test_chats import ANN, BOB, BOT, DM, GROUP, ME, OLD, WABOT, bridge
+from test_chats import ANN, BOB, BOT, DM, GROUP, IMPORTED, ME, OLD, WABOT, bridge
 from core.config import DATA
 from features import chats, chats_clean, chats_rooms, chats_sync
 
@@ -202,10 +202,10 @@ class Commands(t.ChatsCase):
         self.assertTrue(self.entry("!relay:test")["bot"])
 
     def test_nobody_hides_a_live_chat_by_its_name(self):
-        self.s.room("!h:test", "Bank (archive)", [(ANN, "Ann"), (WABOT, "b")], state=[bridge("")])
+        self.s.room("!h:test", "Bank (WhatsApp)", [(ANN, "Ann"), (WABOT, "b")], state=[bridge(""), IMPORTED], tags=["m.lowpriority"])
         self.connect()
         self.assertTrue(self.entry("!h:test"))
-        self.assertEqual(self.entry(OLD, "archive")["name"], "Hut trip (archive)")
+        self.assertEqual(self.entry(OLD, "archive")["name"], "Hut trip")
 
 
 def broken():
@@ -260,7 +260,7 @@ class Broken(t.ChatsCase):
             e = json.loads(json.dumps(e))
             state = chats_sync.Chats(conn)
             got = {"rooms": {"join": {GROUP: {"timeline": {"events": [e]}, "state": {"events": [e]}}}}}
-            room = state.rooms[GROUP] = chats_rooms.Room(GROUP, state.bots)
+            room = state.rooms[GROUP] = chats_rooms.Room(GROUP, state.bots, ME)
             chats_sync.apply_room(state, room, got["rooms"]["join"][GROUP])
             json.dumps(room.shown(set()))
             room.hidden(state.rooms), room.old()

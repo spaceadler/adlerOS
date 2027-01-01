@@ -11,11 +11,13 @@ APPS = ("whatsapp", "instagram", "telegram", "signal", "discord", "messenger", "
 GHOST = re.compile(rf"@_?({'|'.join(APPS)})_.+:.+")
 BOT = re.compile(rf"@_?({'|'.join(APPS)})bot:.+")
 BRIDGES = ("m.bridge", "uk.half-shot.bridge")
-STATE = ("m.room.create", "m.room.name", "m.room.avatar", "m.room.canonical_alias", "m.room.member", "m.room.encryption", "m.room.tombstone", *BRIDGES)
-# An old chat brought in: a tag that says so, or its name does, in brackets or
-# after a dash. The name counts only where no bridge is: there others give it.
-OLD_TAG = re.compile(r"archive|import", re.I)
-OLD_NAME = re.compile(r"[(\[][^()\[\]]*\b(archived?|import(ed)?|beeper)\b[^()\[\]]*[)\]]$|^(archived?|imported)\s*[:|\u2013\u2014-]|[:|\u2013\u2014-]\s*(archived?|imported)$", re.I)
+STATE = ("m.room.create", "m.room.name", "m.room.topic", "m.room.avatar", "m.room.canonical_alias", "m.room.member", "m.room.encryption", "m.room.tombstone", *BRIDGES)
+# An old chat brought in from Beeper: the people in it are made-up ones of our
+# own server, and its topic says which app it was. The name ends with that too.
+OLD_PERSON = re.compile(r"@archive_[0-9a-f]{16}:(.+)")
+OLD_TOPIC = re.compile(r"Imported from Beeper: ([A-Za-z ]{1,30}), until ")
+OLD_NAME = re.compile(r" \((WhatsApp|Signal)\)$")
+NAME_CUT = 200  # the import cut a name here, maybe inside the brackets
 KINDS = {"m.text": "text", "m.emote": "emote", "m.notice": "notice", "m.image": "image", "m.video": "video", "m.audio": "audio", "m.file": "file", "m.location": "location"}
 
 
@@ -57,23 +59,30 @@ def person(content):
 
 
 class Room:
-    def __init__(self, room_id, bots=frozenset()):
+    def __init__(self, room_id, bots=frozenset(), me=""):
         """bots: the bridges' own users, as the other chats name them."""
         self.id, self.state, self.members, self.heroes = room_id, {}, {}, []
         self.joined = self.unread = self.mentions = 0
-        self.tags, self.last, self.bridge, self.bots = (), None, {}, bots
+        self.last, self.bridge, self.bots = None, {}, bots
+        self.me, self.by, self.old_people = me, {}, False  # by: who set each thing of its state
 
     def note(self, event):
         """One event of its state."""
         kind, c = event["type"], event["content"]
         if kind == "m.room.member":
             self.members[event.get("state_key")] = person(c)
+            if event.get("state_key") == event["sender"]:  # an invitation alone says nothing of who's in it
+                self.seen(event["sender"])
         elif kind in BRIDGES:
             if c.get("protocol") or not self.bridge:
                 self.bridge = c
             return c["bridgebot"] if c.get("bridgebot") == event["sender"] else None
         elif kind in STATE and event.get("state_key") == "":
-            self.state[kind] = c
+            self.state[kind], self.by[kind] = c, event["sender"]
+
+    def seen(self, user):
+        found = OLD_PERSON.fullmatch(user)
+        self.old_people = self.old_people or bool(found) and found[1] == self.me.partition(":")[2]
 
     def summary(self, s):
         """Synapse only sends what changed of it."""
@@ -105,6 +114,8 @@ class Room:
 
     def app(self):
         """whatsapp, or "" for a chat of Matrix's own."""
+        if self.old():
+            return self.network().lower()
         name = plain(as_dict(self.bridge.get("protocol")).get("id"), 60).lower()
         if name:
             return next((a for a in APPS if name.startswith(a)), re.sub(r"[^a-z0-9-]", "", name))
@@ -124,7 +135,8 @@ class Room:
         return self.members.get(user, ("", ""))[0] or user[1:].split(":")[0]
 
     def name(self):
-        given = plain(self.got("m.room.name", "name")) or plain(self.got("m.room.canonical_alias", "alias"))
+        given = self.old_name() if self.old() else plain(self.got("m.room.name", "name"))
+        given = given or plain(self.got("m.room.canonical_alias", "alias"))
         if given:
             return given
         who = self.others() or self.heroes
@@ -137,11 +149,32 @@ class Room:
         return own or (self.members.get(who[0], ("", ""))[1] if who and self.direct(directs) else "")
 
     def old(self):
-        return any(OLD_TAG.search(t) for t in self.tags) or not self.bridge and bool(OLD_NAME.search(plain(self.got("m.room.name", "name"))))
+        """Brought in by the import, never a live chat: one with a bridge isn't,
+        whatever its name or topic says."""
+        mine = self.by.get("m.room.create") == self.by.get("m.room.topic") == self.me
+        return not self.bridge and (self.old_people or mine and bool(self.old_topic()))
+
+    def old_topic(self):
+        topic = self.got("m.room.topic", "topic")
+        return OLD_TOPIC.match(topic) if isinstance(topic, str) else None
+
+    def network(self):
+        """WhatsApp or Signal, of an old chat."""
+        found = self.old_topic() or OLD_NAME.search(plain(self.got("m.room.name", "name")))
+        return plain(found[1]) if found else ""
+
+    def old_name(self):
+        """Its name without the "(WhatsApp)" the import gave it, or what the cut left of that."""
+        raw, end = self.got("m.room.name", "name"), f" ({self.network()})"
+        name = plain(raw)
+        cut = range(len(end), 1, -1) if isinstance(raw, str) and len(raw) >= NAME_CUT else (len(end),)
+        part = next((end[:n] for n in cut if len(end) > 3 and name.endswith(end[:n])), "")
+        return name[:len(name) - len(part)]
 
     def saw(self, event, me):
         """A message or an edit of the last one. An older one than the last changes nothing."""
         c, at = event["content"], event["origin_server_ts"]
+        self.seen(event["sender"])
         if is_message(event):
             if not self.last or at >= self.last["time"]:
                 c = (new_content(event.get("edit"), event) or c)

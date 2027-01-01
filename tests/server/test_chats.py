@@ -28,11 +28,15 @@ from web.handler import Request  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402
 
 ANN, BOB, WABOT = "@whatsapp_491:test", "@whatsapp_492:test", "@whatsappbot:test"
+OLD_ANN, OLD_BOB = "@archive_0123456789abcdef:test", "@archive_fedcba9876543210:test"  # as the import makes them
 DM, GROUP, OLD, BOT, SECRET, SPACE = "!ann:test", "!group:test", "!old:test", "!bot:test", "!secret:test", "!space:test"
 
 
 def bridge(kind, protocol="whatsapp"):
     return "m.bridge", {"bridgebot": WABOT, "protocol": {"id": protocol, "displayname": protocol.title()}, "channel": {"id": "1"}, **({"com.beeper.room_type.v2": kind} if kind else {})}
+
+
+IMPORTED = "m.room.topic", {"topic": "Imported from Beeper: WhatsApp, until 2026-12-01. Nothing new comes in here."}
 
 
 class Quiet(Request):
@@ -62,14 +66,14 @@ class ChatsCase(unittest.TestCase):
         s = self.s = Synapse()
         s.room(DM, members=[(ANN, "Ann"), (WABOT, "WhatsApp bridge")], state=[bridge("dm")])
         s.room(GROUP, "Climbing", [(ANN, "Ann"), (BOB, "Bob"), (WABOT, "WhatsApp bridge")], state=[bridge(""), ("m.room.avatar", {"url": "mxc://test/rope"})])
-        s.room(OLD, "Hut trip (archive)", [(ANN, "Ann"), (BOB, "Bob")])
+        s.room(OLD, "Hut trip (WhatsApp)", [(OLD_ANN, "Ann"), (OLD_BOB, "Bob")], state=[IMPORTED], tags=["m.lowpriority"])
         s.room(BOT, members=[(WABOT, "WhatsApp bridge")])
         s.room(SECRET, "Secret", [("@eve:test", "Eve")], state=[("m.room.encryption", {"algorithm": "m.megolm.v1.aes-sha2"})])
         s.room(SPACE, "All", [(WABOT, "WhatsApp bridge")])
         s.rooms[SPACE]["events"][0][1]["content"]["type"] = "m.space"
         self.hello = s.text(DM, "hello", ANN)
         s.text(DM, "hi Ann")
-        s.text(OLD, "see you there", BOB, at=NOON - 400 * 86400000)
+        s.text(OLD, "see you there", OLD_BOB, at=NOON - 400 * 86400000)
         s.text(BOT, "login")
         s.say(SECRET, "m.room.encrypted", {"ciphertext": "x"}, "@eve:test")
 
@@ -209,7 +213,8 @@ class List(ChatsCase):
         self.assertEqual((dm["last"]["text"], dm["last"]["mine"], dm["last"]["name"]), ("hi Ann", True, "Me"))
         group = self.entry(GROUP)
         self.assertEqual((group["name"], group["picture"], group["app"], group["direct"], group["last"]), ("Climbing", "test/rope", "whatsapp", False, None))
-        self.assertEqual(self.entry(OLD, "archive")["app"], "whatsapp")
+        old = self.entry(OLD, "archive")
+        self.assertEqual((old["name"], old["app"], old["direct"], old["last"]["name"]), ("Hut trip", "whatsapp", False, "Bob"))
         self.assertTrue(self.entry(BOT)["bot"])
         secret = self.entry(SECRET)
         self.assertEqual((secret["encrypted"], secret["last"], secret["app"]), (True, None, ""))
@@ -247,12 +252,11 @@ class List(ChatsCase):
         self.assertEqual(self.good("GET", "status")["error"], "")
 
     def test_which_app_and_what_kind(self):
-        def room(heroes=(), name="", tags=(), **b):
+        def room(heroes=(), name="", **b):
             r = chats_rooms.Room("!x:test")
             r.summary({"m.heroes": list(heroes), "m.joined_member_count": len(heroes) + 1})
-            r.tags = tags
             if name:
-                r.note({"type": "m.room.name", "state_key": "", "content": {"name": name}})
+                r.note({"type": "m.room.name", "sender": ANN, "state_key": "", "content": {"name": name}})
             if b:
                 r.note({"type": b.pop("event", "m.bridge"), "sender": WABOT, "state_key": "x", "content": b})
             return r
@@ -263,10 +267,50 @@ class List(ChatsCase):
         self.assertTrue(room(["@ann:test"]).direct(set()))
         self.assertFalse(room(["@ann:test", "@bob:test"]).direct(set()))
         self.assertFalse(room(["@whatsapp_1:test"], "Two of us", protocol={"id": "whatsapp"}).direct(set()))
-        for name, old in (("Hut (archive)", True), ("Hut - Archive", True), ("Archive: Hut", True), ("Hut [from Beeper]", True), ("Import business", False), ("The archives club", False)):
-            self.assertEqual(room(name=name).old(), old, name)
-        self.assertTrue(room(tags=("u.archive",)).old())
-        self.assertFalse(room(tags=("m.favourite", "m.lowpriority")).old())
+
+    def test_which_ones_the_import_made(self):
+        def room(name="Hut (Signal)", topic="Imported from Beeper: Signal, until 2026-12-01", by=ME, topic_by=ME, member="", sender="", bridged=False, invited=""):
+            r = chats_rooms.Room("!x:test", me=ME)
+            for kind, who, content in (("m.room.create", by, {}), ("m.room.name", ME, {"name": name}), ("m.room.topic", topic_by, {"topic": topic})):
+                r.note({"type": kind, "sender": who, "state_key": "", "content": content})
+            for who, key in ((member, member), (ANN, invited)):
+                if key:
+                    r.note({"type": "m.room.member", "sender": who, "state_key": key, "content": {}})
+            if bridged:
+                r.note({"type": "m.bridge", "sender": WABOT, "state_key": "x", "content": bridge("dm")[1]})
+            if sender:
+                r.saw({"type": "m.room.message", "sender": sender, "event_id": "$a", "origin_server_ts": 5, "content": {"msgtype": "m.text", "body": "x"}}, ME)
+            return r
+        r = room()
+        self.assertEqual((r.old(), r.name(), r.app()), (True, "Hut", "signal"))
+        for more in ({"by": ANN}, {"topic_by": ANN}, {"topic": "About Beeper"}, {"topic": ["Imported from Beeper: Signal, until"]}):
+            self.assertFalse(room(**more).old(), more)
+            self.assertEqual(room(**more).name(), "Hut (Signal)")
+        # Its people say it as well, in it or writing, but only those of our own server.
+        for more in ({"member": OLD_ANN}, {"sender": OLD_ANN}):
+            r = room(topic="", **more)
+            self.assertEqual((r.old(), r.name(), r.app()), (True, "Hut", "signal"))
+        for user in ("@archive_0123456789abcdef:elsewhere", "@archive_0123456789abcdef:test:80", "@archive_ann:test", "@archive_0123456789abcdef0:test"):
+            self.assertFalse(room(topic="", member=user, sender=user).old(), user)
+        self.assertFalse(room(topic="", invited=OLD_ANN).old())
+        # A live chat never is one, whoever names it and whoever is in it.
+        r = room(bridged=True, member=OLD_ANN, sender=OLD_ANN)
+        self.assertEqual((r.old(), r.name(), r.app()), (False, "Hut (Signal)", "whatsapp"))
+
+    def test_a_long_old_name_was_cut(self):
+        for title in ("x" * 150, *("x" * n for n in range(188, 201))):
+            r = chats_rooms.Room("!x:test", me=ME)
+            r.saw({"type": "m.room.message", "sender": OLD_ANN, "event_id": "$a", "origin_server_ts": 5, "content": {"msgtype": "m.text", "body": "x"}}, ME)
+            r.note({"type": "m.room.topic", "sender": ME, "state_key": "", "content": IMPORTED[1]})
+            r.note({"type": "m.room.name", "sender": ME, "state_key": "", "content": {"name": f"{title} (WhatsApp)"[:200]}})
+            self.assertEqual(r.name(), title)
+
+    def test_the_space_of_the_old_ones_isnt_a_chat(self):
+        s = self.s
+        s.room("!beeper:test", "Beeper archive", state=[("m.space.child", {"via": ["test"]}), IMPORTED])
+        s.rooms["!beeper:test"]["events"][0][1]["content"]["type"] = "m.space"
+        self.connect()
+        self.assertFalse(self.entry("!beeper:test") or self.entry("!beeper:test", "archive"))
 
 
 class Counts(ChatsCase):
@@ -410,11 +454,11 @@ class Messages(ChatsCase):
     def test_search(self):
         found = self.s.text(GROUP, "bring the rope", BOB)
         self.s.text(GROUP, "* ropes", BOB, **{"m.new_content": {"msgtype": "m.text", "body": "bring both ropes"}, "m.relates_to": {"rel_type": "m.replace", "event_id": found}})
-        self.s.text(OLD, "a rope", ANN)
+        self.s.text(OLD, "a rope", OLD_ANN)
         self.connect()
         got = self.good("GET", "search", q="rope")
         self.assertEqual([(r["text"], r["chat"], r["archived"], r["app"]) for r in got["results"]],
-                         [("a rope", "Hut trip (archive)", True, "whatsapp"), ("bring both ropes", "Climbing", False, "whatsapp")])
+                         [("a rope", "Hut trip", True, "whatsapp"), ("bring both ropes", "Climbing", False, "whatsapp")])
         self.assertEqual((got["results"][1]["id"], got["results"][1]["edited"], got["next"]), (found, True, "more"))
         self.assertEqual(len(self.good("GET", "search", q="rope", room=OLD)["results"]), 1)
         self.assertEqual(self.ask("GET", "search", q=" ")[0], 400)
