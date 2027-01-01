@@ -37,6 +37,9 @@ function toggleSearch() { $("search").hidden ? openSearch() : closeSearch(); }
 const INSIDE = {
   events: { min: 2, wait: 250, icon: "calendar", kind: "Event", failed: "Calendar" }, tasks: { min: 2, wait: 250, icon: "tasks", kind: "Task", failed: "Tasks" },
   people: { min: 2, wait: 250, icon: "contacts", kind: "Contact", failed: "Contacts" }, notes: { min: 3, wait: 350, icon: "luna", kind: "Note", failed: "Luna" },
+  trips: { min: 2, wait: 250, icon: "trips", kind: "Trip", failed: "Trips" }, places: { min: 3, wait: 350, icon: "places", kind: "Place", failed: "Places" },
+  recipes: { min: 3, wait: 450, icon: "recipes", kind: "Recipe", failed: "Recipes" }, documents: { min: 3, wait: 600, icon: "documents", kind: "Document", failed: "Documents" },
+  code: { min: 3, wait: 500, icon: "code", kind: "Repository", failed: "Code" }, torrents: { min: 3, wait: 500, icon: "torrents", kind: "Torrent", failed: "Torrents" },
   mail: { min: 3, wait: 700, icon: "mail", kind: "Email", failed: "Mail" }, // your mail servers do the looking: once you've really stopped
 };
 const looking = { q: "", found: {}, timers: [] };
@@ -94,7 +97,7 @@ function searchInside(name) {
     people: (p) => [p.name, p.about, p.id],
     notes: (n) => [n.path.split("/").pop().replace(/\.md$/i, ""), n.line, n.path],
     mail: (m) => [m.subject || "(no subject)", `${m.kind === "sent" ? `To ${m.to[0]?.name || m.to[0]?.email || "?"}` : m.from[0]?.name || m.from[0]?.email || "?"}${m.date ? ` · ${searchDay(new Date(m.date * 1000).toISOString())}` : ""}`, `${m.account} ${m.folder} ${m.uid}`],
-  }[name];
+  }[name] || ((t) => [t.title, name === "trips" ? tpDates({ from: t.sub.slice(0, 10), to: t.sub.slice(-10) }) : t.sub, t.key]);
   return got.items.map((item) => { const [title, sub, id] = says(item); return { type: "inside", in: name, key: `${name}:${id}`, name: title, sub, item }; });
 }
 
@@ -129,7 +132,7 @@ function renderResults(typed = false) {
     ...(q ? ACTIONS.filter((a) => searchFit(q, a.name, a.keywords) !== null && (a.id !== "desktop-mode" || computerScreen())) : [])
       .map((action) => ({ type: "action", key: `action:${action.id}`, name: action.name, action })),
     ...settingsSearchResults(q).map((r) => ({ ...r, key: `setting:${r.row.id}`, name: r.row.title })),
-    ...["people", "events", "tasks"].flatMap(searchInside), ...notes, ...searchInside("mail"),
+    ...["people", "events", "tasks"].flatMap(searchInside), ...["trips", "places"].flatMap(searchInside), ...notes, ...["recipes", "documents", "code", "torrents", "mail"].flatMap(searchInside),
     ...(files?.items || []).filter((f) => !known.has(f.path)).map((file) => ({ type: "file", key: `file:${file.path}`, name: file.name, file })),
     // Just after adlerOS starts, its list of your files isn't made yet: say so.
     ...(files?.ready === false ? [{ type: "note", key: "note:files", text: "Still looking through your files (a few minutes after adlerOS starts)", from: "Files" }] : []),
@@ -179,6 +182,8 @@ function openInside(where, item) {
   else if (where === "people") ctGoTo(item.id);
   else if (where === "notes") openLuna(item.path);
   else if (where === "mail") mlGoTo(item);
+  else if (where === "recipes") openRecipes({ slug: item.key });
+  else lkOpen(item);
 }
 
 // Every web search (search's last result, the search bar, the widget) goes

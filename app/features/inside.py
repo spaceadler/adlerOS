@@ -1,18 +1,25 @@
-"""Search, inside your apps: events, tasks, people, the words of your notes
-and your email. The page asks for each by itself, so a slow mail server
+"""Search, inside your apps: events, tasks, people, the words of your notes,
+your email, and what Trips, Places, Recipes, Documents, Code and Torrents have. The page asks for each by itself, so a slow mail server
 doesn't hold up the rest."""
 import datetime as dt
+import threading
+import time as clock
 from concurrent.futures import ThreadPoolExecutor
 
 import ical
+from features import gitea, recipes, torrents, trips
 from features.caldav import calendar_state
 from features.carddav import card_public, carddav_state
+from features.documents import paperless_json
 from features.mail import MailError, accounts, find
 from features.monica import contacts_list
 from features.notes import vault_list, vault_search
+from features.places import places_all
 from features.tasks import tasks_read
 
 MOST = 6  # of each
+LISTS = 120  # seconds an app's whole list is kept, while you type
+_lock, _lists = threading.Lock(), {}
 BACK, AHEAD = dt.timedelta(days=5 * 366), dt.timedelta(days=366)
 
 
@@ -91,7 +98,57 @@ def mail(q, viewer):
     return sorted(found, key=lambda m: m["date"] or 0, reverse=True)[:MOST]
 
 
-INSIDE = {"events": events, "tasks": tasks, "people": people, "notes": notes, "mail": mail}
+def listed(app, ask):
+    now = clock.monotonic()
+    with _lock:
+        if app in _lists and now - _lists[app][0] < LISTS:
+            return _lists[app][1]
+    got = ask()
+    with _lock:
+        _lists[app] = (now, got)
+    return got
+
+
+def things(kind, rows, q, about):
+    """The rows with every word, those with all of them in the name first, each
+    as a thing that can be linked (features/links.py), which is how it opens."""
+    words, found = q.casefold().split(), []
+    for row in rows:
+        key, title, sub, more = about(row)
+        if has(words, title, sub, *more):
+            found.append((not has(words, title), len(found), {"kind": kind, "key": str(key), "title": title, "sub": sub}))
+    return [one for *_, one in sorted(found, key=lambda x: x[:2])[:MOST]]
+
+
+def of_trips(q, viewer):
+    rows = sorted(trips.load()["trips"], key=lambda t: t["from"], reverse=True)
+    return things("trip", rows, q, lambda t: (t["id"], t["title"], t["from"] if t["from"] == t["to"] else f"{t['from']} to {t['to']}", (t["note"], *(x["text"] for x in t["list"]))))
+
+
+def of_places(q, viewer):
+    rows = [p for p in listed("places", lambda: places_all(viewer))["places"] if not p["hidden"]]
+    return things("place", rows, q, lambda p: (p["id"], p["says"], p["town"] or "", (p["country"] or "",)))
+
+
+def of_recipes(q, viewer):
+    return things("recipe", listed("recipes", recipes.everything)["recipes"], q, lambda r: (r["slug"], r["name"], ", ".join(r["tags"][:3]), (r["about"], *r["tags"])))
+
+
+def of_code(q, viewer):
+    return things("repo", listed("code", gitea.repositories)["repos"], q, lambda r: (r["name"], r["name"], (r.get("about") or "")[:120], ()))
+
+
+def of_torrents(q, viewer):
+    return things("torrent", listed("torrents", torrents.torrents)["torrents"], q, lambda t: (t["id"], t["name"], t.get("category") or "", t.get("tags") or ()))
+
+
+def of_documents(q, viewer):
+    got = paperless_json("documents/", {"query": q, "page_size": MOST, "truncate_content": "true"})
+    return [{"kind": "document", "key": str(d["id"]), "title": d.get("title") or "", "sub": (d.get("created") or "")[:10]} for d in got.get("results") or []]
+
+
+INSIDE = {"events": events, "tasks": tasks, "people": people, "notes": notes, "mail": mail, "trips": of_trips, "places": of_places, "recipes": of_recipes,
+          "documents": of_documents, "code": of_code, "torrents": of_torrents}
 
 
 def inside(where, q, zone):
