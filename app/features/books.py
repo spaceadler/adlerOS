@@ -156,8 +156,9 @@ _books_abs = {"at": 0, "items": None}
 _books_abs_lock = threading.Lock()
 
 
-def books_abs_items(fresh=False):
-    """Audiobookshelf's ebooks ({item id: …}), or None when it's offline."""
+def books_abs_items(fresh=False, send=True):
+    """Audiobookshelf's ebooks ({item id: …}), or None when it's offline. What
+    waited for it to be back is sent, but for a look that changes nothing (send)."""
     url, key = abs_conn()
     if not url or not key:
         return None
@@ -210,7 +211,7 @@ def books_abs_items(fresh=False):
         except (OSError, ValueError, KeyError, TypeError):
             items = None
         _books_abs.update(at=time.time(), items=items)
-    if items is not None:
+    if items is not None and send:
         threading.Thread(target=books_abs_flush, daemon=True).start()
     return items
 
@@ -265,6 +266,31 @@ def books_abs_match(local, items):
             matched[book["id"]] = it
             used.add(it["absId"])
     return matched, [it for it in items.values() if it["absId"] not in used]
+
+
+def books_everywhere(fresh=False, send=True):
+    """(the folder's books and Audiobookshelf's as one list, each with where
+    you are in it, whichever knows it later; Audiobookshelf's alone, or None
+    when it's offline)."""
+    found = books_list()
+    items = books_abs_items(fresh, send)
+    if items is not None:
+        matched, only = books_abs_match(found, items)
+        state = books_state()
+        for b in found:
+            it = matched.get(b["id"])
+            if it:
+                b["abs"] = it["absId"]
+                if it["absAt"] > (b.get("at") or 0) + 5:
+                    b["pct"], b["at"] = it["pct"], it["absAt"]
+        for it in only:
+            book_id = f"abs:{it['absId']}"
+            seen = state.get(book_id) or {}
+            newer = it["absAt"] > (seen.get("at") or 0) + 5
+            found.append({"id": book_id, "abs": it["absId"], "title": it["title"] or posixpath.splitext(it["name"])[0], "author": it["author"],
+                          "kind": it["kind"], "size": it["size"], "added": it["added"], "cover": True, "remote": True,
+                          "text": False, "pct": it["pct"] if newer else seen.get("pct") or 0, "at": it["absAt"] if newer else seen.get("at") or 0})
+    return found, items
 
 
 def book_abs_file(abs_id):

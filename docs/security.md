@@ -215,6 +215,16 @@ otherwise clear what it isn't sent). Before it's connected, the same is
 kept in `data/tasks.json`, readable only by you; once it is, those move to
 Vikunja and the file is put aside.
 
+**The AI app** is held by what it can reach and not by what it's told. Its tools are the ones over
+MCP without the one that takes a link away. None of them deletes, runs a command or reaches an
+admin address, and a tool nobody gave a level is refused. A change runs only after a yes to that
+very card, once, with the arguments that were shown, and not if the thing changed in between.
+Text from outside (mail, pages, documents, files and more) is framed for the model as content.
+Since a model can still be talked into things, whatever sends words out waits for a yes in
+every chat that can read something of yours. Keys and chats are in `data/ai.json` and
+`data/ai.db`, readable by adlerOS's user only. A key is sent to the address it was given for and nowhere
+else, over https or to your own network.
+
 **AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
 admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
 its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read

@@ -11,8 +11,10 @@ from core.util import stamp, write_private
 
 LINKS_FILE = DATA / "links.json"
 KINDS = ("event", "task", "person", "note", "file", "mail", "document", "photo", "place", "trip", "page", "repo", "issue", "torrent",
-         "call", "alarm", "device", "entry", "recipe", "meal", "mood", "syncfolder", "syncdevice")
-PATHS = ("note", "file")  # their key is a path, which a rename changes
+         "call", "alarm", "device", "entry",
+         "song", "album", "playlist", "episode", "audiobook", "book", "film", "series", "recording", "article", "feed", "memo",
+         "recipe", "meal", "mood", "syncfolder", "syncdevice")
+PATHS = ("note", "file", "entry", "memo")  # their key is a path, which a rename changes
 MOST = 5000
 MATCHED = "matched"  # the role of a link you didn't make: found by names, dates and files
 _lock = threading.Lock()

@@ -4,7 +4,6 @@ and in Audiobookshelf when it's there), and what the reader worked out
 (a cover, a PDF's words) kept for next time."""
 import base64
 import json
-import posixpath
 import threading
 
 from web.router import get, post
@@ -13,8 +12,8 @@ from core.config import ICON_CSP
 from core.util import write_private
 from features.audiobookshelf import ABS_ID_RE, abs_conn, abs_json, abs_open
 from features.books import (BOOKS_ABS_DIR, BOOKS_CACHE, BOOK_COVER_LIMIT, BOOK_TEXT_LIMIT, _books_abs,
-                            book_key, book_path, books_abs_items, books_abs_match, books_abs_send, books_dir,
-                            books_list, books_save_state, books_state)
+                            book_key, book_path, books_abs_send, books_dir, books_everywhere,
+                            books_save_state, books_state)
 from features.epub import epub_book, epub_resource, epub_section
 from features.podcasts_local import pods_connect, pods_status
 
@@ -22,24 +21,7 @@ from features.podcasts_local import pods_connect, pods_status
 @get("/api/books/list")
 def books(req):
     where, root = books_dir()
-    found = books_list()
-    items = books_abs_items(fresh=req.arg("fresh") == "1")
-    if items is not None:
-        matched, only = books_abs_match(found, items)
-        state = books_state()
-        for b in found:
-            it = matched.get(b["id"])
-            if it:
-                b["abs"] = it["absId"]
-                if it["absAt"] > (b.get("at") or 0) + 5:
-                    b["pct"], b["at"] = it["pct"], it["absAt"]
-        for it in only:
-            book_id = f"abs:{it['absId']}"
-            seen = state.get(book_id) or {}
-            newer = it["absAt"] > (seen.get("at") or 0) + 5
-            found.append({"id": book_id, "abs": it["absId"], "title": it["title"] or posixpath.splitext(it["name"])[0], "author": it["author"],
-                          "kind": it["kind"], "size": it["size"], "added": it["added"], "cover": True, "remote": True,
-                          "text": False, "pct": it["pct"] if newer else seen.get("pct") or 0, "at": it["absAt"] if newer else seen.get("at") or 0})
+    found, items = books_everywhere(fresh=req.arg("fresh") == "1")
     return req.send_json(200, {"dir": where, "found": bool(root) or bool(items), "books": found, "online": items is not None})
 
 

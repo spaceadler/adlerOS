@@ -703,6 +703,10 @@ def entries(feeds, query):
         where.append("starred=1")
     if query.get("status") == "unread":
         where.append("read=0")
+    for name, than in (("published_after", ">"), ("published_before", "<")):
+        if query.get(name) is not None:
+            where.append(f"at {than} ?")
+            values.append(dt.datetime.fromtimestamp(int(query[name]), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     for word in (query.get("search") or "").split()[:10]:
         where.append("(title LIKE ? ESCAPE '\\' OR plain LIKE ? ESCAPE '\\')")
         values += ["%" + re.sub(r"([\\%_])", r"\\\1", word) + "%"] * 2

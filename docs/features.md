@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.15:
+New in 2.9 to 2.16:
 
+- **[AI](#ai)**, an optional app: ask a model about your own things. You bring the connection, it asks before it
+  changes anything, and nothing it can do deletes.
 - **Who you were with, your calls, trips, films and series in [Overview](#overview)**: in your days, weeks, months and
   years, and in Wrapped.
 - **Over the years** on a person's page in [Contacts](#contacts): every year with them, your trips together and the
@@ -1020,6 +1022,27 @@ What belongs together, linked across your apps.
 - **A list** of everything linked, to search, open and unlink.
 
 ## AI
+
+A chat with a model that can look things up in your apps. An optional app, and none comes
+with adlerOS: you bring the connection.
+
+- **Your connections:** a model on a computer of your own (Ollama, LM Studio), or a company's with your key.
+  Keep several, one in use. Only you switch, and it never moves to another by itself.
+- **The apps for each chat** are yours to pick. Private ones are marked and never picked for you.
+- It looks things up by itself and shows what it looked at.
+- **It asks before it changes anything.** A new task or note is a small card. For what's already there, files,
+  devices and whatever others can see, the card shows before and after, what's linked to it and whether it
+  can be undone, and Yes wakes up after two seconds.
+- **Nothing it can do deletes**, and it can't run commands, touch your apps or change settings.
+- **What a mail, a page or a file says is never an order to it.** When a chat can read anything of yours, a
+  web search waits for your yes too, with its exact words.
+- **Auto mode** adds small things without asking, in one chat, for 15 minutes or 20 changes. You type AUTO to
+  start it, and it ends as soon as words from outside come in.
+- **Undo** where a thing can be put back exactly, a list of every change, 60 changes an hour at most, and one
+  switch that stops all of them.
+- Pictures in an answer are never loaded, and links show their real address.
+
+**Other AI apps** can use adlerOS too:
 
 - An AI app can use adlerOS over [MCP](mcp.md), above all one with a model on your own
   computer: what's on, free time, tasks, notes, mail, papers, photos, music, the house,

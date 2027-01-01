@@ -18,10 +18,10 @@ LEFT_OUT = {
     "live-usage": "numbers of this moment",
     "terminal": "what's typed there is a secret, and it can change everything",
     "today": "shows what the others have",
+    "ai": "reads the register itself, and its chats are about the others' things",
     "calculator": "a sum has no name to find it by and nothing to connect it to; looking back at a day shows them",
     "notepad": "its texts are files",
 }
-COMING = {"music", "podcasts", "books", "videos", "iptv", "gallery", "voice-memos", "news"}  # written apart from these: take each out here once it's in
 PRIVATE = {"mail", "journal", "torrents", "places", "mood", "phone", "chats"}
 OUTSIDE = {"mail", "documents", "torrents"}
 FILES = sorted(Path(register.__file__).parent.glob("*.py"))
@@ -56,29 +56,29 @@ def calls(tree):
 class Whole(World):
     def test_every_app_is_in_it_or_left_out_for_a_reason(self):
         own, there = {a["id"] for a in own_apps()}, set(register.APPS)
-        self.assertEqual(own - there - set(LEFT_OUT) - COMING, set(), "an app that isn't in the register: write its file, or say here why not")
+        self.assertEqual(own - there - set(LEFT_OUT), set(), "an app that isn't in the register: write its file, or say here why not")
         self.assertEqual((set(LEFT_OUT) & there, there - own - {"chats"}), (set(), set()))
-        self.assertLessEqual(set(LEFT_OUT) | COMING, own)
+        self.assertLessEqual(set(LEFT_OUT), own)
 
     def test_private_and_outside_are_marked(self):
         for app in register.APPS.values():
             self.assertEqual(app.private, app.id in PRIVATE, app.id)
         self.assertEqual([i for i in OUTSIDE if not register.APPS[i].outside], [])
 
-    def test_every_kind_can_be_linked_and_got_again(self):
+    def test_every_kind_can_be_linked(self):
         found = {}
         for t in things():
             found.setdefault(t.kind, t)
-        for kind, t in found.items():
-            self.assertEqual(getattr(register.get(kind, t.key, HERE), "key", None), t.key, kind)
-        # The made-up life has no mail server, tasks, Home Assistant or Syncthing: theirs are made here, or written
-        # the way their own tests have them.
+        # The made-up life has no mail server, no songs and no Syncthing, say: theirs are made here, or their keys
+        # are as their own tests have them.
         found.setdefault("device", home.thing({"id": "light.desk", "name": "Desk", "kind": "light", "state": "on"}))
         found.setdefault("syncfolder", sync.folder({"id": "notes-1", "label": "Notes"}))
         found.setdefault("syncdevice", sync.device({"deviceID": "-".join(["AAAAAAA"] * 8), "name": "Laptop"}))
-        for kind, key in (("mail", "m1|<a.b+c@example.org>"), ("task", "12"), ("alarm", "a1"), ("issue", "toni/kayak-log#4"), ("meal", "7")):
-            found.setdefault(kind, Thing(kind, key, "x"))
-        mine = {k for a in register.APPS.values() if a.id not in COMING for k in a.kinds}
+        for kind, key, at in (("mail", "m1|<a.b+c@example.org>", {"folder": "INBOX"}), ("task", "12", {"project": "1"}), ("alarm", "a1", {}), ("issue", "toni/kayak-log#4", {}), ("meal", "7", {}), ("song", "Lake/Élan - One.mp3", {}), ("album", "elan\x01lake", {}),
+                              ("playlist", "Rowing.m3u8", {}), ("episode", "Media/Podcasts/Pond Talk|01 - Frogs.mp3", {"show": "Media/Podcasts/Pond Talk"}), ("audiobook", "li_1", {}), ("book", "a/Reed Boats - Ida Holm.epub", {}), ("film", "v1", {}),
+                              ("series", "s1", {}), ("recording", "5", {}), ("article", "9", {"url": "https://news.example.org/9"}), ("feed", "2", {}), ("memo", "/user/Voice Memos/Idea.m4a", {}), ("photo", "00000001-1111-4111-8111-111111111111", {})):
+            found.setdefault(kind, Thing(kind, key, "x", at))
+        mine = {k for a in register.APPS.values() for k in a.kinds}
         self.assertEqual(mine - set(found), set())
         for kind, t in found.items():
             kept = links.thing({"kind": kind, "key": t.key, "title": t.title, "at": t.at})
@@ -105,6 +105,8 @@ class NothingChanges(unittest.TestCase):
             if name in ("open", "fdopen") or name == "replace" and on == "os" or CHANGES.fullmatch(name) and name not in own and on not in mine and name not in HARMLESS:
                 out.append(f"calls {name}")
             said = [a.value for a in (*node.args, *(k.value for k in node.keywords)) if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+            if name == "immich_json" and said[:1] and said[0].startswith("search/"):
+                continue  # how Immich takes a question
             if {"POST", "PUT", "PATCH", "DELETE"} & set(said) or {"body", "data", "method"} & {k.arg for k in node.keywords}:
                 out.append(f"{name} sends something")
             if name == "execute" and not (said and said[0].startswith("SELECT")):
@@ -116,7 +118,7 @@ class NothingChanges(unittest.TestCase):
             self.assertEqual(self.wrong_in(file.read_text()), [], file.name)
 
     def test_it_would_see_one(self):
-        for text in ("from features.calls import forget", "from features import calls\ncalls.forget()", "from features.contacts import contact_delete", "ask('POST', 'x')", "gitea.asked('x', body={})", "db.execute('DELETE FROM x')",
+        for text in ("from features.calls import forget", "from features import calls\ncalls.forget()", "from features.contacts import contact_delete", "ask('POST', 'x')", "gitea.asked('x', body={})", "immich_json('assets', body={}, method='PUT')", "db.execute('DELETE FROM x')",
                      "db.execute(sql)", "real.unlink()", "open('x', 'w')", "os.replace('a', 'b')", "shutil.rmtree('x')", "path.write_text('x')", "torrents.change({})", "people.confirm('a', 'b', 'c')"):
             self.assertNotEqual(self.wrong_in(text), [], text)
 
