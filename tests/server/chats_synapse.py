@@ -19,6 +19,8 @@ class Synapse:
         self.asked, self.sent, self.markers, self.logins = [], [], [], 0
         self.down, self.forget_tokens_before, self.refuse_duplicate, self.lose_answers = False, 0, True, 0
         self.directs, self.slow_rooms = {}, set()
+        self.odd = []  # broken events, added to whatever is asked about a chat
+        self.moved_to = ""  # where a file called "moved" is said to be
         outer = self
 
         class Handler(Answer):
@@ -109,7 +111,7 @@ class Synapse:
                 heroes = [m for m in room["members"] if m != ME][:5]
                 shown = {*heroes, *(e["sender"] for _, e in cut), ME}
                 state = [e for p, e in (room["events"] if fresh else events) if p < start and "state_key" in e and self.wanted(e, which["state"]) and (e["type"] != "m.room.member" or e["state_key"] in shown)]
-                join[room_id] = {"state": {"events": state}, "timeline": {"events": [self.bundled(room_id, e) for _, e in cut], "limited": len(cut) < len(line), "prev_batch": f"s{start - 1}"},
+                join[room_id] = {"state": {"events": state}, "timeline": {"events": [*self.odd, *(self.bundled(room_id, e) for _, e in cut), *self.odd], "limited": len(cut) < len(line), "prev_batch": f"s{start - 1}"},
                                  "unread_notifications": {"notification_count": room["unread"], "highlight_count": 0}, "ephemeral": {"events": []},
                                  "account_data": {"events": [{"type": "m.tag", "content": {"tags": {t: {} for t in room["tags"]}}}] if fresh and room["tags"] else []},
                                  **({"summary": {"m.heroes": heroes, "m.joined_member_count": len(room["members"]), "m.invited_member_count": 0}} if fresh else {})}
@@ -124,7 +126,7 @@ class Synapse:
             events = [(p, e) for p, e in events if self.wanted(e, which)]
             events = events[::-1] if back else events
             got = events[:limit]
-            out = {"start": f"s{at}", "chunk": [self.bundled(room_id, e) for _, e in got], "state": self.people(room_id, {e["sender"] for _, e in got})}
+            out = {"start": f"s{at}", "chunk": [*self.odd, *(self.bundled(room_id, e) for _, e in got), *self.odd], "state": self.people(room_id, {e["sender"] for _, e in got})}
             if len(events) > limit:
                 out["end"] = f"s{got[-1][0] - 1 if back else got[-1][0]}"
             return out
@@ -136,7 +138,7 @@ class Synapse:
             return None
         events = [(p, e) for p, e in self.rooms[room_id]["events"] if self.wanted(e, which)]
         before, after = [x for x in events if x[0] < pos][-half:][::-1], [x for x in events if x[0] > pos][:half]
-        return {"event": self.bundled(room_id, event), "events_before": [e for _, e in before], "events_after": [e for _, e in after],
+        return {"event": self.bundled(room_id, event), "events_before": [*(e for _, e in before), *self.odd], "events_after": [*(e for _, e in after), *self.odd],
                 "start": f"s{(before[-1][0] if before else pos) - 1}", "end": f"s{after[-1][0] if after else pos}", "state": self.people(room_id, {e["sender"] for _, e in events})}
 
     def search(self, body):
@@ -145,7 +147,7 @@ class Synapse:
                  and ask["search_term"].lower() in str(e["content"].get("body", "")).lower()]
         found.sort(key=lambda x: -x[0])
         return {"search_categories": {"room_events": {"count": len(found), "highlights": [ask["search_term"]], "next_batch": "more", "results": [
-            {"rank": 1, "result": {**e, "room_id": r}, "context": {"profile_info": {e["sender"]: {"displayname": "Then " + e["sender"]}}}} for _, r, e in found]}}}
+            {"rank": 1, "result": {**e, "room_id": r}, "context": {"profile_info": {e["sender"]: {"displayname": "Then " + e["sender"]}}}} for _, r, e in found] + [{"result": e} for e in self.odd]}}}
 
 
 class Answer(BaseHTTPRequestHandler):
@@ -208,10 +210,12 @@ class Answer(BaseHTTPRequestHandler):
             return self.give(200, {"content_uri": f"mxc://test/{media_id}"})
         m = re.fullmatch(r"client/v1/media/(download|thumbnail)/test/([^/]+)", path)
         if m:
+            if m[2] == "moved":
+                return self.give(307, b"", "text/plain", [("Location", s.moved_to)])
             if m[2] not in s.media:
                 return self.no(404, "M_NOT_FOUND")
             kind, body, name = s.media[m[2]]
-            return self.give(200, body, kind, [("Content-Disposition", f"inline; filename={name}")])
+            return self.give(200, body, kind, [("Content-Disposition", f"inline; filename={name}" if name.isascii() else f"inline; filename*=utf-8''{urllib.parse.quote(name)}")])
         m = re.fullmatch(r"client/v3/rooms/([^/]+)/(.+)", path)
         room_id, rest = (urllib.parse.unquote(m[1]), m[2].split("/")) if m else ("", [""])
         if room_id not in s.rooms:

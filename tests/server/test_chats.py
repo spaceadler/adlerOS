@@ -220,7 +220,8 @@ class List(ChatsCase):
         threading.Timer(0.3, lambda: (self.s.unread(GROUP, 2), self.s.text(GROUP, "who's in?", BOB))).start()
         got = self.until(lambda: GROUP in (n := self.good("GET", "news", after=at, wait=5))["rooms"] and n)
         self.assertFalse(got["reset"])
-        entry = self.until(lambda: (e := self.entry(GROUP)) and e["last"] and e)
+        # Its last message may be looked up just before the sync brings the count.
+        entry = self.until(lambda: (e := self.entry(GROUP)) and e["last"] and e["unread"] and e)
         self.assertEqual((entry["unread"], entry["last"]["text"], entry["last"]["name"]), (2, "who's in?", "Bob"))
         self.assertTrue(self.good("GET", "news", after=1, wait=5)["reset"])
 
@@ -253,7 +254,7 @@ class List(ChatsCase):
             if name:
                 r.note({"type": "m.room.name", "state_key": "", "content": {"name": name}})
             if b:
-                r.note({"type": b.pop("event", "m.bridge"), "state_key": "x", "content": b})
+                r.note({"type": b.pop("event", "m.bridge"), "sender": WABOT, "state_key": "x", "content": b})
             return r
         self.assertEqual(room(["@discord_1:test"], protocol={"id": "discordgo"}).app(), "discord")
         self.assertEqual(room(event="uk.half-shot.bridge", protocol={"id": "instagram"}).app(), "instagram")
@@ -477,7 +478,7 @@ class Sending(ChatsCase):
     def test_file_limits(self):
         self.connect()
         self.assertEqual(self.ask("PUT", "file", b"", room=DM, name="a", txn="photo-001")[0], 400)
-        self.assertEqual(self.ask("PUT", "file", b"x", room=DM, name="a/b", txn="photo-001")[0], 400)
+        self.assertEqual(self.ask("PUT", "file", b"x", room=DM, name="\u202e", txn="photo-001")[0], 400)
         c = http.client.HTTPConnection("127.0.0.1", self.home.server_port, timeout=10)
         c.putrequest("PUT", f"/api/chats/file?room={DM}&name=a&txn=photo-001")
         c.putheader("Cookie", self.cookie)
@@ -505,11 +506,11 @@ class Media(ChatsCase):
             code, got = self.ask("GET", f"media/test/{name}")
             self.assertEqual((code, got), (200, b"data"))
             self.assertEqual(self.headers["Content-Type"], kind.split(";")[0] if inline else "application/octet-stream")
-            self.assertEqual(self.headers["Content-Disposition"], "inline" if inline else f"attachment; filename=x.{name}")
+            self.assertEqual(self.headers["Content-Disposition"], "inline" if inline else f"attachment; filename*=UTF-8''x.{name}")
             self.assertEqual(self.headers["X-Content-Type-Options"], "nosniff")
             self.assertIn("sandbox", self.headers["Content-Security-Policy"])
         self.ask("GET", "media/test/jpg", download=1)
-        self.assertEqual(self.headers["Content-Disposition"], "attachment; filename=x.jpg")
+        self.assertEqual(self.headers["Content-Disposition"], "attachment; filename*=UTF-8''x.jpg")
 
     def test_a_small_one(self):
         self.connect()
