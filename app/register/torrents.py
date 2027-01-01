@@ -1,11 +1,10 @@
 """Torrents in the register: what's in qBittorrent, and when one finished. Their
 names are somebody else's words."""
-import datetime as dt
 import time
 
 from features.torrents import everything, lite
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, has, line, midnight, said
+from register.shared import LONGEST, good, has, line, midnight, said
 
 
 def rows():
@@ -36,7 +35,7 @@ def get(kind, key, viewer):
 
 def between(first, last, viewer):
     """The ones that finished on these days."""
-    a, z = (midnight(dt.date.fromisoformat(d) + dt.timedelta(days=more), viewer).timestamp() for d, more in ((first, 0), (last, 1)))
+    a, z = midnight(first, viewer).timestamp(), midnight(last, viewer, 1).timestamp()
     return sorted(good(lambda r: a <= (done_at(r) or 0) < z and thing(r, said(done_at(r), viewer)), rows()), key=lambda t: t.start)
 
 

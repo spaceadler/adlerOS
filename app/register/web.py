@@ -2,7 +2,7 @@
 alone, and isn't asked for. What you searched for stays in Web."""
 from features.websearch import address, kept
 from register import App, Thing, register
-from register.day_shared import LONGEST, good, has, line
+from register.shared import LONGEST, good, has, line
 
 
 def thing(url, title=""):

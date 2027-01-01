@@ -1,12 +1,9 @@
 """Luna in the register: the notes in your vaults, with the line that has the
 words, and the day each was last changed. Never one of the journal's."""
-import datetime as dt
-
 from features.files import locate
 from features.notes import vault_list, vault_search, vault_walk
 from register import App, Thing, register
-from register.day_shared import LONGEST, good, line, midnight, said
-from register.own_files import opener
+from register.shared import LONGEST, good, line, midnight, opener, said
 
 
 def thing(path, real, viewer, about=""):
@@ -36,7 +33,7 @@ def get(kind, key, viewer):
 def between(first, last, viewer):
     """The ones last changed on these days."""
     real, found = opener(), {}
-    a, z = midnight(dt.date.fromisoformat(first), viewer).timestamp(), midnight(dt.date.fromisoformat(last) + dt.timedelta(days=1), viewer).timestamp()
+    a, z = midnight(first, viewer).timestamp(), midnight(last, viewer, 1).timestamp()
 
     def changed(row):
         path, at = row

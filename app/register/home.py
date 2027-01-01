@@ -12,7 +12,7 @@ from features.alerts import BATTERY_LOW, DANGER
 from features.hass import ENTITY, SHOWN, ask, hass_home, rooms
 from features.house_days import AT_ONCE, AWAY, BACK, ON, OPENS
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, has, line
+from register.shared import LONGEST, good, has, line
 
 KNOWN = {"smoke": "smoke", "gas": "gas", "carbon_monoxide": "gas", "moisture": "water", "safety": "alarm", "tamper": "alarm"}
 STATE = re.compile(r"[a-z_]{1,30}|-?\d{1,9}(\.\d{1,9})?")  # a sensor's can be any text at all

@@ -9,7 +9,7 @@ from collections import defaultdict
 
 from features import gitea
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, has, line, moment
+from register.shared import LONGEST, good, has, line, moment
 
 ISSUE = re.compile(r"([\w.-]{1,100}/[\w.-]{1,100})#([1-9]\d{0,9})")
 PAGES = 5  # of the feed, 30 things each

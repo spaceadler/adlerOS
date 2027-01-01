@@ -1,11 +1,9 @@
 """Mood in the register: each entry with its moment and its values. What you
 wrote beside them is searched and never given, nor is the place or what was
 going on."""
-import datetime as dt
-
 from features import mood
 from register import App, Thing, register
-from register.day_shared import good, has, line, moment
+from register.shared import good, has, line, moment
 
 
 def every(viewer, *days):

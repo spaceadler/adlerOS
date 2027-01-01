@@ -6,7 +6,7 @@ import time
 from features.books import books_dir, books_everywhere
 from features.year_apps import READ
 from register import App, Happened, Thing, register
-from register.media_shared import LONGEST, good, keyed, line, matching, said, within
+from register.shared import LONGEST, good, keyed, line, matching, said, within
 
 
 def every(viewer):

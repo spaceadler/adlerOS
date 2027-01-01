@@ -6,7 +6,7 @@ import datetime as dt
 from features.tasks import tasks_by_id, tasks_connected, tasks_done, tasks_local, tasks_read
 from features.vikunja import vk_all, vk_task
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, from_mail, good, line, midnight, moment
+from register.shared import LONGEST, from_mail, good, line, midnight, moment
 
 DAY = dt.timedelta(days=1)
 MORNING = dt.timedelta(hours=8)  # when one that's due some time that day is told, as in features/alerts.py

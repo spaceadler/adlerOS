@@ -9,7 +9,7 @@ import unicodedata
 from features.music import music_dir, music_library, music_plays
 from features.year_music import listens
 from register import App, Thing, register
-from register.media_shared import LONGEST, good, keyed, line, matching, said, within
+from register.shared import LONGEST, good, keyed, line, matching, said, within
 
 FULL = 3  # different songs, and it's the album you heard
 

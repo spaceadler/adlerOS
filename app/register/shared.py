@@ -1,15 +1,21 @@
-"""What the apps you look at, listen to and read share (gallery, music,
-podcasts, books, videos, iptv, news, voice_memos): words, moments in your time
-zone, what played here, and several new things told as one."""
+"""What the files here share: words, keys, moments in your time zone, several
+new things told as one, and which of your files may be named."""
 import datetime as dt
 import time
 from collections import defaultdict
 
+from features.files import WRITABLE, locate, place_path
+from features.journal import journal_folder
+from features.links import load
+from features.notes import locked_away
 from features.time_spent import played
+from mcp.shared import SECRET
 
 LONGEST, KEY = 500, 1000  # letters of a title and of a key, as a link takes them
 HOUR = 3600
 
+
+# ------------------------------------------------------- words and moments
 
 def has(words, *texts):
     """Every word is somewhere in these."""
@@ -29,10 +35,15 @@ def keyed(key):
     return key
 
 
-def moment(text):
-    """Another app's time, in seconds. One without a zone is UTC, as they keep it."""
-    at = dt.datetime.fromisoformat(text)
-    return (at if at.tzinfo else at.replace(tzinfo=dt.timezone.utc)).timestamp()
+def moment(text, zone):
+    """An app's time in this zone; one that doesn't say its own is meant in it."""
+    at = dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return at.astimezone(zone) if at.tzinfo else at.replace(tzinfo=zone)
+
+
+def seconds(text):
+    """The same in seconds, of an app that keeps UTC without saying so."""
+    return moment(text, dt.timezone.utc).timestamp()
 
 
 def said(at, viewer):
@@ -41,9 +52,12 @@ def said(at, viewer):
 
 
 def midnight(day, viewer, more=0):
-    """When a day ("2027-01-02") begins, or the one so many days after it."""
-    return dt.datetime.combine(dt.date.fromisoformat(day) + dt.timedelta(days=more), dt.time(), viewer).timestamp()
+    """When a day (a date, or "2027-01-02") begins, or the one so many days after it."""
+    day = dt.date.fromisoformat(day) if isinstance(day, str) else day
+    return dt.datetime.combine(day + dt.timedelta(days=more), dt.time(), viewer)
 
+
+# ---------------------------------------------------------------- the lists
 
 def good(make, rows):
     """A thing of each row, without the ones that are broken."""
@@ -54,6 +68,13 @@ def good(make, rows):
             continue
         if one:
             yield one
+
+
+def from_mail(kind):
+    """The keys of what was made from a mail or is linked to one: it may hold
+    the mail's words."""
+    ends = [(x["a"], x["b"]) for x in load()]
+    return {a["key"] for pair in ends for a, b in (pair, pair[::-1]) if a["kind"] == kind and b["kind"] == "mail"}
 
 
 def matching(words, things):
@@ -92,3 +113,26 @@ def batches(rows, since, settle=0):
 def reach(since, settle=0):
     """The earliest moment a batch told after `since` can have something from."""
     return max(0, int(since - settle) // HOUR * HOUR)
+
+
+# --------------------------------------------------------------- your files
+
+def opener():
+    """real(path) for a list of them: the real path of a file that may be
+    named, else None. They're the same as for an AI (mcp/shared.py): in the
+    Desktop or User folder, nothing hidden, nothing named like a secret, and
+    nothing of the journal or a locked part of one, which has its own file
+    here. The journal is looked up once."""
+    found, known = journal_folder(), {}
+    journal = locate(found)[1] if found else None
+
+    def real(path):
+        place, at = locate(path)
+        if place not in WRITABLE or not at.is_file():
+            return None
+        # As it's asked for and as it is: a link could lead to something else.
+        parts = [p for way in (path, place_path(place, at)) for p in way.split("/") if p]
+        if any(p.startswith(".") or SECRET.search(p) for p in parts) or journal and at.is_relative_to(journal) or locked_away(at.parent, known):
+            return None
+        return at
+    return real

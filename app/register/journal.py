@@ -7,7 +7,7 @@ import datetime as dt
 
 from features.journal import FRONT, journal_folder, journal_search, open_entries
 from register import App, Thing, register
-from register.day_shared import good, has
+from register.shared import good, has
 
 
 def thing(found):

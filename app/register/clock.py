@@ -4,7 +4,7 @@ import datetime as dt
 
 from features.clock import clock_get
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, has, line, said
+from register.shared import LONGEST, good, has, line, said
 
 DAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")  # as JavaScript counts them
 

@@ -4,8 +4,7 @@ from pathlib import Path
 from features.files import file_kind
 from features.search import search_files
 from register import App, Thing, register
-from register.day_shared import LONGEST, good
-from register.own_files import opener
+from register.shared import LONGEST, good, opener
 
 LOOKED = 2000  # of what's called so, since many may be in places that stay out
 

@@ -6,7 +6,7 @@ import urllib.error
 from features.carddav import CARD_ID, card_by_id, card_public, carddav_state
 from features.monica import CONTACT_ID, contact_card, contacts_list, monica_contact
 from register import App, Happened, Place, Thing, register
-from register.day_shared import LONGEST, good, has, line, midnight
+from register.shared import LONGEST, good, has, line, midnight
 
 
 def thing(c, day="", about=None):

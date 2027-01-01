@@ -11,7 +11,7 @@ from features.birthdays import is_birthdays
 from features.caldav import calendar_state
 from features.places import places_all
 from register import App, Happened, Place, Thing, register
-from register.day_shared import LONGEST, from_mail, good, has, line, moment
+from register.shared import LONGEST, from_mail, good, has, line, moment
 
 BACK, AHEAD = dt.timedelta(days=5 * 366), dt.timedelta(days=366)  # how far Search looks
 DAY = dt.timedelta(days=1)

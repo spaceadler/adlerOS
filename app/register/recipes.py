@@ -5,7 +5,7 @@ import urllib.error
 
 from features import recipes
 from register import App, Thing, register
-from register.day_shared import LONGEST, good, has, line
+from register.shared import LONGEST, good, has, line
 
 
 def thing(r, day=""):

@@ -2,12 +2,10 @@
 were at one. A place you hid isn't here. A stay has no key of its own: they're
 all worked out again when the phone sends what it had kept, and one's start
 can move then."""
-import datetime as dt
-
 from features.dawarich import dawarich
 from features.places import between as stays, places_all
 from register import App, Place, Thing, register
-from register.day_shared import LONGEST, good, has, line, midnight, said
+from register.shared import LONGEST, good, has, line, midnight, said
 
 
 def thing(p, start="", end="", about=None):
@@ -33,8 +31,7 @@ def get(kind, key, viewer):
 
 def between(first, last, viewer):
     """Each time you were somewhere, in order."""
-    a, z = (midnight(dt.date.fromisoformat(d) + dt.timedelta(days=more), viewer) for d, more in ((first, 0), (last, 1)))
-    there = stays(a, z)
+    there = stays(midnight(first, viewer), midnight(last, viewer, 1))
     known = {p["id"]: p for p in every(viewer)}
     return list(good(lambda s: thing(known[s["id"]], said(s["at"], viewer), said(s["at"] + s["minutes"] * 60, viewer)), there))
 

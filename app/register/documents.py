@@ -8,7 +8,7 @@ import urllib.error
 from features.deadlines import deadlines, newest
 from features.documents import paperless_all, paperless_json
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, line, moment
+from register.shared import LONGEST, good, line, moment
 
 SHOWN, LAST = 60, (20, 200)  # found at once, and how many of the newest are looked through
 

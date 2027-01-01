@@ -6,7 +6,7 @@ import urllib.error
 
 from features.videos import JF_FIELDS, JF_ID_RE, jf_conn, jf_item, jf_json, jf_search, jf_user, videos_local, videos_progress, videos_roots
 from register import App, Happened, Thing, register
-from register.media_shared import LONGEST, batches, good, keyed, line, matching, midnight, moment, plays, said, within
+from register.shared import LONGEST, batches, good, keyed, line, matching, midnight, plays, said, seconds, within
 
 KINDS = {"movie": "film", "video": "film", "series": "series"}
 PAGE, PAGES = 500, 10  # of what you watched, the last first
@@ -30,7 +30,7 @@ def once(things):
 def watched_at(i):
     """When Jellyfin says you last began it, in seconds, or 0."""
     at = (i.get("UserData") or {}).get("LastPlayedDate")
-    return moment(at) if at else 0
+    return seconds(at) if at else 0
 
 
 def watched(since):
@@ -94,7 +94,7 @@ def between(first, last, viewer):
         there = local()
         rows = [(there[k][0], start) for k, start in on if k in there] + [(x[0], said(x[1], viewer)) for x in there.values()]
     else:
-        rows = [(i, said(at, viewer)) for at, i, _ in watched(midnight(first, viewer))]
+        rows = [(i, said(at, viewer)) for at, i, _ in watched(midnight(first, viewer).timestamp())]
         ids = list(dict.fromkeys(k for k, _ in on if JF_ID_RE.match(k)))[:100]
         known = {i["id"]: i for i in good(jf_item, jf_json("/Items", {"userId": jf_user(), "ids": ",".join(ids), "Fields": JF_FIELDS}).get("Items") or [])} if ids else {}
         rows += [(known[k], start) for k, start in on if k in known]
@@ -113,7 +113,7 @@ def lately(since, viewer):
         ended = list(good(lambda x: (x[0] + x[2], thing(x[1], said(x[0], viewer)), x[1]["name"], x[1]["id"]), watched(since - 86400)))
         got = jf_json("/Items", {"userId": jf_user(), "recursive": "true", "includeItemTypes": "Movie,Video,Episode", "sortBy": "DateCreated", "sortOrder": "Descending",
                                  "limit": LATEST, "Fields": f"{JF_FIELDS},DateCreated"}).get("Items") or []
-        new = batches(good(lambda i: (moment(i["DateCreated"]), thing(jf_item(i)).key, jf_item(i)), got), since)
+        new = batches(good(lambda i: (seconds(i["DateCreated"]), thing(jf_item(i)).key, jf_item(i)), got), since)
     found = [Happened(f"videos-finished-{k}", "finished", at, t, f"You watched {t.title}" + (f": {line(name)}" if t.kind == "series" else "")) for at, t, name, k in ended if since < at <= now]
     for name, at, items in new:
         t = thing(items[0])

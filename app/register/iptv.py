@@ -7,13 +7,13 @@ import time
 
 from features.viniplay import recordings
 from register import App, Happened, Thing, register
-from register.media_shared import LONGEST, good, line, matching, moment, said
+from register.shared import LONGEST, good, line, matching, said, seconds
 
 
 def every(viewer):
     """[(when it ended, the recording)], the last first."""
     def one(r):
-        start = moment(r["start"])
+        start = seconds(r["start"])
         end = start + (r["seconds"] or 0)
         return end, Thing("recording", str(int(r["id"])), line(r["title"], LONGEST) or "A recording", start=said(start, viewer), end=said(end, viewer), about=line(r["channel"]))
     return sorted(good(one, recordings()["done"]), key=lambda r: -r[0])

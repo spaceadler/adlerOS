@@ -10,8 +10,7 @@ from features.files import locate
 from features.sync_conflicts import conflicts
 from features.syncthing import asked, troubles
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, has, line, moment
-from register.own_files import opener
+from register.shared import LONGEST, good, has, line, moment, opener
 
 _lock = threading.Lock()
 _stuck, _apart = {}, {}  # when each was first seen here: a folder's trouble, a conflict
