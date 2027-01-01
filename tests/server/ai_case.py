@@ -222,7 +222,7 @@ OK = openai({"content": "ok"})
 class Safe(Case):
     def setUp(self):
         super().setUp()
-        for name in ("tasks.json", "links.json", "trips.json", "clock.json"):
+        for name in ("tasks.json", "links.json", "links.db", "trips.json", "clock.json"):
             Path(DATA, name).unlink(missing_ok=True)
         self.connect()
 

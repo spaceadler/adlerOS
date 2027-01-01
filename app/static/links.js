@@ -10,6 +10,10 @@
 const LK_KINDS = {
   person: { icon: "contacts", name: "Contact" }, event: { icon: "calendar", name: "Event" }, task: { icon: "tasks", name: "Task" }, note: { icon: "luna", name: "Note" },
   mail: { icon: "mail", name: "Email" }, document: { icon: "documents", name: "Document" }, photo: { icon: "gallery", name: "Photo" }, place: { icon: "places", name: "Place" }, trip: { icon: "trips", name: "Trip" }, file: { icon: "files", name: "File" }, page: { icon: "web", name: "Web page" }, repo: { icon: "code", name: "Repository" }, issue: { icon: "code", name: "Issue" }, torrent: { icon: "torrents", name: "Torrent" },
+  call: { icon: "phone", name: "Call" }, alarm: { icon: "clock", name: "Alarm" }, device: { icon: "hass", name: "Device" }, entry: { icon: "journal", name: "Journal" },
+  song: { icon: "music", name: "Song" }, album: { icon: "music", name: "Album" }, playlist: { icon: "music", name: "Playlist" }, episode: { icon: "podcasts", name: "Episode" }, audiobook: { icon: "podcasts", name: "Audiobook" }, book: { icon: "books", name: "Book" },
+  film: { icon: "videos", name: "Film" }, series: { icon: "videos", name: "Series" }, recording: { icon: "iptv", name: "Recording" }, article: { icon: "news", name: "Article" }, feed: { icon: "news", name: "Feed" }, memo: { icon: "voice-memos", name: "Voice memo" },
+  recipe: { icon: "recipes", name: "Recipe" }, meal: { icon: "recipes", name: "Meal" }, mood: { icon: "mood", name: "Mood" }, syncfolder: { icon: "sync", name: "Synced folder" }, syncdevice: { icon: "sync", name: "Sync device" },
 };
 const lkZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const lkName = (path) => path.split("/").pop();
@@ -62,9 +66,25 @@ const lkEnd = ({ kind, key, title, at }) => ({ kind, key, title, at: at || {} })
 const lkItem = (of) => ({ label: "Links…", run: async () => lkDialog(typeof of === "function" ? await of() : of) });
 
 // The thing itself, in its app.
+// Where an app has no page for one of its things, the app opens where it is.
+const lkVideo = async (t) => { if (t.key.startsWith("l:")) return openEntry({ name: lkName(t.key), dir: false, kind: "video", size: 0 }, t.key.slice(2)); await openVideos(); vdShow({ kind: "item", id: t.key }); };
+const lkShow = async (id) => { await openPodcasts(); if (!pc.byId.has(id)) throw new Error("That isn't in Podcasts any more."); pcShow({ kind: "item", id }); };
+const LK_OPEN = {
+  call: () => openPhone("recents"), alarm: () => openClock("alarms"), device: () => openHass(), entry: (t) => openJournalAt(t.key),
+  song: async (t) => { await openMusic(); const s = music.songs.get(t.key); if (!s) throw new Error("That song isn't in your library any more."); musicShow({ kind: "album", key: musicAlbumKey(s) }); },
+  album: async (t) => { await openMusic(); musicShow({ kind: "album", key: t.key }); }, playlist: async (t) => { await openMusic(); musicShow({ kind: "playlist", key: t.key }); },
+  episode: (t) => lkShow(t.at.show || t.key.split("|")[0]), audiobook: (t) => lkShow(t.key),
+  book: async (t) => { await openBooks(); if (!bkById(t.key)) throw new Error("That book isn't there any more."); await bkOpenBook(t.key); },
+  film: lkVideo, series: lkVideo, recording: () => openIptv(), feed: () => openNews(),
+  article: (t) => (/^https?:/i.test(t.at.url || "") ? openWeb({ page: { url: t.at.url, title: t.title } }) : openNews()),
+  memo: (t) => openEntry({ name: lkName(t.key), dir: false, kind: "audio", size: 0 }, t.key),
+  recipe: (t) => openRecipes({ slug: t.key }), meal: () => openRecipes({ view: "week" }), mood: () => openMood(),
+  syncfolder: (t) => openSync({ folder: t.key }), syncdevice: () => openSync({ view: "devices" }),
+};
 async function lkOpen(t) {
   try {
-    if (t.kind === "event") calGoTo(await lkGet(`/api/calendar/find?${new URLSearchParams({ uid: t.key, tz: lkZone() })}`));
+    if (LK_OPEN[t.kind]) await LK_OPEN[t.kind](t);
+    else if (t.kind === "event") calGoTo(await lkGet(`/api/calendar/find?${new URLSearchParams({ uid: t.key, tz: lkZone() })}`));
     else if (t.kind === "task") tkGoTo({ id: t.key, project: t.at.project, title: t.title, labels: [] });
     else if (t.kind === "person") ctGoTo(t.at.number ? Number(t.key) : t.key);
     else if (t.kind === "note") openLuna(t.key);

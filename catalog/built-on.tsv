@@ -37,3 +37,4 @@ web	4get	4get	FOURGET_URL	nothing	optional
 code	gitea	Gitea	GITEA_URL	token	optional
 torrents	qbittorrent	qBittorrent	QBITTORRENT_URL	login	optional
 sync	syncthing	Syncthing	SYNCTHING_URL	key	optional
+chats	matrix	Matrix	MATRIX_URL	login	optional

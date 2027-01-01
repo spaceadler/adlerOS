@@ -47,13 +47,13 @@ In this order:
    Contacts, Immich, Monica and your chats.
 2. **Automations:** when something happens, if this is so, do that, across all your apps.
    Each can be tried on last week before it's turned on, keeps a history and has an off
-   switch. Nothing in it ever deletes.
+   switch. Nothing in it ever deletes. It's there since 2.18.
 3. **AI:** a chat that can look things up in the apps you pick, and shows you each change
    before it makes one. You bring the connection: a model on a computer of your own, or a
    key for a service. You can keep several and switch between them by hand.
 4. **Chats:** WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own
-   Matrix server. They're on a person's page too, with who's still waiting for an answer
-   in Your Day.
+   Matrix server. The window is there since 2.17.
+   Still to come: your chats on a person's page, and who's waiting for an answer, in Your Day.
 5. **Connections:** anything in any app can be tied to anything in any other, and each thing
    shows what shares its day, its place or its people.
 6. **Suggestions** in every app, each with its reason: someone to write to, a trip that fits

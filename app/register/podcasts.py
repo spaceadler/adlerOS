@@ -10,7 +10,7 @@ from features.audiobookshelf import ABS_ID_RE, abs_conn, abs_episode, abs_item, 
 from features.inside import listed
 from features.podcasts_local import pods_local, pods_local_episode, pods_progress, pods_roots
 from register import App, Happened, Thing, register
-from register.media_shared import LONGEST, good, keyed, line, matching, plays, said, within
+from register.shared import LONGEST, good, keyed, line, matching, plays, said, within
 
 FRESH = 14 * 86400  # an episode that came out longer ago was fetched by you, and isn't news
 

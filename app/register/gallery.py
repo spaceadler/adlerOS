@@ -13,7 +13,7 @@ from features.faces import people
 from features.gallery import UUID_RE, immich_json
 from features.shots import taken
 from register import MOST, App, Happened, Place, Thing, register
-from register.media_shared import HOUR, LONGEST, batches, good, has, line, midnight, moment, reach, within
+from register.shared import HOUR, LONGEST, batches, good, has, line, midnight, reach, seconds, within
 
 LIKE = 24          # photos that look like the words: Immich always has some, the less like them the further down
 PEOPLE = 3         # people the words can name
@@ -43,9 +43,9 @@ def things(assets, viewer):
     there = spots({str(a.get("localDateTime") or "")[:10] for a in assets})
 
     def thing(a):
-        at = dt.datetime.fromtimestamp(moment(a["fileCreatedAt"]), dt.timezone.utc)
+        at = dt.datetime.fromtimestamp(seconds(a["fileCreatedAt"]), dt.timezone.utc)
         # Immich has the time on the wall there as if it were UTC: the difference is the zone.
-        ahead = dt.timedelta(minutes=round((moment(a["localDateTime"]) - at.timestamp()) / 60)) if a.get("localDateTime") else None
+        ahead = dt.timedelta(minutes=round((seconds(a["localDateTime"]) - at.timestamp()) / 60)) if a.get("localDateTime") else None
         zone = dt.timezone(ahead) if ahead is not None and abs(ahead) < dt.timedelta(days=1) else viewer
         names = dict.fromkeys(line(p.get("name")) for p in a.get("people") or [] if not p.get("isHidden"))
         return Thing("photo", a["id"], line(a.get("originalFileName"), LONGEST) or "A photo", start=at.astimezone(zone).isoformat(timespec="seconds"),
@@ -79,11 +79,11 @@ def between(first, last, viewer):
     """All of them when there are at most 200. Of more, a pick that's the same
     every time: the stretch in twelve equal parts, and the first sixteen photos
     of each."""
-    a, z = midnight(first, viewer) - 14 * HOUR, midnight(last, viewer, 1) + 14 * HOUR  # a day is the one where you were
+    a, z = midnight(first, viewer).timestamp() - 14 * HOUR, midnight(last, viewer, 1).timestamp() + 14 * HOUR  # a day is the one where you were
     got = asked(takenAfter=stamp(a), takenBefore=stamp(z), order="asc")
     if not got.get("nextPage"):
         return within(first, last, things(got["items"], viewer))
-    a, z = midnight(first, viewer), midnight(last, viewer, 1)
+    a, z = midnight(first, viewer).timestamp(), midnight(last, viewer, 1).timestamp()
     step = (z - a) / PARTS
     with ThreadPoolExecutor(4) as pool:
         parts = list(pool.map(lambda n: asked(takenAfter=stamp(a + n * step), takenBefore=stamp(a + (n + 1) * step - 0.001), size=EACH, order="asc")["items"], range(PARTS)))
@@ -97,12 +97,12 @@ def lately(since, viewer):
     rows, page = [], 1
     while a < z and page and page <= PAGES:
         got = asked(createdAfter=stamp(a), createdBefore=stamp(z - 0.001), size=1000, page=page, withExif=False, withPeople=False)
-        rows += good(lambda x: (moment(x["createdAt"]), "photos", x), got["items"])
+        rows += good(lambda x: (seconds(x["createdAt"]), "photos", x), got["items"])
         page = int(got.get("nextPage") or 0)
 
     def happened(batch):
         name, at, new = batch
-        newest = max(things(new, viewer), key=lambda t: moment(t.start))
+        newest = max(things(new, viewer), key=lambda t: seconds(t.start))
         return Happened(f"gallery-new-{name}", "new", at, newest, "A new photo" if len(new) == 1 else f"{len(new)} new photos")
     return list(good(happened, batches(rows, since)))
 

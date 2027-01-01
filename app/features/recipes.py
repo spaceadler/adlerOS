@@ -68,7 +68,7 @@ def recipes_connect(key):
 
 def lite(r):
     return {"id": r.get("id"), "slug": r.get("slug"), "name": r.get("name") or r.get("slug") or "", "photo": bool(r.get("image")), "about": (r.get("description") or "")[:300], "time": r.get("totalTime") or r.get("performTime") or "",
-            "tags": [t["name"] for t in (r.get("recipeCategory") or []) + (r.get("tags") or []) if isinstance(t, dict) and t.get("name")], "rating": r.get("rating") or 0, "made": r.get("lastMade") or "", "added": r.get("dateAdded") or ""}
+            "tags": [t["name"] for t in (r.get("recipeCategory") or []) + (r.get("tags") or []) if isinstance(t, dict) and t.get("name")], "rating": r.get("rating") or 0, "made": r.get("lastMade") or "", "added": r.get("dateAdded") or "", "web": bool(r.get("orgURL"))}
 
 
 def everything():
@@ -102,13 +102,21 @@ def photo(recipe_id, small):
     return asked(f"media/recipes/{recipe_id}/images/{'min-original' if small else 'original'}.webp", raw=True)
 
 
+def meal(p):
+    return {"id": p["id"], "day": p["date"], "meal": p.get("entryType") or "dinner", "title": named(p.get("recipe")) or p.get("title") or p.get("text") or "", "recipe": lite(p["recipe"]) if p.get("recipe") else None}
+
+
+def planned(number):
+    """One meal of the plan, by its number in Mealie."""
+    return meal(asked(f"households/mealplans/{int(number)}"))
+
+
 def plan(first, last):
     for d in (first, last):
         dt.date.fromisoformat(d)
     got = asked("households/mealplans", {"start_date": first, "end_date": last, "page": 1, "perPage": -1})
     order = {m: i for i, m in enumerate(MEALS)}
-    return {"plan": sorted(({"id": p["id"], "day": p["date"], "meal": p.get("entryType") or "dinner", "title": named(p.get("recipe")) or p.get("title") or p.get("text") or "", "recipe": lite(p["recipe"]) if p.get("recipe") else None}
-                            for p in got.get("items") or []), key=lambda p: (p["day"], order.get(p["meal"], 9)))}
+    return {"plan": sorted(map(meal, got.get("items") or []), key=lambda p: (p["day"], order.get(p["meal"], 9)))}
 
 
 def cooked(first, last, viewer):

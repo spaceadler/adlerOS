@@ -127,11 +127,11 @@ def monica(path, q, body):
 
 
 def mealie(path, q, body):
-    return {"items": RECIPES if path == "recipes" else []}
+    return next((r for r in RECIPES if path == f"recipes/{r['slug']}"), {"items": RECIPES if path == "recipes" else []})
 
 
 def gitea(path, q, body):
-    return {"user": {"login": "toni", "full_name": "Toni Sample", "email": "toni@example.org"}, "user/emails": [], "user/starred": REPOS[1:], "repos/search": {"data": REPOS}}.get(path, [])
+    return {"user": {"login": "toni", "full_name": "Toni Sample", "email": "toni@example.org"}, "user/emails": [], "user/starred": REPOS[1:], "repos/search": {"data": REPOS}, **{f"repos/{x['full_name']}": x for x in REPOS}}.get(path, [])
 
 
 def qbittorrent(path, q, body):
@@ -141,6 +141,8 @@ def qbittorrent(path, q, body):
 def paperless(path, q, body):
     if path == "correspondents/":
         return {"results": [{"id": 1, "name": "Lake Mutual"}]}
+    if path != "documents/":
+        return next(d for d in PAPERS if path == f"documents/{d['id']}/")
     if "query" in q:
         return {"results": [d for d in PAPERS if q["query"].casefold() in d["title"].casefold()][:int(q["page_size"])]}
     return {"results": [d for d in PAPERS if q["added__date__gte"] <= d["added"][:10] <= q["added__date__lte"]], "next": None}
@@ -162,9 +164,12 @@ class Stand(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         body = json.loads(raw) if raw[:1] == b"{" else {}
         asked.append((app, path, body or q))
-        said = None if app in away else answer(path, q, body)
+        try:
+            status, said = (503, None) if app in away else (200, answer(path, q, body))
+        except (KeyError, StopIteration):  # it has no such thing
+            status, said = 404, None
         said = said if isinstance(said, bytes) else json.dumps(said).encode()
-        self.send_response(503 if app in away else 200)
+        self.send_response(status)
         self.send_header("Content-Length", str(len(said)))
         self.end_headers()
         self.wfile.write(said)

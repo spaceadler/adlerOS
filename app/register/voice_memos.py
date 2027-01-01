@@ -4,7 +4,7 @@ import time
 
 from features.memos import memos
 from register import App, Happened, Thing, register
-from register.media_shared import LONGEST, good, keyed, line, matching, said
+from register.shared import LONGEST, good, keyed, line, matching, said
 
 
 def every(viewer, first="0000", last="9999"):

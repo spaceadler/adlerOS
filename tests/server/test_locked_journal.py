@@ -6,6 +6,7 @@ import unittest
 
 from world import HERE, STORAGE, World, Y
 
+import register
 from core.settings import save_settings
 from features import lookback, year_apps, years
 from features.journal import journal_search, sections
@@ -55,12 +56,14 @@ class Locked(World):
         self.assertEqual((files[f"Journal/Dreams/{DAY}.md"]["front"], files[f"Journal/Dreams/{DAY}.md"]["headings"], files[f"Journal/Dreams/{DAY}.md"]["words"]), ("", [], 0))
         self.assertNotIn(SECRET, json.dumps(files))
 
-    def test_an_ai(self):
+    def test_an_ai_and_the_register(self):
         self.assertEqual(journal_search(SECRET), [])
         self.assertEqual(self.tool("journal_search", words=SECRET)["entries"], [])
         self.assertEqual(len(self.tool("journal_search", words="rowed")["entries"]), 1)
         got = self.tool("journal_entries", **{"from": DAY, "to": DAY})["entries"]
         self.assertEqual([e["part"] for e in got], ["Diary"])
+        self.assertEqual(register.find(SECRET, HERE, apps=("journal",))[0], {"journal": []})
+        self.assertEqual(len(register.between(DAY, DAY, HERE, apps=("journal",))[0]["journal"]), 1)
 
 
 if __name__ == "__main__":

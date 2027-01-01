@@ -7,7 +7,7 @@ import urllib.error
 from features import news_local
 from features.news import ask, news_alone, news_on
 from register import App, Happened, Thing, register
-from register.media_shared import HOUR, KEY, LONGEST, batches, good, has, line, midnight, moment, reach, said, within
+from register.shared import HOUR, KEY, LONGEST, batches, good, has, line, midnight, reach, said, seconds, within
 
 NEWEST, STARRED = 100, 50
 PAGES = 5            # of a hundred, of what came in
@@ -30,7 +30,7 @@ def article(e, viewer):
         return None
     url = e.get("url") or ""
     return Thing("article", str(int(e["id"])), line(e.get("title"), LONGEST) or "An article", {"url": url} if 0 < len(url) <= KEY else {},
-                 said(moment(e["published_at"]), viewer), about=line((e.get("feed") or {}).get("title")))
+                 said(seconds(e["published_at"]), viewer), about=line((e.get("feed") or {}).get("title")))
 
 
 def feed(f):
@@ -63,7 +63,7 @@ def get(kind, key, viewer):
 def between(first, last, viewer):
     """What was published on these days: the ones you starred, at most fifty,
     then the newest hundred. Feeds have no day."""
-    days = {"published_after": int(midnight(first, viewer)) - 1, "published_before": int(midnight(last, viewer, 1))}
+    days = {"published_after": int(midnight(first, viewer).timestamp()) - 1, "published_before": int(midnight(last, viewer, 1).timestamp())}
     found = {t.key: t for t in articles(viewer, limit=STARRED, starred="true", **days) + articles(viewer, limit=NEWEST, **days)}
     return within(first, last, found.values())
 
@@ -75,7 +75,7 @@ def stopped():
     when that began."""
     feeds = asked("/feeds") or []
     if not news_alone():
-        return list(good(lambda f: f.get("parsing_error_count") == 1 and (moment(f["checked_at"]), str(int(moment(f["checked_at"]))), feed(f), f.get("parsing_error_message")), feeds))
+        return list(good(lambda f: f.get("parsing_error_count") == 1 and (seconds(f["checked_at"]), str(int(seconds(f["checked_at"]))), feed(f), f.get("parsing_error_message")), feeds))
     # A feed's next turn is set when it fails, and the last time it answered with something stays as it is meanwhile.
     rows = {r["id"]: r for r in news_local.sql("SELECT id, due, error, (SELECT max(seen) FROM entry WHERE feed = feed.id) seen FROM feed WHERE errors = ?", news_local.TROUBLE)}
     wait = min(news_local.LONGEST, news_local.EVERY * 2 ** news_local.TROUBLE)
@@ -89,8 +89,8 @@ def came(since):
     out, alone = [], news_alone()
     for page in range(PAGES):
         got = (asked("/entries", direction="desc", limit=100, offset=page * 100, **({"order": "published_at", "published_after": since - 1} if alone else {"order": "id", "changed_after": since - 1})) or {}).get("entries") or []
-        rows = list(good(lambda e: (moment(e["published_at"] if alone else e["created_at"]), e["feed_id"], e), (e for e in got if e.get("status") != "removed")))
-        out += [r for r in rows if r[0] - moment(r[2]["published_at"]) < FRESH]
+        rows = list(good(lambda e: (seconds(e["published_at"] if alone else e["created_at"]), e["feed_id"], e), (e for e in got if e.get("status") != "removed")))
+        out += [r for r in rows if r[0] - seconds(r[2]["published_at"]) < FRESH]
         if len(got) < 100 or rows and rows[-1][0] < since:
             break
     return out

@@ -272,7 +272,8 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents",
             "call": "contacts", "alarm": "clock", "device": "home", "entry": "journal", "song": "music", "album": "music", "playlist": "music", "episode": "media", "audiobook": "media",
-            "book": "media", "film": "media", "series": "media", "recording": "tv", "article": "news", "feed": "news", "memo": "files"}
+            "book": "media", "film": "media", "series": "media", "recording": "tv", "article": "news", "feed": "news", "memo": "files",
+            "recipe": "recipes", "meal": "recipes", "mood": "you", "syncfolder": "sync", "syncdevice": "sync"}
 
 
 def linkable(key, kind, its_key):

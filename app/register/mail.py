@@ -12,7 +12,7 @@ from features.mail import find as searched
 from features.mail_find import mail_where, of_days, with_ids
 from features.notes_mail import ours
 from register import App, Happened, Thing, register
-from register.day_shared import LONGEST, good, line, said
+from register.shared import LONGEST, good, line, said
 
 MOST, KEY = 60, 1000  # messages of an account's folder; letters of a key, as a link takes them
 ADDRESSES = 20  # of one mail: a list's can be hundreds

@@ -225,6 +225,17 @@ every chat that can read something of yours. Keys and chats are in `data/ai.json
 `data/ai.db`, readable by adlerOS's user only. A key is sent to the address it was given for and nowhere
 else, over https or to your own network.
 
+**Chats** is full of other people's words, so nothing in it is trusted. Messages are drawn as text,
+only pictures, films and sound open in the page, and everything else is a download. Its token
+is in `data/`, readable by adlerOS's user only, and never follows an address that sends it on.
+What looks like a command to a bridge is refused until you say yes to it, and no AI gets to see your
+chats or the notifications about them.
+
+**Automations** run without you, so they're held tighter than the AI app. They can't delete, and can't be made or
+changed by an AI or a key. What somebody else wrote only goes into the titles and notes on a fixed list, never into
+an address, a path, a device or a command, and that's checked when one is saved and every time it runs. Serious
+actions need a yes to exactly that action. They keep what they did in `data/automations.db` for 90 days.
+
 **AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
 admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
 its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read
@@ -257,7 +268,7 @@ rounded to about a metre, and nothing else about you. `GEOCODE_URL` (Nominatim) 
 looked up are kept in `data/addresses.json`, readable only by you.
 **Contacts** keeps which person in Immich a contact is, in `data/contacts-faces.json`,
 readable only by you.
-**Links** between your things are in `data/links.json`: their names and where they
+**Links** between your things are in `data/links.db`: their names and where they
 are, not what's in them.
 
 **Trips** keeps each trip's name, days, note and list in `data/trips.json`, and AirTrail's key,

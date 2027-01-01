@@ -31,13 +31,17 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [Chats](#chats), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai), [Automations](#automations)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.9 to 2.16:
+New in 2.9 to 2.18:
 
+- **[Automations](#automations)**, an optional app: when something happens in one of your apps, do something in
+  another. Each can be tried on last week first, and nothing in it deletes.
+- **[Chats](#chats)**, an optional app: WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your
+  own Matrix server. Nothing in it can be deleted, and nothing anybody writes there is trusted.
 - **[AI](#ai)**, an optional app: ask a model about your own things. You bring the connection, it asks before it
   changes anything, and nothing it can do deletes.
 - **Who you were with, your calls, trips, films and series in [Overview](#overview)**: in your days, weeks, months and
@@ -726,6 +730,25 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
 
+## Chats
+
+WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own Matrix server. Optional.
+
+- **One list:** every chat with a mark for the app it's from, a filter for each app, and the unread ones by themselves.
+- **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
+  sent stays with Retry, and never arrives twice.
+- **Search** chats by name and every message by its words, and open one where it was said.
+- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Read or not:** whether others see that you've read something is one setting for all your devices.
+- **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
+  chats tell nothing.
+- **Photos** (JPEG and PNG) go without the place they were taken. Other kinds and videos say so when they may hold it.
+- **Nothing in a chat is trusted:** messages are only ever text, links show where they really go, and nothing is loaded
+  from outside adlerOS. A command to a bridge is asked about first, every time.
+- **Your login** is used once and the password isn't kept. adlerOS keeps no message text, and it can't delete a
+  message or leave a chat.
+- Linking an app, starting a chat, calls and encrypted chats stay in Element.
+
 ## News
 
 The sites you follow, fetched by adlerOS itself or from Miniflux.
@@ -1051,6 +1074,22 @@ with adlerOS: you bring the connection.
   things too. Every change is listed there, and a removed key stops working at once.
 - One address for everything, and one for each app, which suits a small model better.
 - It writes drafts and never sends a mail, deletes nothing, and can't open a lock.
+
+## Automations
+
+When something happens in one app, if this is so, do that in another. Optional.
+
+- **Three steps**, made from what your apps offer: when, if, do. A new app shows up in them by itself.
+- **Begins with** something that happened in an app, or a time: on days of the week, every few hours, or once on a date.
+- **Try it on last week** before you turn it on. The try shows what would have been done and does nothing.
+- **A history** of 90 days: why it ran, what it did, how it ended, and Undo where that's possible.
+- **A switch** for each and one for all. One that runs more than 20 times an hour or fails 5 times in a row turns
+  itself off and tells you. All of them together may run 60 times an hour.
+- **Nothing deletes.** Serious actions and sending a mail need a yes of their own, and again when anything about
+  them changes. A mail only goes to addresses you typed, and never has somebody else's words in it.
+- **Words from outside**, such as a mail's subject, can only fill in titles and notes. They never decide who, where or
+  what.
+- An AI can't make, change or start one. The house's own automations stay in Home Assistant.
 
 ## Logging in and safety
 

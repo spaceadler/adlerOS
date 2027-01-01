@@ -985,6 +985,19 @@
       "keywords": "connect key model ollama openai anthropic claude gpt llm assistant chat"
     },
     {
+      "id": "conn-matrix",
+      "category": "connections",
+      "group": "Extras",
+      "icon": "mail",
+      "title": "Chats: Matrix",
+      "description": "WhatsApp, Instagram, Telegram, Signal and Discord, over Matrix's bridges. Chats needs it.",
+      "control": {
+        "type": "connection",
+        "service": "matrix"
+      },
+      "keywords": "connect login chats messages whatsapp instagram telegram signal discord matrix element"
+    },
+    {
       "id": "ai",
       "category": "ai",
       "icon": "key",

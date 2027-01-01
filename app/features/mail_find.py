@@ -66,7 +66,7 @@ def rows(box, account_id, folder, uids):
         row, head = listed(text, literals), next((literal for before, literal in literals if b"HEADER.FIELDS" in before), b"")
         if row:
             came = re.search(rb'INTERNALDATE "([^"]+)"', text)
-            found.append({**row, "account": account_id, "folder": folder, "validity": box.validity, "id": " ".join(str(email.message_from_bytes(head)["Message-ID"] or "").split()),
+            found.append({**row, "account": account_id, "folder": folder, "validity": box.validity, "id": its_id(email.message_from_bytes(head)),
                           "arrived": when(came[1].decode("ascii", "replace").strip().replace("-", " ", 2)) if came else None})
     return found
 

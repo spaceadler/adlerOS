@@ -1809,6 +1809,38 @@ so your storage, sync and backups only have unreadable files.
 on a day in its year opens that day's entry. Locked parts aren't counted,
 here or in Your Year.
 
+## Chats
+
+Open it from All apps or Alt+Space "Chats". It needs Matrix from the App Store first, with the apps
+you use linked there. Then give Chats your name and password in Matrix, once.
+
+- **The list** has every chat, with a mark for the app it's from. Filter it by app or to the unread ones.
+- **Write** at the bottom. Enter sends, and Shift+Enter is a new line. On a phone Enter is the new line.
+- **Photos and files** go in by the button, by dragging or by pasting. The place a photo was taken is removed
+  from JPEG and PNG. Videos and other kinds of photo say "It may say where it was taken".
+- **Right-click a message**, or press long on a phone, to answer it or react.
+- **Old chats** are the ones brought in from Beeper, to read and search.
+- **Chats settings**, in its own list, has whether others see that you've read something, and what
+  notifications say.
+
+A message that starts with `!` and a word is a command to the bridge, so Chats asks before it sends one.
+Some of them log you out or delete chats.
+
+## Automations
+
+Open it from All apps or Alt+Space "Automations". Start from one of the examples or from nothing.
+
+1. **When:** something that happened in an app, or a time.
+2. **If:** what has to be so, for example a word in the title, a day of the week or being on a trip. You can leave this out.
+3. **Do:** up to five actions, one after the other. Fields such as the title or the day can be filled in from what happened.
+   A dashed one holds words from outside, and only fits where they can't do harm.
+
+**Try it** shows what it would have done in the last seven days. Nothing is done. Then save it and turn it on. It
+begins from that moment, never with the past. If adlerOS was off at a time it should have run, it skips that one.
+
+An orange warning means the action touches more than one thing, or can't be taken back. Read it, tick it, and it's
+asked again if you change anything about it. **History** has what each one did, and Undo where that's possible.
+
 ## News
 
 The sites you follow, their newest articles first. It works on its own, or

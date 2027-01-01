@@ -156,7 +156,8 @@ def machine_apps(key):
 
 @tool("machine", "machine_notifications", "Notifications", "What adlerOS told you lately.")
 def machine_notifications(key):
-    return {"notifications": [{**short(n, "title", "body", "kind", "read"), "at": n["time"]} for n in get("/api/notifications")["items"][:60]]}
+    """Not what Chats told: that's other people's words, and no key was given Chats."""
+    return {"notifications": [{**short(n, "title", "body", "kind", "read"), "at": n["time"]} for n in get("/api/notifications")["items"][:60] if n["kind"] != "chats"]}
 
 
 # ------------------------------------------------------------- live tv

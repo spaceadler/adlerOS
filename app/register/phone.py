@@ -6,7 +6,7 @@ import datetime as dt
 from features import people
 from features.calls import made
 from register import App, Thing, register
-from register.day_shared import LONGEST, good, has, said
+from register.shared import LONGEST, good, has, said
 
 
 def maker(viewer):
