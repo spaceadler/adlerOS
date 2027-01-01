@@ -620,8 +620,8 @@ function openEntry(entry, path, f = null) {
   return downloadFile(path);
 }
 
-function downloadFile(path) {
-  const a = el("a", { href: fileUrl(path, false), download: "" });
+function downloadFile(path, url = fileUrl(path, false)) {
+  const a = el("a", { href: url, download: "" });
   document.body.append(a);
   a.click();
   a.remove();
@@ -682,16 +682,22 @@ function downloadFiles(paths) {
 // A picture, a video or a PDF opens in a window of its own (one you can
 // resize, in desktop mode), so the rest of adlerOS stays usable; over the
 // home screen it floats over My Computer. The next one takes its place.
-function viewFile(entry, path) {
-  const url = fileUrl(path, true);
+function viewFile(entry, path, url = fileUrl(path, true)) {
   const media = entry.kind === "image" ? el("img", { src: url, alt: entry.name })
     : entry.kind === "video" ? el("video", { src: url, controls: "", autoplay: "" })
     : el("iframe", { src: url, title: entry.name }); // the browser's own PDF viewer
   $("viewer-body").replaceChildren(media);
   $("viewer").dataset.path = path;
+  delete $("viewer").dataset.download;
   $("viewer-title").textContent = entry.name;
   titleWindow("viewer", entry.name);
   openWindow("viewer");
+}
+// The same for a picture or a video that's in no folder (Chats): its address
+// here, and the one that downloads it.
+function viewAddress(kind, name, url, download) {
+  viewFile({ kind, name }, "", url);
+  $("viewer").dataset.download = download;
 }
 
 function closeViewer() {
@@ -1174,7 +1180,7 @@ function retitleFiles() {
 }
 registerWindow("viewer", { title: "Viewer", close: closeViewer, size: [980, 680], float: true });
 $("viewer-close").addEventListener("click", closeViewer);
-$("viewer-download").addEventListener("click", () => downloadFile($("viewer").dataset.path));
+$("viewer-download").addEventListener("click", () => downloadFile($("viewer").dataset.path, $("viewer").dataset.download));
 document.addEventListener("pointermove", fileMove);
 document.addEventListener("pointerup", fileUp);
 document.addEventListener("pointercancel", fileUp);
