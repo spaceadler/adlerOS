@@ -194,7 +194,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app"))
 
 import routes  # noqa: E402, F401  (every address, as server.py has them)
 from core import auth  # noqa: E402
-from features import (calculations, caldav, calls, carddav, company, faces, house_days, inside, kept_counts, lookback, monica as monicas, news_local, places, torrents, trips, year, year_apps, years)  # noqa: E402
+from features import (calculations, caldav, calls, carddav, company, faces, house_days, inside, kept_counts, lookback, monica as monicas, news_local, people, places, torrents, trips, year, year_apps, years)  # noqa: E402
 from features.books import BOOKS_STATE  # noqa: E402
 from features.time_spent import opened as time_db  # noqa: E402
 from features.videos import VIDEOS_KEY_FILE  # noqa: E402
@@ -217,6 +217,7 @@ def forget_kept():
     """What adlerOS has in memory, so each test asks anew."""
     for kept in (lookback._kept, year._kept, years._kept, inside._lists, monicas._kept, keys._calls):
         kept.clear()
+    people.forget()
     faces._people.update(at=0.0, all=[])
     caldav._caldav.update(key=None)
     carddav._carddav.update(key=None)
