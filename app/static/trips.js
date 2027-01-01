@@ -211,7 +211,7 @@ async function tpDays(t, last, begun, still) {
   const get = async (path) => { const { status, body } = await api(path).catch(() => ({ status: 0 })); return status === 200 ? body : null; };
   const [cal, wrote] = await Promise.all([get(`/api/calendar/events?${new URLSearchParams({ from: t.from, to: t.to, tz: lkZone() })}`), begun ? get("/api/journal") : null]);
   if (!still()) return null;
-  const events = (cal?.events || []).filter((e) => !(e.href || "").includes("/adleros-birthdays/")), entries = (wrote?.parts || []).filter((p) => !p.lock).flatMap((p) => p.entries.filter((e) => e.date && !e.locked).map((e) => ({ ...e, part: p.name })));
+  const events = (cal?.events || []).filter((e) => !(e.href || "").includes("/adleros-birthdays/")), entries = (wrote?.parts || []).filter((p) => p.lock === null).flatMap((p) => p.entries.filter((e) => e.date && !e.locked).map((e) => ({ ...e, part: p.name })));
   const rows = [];
   for (let d = new Date(`${t.from}T00:00`); tdYmd(d) <= t.to; d = lbPlus(d, 1)) {
     const ymd = tdYmd(d), on = events.filter((e) => (e.allDay ? e.start <= ymd && (e.end > ymd || e.start === ymd) : tdYmd(new Date(e.start)) === ymd)), wrote = entries.filter((e) => e.date === ymd), line = el("small", { class: "tp-at", dir: "auto", "data-day": ymd });

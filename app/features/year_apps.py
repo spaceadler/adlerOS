@@ -16,7 +16,7 @@ from features.books import book_names, books_state
 from features.documents import paperless_json
 from features.files import locate
 from features.news import ask, news_alone, news_on
-from features.notes import CODE, TICK, note_facts, vault_list, vault_walk
+from features.notes import CODE, TICK, locked_away, note_facts, vault_list, vault_walk
 from features.videos import jf_json, jf_user
 
 TOP, WRITTEN = 5, 1500  # WRITTEN: of your messages, how many are looked at for who they were to
@@ -38,10 +38,10 @@ def ticked(first, last):
     """[(day, what)]: what's ticked in your notes, on the day it says ("(closed
     2026-12-30)", "✅ 2026-12-30"; the last date in it), else the day the note
     is named by. The same thing in several notes counts once."""
-    found = {}
+    found, locked = {}, {}
     for vault in vault_list():
         for rel, real in vault_walk(locate(vault)[1])[1]:
-            if not rel.lower().endswith(".md"):
+            if not rel.lower().endswith(".md") or locked_away(real.parent, locked):
                 continue
             try:
                 facts, text = note_facts(real, real.stat())
