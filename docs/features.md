@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai)
+- **Your day:** [Overview](#overview), [Mail](#mail), [Chats](#chats), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.9 to 2.16:
+New in 2.9 to 2.17:
 
+- **[Chats](#chats)**, an optional app: WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your
+  own Matrix server. Nothing in it can be deleted, and nothing anybody writes there is trusted.
 - **[AI](#ai)**, an optional app: ask a model about your own things. You bring the connection, it asks before it
   changes anything, and nothing it can do deletes.
 - **Who you were with, your calls, trips, films and series in [Overview](#overview)**: in your days, weeks, months and
@@ -725,6 +727,25 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
   attachment goes to Documents with one click.
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
+
+## Chats
+
+WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own Matrix server. Optional.
+
+- **One list:** every chat with a mark for the app it's from, a filter for each app, and the unread ones by themselves.
+- **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
+  sent stays with Retry, and never arrives twice.
+- **Search** chats by name and every message by its words, and open one where it was said.
+- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Read or not:** whether others see that you've read something is one setting for all your devices.
+- **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
+  chats tell nothing.
+- **Photos** (JPEG and PNG) go without the place they were taken. Other kinds and videos say so when they may hold it.
+- **Nothing in a chat is trusted:** messages are only ever text, links show where they really go, and nothing is loaded
+  from outside adlerOS. A command to a bridge is asked about first, every time.
+- **Your login** is used once and the password isn't kept. adlerOS keeps no message text, and it can't delete a
+  message or leave a chat.
+- Linking an app, starting a chat, calls and encrypted chats stay in Element.
 
 ## News
 

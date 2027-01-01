@@ -381,9 +381,10 @@ test("Markdown that's only Markdown", () => {
 
 test("text made to be slow or deep isn't", () => {
   for (const text of ["*".repeat(20000), "[".repeat(20000), "`".repeat(20001), "**a".repeat(7000), "__a ".repeat(6000), "[a](".repeat(6000), ">".repeat(5000), "- ".repeat(5000), "|".repeat(20000) + "\n" + "|-".repeat(9000), "![".repeat(9000), "https://".repeat(3000), "_a".repeat(9000), "~~x".repeat(7000), "# " + "#".repeat(20000) + "x", "# a" + " ".repeat(20000) + "x", "a|b\n" + " ".repeat(20000) + "x", "- " + " ".repeat(20000) + "x", "> " + " ".repeat(20000) + "x", " ".repeat(20000) + "x", "-" + " ".repeat(20000) + "x", "- - ".repeat(4000) + "x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i)}- x`).join("\n")]) {
-    const from = performance.now();
+    const from = process.cpuUsage(); // not the clock: a busy machine makes that longer
     drawn(text);
-    assert.ok(performance.now() - from < 3000, `${text.slice(0, 12)} took ${Math.round(performance.now() - from)} ms`);
+    const { user } = process.cpuUsage(from);
+    assert.ok(user < 3e6, `${text.slice(0, 12)} took ${Math.round(user / 1000)} ms`);
   }
 });
 

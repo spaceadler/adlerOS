@@ -225,6 +225,12 @@ every chat that can read something of yours. Keys and chats are in `data/ai.json
 `data/ai.db`, readable by adlerOS's user only. A key is sent to the address it was given for and nowhere
 else, over https or to your own network.
 
+**Chats** is full of other people's words, so nothing in it is trusted. Messages are drawn as text,
+only pictures, films and sound open in the page, and everything else is a download. Its token
+is in `data/`, readable by adlerOS's user only, and never follows an address that sends it on.
+What looks like a command to a bridge is refused until you say yes to it, and no AI gets to see your
+chats or the notifications about them.
+
 **AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
 admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
 its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read
