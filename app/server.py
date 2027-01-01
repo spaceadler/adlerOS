@@ -33,6 +33,7 @@ from core.auth import ADMIN_SECONDS
 from core.config import ICONS, JOBS, PORT, QUEUE
 from core.settings import load_settings, migrate_settings, save_settings
 from features.alerts import start_alerts
+from features.automations_run import automations_keeper
 from features.notes_mail import start_notes_mail
 from features.house import start_house
 from features.house_days import house_keeper
@@ -74,6 +75,7 @@ def main():
     threading.Thread(target=places_keeper, name="places", daemon=True).start()
     threading.Thread(target=shots_keeper, name="shots", daemon=True).start()
     threading.Thread(target=counts_keeper, name="counts", daemon=True).start()
+    threading.Thread(target=automations_keeper, name="automations", daemon=True).start()
     threading.Thread(target=search_indexer, name="search", daemon=True).start()
     threading.Thread(target=maint_scheduler, name="maintenance", daemon=True).start()
     threading.Thread(target=page, name="joining", daemon=True).start()  # so the first visit doesn't wait for it
