@@ -238,6 +238,7 @@ adlerOS's own apps are built on the services you already run, and everything the
 | Gallery · Documents | Immich · Paperless |
 | Calendar and Contacts · Tasks | Radicale or any CalDAV, Monica · Vikunja |
 | Mail · News | any IMAP mailbox · Miniflux, or your feeds directly |
+| Chats | Matrix, with its bridges to WhatsApp, Instagram, Telegram, Signal and Discord |
 | Places · Trips | Dawarich · AirTrail for the flights |
 | Home | Home Assistant |
 | Recipes · Mood | Mealie · Nomie |
