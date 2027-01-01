@@ -49,9 +49,9 @@ class Journal(World):
         self.assertIsNone(register.get("entry", f"/user/Journal/Dreams/{Y}-05-11.md.locked", HERE))
 
     def test_away_or_none(self):
-        with mock.patch.object(journal, "sections", side_effect=OSError("away")):
+        with mock.patch.object(journal, "open_entries", side_effect=OSError("away")):
             self.assertEqual(register.find("kayak", HERE, apps=("journal", "trips"))[1], {"journal": "didn't answer"})
-        with mock.patch.object(journal, "sections", lambda: (None, None, False, [])):
+        with mock.patch.object(journal, "journal_folder", lambda: None):
             self.assertEqual(register.find("kayak", HERE, apps=("journal",)), ({}, {"journal": "not set up"}))
 
 

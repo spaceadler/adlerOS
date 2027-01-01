@@ -26,7 +26,7 @@ def in_numbers(req):
 
 @get("/api/journal/search", storage=True)
 def search(req):
-    return req.send_json(200, {"hits": journal_search(req.arg("q")[:200])})
+    return req.send_json(200, {"hits": journal_search(req.arg("q")[:200], window=True)})
 
 
 @post("/api/journal/folder", storage=True)

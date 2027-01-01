@@ -13,7 +13,7 @@ from features import company, gitea, mood
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events, calendar_state
 from features.gallery import immich_json
-from features.journal import sections
+from features.journal import open_entries
 from features.journal_numbers import numbers
 from features.places import began as places_began, between
 from features.tasks import tasks_done
@@ -36,7 +36,7 @@ def buckets():
 
 def firsts():
     """The year each app but the photos begins with."""
-    yield lambda: min(e["date"] for p in sections()[3] if not p.get("lock") for e in p["entries"] if e["date"])
+    yield lambda: min(e["date"] for _, e in open_entries() if e["date"])
     yield lambda: spent("1970-01-01", "2999-12-31")["since"]
     yield places_began
 

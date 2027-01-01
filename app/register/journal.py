@@ -5,7 +5,7 @@ at all."""
 import calendar
 import datetime as dt
 
-from features.journal import FRONT, journal_search, sections
+from features.journal import FRONT, journal_folder, journal_search, open_entries
 from register import App, Thing, register
 from register.day_shared import good, has
 
@@ -19,10 +19,9 @@ def thing(found):
 
 def every():
     """Those that may be seen, the newest first."""
-    folder, _, _, parts = sections()
-    if not folder:
+    if not journal_folder():
         raise LookupError("there's no journal")
-    found = [(p["name"], e) for p in parts if p["lock"] is None for e in p["entries"] if e["date"] and not e["locked"]]
+    found = [(p["name"], e) for p, e in open_entries() if e["date"]]
     return list(good(thing, sorted(found, key=lambda f: f[1]["date"], reverse=True)))
 
 

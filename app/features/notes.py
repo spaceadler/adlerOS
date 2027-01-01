@@ -35,6 +35,7 @@ TAG = re.compile(r"(?<![\w/#&])#([A-Za-z_][\w/-]*|[0-9]+[A-Za-z_/-][\w/-]*)")
 # line, or [mood:: good] inside one.
 FIELD = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([^\W\d][\w -]{0,40})::[ \t]+(\S[^\n]*?)[ \t]*$|[\[(]([^\W\d][\w -]{0,40})::[ \t]*([^\])\n]+)[\])]", re.M)
 TICK = re.compile(r"^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+(\S.*?)[ \t]*$", re.M)
+LOCK = ".journal-lock.json"  # in a locked part of the journal
 CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|`[^`\n]*`", re.M | re.S)
 
 
@@ -112,6 +113,16 @@ def vault_walk(top):
     return folders, files
 
 
+def locked_away(folder, known):
+    """Whether a folder is in a locked part of the journal, a lock that can't
+    be read included. Readable notes in there (not encrypted yet, or put there
+    by hand) are for the Journal window alone. known: {} to begin with, what
+    was found so far."""
+    if folder not in known:
+        known[folder] = os.path.lexists(folder / LOCK) or folder.parent != folder and locked_away(folder.parent, known)
+    return known[folder]
+
+
 def vault_index(vault):
     """Everything Luna needs to know about a vault at once: its folders,
     its files (notes with their facts), its Obsidian settings."""
@@ -119,7 +130,7 @@ def vault_index(vault):
     if not top or not top.is_dir():
         return None
     folders, found = vault_walk(top)
-    files = []
+    files, locked = [], {}
     for rel, real in found:
         try:
             st = real.stat()
@@ -127,7 +138,7 @@ def vault_index(vault):
             continue
         entry = {"path": rel, "size": st.st_size, "mtime": st.st_mtime}
         if rel.lower().endswith(".md"):
-            entry.update(note_facts(real, st)[0])
+            entry.update(note_facts_of("") if locked_away(real.parent, locked) else note_facts(real, st)[0])
         files.append(entry)
     obsidian = {}
     for name in OBSIDIAN_FILES:
@@ -148,9 +159,9 @@ def vault_search(vault, q, limit=100):
     place, top = locate(vault)
     if not words or not top or not top.is_dir():
         return []
-    hits = []
+    hits, locked = [], {}
     for rel, real in vault_walk(top)[1]:
-        if not rel.lower().endswith(".md"):
+        if not rel.lower().endswith(".md") or locked_away(real.parent, locked):
             continue
         try:
             st = real.stat()
