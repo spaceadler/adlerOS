@@ -39,48 +39,51 @@ App Store, so another install can have the app too.
 
 ## Planned
 
-In this order, once the work on Overview that's under way now is done and
-tested:
+In this order:
 
-1. **Chats on a person's page.** Contacts already shows the mails, events and
-   photos you share with someone. Your chats from Matrix join them: when you
-   last talked, how often, and on which app. adlerOS suggests which account is
-   whose, and you confirm it once.
-2. **Who's waiting for you**, in Your Day: the people you haven't answered yet,
-   and for how long.
-3. **The rest of what you share:** trips you took together, places you were at
-   the same time, and tasks linked to them. It says when it's only a guess.
-4. **What goes together, for everything.** Mood already compares days with
-   something and days without it. This does the same with people, trips, places,
-   music and sleep, such as "your mood was higher on days with a friend". It
-   needs enough days before it says anything, shows how many it counted, and
-   says what happened together, not what caused what.
-5. **Suggestions** built on that, each with its reason: someone to write to,
-   somewhere to go back to, a trip that fits a free weekend, a good time for a
-   task. You can turn off any kind of them.
-6. **All of it in Wrapped:** the people, trips and patterns of your year.
-7. **All of it over MCP**, as names, dates and counts. What your messages say
-   stays out unless you turn it on.
-8. **Games:** older consoles that run in your browser through EmulatorJS, with
-   your own games. The server only keeps the games and your saves.
-9. **Small virtual machines:** a light Linux in a window, through QEMU, to try
-   things in and throw away.
-10. **A Bitcoin node** in the App Store, with its state in adlerOS: how far it
-    has synced, its peers and the latest block. It holds no wallet.
-11. **An Android app** (an APK) of adlerOS, for phones.
-12. **Android Auto**, as part of that app: music first, then podcasts,
-    audiobooks and radio, with your covers and lists on the car's screen.
-    Messages, Places and Home could follow. Android Auto draws every app with
-    its own layouts, so Car mode stays for cars without it.
-13. **Find my phone:** a button that asks your phone for an exact position
-    through Home Assistant, shows it on the map with how accurate and how old
-    it is, and then lets the phone go back to saving battery. It can ring the
-    phone too. The phone has to be on and online.
+1. **One register of what your apps have.** Each app says once what it holds, when, where
+   and with whom that was, what can happen in it and what can be done. You won't see much
+   of it, but everything below reads from it. People become one person in it, across
+   Contacts, Immich, Monica and your chats.
+2. **Automations:** when something happens, if this is so, do that, across all your apps.
+   Each can be tried on last week before it's turned on, keeps a history and has an off
+   switch. Nothing in it ever deletes.
+3. **AI:** a chat that can look things up in the apps you pick, and shows you each change
+   before it makes one. You bring the connection: a model on a computer of your own, or a
+   key for a service. You can keep several and switch between them by hand.
+4. **Chats:** WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own
+   Matrix server. They're on a person's page too, with who's still waiting for an answer
+   in Your Day.
+5. **Connections:** anything in any app can be tied to anything in any other, and each thing
+   shows what shares its day, its place or its people.
+6. **Suggestions** in every app, each with its reason: someone to write to, a trip that fits
+   a free weekend, photos that belong to an event, what goes together with a good mood.
+   You can turn off any kind of them. They say what happened together, not what caused what.
+7. **A live map in Places:** your devices and the people who agreed to share with you, over
+   Home Assistant, on a map from your own machine. It finds your phone and can ring it, and
+   Car mode gets it as a display for the drive. A phone that's offline shows where it
+   was last.
+8. **An Android app** (an APK): music with the screen off, real notifications, sharing to
+   adlerOS, and your phone's home screen. In Android Auto it has music, podcasts,
+   audiobooks, radio and messages. Android Auto doesn't show maps from apps installed this
+   way, so the live map stays on the phone's own screen.
+9. **Backups you put together:** tick the folders, leave out any one inside, and set a
+   password if you want them encrypted, so the backup folder can go to any cloud.
+
+After that:
+
+- **Games:** older consoles that run in your browser through EmulatorJS, with your own
+  games. The server only keeps the games and your saves.
+- **Small virtual machines:** a light Linux in a window, through QEMU, to try things in and
+  throw away.
+- **A Bitcoin node** in the App Store, with its state in adlerOS: how far it has synced, its
+  peers and the latest block. It holds no wallet.
 
 Maybe later, on a PC with a good graphics card: new games streamed to your
 phone or any other screen, and bigger virtual machines such as Windows.
 
-Everything in 1 to 7 is worked out on your own server.
+All of it is worked out on your own server. The one exception is the AI, when the connection
+you give it is a company's.
 
 ## For every app: offline mode
 
