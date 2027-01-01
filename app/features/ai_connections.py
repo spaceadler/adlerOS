@@ -20,7 +20,7 @@ def load():
     except (OSError, ValueError):
         kept = {}
     kept = kept if isinstance(kept, dict) else {}
-    return {"connections": [c for c in kept.get("connections") or [] if isinstance(c, dict)], "inUse": kept.get("inUse")}
+    return {"connections": [c for c in kept.get("connections") or [] if isinstance(c, dict)], "inUse": kept.get("inUse"), "mayChange": kept.get("mayChange", True) is not False}
 
 
 def save(kept):
@@ -29,7 +29,7 @@ def save(kept):
 
 def listed():
     kept = load()
-    return {"connections": [{**{k: c[k] for k in ("id", "name", "format", "address", "model")}, "hasKey": bool(c.get("key"))} for c in kept["connections"]], "inUse": kept["inUse"]}
+    return {"connections": [{**{k: c[k] for k in ("id", "name", "format", "address", "model")}, "hasKey": bool(c.get("key"))} for c in kept["connections"]], "inUse": kept["inUse"], "mayChange": kept["mayChange"]}
 
 
 def in_use():
@@ -97,7 +97,21 @@ def remove(which):
     """Takes one away. When it was in use, none is until you pick another."""
     with _lock:
         kept = load()
-        save({"connections": [c for c in kept["connections"] if c["id"] != which], "inUse": None if kept["inUse"] == which else kept["inUse"]})
+        save({**kept, "connections": [c for c in kept["connections"] if c["id"] != which], "inUse": None if kept["inUse"] == which else kept["inUse"]})
+    return listed()
+
+
+def may_change():
+    return load()["mayChange"]
+
+
+def let_change(on):
+    """The one switch for all chats. Off: no tool that changes something is
+    offered, and a yes to one that waits is refused."""
+    if not isinstance(on, bool):
+        raise ValueError("on: true or false")
+    with _lock:
+        save({**load(), "mayChange": on})
     return listed()
 
 
