@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from features import chats_api as api
 from features import chats_sync
 from features.chats_clean import EVENT, GEO, MEDIA, MIME, ROOM, as_count, as_dict, as_list, events, media_ref, plain, relation, reply_to, safe_name
-from features.chats_rooms import COMMAND, is_message, new_content, person, said
+from features.chats_rooms import COMMAND, app_name, is_message, new_content, person, said
 
 PAGE, PAGE_MOST, TRIES = 40, 100, 5
 TEXT, KEY = 40000, 64  # bytes of a message (Matrix takes 64 KB with everything around it), letters of a reaction
@@ -29,13 +29,20 @@ THUMBS = {"96": (96, 96, "crop"), "320": (320, 240, "scale"), "800": (800, 600, 
 def chats_status():
     conn = api.matrix()
     ready, error = chats_sync.state()
-    return {"connected": bool(conn), "url": conn["url"] if conn else api.found_matrix(), "user": conn["user"] if conn else "", "ready": ready, "error": error}
+    return {"connected": bool(conn), "url": conn["url"] if conn else api.found_matrix(), "user": conn["user"] if conn else "", "ready": ready, "error": error,
+            "tell_text": bool(conn) and conn.get("tell_text") is True}
 
 
 def chats_connect(user, password, url=""):
     before = api.connect(user, password, url)
     chats_sync.start_chats()
     api.log_out(before)
+    return chats_status()
+
+
+def chats_tell(text):
+    """Whether notifications say what a message says."""
+    api.change(tell_text=text is True)
     return chats_status()
 
 
@@ -347,6 +354,6 @@ def chats_search(q, room_id="", at=""):
             name, app, old = names.get(e.get("room_id"), ("", "", False))
             m = shown(e, people, conn["user"])
             out.append({**{k: m[k] for k in ("id", "sender", "name", "picture", "mine", "time", "kind", "text", "file")}, "edited": edit or m["edited"],
-                        "room": e.get("room_id") or "", "chat": name, "app": app, "archived": old})
+                        "room": e.get("room_id") or "", "chat": name, "app": app, "app_name": app_name(app), "archived": old})
     on = found.get("next_batch")
     return {"results": out, "count": as_count(found.get("count")), "words": [w for w in map(plain, as_list(found.get("highlights"))) if w], "next": on if isinstance(on, str) else ""}

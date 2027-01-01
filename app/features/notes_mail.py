@@ -18,6 +18,7 @@ TELLS = {
     "calendar": ("Calendar", "Events about to start, and when to leave", ("calendar",)),
     "tasks": ("Tasks", "What's due", ("tasks",)),
     "contacts": ("Contacts", "Birthdays", ("contacts",)),
+    "chats": ("Chats", "New messages, in which chat and from whom", ("chats",)),
     "documents": ("Documents", "A day to pay, cancel or answer by", ("documents",)),
     "home": ("Home", "Smoke, gas, water, alarms and low batteries", ("home", "home-alarm")),
     "machine": ("This machine", "An app that's down or back, a job that failed, a full disk, heat", ("offline", "online", "job-failed", "disk", "heat")),

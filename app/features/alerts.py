@@ -19,6 +19,7 @@ from features.audiobookshelf import abs_conn, abs_json
 from features.caldav import BIRTHDAYS, caldav
 from features.calendar import calendar_events
 from features.carddav import carddav, carddav_state
+from features.chats_alerts import check_chats
 from features.deadlines import deadlines, newest
 from features.device import device_info
 from features.hass import ask as hass_ask
@@ -400,6 +401,7 @@ ALERTS = {
     "leave": (check_leave, 60, "When to leave", "Ten minutes before you have to go to an event with an address, once Settings has how you go"),
     "tasks": (check_tasks, 20, "Tasks", "When one is due, and each morning what's overdue and due today"),
     "mail": (check_mail, 60, "Mail", "New email in your inboxes"),
+    "chats": (lambda: check_chats(once), 15, "Chats", "New messages, in which chat and from whom. Not the muted ones"),
     "contacts": (check_contacts, 600, "Contacts", "Birthdays, on the morning of the day"),
     "podcasts": (check_podcasts, 900, "Podcasts", "New episodes"),
     "videos": (check_videos, 900, "Videos", "New films and episodes in Jellyfin"),

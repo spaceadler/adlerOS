@@ -6,8 +6,8 @@ import re
 from features.chats_clean import USER, as_count, as_dict, media_ref, plain, relation, reply_to, text
 
 # The apps mautrix has a bridge for, as their ids start.
-APPS = ("whatsapp", "instagram", "telegram", "signal", "discord", "messenger", "facebook", "slack", "gmessages", "googlechat", "twitter", "bluesky",
-        "linkedin", "imessage", "gvoice")
+APPS = {"whatsapp": "WhatsApp", "instagram": "Instagram", "telegram": "Telegram", "signal": "Signal", "discord": "Discord", "messenger": "Messenger", "facebook": "Messenger", "slack": "Slack",
+        "gmessages": "Messages", "googlechat": "Google Chat", "twitter": "X", "bluesky": "Bluesky", "linkedin": "LinkedIn", "imessage": "iMessage", "gvoice": "Google Voice"}
 GHOST = re.compile(rf"@_?({'|'.join(APPS)})_.+:.+")
 BOT = re.compile(rf"@_?({'|'.join(APPS)})bot:.+")
 BRIDGES = ("m.bridge", "uk.half-shot.bridge")
@@ -56,6 +56,10 @@ def new_content(edit, event):
 def person(content):
     """(name, picture) of a member or a profile."""
     return plain(content.get("displayname")), media_ref(content.get("avatar_url"))
+
+
+def app_name(app):
+    return APPS.get(app) or app.title()
 
 
 class Room:
@@ -185,5 +189,5 @@ class Room:
 
     def shown(self, directs):
         last = None if self.encrypted() or not self.last else {**self.last, "name": self.name_of(self.last["sender"])}
-        return {"id": self.id, "name": self.name(), "picture": self.picture(directs), "app": self.app(), "direct": self.direct(directs), "bot": self.bot(),
+        return {"id": self.id, "name": self.name(), "picture": self.picture(directs), "app": self.app(), "app_name": app_name(self.app()), "direct": self.direct(directs), "bot": self.bot(),
                 "encrypted": self.encrypted(), "unread": self.unread, "mentions": self.mentions, "last": last}

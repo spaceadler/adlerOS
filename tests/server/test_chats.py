@@ -23,7 +23,7 @@ import routes  # noqa: E402,F401
 from chats_synapse import ME, NOON, PASSWORD, Synapse  # noqa: E402
 from core.auth import new_session  # noqa: E402
 from core.config import COOKIE, DATA  # noqa: E402
-from features import chats, chats_api, chats_rooms, chats_sync  # noqa: E402
+from features import chats, chats_alerts, chats_api, chats_rooms, chats_sync, notes_mail, notifications  # noqa: E402
 from web.handler import Request  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402
 
@@ -311,6 +311,87 @@ class List(ChatsCase):
         s.rooms["!beeper:test"]["events"][0][1]["content"]["type"] = "m.space"
         self.connect()
         self.assertFalse(self.entry("!beeper:test") or self.entry("!beeper:test", "archive"))
+
+
+class Tells(ChatsCase):
+    def setUp(self):
+        super().setUp()
+        self.told, self.keys = [], set()
+        self.was = chats_alerts.notify, chats_alerts._since
+        chats_alerts.notify, chats_alerts._since = lambda *a: self.told.append(a), NOON / 1000
+        chats_alerts._told.clear()
+
+    def tearDown(self):
+        chats_alerts.notify, chats_alerts._since = self.was
+        super().tearDown()
+
+    def look(self):
+        """What a look tells: [(title, body)]."""
+        self.told.clear()
+        chats_alerts.check_chats(lambda key: key not in self.keys and not self.keys.add(key))
+        self.assertTrue(all((kind, opens) == ("chats", "app:chats") for kind, _, _, opens in self.told))
+        return [(title, body) for _, title, body, _ in self.told]
+
+    def came(self, room, text, sender, unread=1):
+        at = self.s.text(room, text, sender)
+        self.s.unread(room, unread)
+        self.until(lambda: (e := self.entry(room) or self.entry(room, "archive")) and e["last"] and e["last"]["id"] == at and e["unread"] == unread)
+        return at
+
+    def test_who_and_where_but_not_what(self):
+        self.assertEqual(self.look(), [])
+        self.connect()
+        self.assertEqual(self.look(), [])  # nothing unread
+        self.came(DM, "the code is 1234", ANN)
+        self.came(GROUP, "who's in?", BOB, 3)
+        self.assertEqual(sorted(self.look()), [("Ann (WhatsApp)", "A new message"), ("Climbing (WhatsApp)", "3 new messages, the last from Bob")])
+        self.assertEqual(self.look(), [])
+        self.came(DM, "hello?", ANN, 2)
+        self.assertEqual(self.look(), [])  # the same unread chat, a moment later
+        self.good("POST", "read", {"room": DM, "id": self.s.text(DM, "x", ANN)})
+        self.until(lambda: not self.entry(DM)["unread"])
+        self.look()
+        self.came(DM, "again", ANN)
+        self.assertEqual(self.look(), [("Ann (WhatsApp)", "A new message")])
+        chats_alerts._told.clear()  # a restart
+        self.assertEqual(self.look(), [])
+
+    def test_what_it_says_only_when_you_want_it(self):
+        self.connect()
+        self.assertFalse(self.good("GET", "status")["tell_text"])
+        self.assertTrue(self.good("POST", "settings", {"tell_text": True})["tell_text"])
+        self.came(GROUP, "two\nlines \u202eand more", BOB)
+        self.assertEqual(self.look(), [("Climbing (WhatsApp)", "Bob: two lines and more")])
+        self.came(DM, "hi", ANN)
+        self.assertEqual(self.look(), [("Ann (WhatsApp)", "hi")])
+        self.assertFalse(self.good("POST", "settings", {"tell_text": "yes"})["tell_text"])
+        self.assertTrue(self.good("GET", "status")["connected"])
+
+    def test_what_tells_nothing(self):
+        self.connect()
+        self.came(OLD, "old", OLD_BOB)  # brought in
+        self.came(BOT, "You're logged out", WABOT)  # the bridge itself
+        self.came(GROUP, "Message not bridged", WABOT)
+        self.came(DM, "mine", ME)
+        self.s.text(DM, "muted, so never unread", ANN)
+        self.until(lambda: self.entry(DM)["last"]["text"].startswith("muted"))
+        self.s.unread(DM, 0)
+        self.until(lambda: not self.entry(DM)["unread"])
+        self.assertEqual(self.look(), [])
+
+    def test_many_at_once_are_told_together(self):
+        for n in range(6):
+            self.s.room(f"!n{n}:test", f"Chat {n}", [(ANN, "Ann")])
+        self.connect()
+        for n in range(6):
+            self.came(f"!n{n}:test", "x", ANN)
+        title, body = self.look()[0]
+        self.assertEqual((title, len(self.told), body.endswith(" and 2 more")), ("New messages in 6 chats", 1, True))
+
+    def test_by_email_only_if_you_choose_it(self):
+        self.assertIn("chats", notes_mail.TELLS)
+        self.assertNotIn("chats", notes_mail.FIRST)
+        self.assertIs(self.was[0], notifications.notify)
 
 
 class Counts(ChatsCase):

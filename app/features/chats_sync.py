@@ -340,6 +340,13 @@ def chat_list():
     return out
 
 
+def unread_chats():
+    """The live ones with something unread, last from somebody who isn't you or a bridge."""
+    with _news:
+        return [r.shown(_chats.directs) for r in _chats.rooms.values() if r.unread and r.last and not r.last["mine"] and not r.is_bot(r.last["sender"])
+                and not r.encrypted() and not r.bot() and not r.old() and not r.hidden(_chats.rooms)] if _chats and _chats.ready else []
+
+
 def chat(room_id):
     """(its entry in the list, {user: (name, picture)}), or KeyError."""
     api.good(ROOM, room_id, "The chat")

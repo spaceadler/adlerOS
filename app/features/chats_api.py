@@ -51,6 +51,15 @@ def found_matrix():
     return install_setting("MATRIX_URL").rstrip("/") or service_url("MATRIX_URL", "matrix") or ""
 
 
+def change(**more):
+    """What else is kept with the login."""
+    with _lock:
+        kept = matrix()
+        if not kept:
+            raise LookupError("Chats isn't connected")
+        write_private(FILE, json.dumps({**kept, **more}))
+
+
 def ask_open(method, path, query=None, body=None, headers=None, timeout=30, conn=None):
     """Synapse's answer, still open. path: after /_matrix/, its ids quoted
     (part). body: JSON, or something to read from, with its Content-Length in

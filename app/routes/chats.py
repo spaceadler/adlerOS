@@ -6,7 +6,7 @@ import urllib.parse
 from web.router import get, post, put
 from web.upstream import Upstream, asks, content_type
 
-from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_search, chats_status, mark_read, media_name, open_media, send_file,
+from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_search, chats_status, chats_tell, mark_read, media_name, open_media, send_file,
                             send_reaction, send_text)
 from features.chats_api import NotMatrix, errcode
 from features.chats_sync import chat_list, news
@@ -48,6 +48,13 @@ def connect(req):
 def disconnect(req):
     """Ends the token and forgets it. The chats stay in Matrix."""
     return req.send_json(200, chats_disconnect())
+
+
+@post("/api/chats/settings")
+@asks(SYNAPSE)
+def settings(req):
+    """{tell_text}: whether a notification says what the message says."""
+    return req.send_json(200, chats_tell(req.body.get("tell_text")))
 
 
 @get("/api/chats/list")
