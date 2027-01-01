@@ -36,8 +36,9 @@ _login = {"for": None, "cookie": "", "api": (0,), "no": None, "why": ""}
 _kept = {"for": None, "at": 0.0, "data": None}
 
 
-class Refused(Exception):
-    """qBittorrent won't let adlerOS in: "refused" (the login) or "banned"."""
+class Refused(OSError):
+    """qBittorrent won't let adlerOS in: "refused" (the login) or "banned". To
+    the rest of adlerOS it's an app that's away, like one that doesn't answer."""
 
 
 class Stay(urllib.request.HTTPRedirectHandler):
