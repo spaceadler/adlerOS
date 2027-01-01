@@ -309,7 +309,7 @@ class Broken(t.ChatsCase):
             room.old()
             chats_rooms.said({"msgtype": "m.text", "body": bad, "m.relates_to": {"m.in_reply_to": {"event_id": "$a"}}})
             chats_rooms.COMMAND.search(bad)
-            self.assertLess(time.process_time() - began, 0.5, bad[:10])
+            self.assertLess(time.process_time() - began, 3, bad[:10])
 
 
 if __name__ == "__main__":

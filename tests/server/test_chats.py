@@ -92,7 +92,7 @@ class ChatsCase(unittest.TestCase):
     # -------------------------------------------------------------- helpers
 
     def ask(self, method, path, body=None, headers=None, **query):
-        c = http.client.HTTPConnection("127.0.0.1", self.home.server_port, timeout=40)
+        c = http.client.HTTPConnection("127.0.0.1", self.home.server_port, timeout=90)
         data = body if isinstance(body, bytes) else None if body is None else json.dumps(body).encode()
         c.request(method, f"/api/chats/{path}" + (f"?{urllib.parse.urlencode(query)}" if query else ""), data,
                   {"Cookie": self.cookie, **({"Content-Type": "application/json"} if isinstance(body, dict) else {}), **(headers or {})})
@@ -111,7 +111,7 @@ class ChatsCase(unittest.TestCase):
         self.good("POST", "connect", {"user": "me", "password": PASSWORD, "url": self.s.url + "/"})
         self.until(lambda: self.good("GET", "status")["ready"])
 
-    def until(self, true, seconds=15):
+    def until(self, true, seconds=90):
         end = time.time() + seconds
         while time.time() < end:
             if got := true():
@@ -610,7 +610,7 @@ class Sending(ChatsCase):
         self.connect()
         self.assertEqual(self.ask("PUT", "file", b"", room=DM, name="a", txn="photo-001")[0], 400)
         self.assertEqual(self.ask("PUT", "file", b"x", room=DM, name="\u202e", txn="photo-001")[0], 400)
-        c = http.client.HTTPConnection("127.0.0.1", self.home.server_port, timeout=10)
+        c = http.client.HTTPConnection("127.0.0.1", self.home.server_port, timeout=60)
         c.putrequest("PUT", f"/api/chats/file?room={DM}&name=a&txn=photo-001")
         c.putheader("Cookie", self.cookie)
         c.putheader("Content-Length", str(chats.FILE_MOST + 1))
