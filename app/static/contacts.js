@@ -299,7 +299,7 @@ async function ctPersonPage(page, id) {
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
     el("section", { class: "ct-section", ...(about.length || more.about.childElementCount ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about),
     more.ahead, more.family, more.past,
-    ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value), chats),
+    ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value), chats), personMore(p),
     el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
     more.life, more.gifts, more.files,
     el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes), more.say);
@@ -336,7 +336,7 @@ function ctTogether(p, emails, chats = Promise.resolve(null)) {
     touch(got.items[0].date, "by email");
     put(slots[1], `Mail (${got.total})`, ...got.items.map((m) => row({ kind: "mail", title: m.subject || "(no subject)" }, `${m.kind === "sent" ? "You, " : ""}${m.date ? day(new Date(m.date * 1000)) : ""}`, () => mlGoTo(m))));
   });
-  chats.then((got) => { if (got) touch(Math.max(got.mine, got.theirs) / 1000, "in a chat"); });
+  chats.then(async (got) => { if (got && await mtOn("together")) touch(Math.max(got.mine, got.theirs) / 1000, "in a chat"); });
   ask("photos").then((got) => {
     if (!got?.items.length) return;
     put(slots[2], "Photos", got.person ? cfAll(got.person) : "", el("div", { class: "ct-photos" }, ...got.items.map((a) => {
@@ -383,8 +383,9 @@ async function ctEditPage(page, id) {
   if (id && !p) { page.append(el("div", { class: "mu-empty" }, el("p", {}, "Couldn't open them."))); return; }
   const field = (label, input) => el("label", { class: "ct-edit-field" }, el("span", { class: "ct-label" }, label), input);
   const input = (name, value = "", attrs = {}) => el("input", { class: "field-input", type: "text", name, value, ...attrs });
-  const first = input("first", p?.first || "", { required: "", maxlength: "50" });
-  const last = input("last", p?.last || "", { maxlength: "100" });
+  const fill = ct.view.fill || {}; // from a mail: who wrote it (mail-keep.js)
+  const first = input("first", p?.first || fill.first || "", { required: "", maxlength: "50" });
+  const last = input("last", p?.last || fill.last || "", { maxlength: "100" });
   const nick = input("nickname", p?.nickname || "", { maxlength: "100" });
   const bday = input("birthday", p?.birthday ? (p.birthday.yearUnknown ? p.birthday.date.slice(5) : p.birthday.date) : "", { placeholder: "YYYY-MM-DD, or MM-DD", inputmode: "numeric" });
   const desc = el("textarea", { class: "field-input", name: "description", rows: "3", maxlength: "255" }, p?.description || "");
@@ -392,14 +393,15 @@ async function ctEditPage(page, id) {
   const cancel = el("button", { type: "button", class: "mu-button secondary" }, "Cancel");
   cancel.addEventListener("click", () => ctShow(id ? { kind: "person", id } : { kind: "home" }));
   const form = el("form", { class: "ct-edit" }, field("First name", first), field("Last name", last), field("Nickname", nick),
-    field("Birthday", bday), field("About them", desc), el("div", { class: "ct-add-row" }, cancel, save));
+    field("Birthday", bday), field("About them", desc), fill.email ? el("p", { class: "vd-dim" }, `${fill.email} is added to them too.`) : "", el("div", { class: "ct-add-row" }, cancel, save));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     save.disabled = true;
     const got = await ctPost(id ? "update" : "create", { id, first: first.value, last: last.value, nickname: nick.value, birthday: bday.value, description: desc.value });
     save.disabled = false;
     if (!got?.ok) return toast(got?.error || "That didn't work.");
-    toast(id ? "Saved." : `${first.value.trim()}: added.`);
+    if (fill.email && !(await ctPost("field-add", { id: got.id || id, kind: "email", value: fill.email }))?.ok) toast(`${fill.email} couldn't be added to them.`);
+    else toast(id ? "Saved." : `${first.value.trim()}: added.`);
     await ctLoadList();
     ctShow({ kind: "person", id: got.id || id });
   });
@@ -533,7 +535,7 @@ async function ctCardPage(page, id) {
     el("div", { class: "ct-actions" }, p.monicaOn ? cmAddButton() : "", edit, del)),
   el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim cm-none" }, "No number or email yet: Edit adds them.")]), more.reach),
   el("section", { class: "ct-section", ...(about.length ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about), more.ahead, more.family, more.past,
-  ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.emails.map((f) => f.value), chats), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
+  ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.emails.map((f) => f.value), chats), personMore(p), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
   cmLoad(more);
 }
 
@@ -544,7 +546,8 @@ async function ctCardEdit(page, id) {
   if (id && !p) { page.append(el("div", { class: "mu-empty" }, el("p", {}, "Couldn't open them."))); return; }
   const field = (label, input) => el("label", { class: "ct-edit-field" }, el("span", { class: "ct-label" }, label), input);
   const input = (value = "", attrs = {}) => el("input", { class: "field-input", type: "text", value, ...attrs });
-  const first = input(p?.first || "", { maxlength: "100" }), last = input(p?.last || "", { maxlength: "100" });
+  const fill = ct.view.fill || {}; // from a mail: who wrote it (mail-keep.js)
+  const first = input(p?.first || fill.first || "", { maxlength: "100" }), last = input(p?.last || fill.last || "", { maxlength: "100" });
   const nick = input(p?.nickname || "", { maxlength: "100" }), company = input(p?.company || "", { maxlength: "200" }), job = input(p?.job || "", { maxlength: "200" });
   const bday = input(p?.birthday || "", { placeholder: "YYYY-MM-DD, or MM-DD", inputmode: "numeric" });
   const note = el("textarea", { class: "field-input", rows: "3", maxlength: "5000" }, p?.note || "");
@@ -569,7 +572,7 @@ async function ctCardEdit(page, id) {
     return box;
   };
   const phones = rows(p?.phones || [{ type: "mobile", value: "" }], CT_PHONE_TYPES, "+41 79 123 45 67", "tel");
-  const emails = rows(p?.emails || [], CT_EMAIL_TYPES, "name@example.com", "email");
+  const emails = rows([...(p?.emails || []), ...(fill.email ? [{ type: CT_EMAIL_TYPES[0][0], value: fill.email }] : [])], CT_EMAIL_TYPES, "name@example.com", "email");
   const save = el("button", { type: "submit", class: "mu-button primary" }, id ? "Save" : "Add");
   const cancel = el("button", { type: "button", class: "mu-button secondary" }, "Cancel");
   cancel.addEventListener("click", () => ctShow(id ? { kind: "person", id } : { kind: "home" }));

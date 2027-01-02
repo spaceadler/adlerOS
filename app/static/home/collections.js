@@ -9,21 +9,42 @@
 // them into, then alphabetically.
 const PAGE_TITLE_H = 18;
 
-// The home screen's first pages: adlerOS's own apps, a page per topic, each
+// The home screen's first pages: adlerOS's own apps, a page per kind, each
 // in this order until you drag them about (the Terminal only in admin mode).
 // No title is a collection's (Media…): moving an app finds its page by name.
+// None has more than a page with widgets holds (12), so a kind is one page.
 const OWN_PAGES = [
+  { id: "adleros-day", name: "Your Day" },
+  { id: "adleros-watch", name: "Listen & Watch" },
+  { id: "adleros-notes", name: "Notes & Work" },
+  { id: "adleros-life", name: "Home & Away" },
+  { id: "adleros", name: "adlerOS" },
+].map((p) => ({ ...p, apps: ownPageApps((a) => a.page === p.id) }));
+// The pages there were before, until 2.25: Your Day had 22 of the 37. Still
+// there on a home screen somebody arranged by hand, until they ask for the
+// pages by kind (home/arrange.js).
+const OLD_PAGES = [
   { id: "adleros", name: "adlerOS" },
   { id: "adleros-watch", name: "Listen & Watch" },
   { id: "adleros-day", name: "Your Day" },
   { id: "adleros-notes", name: "Notes & Documents" },
-].map((p) => ({ ...p, apps: BUILT_IN.filter((a) => a.page === p.id).map((a) => `adleros:${a.id}`) }));
+].map((p) => ({ ...p, apps: BUILT_IN.filter((a) => oldPage(a) === p.id).map((a) => `adleros:${a.id}`) }));
 const isOwnPage = (id) => OWN_PAGES.some((p) => p.id === id);
+const ownPages = () => (state.homePages === "before" ? OLD_PAGES : OWN_PAGES);
+
+// What left Your Day for another page that was there already.
+function leftYourDay(a) { return ["torrents", "sync", "automations", "web", "code", "ai", "calculator", "voice-memos"].includes(a.id); }
+function oldPage(a) { return leftYourDay(a) || a.page === "adleros-life" ? "adleros-day" : a.page; }
+// A page's apps: what it's most about first, what came to it after.
+function ownPageApps(on) {
+  const apps = BUILT_IN.filter(on);
+  return [...apps.filter((a) => !leftYourDay(a)), ...apps.filter(leftYourDay)].map((a) => `adleros:${a.id}`);
+}
 
 // One topic's apps (all of adlerOS's own, without one), in the order you
 // dragged them into there, else as they were on the old single page.
 function ownApps(page = null) {
-  const pages = page ? [page] : OWN_PAGES;
+  const pages = page ? [page] : ownPages();
   return pages.flatMap((p) => {
     const saved = state.order[p.id] || state.order.adleros || [];
     const rank = (id) => (saved.includes(id) ? saved.indexOf(id) : saved.length + p.apps.indexOf(id));
@@ -37,11 +58,11 @@ function ownApps(page = null) {
   });
 }
 
-// The home screen's pages: adlerOS's own first, by topic, then the
+// The home screen's pages: adlerOS's own first, by kind, then the
 // collections, with Core (DNS, the proxy: what your network needs) only in
 // admin mode. The App Store and search have them all, always.
 function homeGroups() {
-  const own = OWN_PAGES.map((p) => {
+  const own = ownPages().map((p) => {
     const apps = ownApps(p);
     return { id: p.id, name: p.name, apps, items: apps.map((app) => ({ key: app.id, app })) };
   }).filter((p) => p.apps.length);
@@ -76,6 +97,16 @@ function groupApps() {
   }).filter((c) => c.apps.length);
 }
 
+// How many of a kind's apps go on each of its pages. One that needs several
+// is shared out over them, in whole rows where that works, rather than a full
+// page and one with the app that was left over.
+function pageSize(count, perRow, perPage) {
+  const pages = Math.ceil(count / perPage);
+  if (pages < 2 || state.homePages === "before") return perPage;
+  const size = Math.ceil(count / pages), rows = Math.min(perPage, Math.ceil(size / perRow) * perRow);
+  return count - rows * (pages - 1) >= perRow ? rows : size;
+}
+
 function draw(groups, perRow, perPage) {
   const pages = $("pages");
   state.tiles = new Map();
@@ -89,8 +120,9 @@ function draw(groups, perRow, perPage) {
   let index = 0;
   const titles = [];
   for (const c of groups) {
-    for (let start = 0; start < c.items.length; start += perPage) {
-      const slice = c.items.slice(start, start + perPage);
+    const size = pageSize(c.items.length, perRow, perPage);
+    for (let start = 0; start < c.items.length; start += size) {
+      const slice = c.items.slice(start, start + size);
       const grid = el("div", { class: "app-grid", "data-collection": c.id, "data-start": String(start) },
         ...slice.map((item) => (item.app ? tile(item.app, index++) : folderTile(item.folder, index++))));
       // A short collection sits centred, like a folder; a full one fills the row.

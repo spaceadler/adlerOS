@@ -54,6 +54,8 @@ const state = {
   dock: [], // ids of the apps pinned to the dock, in order
   collections: [], // [{id, name}] from the server, in page order
   order: {}, // collection -> app ids, as you arranged them
+  homePages: "kind", // adlerOS's own pages: by kind, or as they were "before" (collections.js)
+  homeBefore: false, // whether there's an arrangement to put back (arrange.js)
   builtOn: {}, // an app of adlerOS's -> [{id, name}] of the apps it sits on (catalog/built-on.tsv)
 };
 

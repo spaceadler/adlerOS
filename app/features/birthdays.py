@@ -131,9 +131,11 @@ def birthdays_changed():
 
 
 def birthdays_keeper():
+    from features.gifts import gifts_keep  # here, as it needs the contacts, which need this file
     said = ""
     while True:
         _wake.clear()
+        gifts_keep()
         try:
             birthdays_look()
             said = ""

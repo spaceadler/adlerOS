@@ -13,7 +13,7 @@ AGAIN = 600  # seconds a chat that goes on is one happening for, of each who wri
 
 
 def about(c):
-    return ", ".join(x for x in (c["app_name"], "" if c["direct"] else "a group", "an old chat" if c["old"] else "") if x)
+    return ", ".join(x for x in (c["app_name"], "" if c["direct"] else "a group", "an old chat" if c["old"] and not c["on"] else "") if x)
 
 
 def thing(c, start, more=""):
@@ -28,7 +28,7 @@ def last(c, viewer):
 
 def find(words, viewer):
     _, chats = chats_people.known()
-    found = [c for c in chats.values() if has(words, c["name"], c["called"], c["app_name"], chats_people.name_of(c))]
+    found = [c for c in chats.values() if not c["on"] and has(words, c["name"], c["called"], c["app_name"], chats_people.name_of(c))]
     return list(good(lambda c: thing(c, last(c, viewer)), sorted(found, key=lambda c: (c["last"] or {}).get("time", 0), reverse=True)))
 
 
@@ -41,7 +41,12 @@ def between(first, last, viewer):
     """A chat for each day with messages in it. The days are the clock's here,
     as they were counted."""
     me, chats = chats_people.known()
-    rows = sorted((r for r in chats_sync.counted(first, last, me) if r[0] in chats), key=lambda r: (r[1], r[0]))
+    days = {}
+    for room, day, mine, theirs in chats_sync.counted(first, last, me):
+        if room in chats:  # a day that an old chat and the live one both have counts once
+            at = day, chats[room]["on"] or room
+            days[at] = max(days.get(at, (0, 0)), (mine, theirs), key=sum)
+    rows = [(room, day, *n) for (day, room), n in sorted(days.items())]
     return list(good(lambda r: thing(chats[r[0]], r[1], f"{r[2] + r[3]} message{'' if r[2] + r[3] == 1 else 's'}"), rows))
 
 

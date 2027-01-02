@@ -1440,6 +1440,13 @@ needs to know where home is, which it guesses from your nights until you say so 
 
 For your flights, make a key in AirTrail (**Settings → Security**) and paste it in adlerOS
 under **Settings → Connections → AirTrail**. AirTrail is optional, and Trips does the rest without it.
+### Papers without a network
+
+1. Open adlerOS over https on your phone, and the trip in Trips.
+2. Under **Papers**, pick the tickets to keep on this device.
+3. Open the offline page once and bookmark it.
+4. Delete them there after the trip. Whoever can unlock the phone can open them, and the browser may clear them when it
+   runs out of space, so keep the originals.
 
 ## Mood
 
@@ -1821,7 +1828,9 @@ you use linked there. Then give Chats your name and password in Matrix, once.
 - **Photos and files** go in by the button, by dragging or by pasting. The place a photo was taken is removed
   from JPEG and PNG. Videos and other kinds of photo say "It may say where it was taken".
 - **Right-click a message**, or press long on a phone, to answer it or react.
-- **Old chats** are the ones brought in from Beeper, to read and search.
+- **Old chats** are the ones brought in from Beeper. They're among the others of their app. Scroll
+  up in a chat you still have and it goes on into the old messages. In one that isn't live yet,
+  press **Go on with this chat** at the bottom, and then write.
 - **Chats settings**, in its own list, has whether others see that you've read something, and what
   notifications say.
 
@@ -1979,6 +1988,11 @@ keep it in front, StandBy is made for that): the whole screen, over StandBy
 too, with Snooze (or Repeat) and Stop. The sounds are made in the page and
 played as media, so a phone on silent still rings; the first tap on the
 page after opening adlerOS lets it play them.
+### An alarm that goes by your calendar
+
+Turn on **By the day's first event** in an alarm. The time at the top is the latest it rings. Set how long before the
+event you want to get up, and the earliest time it may ring. Events that somebody else is in count only if you say so. If
+the calendar doesn't answer, it rings at the latest time at the latest. Like every alarm here, it needs adlerOS open.
 
 ## Phone
 

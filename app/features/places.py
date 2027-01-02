@@ -19,6 +19,7 @@ from collections import Counter, defaultdict
 
 import ical
 from core.config import DATA
+from features import metrics
 from features.calendar import calendar_events
 from features.dawarich import dawarich, dawarich_json
 from features.gallery import immich_json
@@ -163,6 +164,7 @@ def refresh(after=AGAIN):
     """Takes in what's new, unless that was just done. A few days back are
     asked again, for points that came in late. Points Dawarich no longer has
     from before then stay here."""
+    metrics.need("places")
     with _fetching:
         if time.monotonic() - _asked["at"] < after:
             return
@@ -213,11 +215,19 @@ def towns():
             db.executemany("UPDATE places SET town = ?, country = ? WHERE id = ?", found)
 
 
+def forget():
+    """Everything your phone sent, and the names you gave your places. Where
+    your photos were taken is another metric's (shots.py)."""
+    with _fetching, opened() as db:
+        db.executescript("DELETE FROM points; DELETE FROM stays; DELETE FROM spots; DELETE FROM places;")
+        _asked["at"] = -1e9
+
+
 def places_keeper():
     """New points every ten minutes, whether or not the page is open."""
     while True:
         try:
-            if all(dawarich()):
+            if metrics.on("places") and all(dawarich()):
                 refresh(EVERY / 2)
         except (LookupError, OSError, ValueError, sqlite3.Error) as e:
             print(f"places: {type(e).__name__}", flush=True)
@@ -244,6 +254,7 @@ def nights_in(stays, viewer):
 def places_all(viewer):
     """Every place with how often and how long, the longest first. The one
     where most nights are gets a guess: home, until you've said which is."""
+    metrics.need("places")
     with opened() as db:
         rows = db.execute("SELECT id, name, kind, town, country, hidden FROM places").fetchall()
         spots, stays = defaultdict(list), defaultdict(list)
@@ -273,6 +284,7 @@ def path_length(points):
 def day(ymd, viewer):
     """One day: its stays in order, how you got from one to the next, and the
     points to draw it with."""
+    metrics.need("places")
     start, stop = (int(dt.datetime.combine(dt.date.fromisoformat(ymd) + dt.timedelta(days=n), dt.time(), viewer).timestamp()) for n in (0, 1))
     with opened() as db:
         stays = db.execute("SELECT s.start, s.stop, s.about, p.id, p.name, p.kind, p.town, (SELECT lat FROM spots WHERE place = p.id ORDER BY id LIMIT 1), (SELECT lon FROM spots WHERE place = p.id ORDER BY id LIMIT 1)"
@@ -301,6 +313,7 @@ def stretch(first, last, viewer, seen=None):
     and how long, the towns you were in one after the other, and each day with
     where you were longest. `seen`: the (town, country) of days known from
     somewhere else (shots.py). Up to ten years."""
+    metrics.need("places")
     a, z = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
     if not 0 <= (z - a).days <= 3660:
         raise ValueError("from…to: days in order, up to ten years")
@@ -357,6 +370,7 @@ def stretch(first, last, viewer, seen=None):
 
 def place(number, viewer):
     """One place: its visits, the times you're usually there, and the photos taken there."""
+    metrics.need("places")
     with opened() as db:
         row = db.execute("SELECT id, name, kind, town, country, hidden FROM places WHERE id = ?", (number,)).fetchone()
         if not row:
@@ -378,6 +392,7 @@ def place(number, viewer):
 def events_at(number, zone):
     """What was in your calendar while you were there: [{uid, title, start,
     location}], the newest first. Those are also the best names for it."""
+    metrics.need("places")
     viewer = ical.named_zone(zone) or dt.timezone.utc
     with opened() as db:
         stays = db.execute("SELECT start, stop FROM stays WHERE place = ? AND start > ? ORDER BY start", (number, time.time() - 365 * DAY)).fetchall()
@@ -425,6 +440,7 @@ def merge(number, into):
 
 def began():
     """The day of your first stay, or None."""
+    metrics.need("places")
     with opened() as db:
         first = db.execute("SELECT min(start) FROM stays").fetchone()[0]
     return dt.date.fromtimestamp(first).isoformat() if first else None
@@ -435,6 +451,7 @@ def between(start, end):
     entry): [{id, name, town, country, at, minutes}], in order. The hidden
     ones aren't there. LookupError when nothing was ever taken in and
     Dawarich isn't connected."""
+    metrics.need("places")
     if all(dawarich()):
         try:
             refresh()

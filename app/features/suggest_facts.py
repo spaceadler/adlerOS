@@ -142,6 +142,13 @@ class Past:
                     break
         return more
 
+    def drop(self, names):
+        """Forgets what there is of these, so they're asked for anew."""
+        for name in names:
+            self.wrong.pop(name, None)
+            for key in [k for k in list(self.rows) if k[0] == name]:
+                self.rows.pop(key, None)
+
     def of(self, name, today):
         """(the first day it's known from, the rows since then)."""
         if name in self.wrong:
@@ -175,7 +182,7 @@ class Facts:
         got, without = getattr(register, what)(*args, self.viewer, apps=(app,))
         if app in got:
             return got[app]
-        raise (NotThere if without.get(app) == "not set up" else Away)(f"{app}: {without.get(app)}")
+        raise (NotThere if without.get(app) in ("not set up", "off in Metrics") else Away)(f"{app}: {without.get(app)}")
 
     def between(self, app, first, last):
         """The things of these days. Of too many the register gives only some, so

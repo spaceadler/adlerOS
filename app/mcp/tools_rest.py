@@ -3,6 +3,7 @@ machine, your time and places, and the ones across every app."""
 import base64
 import datetime as dt
 
+from features import metrics
 from features.house import MAY
 from features.lookback import PARTS as LOOKS
 from features.year import PARTS as YEARS
@@ -267,6 +268,8 @@ def web_search(key, words, kind="web"):
 
 @tool("you", "you_time", "Where your time goes", "Minutes in each of adlerOS's apps between two days, and what stands out.", from_=("day", "The first day. A week ago when left out"), to_=("day", "The last day. Today when left out"))
 def you_time(key, **a):
+    if not metrics.on("time"):
+        raise Failed("Your Time is turned off in Metrics")
     got, apps = get("/api/time", **{"from": day(a.get("from"), -6), "to": day(a.get("to"))}), {}
     for _, _, app, seconds, _ in got["rows"]:
         apps[app] = apps.get(app, 0) + seconds
@@ -280,7 +283,7 @@ PART_OF = {"words": "journal", "finished": "tasks", "commits": "code", "events":
 @tool("you", "you_look_back", "Look back", "What some days were: events, tasks finished, photos, places, what you heard and watched, Live TV, voice memos, what you calculated, what your home did, your commits, pull requests and issues, what you cooked, wrote and ticked off, books, mail, news and documents in numbers, torrents, files synced, who you were with, your calls, the trip it was in, and time in adlerOS. Up to 31 days.", from_=("day", "The first day. Yesterday when left out"), to_=("day", "The last day. The first one when left out"))
 def you_look_back(key, **a):
     first = day(a.get("from"), -1)
-    return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first})
+    return parts(key, LOOKS, "/api/lookback", **{"from": first, "to": day(a["to"]) if a.get("to") else first, "looking": True})
 
 
 def moment(seconds):
@@ -338,10 +341,11 @@ def you_growth(key, span, **a):
     return {"upTo": last, **parts(key, GROWN, "/api/years/grown", day=last, span=span)}
 
 
-def parts(key, names, path, **query):
+def parts(key, names, path, looking=False, **query):
+    """Each part this key may see, without the ones turned off in Metrics."""
     said = {}
     for part in names:
-        if PART_OF.get(part, "you") in key["apps"]:
+        if PART_OF.get(part, "you") in key["apps"] and metrics.part_on(part, looking):
             try:
                 said[part] = get(path, part=part, tz=tz(), **query)
             except Failed as e:

@@ -16,6 +16,7 @@ import urllib.request
 from core.config import DATA
 from core.settings import install_setting, service_url
 from core.util import write_private
+from features import metrics
 from features.music import MUSIC_FRESH, _music
 
 
@@ -246,11 +247,12 @@ def navidrome_bring(cfg, songs):
     match = navidrome_matcher(songs)
     if time.time() - _navidrome["listed"] > MUSIC_FRESH:
         ids = dict.fromkeys((s["id"] for s in songs), None)  # None: not Navidrome's, no need to look again
-        plays = {}
+        plays, counting = {}, metrics.on("play-counts")
         for h in navidrome_songs(cfg):
             sid = match(h)
             if sid:
                 ids[sid] = ids[sid] or h["id"]
+            if sid and counting:
                 plays[sid] = plays.get(sid, 0) + int(h.get("playCount") or 0)  # copies of one song: all its plays
         _navidrome_ids.clear()
         _navidrome_ids.update(ids)
@@ -296,6 +298,8 @@ def navidrome_bring(cfg, songs):
 
 def music_counts(plays):
     """Each song's plays: Music's own, or Navidrome's where it has more."""
+    if not metrics.on("play-counts"):
+        return {}
     counts = dict(plays.get("counts") or {})
     for sid, n in _navidrome["plays"].items():
         if n > counts.get(sid, 0):

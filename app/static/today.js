@@ -26,6 +26,7 @@ const TD_TABS = {
   time: { name: "Your Time", id: "yt-main", cls: "yt-main time-app", open: () => openTime() },
   links: { name: "Links", id: "lp-main", cls: "lp-main links-app", open: () => openLinks() },
   suggest: { name: "Suggestions", id: "sg-main", cls: "sg-main", open: () => openSuggestions() },
+  metrics: { name: "Metrics", id: "mt-main", cls: "mt-main", open: () => openMetrics() },
 };
 const tdOn = (tab) => isOpen("today") && td.tab === tab;
 

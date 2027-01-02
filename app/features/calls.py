@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 
 from core.config import DATA
 from core.kept import Kept
+from features import metrics
 from features.carddav import carddav_state
 from features.monica import monica_kept
 from features.monica_more import app_ids, on
@@ -26,6 +27,8 @@ def tail(number):
 
 def keep(recents):
     """The calls Phone has in its Recents; one it told already stays once."""
+    if not metrics.on("calls"):
+        return
     good = [(int(r["at"] // 1000), r["number"][:60], str(r.get("name") or "")[:200]) for r in recents
             if isinstance(r, dict) and type(r.get("at")) in (int, float) and 0 < r["at"] < 4e12 and isinstance(r.get("number"), str) and r["number"]]
     with _kept as db:
@@ -78,6 +81,7 @@ def made(first, last, viewer, known=None):
     """The calls of these days, the first one first. One you made and then
     wrote down as well is one call. id: Monica's, of one you wrote down. known: whose some numbers are, as numbers()
     says it, for when there's no address book."""
+    metrics.need("calls")
     start, end = (int(dt.datetime.combine(d, dt.time(), viewer).timestamp()) for d in (dt.date.fromisoformat(first), dt.date.fromisoformat(last) + dt.timedelta(days=1)))
     whose, find, wrote = {**(known or {}), **numbers()}, None, []
     for c in monicas("calls"):

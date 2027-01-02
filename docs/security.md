@@ -242,6 +242,26 @@ anybody is stays in memory for a few seconds, and isn't in a file, a log or the 
 can be sent three things and nothing else: to say where it is, to ring, and to stop ringing. **Directions** opens
 Google Maps with that one place, as Navigate in Car mode does.
 
+**What a chat or a mail can become** (`/api/keep/`) is for the page only as well. Somebody else's words are shown or filled
+in for you to check, and nothing is made, linked or looked up without your click, except the gift task you switched on.
+A file's name can't name a folder or a hidden file and never replaces one. An address goes to the address server
+(`GEOCODE_URL`) only when you press Look it up.
+
+**What the time part does by itself** is what you turned on for one thing, and it happens once. Away at home can only
+switch lights, switches, fans and speakers on or off, and a switch named like a door is refused. A reminder at a place
+writes no position and no time down, isn't mailed and isn't told to an AI. `/api/time/later`, `/task`, `/away` and the
+others for it take only the login in the page.
+
+**Papers kept offline** are in that browser's own storage, not encrypted by adlerOS, and stay after logging out. Only PDFs,
+pictures and plain text are kept, and the service worker answers only for `/static/papers/`.
+
+**Metrics** answers only the logged-in page: no AI, key or automation can look at the list, change a switch or see your mood
+next to your messages. Messages are counted by day, chat and who wrote, never with their words. When the file with the
+switches is damaged, everything in it counts as off.
+
+**An old chat is joined to a live one** by its id in the app, never by a name. The bridge is told to open a chat only when
+you press the button, and only ids of the right shape are put in that command.
+
 **Suggestions** are for the page only, and no AI or key can ask for them. What they were worked out from stays in memory.
 `data/suggestions.db` keeps a kind, a key and a day of what you said no to or were shown, never a name or a reason.
 

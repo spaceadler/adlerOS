@@ -10,7 +10,7 @@ import time as clock
 from collections import Counter, defaultdict
 
 import ical
-from features import calculations, channels, gitea, house_days, kept_counts, memos, mood, recipes
+from features import calculations, channels, gitea, house_days, kept_counts, memos, metrics, mood, recipes
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.carddav import carddav_state
@@ -180,6 +180,7 @@ def year(part, number, zone):
     today = dt.datetime.now(viewer).date()
     if not 1970 <= number <= today.year:
         raise ValueError("a year that has begun")
+    metrics.need_part(part)
     key, now = (part, number, str(viewer)), clock.monotonic()
     with _lock:
         if part not in AT_ONCE and key in _kept and now - _kept[key][0] < KEPT:

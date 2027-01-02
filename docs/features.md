@@ -36,8 +36,16 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.24:
+New in 2.9 to 2.29:
 
+- **Your time, connected**: alarms that go by the day's first event, tasks that tick themselves off, trips and meals in
+  the calendar, and a trip's papers offline on the phone.
+- **The home screen's pages go by kind**, five of them, and Arrange by kind brings them to one you arranged yourself.
+- **Metrics**: everything adlerOS counts about you on one page, each with a switch, and your mood next to how much you
+  text somebody.
+- **Old chats and live ones are one chat**, and an old one can be gone on with.
+- **More about the people you know**: what names them and where you meet on their page, a task for their gift, notes to
+  calls, and a chat message or a mail made into what it's about.
 - **Connect to… and Around this**, for everything in every app: link any two [things](#links), and see what shares a
   thing's day, place or people.
 - **Photos a false GPS signal moved**: [Places](#places) knows 14 airports that jammers put phones at, and leaves those
@@ -190,8 +198,15 @@ New in 1.3.0 and 1.2.0:
   apps not answering, the last backup and the clock.
 - Widgets for your apps: latest notes, Now Playing with its buttons, On This
   Day, newest documents, coming up in Calendar, and tasks due.
-- Your apps on pages: adlerOS's own by topic (adlerOS, Listen & Watch, Your
-  Day, Notes & Documents), then a page for each collection.
+- Your apps on pages: adlerOS's own by kind (Your Day, Listen & Watch, Notes &
+  Work, Home & Away, adlerOS), then a page for each collection. A newly
+  installed app goes on its collection's page, and a collection too big for one
+  page is shared out over several.
+- **Arrange by kind**, in the menu of an empty spot on the home screen and in
+  Settings under Modes and windows. A home screen you arranged yourself keeps its pages until
+  you ask for these. It shows the pages first, with the apps you use most at the
+  front, and Undo puts everything back as it was. Your folders, the dock and the
+  pages of your installed apps don't change.
 - Swiping between pages like an iPhone's, with dots and arrows too.
 - Apps that stop answering turn dim and say *Offline*.
 - Dragging apps into your own order, onto each other to make folders, and to
@@ -691,6 +706,12 @@ year, [your time](#your-time) and your [links](#links).
 
   A notification offers it in November, and search opens it (and any year
   before) at any time. It's put together on your machine and isn't kept.
+- **Metrics:** everything adlerOS counts or compares about you, what each one reads, where it
+  shows, what's kept and whether an AI can ask for it. Each has a switch, and so does each
+  group. Off means it isn't worked out at all. What was kept stays until you delete it there, and
+  turning one on again says what can be counted again and what's lost.
+- **Mood next to texting**, in Metrics: your mood beside the messages of each day, with everybody or
+  one person. It's among the patterns in [Suggestions](#suggestions) when it's more than chance.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
 
@@ -744,6 +765,9 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
 - **A mail into a task or an event:** its words come along as notes, and the
   date it names (or its invitation) is filled in for you to check. An
   attachment goes to Documents with one click.
+- **Who wrote it** goes into [Contacts](#contacts), with the name and address filled in.
+- **Bookings:** a flight, a train or a hotel is offered to the [trip](#trips) on those days.
+- **An address** in a mail opens on the map. It's looked up only when you ask for it.
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
 
@@ -755,7 +779,9 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
   sent stays with Retry, and never arrives twice.
 - **Search** chats by name and every message by its words, and open one where it was said.
-- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Old chats** brought in from Beeper are in the list of their own app. One that's live now
+  too is a single chat, and scrolling up in it goes on into the old messages. One that isn't has a
+  button to go on with it, and its bridge opens it without telling anybody.
 - **Read or not:** whether others see that you've read something is one setting for all your devices.
 - **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
   chats tell nothing.
@@ -773,6 +799,8 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **In Overview:** how many messages with whom, for a day and a week.
 - **Linked:** a chat to a task, a note, a trip or anything else. A new message can begin an
   [automation](#automations), which gets who wrote and in which chat, and never what they wrote.
+- **Make something of a message:** a task or an event, with the day it names filled in and a
+  link back to that message. A photo or a file goes to Gallery, a folder in Files, or Documents.
 
 ## News
 
@@ -839,6 +867,10 @@ so your phone has them too.
 - **Birthdays** from your contacts as all-day events, updated daily, with a
   switch to turn them off.
 - Never writes over a change made on another device.
+- **Also in it**, to show or hide: your trips as bars over their days, planned meals, and recordings from Live TV.
+- **On an event:** who's coming with a click to write to them, its photos once it's over, how often you were at its
+  place and how long the way took, and a voice memo made during it, offered to link.
+- **Plan a time** for a film or a recording.
 
 ## Tasks
 
@@ -851,6 +883,10 @@ Your to-dos, from Vikunja.
 - Search, and a key for everything.
 - Without Vikunja, tasks are kept in adlerOS, and move there once it's
   connected.
+- **Ticks itself off**, if you turn it on for that task: an issue that gets closed, or a book, film, series, episode,
+  audiobook or article once you've finished it.
+- **Remind me at a place**, with your phone on the [live map](#places).
+- The shopping list as a task for the day you shop.
 
 ## Clock
 
@@ -859,6 +895,9 @@ Your to-dos, from Vikunja.
 - A stopwatch with laps, digital or analog.
 - Several timers at once, with your recent ones.
 - They ring over the whole screen, in every mode, while adlerOS is open.
+- **By the day's first event:** an alarm that rings so long before it, never later than its own time and never
+  earlier than you allow. In the evening it says when it rings and why.
+- When an alarm rang beside how long you slept, once there are enough days.
 
 ## Calculator
 
@@ -887,6 +926,7 @@ Your to-dos, from Vikunja.
 - Favorites and recents are the same on every device.
 - The calls you make from adlerOS are counted in Overview. Removing one from Recents takes it
   out there too. Your phone's own list stays on the phone.
+- **Notes to a call**, which also show on the person's page, and **Call back** as a task.
 
 ## Contacts
 
@@ -914,6 +954,10 @@ server, the one your phone keeps.
   itself. Click their picture to pick another face or say it isn't them.
 - A contact without a picture has their face from Immich, and a person in
   [Gallery](#gallery) opens their contact.
+- **What names them:** the papers, notes and open journal entries with their name in them.
+- **Where you usually meet**, from events with them and photos of them, over three years.
+- **A gift:** a task two weeks before their birthday, if you switch it on for them. Once for
+  each birthday, and it doesn't come back when you delete it.
 
 ## Places
 
@@ -949,6 +993,9 @@ Dawarich, and adlerOS works out the rest by itself.
   most. Ring a lost phone, or get directions to it.
 - **Sharing:** nobody is on the map until you put them there, and others only once they've said yes. A page says what
   it means and how they stop. adlerOS never writes a live position down or gives one to an AI.
+- **On a place's page:** whose home it is, the tasks and notes that belong to it, and what you ate there.
+- How you felt on days at the places you go to most, and what you listen to on which way. Each has its switch in
+  [Metrics](#overview).
 
 ## Trips
 
@@ -965,8 +1012,13 @@ nothing of its own, and it waits in All apps until you pin it.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.
   From two months before, it's in [Your Day](#overview).
 - **Your flights**, once AirTrail is connected in Settings.
+- **Who you wrote with** in those days, and the bookings in your mail.
 - **Mark as a trip** in Places, for the time you're looking at. A year's trips are in Your
   Year, and a trip can be [linked](#links) to anything.
+- **Papers offline:** tickets and a passport kept on this phone, for when there's no network. It needs https.
+- The chat of that trip, and the places, pages and recipes you saved for it.
+- **Home while you're away:** the lights, switches, fans and speakers you pick go off on the first day and can come back
+  on the last, if you set it up for that trip. Locks, doors, heating and alarms can't be picked.
 
 ## Mood
 
@@ -1133,6 +1185,8 @@ When something happens in one app, if this is so, do that in another. Optional.
 - **Words from outside**, such as a mail's subject, can only fill in titles and notes. They never decide who, where or
   what.
 - An AI can't make, change or start one. The house's own automations stay in Home Assistant.
+- **What you turned on for one thing**, like a task that ticks itself off or home set to away, is listed at the end, with
+  a switch each.
 
 ## Suggestions
 

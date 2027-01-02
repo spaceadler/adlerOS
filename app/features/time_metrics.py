@@ -1,5 +1,5 @@
 """Three things that count something about you, each in a function of its own,
-so each can have its own switch (off: don't call it). They're for your page
+so each has its own switch in Metrics. They're for your page
 only, asked for when you open them, and nothing but the alarm's times is kept.
 
     mood_at_places   how you felt on days at the places you go to most
@@ -14,6 +14,7 @@ import statistics
 import time
 from collections import Counter, defaultdict
 
+from features import metrics
 from features.mood import entries, trackers
 from features.places import called, opened
 from features.suggest_patterns import SIDE, said
@@ -74,6 +75,7 @@ def stays(first, viewer):
 
 
 def mood_at_places(viewer):
+    metrics.need("mood-places")
     first, last = span(viewer, YEAR)
     tag, label = mood_tag()
     on, known, names = defaultdict(set), set(), {}
@@ -95,6 +97,7 @@ def mood_at_places(viewer):
 
 def heard_on_ways(viewer):
     """What played in adlerOS between two of your places, for the ways you take most."""
+    metrics.need("heard-ways")
     first, last = span(viewer, HALF)
     ways, rows = defaultdict(list), stays(first, viewer)
     for a, b in zip(rows, rows[1:]):
@@ -122,6 +125,8 @@ def heard_on_ways(viewer):
 def note_rings(alarms, viewer):
     """When an alarm rang today, once a day for each: Clock itself only knows
     the last time. Called as a page sends its alarms."""
+    if not metrics.on("alarm-sleep"):
+        return
     now, found = time.time(), []
     for a in alarms if isinstance(alarms, list) else []:
         try:
@@ -144,6 +149,7 @@ def forget_rings():
 def sleep_by_alarm(viewer):
     """The last days with both, side by side, and the comparison once there's
     enough for one. Only days since the first ring that's known count."""
+    metrics.need("alarm-sleep")
     first, last = span(viewer, YEAR)
     last = dt.datetime.now(viewer).date().isoformat()  # last night is today's
     tag = next((t["tag"] for name in SLEPT for t in trackers() if t["tag"] == name), None)

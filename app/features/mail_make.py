@@ -6,9 +6,8 @@ import re
 
 import ical
 from features.dates import find_dates
-from features.documents import documents_status, paperless_post_file
-from features.files import good_name, unique_name
-from features.local_media import DOCUMENT_SUFFIXES, media_root
+from features.files import good_name
+from features.keep_files import into_documents
 from features.mail import MailError, header_facts
 
 NOTES = 4000  # of its words
@@ -73,14 +72,4 @@ def file_to_documents(message, n):
     name = message.file_name(int(n), part).replace("/", " ").replace("\\", " ").strip()[-200:]
     if not good_name(name):
         name = "From a mail"
-    if documents_status().get("ok"):
-        return paperless_post_file(name, message.content(part))
-    if "." + name.rsplit(".", 1)[-1].lower() not in DOCUMENT_SUFFIXES:
-        raise MailError("Documents doesn't take that kind of file.", 400)
-    virtual, top = media_root("DOCUMENTS_DIR", "Documents")
-    if not top:
-        raise MailError(f"There's no {virtual.removeprefix('/user/')} folder in your storage to put it in.", 409)
-    target = unique_name(top, name)
-    with open(target, "xb") as f:
-        f.write(message.content(part))
-    return 200, {"ok": True, "local": True, "name": target.name}
+    return into_documents(name, message.content(part))

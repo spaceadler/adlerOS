@@ -189,6 +189,19 @@
       }
     },
     {
+      "id": "metrics",
+      "category": "you",
+      "icon": "compass",
+      "title": "Metrics",
+      "description": "Everything adlerOS counts or compares about you, what it reads for that and what it keeps, each with a switch.",
+      "control": {
+        "type": "open",
+        "target": "metrics",
+        "label": "Open"
+      },
+      "keywords": "metrics privacy counted statistics numbers tracking transparent turn off data about me mood texting overview"
+    },
+    {
       "id": "device",
       "category": "you",
       "subpage": "about",
@@ -451,6 +464,19 @@
       "keywords": "mode desktop home screen windows window manager floating computer laptop multitask side by side split tv car carplay",
       "control": {
         "type": "desktop-mode"
+      }
+    },
+    {
+      "id": "arrange-pages",
+      "category": "modes",
+      "icon": "windows",
+      "title": "Arrange the home screen by kind",
+      "description": "adlerOS's own apps on pages by what they're for, the ones you use most first. It shows the pages before anything moves, and can put them back as they were. Folders, the dock and the apps you installed stay where they are.",
+      "keywords": "home screen pages arrange sort organise organize apps split kind tidy undo put back",
+      "control": {
+        "type": "open",
+        "target": "arrange",
+        "label": "Arrange"
       }
     },
     {

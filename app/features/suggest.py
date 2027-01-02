@@ -14,12 +14,14 @@ import register
 from features import people, suggest_kept as kept
 from features import suggest_media, suggest_patterns, suggest_people, suggest_photos, suggest_tasks, suggest_trips  # noqa: F401 (each claims its kinds)
 from features.alerts import now
+from features.metrics import Off
 from features.suggest_facts import Facts, Past
 from features.suggest_kinds import KEY, KINDS, MOST, Away, NotThere, checked
 
 FIRST, EVERY, FILLING, LOOK = 180, 1800, 300, 60  # seconds: after a start, between rounds, between them while the past is being read, between two looks you ask for
 FILL = 90                           # seconds a round may spend on what lies longer back
 DAY_MOST, SOON = 3, 14              # in Your Day; days until something counts as soon
+NOT = {"not set up": "is not set up", "off in Metrics": "is off in Metrics"}
 MINE = 50                           # of what you said no to, shown with their names
 
 _lock, _wake, _past = threading.Lock(), threading.Event(), Past()
@@ -81,7 +83,7 @@ def alone(k, f):
     def find():
         try:
             box["ones"] = tidy(k.find(f))
-        except NotThere as e:
+        except (NotThere, Off) as e:
             box["why"] = said_why(e)
         except Away as e:
             box["why"] = said_why(e)
@@ -114,7 +116,7 @@ def said_why(e):
     app, _, why = str(e).partition(": ")
     if app not in register.APPS:
         return "An app it needs isn't set up." if isinstance(e, NotThere) and not str(e).endswith(".") else str(e) if str(e).endswith(".") else "Something didn't answer."
-    return f"{app_name(app)} {'is not set up' if why == 'not set up' else 'did not answer'}.".replace("is not", "isn't").replace("did not", "didn't")
+    return f"{app_name(app)} {NOT.get(why, 'did not answer')}.".replace("is not", "isn't").replace("did not", "didn't")
 
 
 # ------------------------------------------------------------- what's shown
@@ -235,6 +237,17 @@ def never(person, on):
         kept.no(kept.PERSON, person)
     else:
         raise LookupError("They aren't in Contacts.")
+
+
+def changed(names, found):
+    """A metric was turned off or on. names: what's in memory of the past to
+    forget. found: whether what was found may be different now."""
+    _past.drop(names)
+    with _lock:
+        if found:
+            _found.clear()
+    if found or names:
+        look_again()
 
 
 def look_again(all_of_it=False):

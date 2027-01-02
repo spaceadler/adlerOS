@@ -140,6 +140,11 @@ class Room:
         found = (GHOST.fullmatch(h) or BOT.fullmatch(h) for h in (*self.heroes, *self.members))
         return next((m[1] for m in found if m), "")
 
+    def there(self):
+        """(its app, its id there), as its bridge says it, or None."""
+        known = as_dict(self.bridge.get("channel")).get("id")
+        return (self.app(), known) if isinstance(known, str) and known else None
+
     def direct(self, directs):
         kind = self.bridge.get("com.beeper.room_type.v2") or self.bridge.get("com.beeper.room_type")
         if kind:

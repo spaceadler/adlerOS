@@ -5,6 +5,7 @@ from xml.etree import ElementTree
 
 from web.router import get
 
+from features.metrics import Off
 from features.lookback import PARTS, lookback
 from features.year import PARTS as YEAR_PARTS, year
 from features.years import PARTS as GROWN, SPANS, grown, years
@@ -14,6 +15,8 @@ def asked(req, find):
     """What a part found, or why it couldn't look."""
     try:
         return req.send_json(200, find())
+    except Off as e:
+        return req.send_json(409, {"error": str(e)})
     except LookupError:
         return req.send_json(409, {"error": "that app isn't set up"})
     except (urllib.error.URLError, OSError, sqlite3.Error, ElementTree.ParseError):

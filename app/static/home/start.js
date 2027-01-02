@@ -29,6 +29,8 @@ async function refresh() {
   state.mode = result.body.mode || "homelab";
   state.welcomed = Boolean(result.body.welcomed);
   state.order = result.body.order || {};
+  state.homePages = result.body.homePages || "kind";
+  state.homeBefore = Boolean(result.body.homeBefore);
   keysSet(result.body.keys);
   layout();
   for (const app of state.apps) setStatus(app);
