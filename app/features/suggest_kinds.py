@@ -60,6 +60,7 @@ class Kind:
     every: float = 1               # hours until it's worked out again
     limit: int = 20                # seconds it may take
     page_only: bool = False        # never in Your Day or in an app
+    in_app: bool = True            # False when its app shows the same by itself
     thing: str = ""                # what its key is, of the register's kinds
     called: Callable = None        # or its name, from the key
 

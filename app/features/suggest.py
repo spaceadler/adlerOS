@@ -17,7 +17,7 @@ from features.alerts import now
 from features.suggest_facts import Facts, Past
 from features.suggest_kinds import KEY, KINDS, MOST, Away, NotThere, checked
 
-FIRST, EVERY, LOOK = 180, 1800, 60  # seconds: after a start, between rounds, between two looks you ask for
+FIRST, EVERY, FILLING, LOOK = 180, 1800, 300, 60  # seconds: after a start, between rounds, between them while the past is being read, between two looks you ask for
 FILL = 90                           # seconds a round may spend on what lies longer back
 DAY_MOST, SOON = 3, 14              # in Your Day; days until something counts as soon
 MINE = 50                           # of what you said no to, shown with their names
@@ -35,17 +35,18 @@ def suggest_keeper():
     _wake.wait(FIRST)
     while True:
         _wake.clear()
+        more = False
         try:
-            look()
+            more = look()
         except Exception as e:  # noqa: BLE001 (the next one may work)
             print(f"suggestions: {e!r}"[:300], flush=True)
         here = now()
         midnight = dt.datetime.combine(here.date() + dt.timedelta(days=1), dt.time(0, 0, 10), here.tzinfo)
-        _wake.wait(min(EVERY, max(10, midnight.timestamp() - here.timestamp())))
+        _wake.wait(min(FILLING if more else EVERY, max(10, midnight.timestamp() - here.timestamp())))
 
 
 def look(at=None):
-    """One round. at: now, with your time zone."""
+    """One round. at: now, with your time zone. True when there's more of the past to read."""
     at = at or now()
     off, no = kept.off(), kept.noes()
     f = Facts(at, _past, {key for kind, key in no if kind == kept.PERSON})
@@ -58,7 +59,7 @@ def look(at=None):
             if k in off:
                 _found.pop(k, None)
     try:
-        _past.fill(f, {name for k in on for name in k.past}, time.monotonic() + FILL)
+        more = _past.fill(f, {name for k in on for name in k.past}, time.monotonic() + FILL)
         for k in due:
             got = alone(k, f)
             # What saw only some of the past, or nothing, is asked again in the next round.
@@ -68,6 +69,7 @@ def look(at=None):
     finally:
         with _lock:
             _state.update(at=time.time(), looking=False)
+    return more
 
 
 def alone(k, f):
@@ -148,7 +150,7 @@ def shown_for(place):
     seen, best = kept.shown(today), {}
     for k, s in there(kept.noes(), kept.off(), today):
         n = seen.get((k.id, s.key), 0)
-        if k.page_only or n >= k.good or place not in ("day", k.app):
+        if k.page_only or n >= k.good or place not in ("day", k.app) or place != "day" and not k.in_app:
             continue
         rank = (worth(k, s, today, n), k.id, s.key)
         if k.id not in best or rank > best[k.id][0]:
@@ -197,7 +199,7 @@ def called(k, key):
 # ------------------------------------------------------------- what you say
 
 def known(kind, key):
-    if kind not in KINDS:
+    if not isinstance(kind, str) or kind not in KINDS:
         raise LookupError("There's no such kind of suggestion.")
     if not isinstance(key, str) or not 0 < len(key) <= KEY:
         raise ValueError("key: what it's about")
@@ -214,7 +216,7 @@ def back(kind, key):
 
 
 def turn(kind, on):
-    if kind not in KINDS:
+    if not isinstance(kind, str) or kind not in KINDS:
         raise LookupError("There's no such kind of suggestion.")
     if not isinstance(on, bool):
         raise ValueError("on: true or false")

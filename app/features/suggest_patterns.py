@@ -18,6 +18,7 @@ import random
 import statistics
 import time
 from collections import defaultdict, namedtuple
+from operator import itemgetter
 
 from features import people
 from features.mood import entries, trackers
@@ -40,28 +41,22 @@ def evened(values):
     return {i: v - statistics.fmean(values[j] for j in range(i - AROUND, i + AROUND + 1) if j in values) for i, v in values.items()}
 
 
-def strength(values, with_it, known, whole):
-    """Welch's t between the days with it and the others. whole: (how many, sum, sum of
-    squares) of all the values, for a pair that's known on every day."""
-    n, s, q = 0, 0.0, 0.0
-    for i in with_it:
-        if i in values:
-            v = values[i]
-            n, s, q = n + 1, s + v, q + v * v
-    if known is None:
-        m, r, p = whole
-    else:
-        some = [values[i] for i in known if i in values]
-        m, r, p = len(some), sum(some), sum(v * v for v in some)
+def columns(values, days):
+    """(is there one, it, its square) for each of the days: sums of these are quick,
+    and the Pi has thousands of them to do."""
+    return [float(i in values) for i in range(days)], [values.get(i, 0.0) for i in range(days)], [values.get(i, 0.0) ** 2 for i in range(days)]
+
+
+def strength(table, with_it, known):
+    """Welch's t between the days with it and the others. Both are itemgetters of
+    days, known is None for all of them."""
+    n, s, q = (sum(with_it(c)) for c in table)
+    m, r, p = (sum(c if known is None else known(c)) for c in table)
     m, r, p = m - n, r - s, p - q
     if n < SIDE / 2 or m < SIDE / 2:
         return 0.0
     spread = max(0.0, q / n - (s / n) ** 2) / (n - 1) + max(0.0, p / m - (r / m) ** 2) / (m - 1)
     return (s / n - r / m) / spread ** 0.5 if spread > 1e-12 else 0.0
-
-
-def totals(values):
-    return len(values), sum(values.values()), sum(v * v for v in values.values())
 
 
 def sides(values, with_it, known):
@@ -84,33 +79,39 @@ def steady(a, z):
 def beside(numbers, others, pause=0.0):
     """numbers: {name: {day number: value}}, others: {name: (the days with it, the days
     it's known for or None for all)}. The pairs that get past it all, the strongest first."""
-    flat = {one: evened(v) for one, v in numbers.items()}
-    pairs = []
+    numbers = {one: v for one, v in numbers.items() if v}
+    weeks = -(-(max((max(v) for v in numbers.values()), default=0) + 1) // 7)
+    flat = {one: columns(evened(v), weeks * 7 + 1) for one, v in numbers.items()}
+    inside = lambda days: None if days is None else itemgetter(*[i for i in days if 0 <= i < weeks * 7], weeks * 7, weeks * 7)  # the last one is always empty: it takes two to get a list
+    asked = {other: (inside(with_it & (known or with_it)), inside(known)) for other, (with_it, known) in others.items()}
+    order, pairs = list(numbers), []
     for one in numbers:
         for other, (with_it, known) in others.items():
             a, z = sides(numbers[one], with_it, known)
             # A pair of two numbers once, and never one with itself.
-            if min(len(a), len(z)) < SIDE or other == one or other in numbers and list(numbers).index(other) < list(numbers).index(one):
+            if min(len(a), len(z)) < SIDE or other in order and order.index(other) <= order.index(one):
                 continue
-            pairs.append((one, other, a, z, strength(flat[one], with_it, known, totals(flat[one]))))
+            pairs.append((one, other, a, z, strength(flat[one], *asked[other])))
     if not pairs:
         return []
-    days = max(max(v) for v in numbers.values() if v) + 1
-    weeks, chance, top = -(-days // 7), random.Random(SEED), []
+    chance, top, mixed = random.Random(SEED), [], list(range(weeks))
     for _ in range(SHUFFLES):
-        order = list(range(weeks))
-        chance.shuffle(order)
-        moved = {one: {order[i // 7] * 7 + i % 7: v for i, v in values.items()} for one, values in flat.items()}
-        whole = {one: totals(v) for one, v in moved.items()}
-        top.append(max(abs(strength(moved[one], *others[other], whole[one])) for one, other, *_ in pairs))
+        chance.shuffle(mixed)
+        moved = {one: [[v for w in mixed for v in c[w * 7:w * 7 + 7]] + [0.0] for c in table] for one, table in flat.items()}
+        top.append(max(abs(strength(moved[one], *asked[other])) for one, other, *_ in pairs))
         time.sleep(pause)  # a page that asks meanwhile goes first
     out = []
     for one, other, a, z, t in pairs:
         x, y = statistics.fmean(a.values()), statistics.fmean(z.values())
         moves = statistics.pstdev([*a.values(), *z.values()])
-        if sum(s >= abs(t) for s in top) <= AS_STRONG and (x > y) == (t > 0) and abs(x - y) >= WORTH * moves > 0 and steady(a, z):
-            out.append(Found(one, other, abs(t), x, y, len(a), len(z)))
-    return sorted(out, key=lambda p: (-p.strong, p.one, p.other))
+        if sum(s >= abs(t) for s in top) <= AS_STRONG and (x > y) == (t > 0) and moves > 0 and abs(x - y) >= WORTH * moves and steady(a, z):
+            out.append((Found(one, other, abs(t), x, y, len(a), len(z)), set(a), set(z)))
+    shown = []
+    for p, a, z in sorted(out, key=lambda x: (-x[0].strong, x[0].one, x[0].other)):
+        # At home or away is one pattern, not two.
+        if not any(p.one == q.one and max(len(a & b) + len(z & y), len(a & y) + len(z & b)) >= 0.9 * max(len(a) + len(z), len(b) + len(y)) for q, b, y in shown):
+            shown.append((p, a, z))
+    return [p for p, *_ in shown]
 
 
 # --------------------------------------------------- what there is to compare

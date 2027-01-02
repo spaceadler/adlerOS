@@ -24,13 +24,13 @@ LEFT, LOST = 21, 400   # days since: fewer is just a pause, more is given up
 OFTEN, RESTED, EVENING = 3, 30, (17, 22)
 
 
-def asked(ask, *args):
+def asked(app, ask, *args):
     try:
         return ask(*args)
     except LookupError as e:
-        raise NotThere(str(e)) from e
+        raise NotThere(f"{app}: not set up") from e
     except AWAY as e:
-        raise Away(type(e).__name__) from e
+        raise Away(f"{app}: didn't answer") from e
 
 
 def days_since(f, thing):
@@ -50,12 +50,12 @@ def left(f, found):
 
 @kind("book-left", name="A book you left", about="Begun, and not opened for three weeks or more", reads=("books",), app="books", thing="book", useful=1, every=6)
 def book_left(f):
-    return left(f, [(t, pct, f"You stopped at {round(pct * 100)}%.") for _, pct, t in asked(its_books.every, f.viewer) if 0.03 <= (pct or 0) < READ])
+    return left(f, [(t, pct, f"You stopped at {round(pct * 100)}%.") for _, pct, t in asked("books", its_books.every, f.viewer) if 0.03 <= (pct or 0) < READ])
 
 
 @kind("listen-left", name="A podcast or audiobook you left", about="Begun, and not gone on with for three weeks or more", reads=("podcasts",), app="podcasts", useful=1, every=6)
 def listen_left(f):
-    (items, _, progress), things, found = asked(its_podcasts.shelf), asked(its_podcasts.every, f.viewer), []
+    (items, _, progress), things, found = asked("podcasts", its_podcasts.shelf), asked("podcasts", its_podcasts.every, f.viewer), []
     lengths = {i["id"]: i.get("duration") or 0 for i in items}
     for key, p in progress.items():
         t, at = things.get(key) or things.get(key.removesuffix("|")), p.get("t") or 0
@@ -72,17 +72,17 @@ def watch_left(f):
     if all(jf_conn()):
         since = (f.now - LOST * DAY).timestamp()
         last = {}
-        for at, i, _ in asked(its_videos.watched, since):
+        for at, i, _ in asked("videos", its_videos.watched, since):
             if i["type"] == "episode":
                 last.setdefault(i["seriesId"], (at, i))
         for path in ("/UserItems/Resume", "/Shows/NextUp"):
-            for raw in asked(jf_json, path, {"userId": asked(jf_user), "Limit": 50, "Fields": JF_FIELDS, "MediaTypes": "Video"}).get("Items") or []:
+            for raw in asked("videos", jf_json, path, {"userId": asked("videos", jf_user), "Limit": 50, "Fields": JF_FIELDS, "MediaTypes": "Video"}).get("Items") or []:
                 i = next(good(jf_item, [raw]), None)
-                at = (last.get(i["seriesId"], (0,))[0] if path == "/Shows/NextUp" else its_videos.watched_at(raw)) if i else 0
+                at = (last.get(i.get("seriesId"), (0,))[0] if path == "/Shows/NextUp" else its_videos.watched_at(raw)) if i else 0
                 if at:
                     found.append((i, at))
     else:
-        for i, at, done, name in asked(its_videos.local).values():
+        for i, at, done, name in asked("videos", its_videos.local).values():
             if name and at and not done:
                 found.append(({**i, "pos": 0, "episode_of": name}, at))
     out, seen = [], set()
@@ -101,7 +101,7 @@ def free_evening(f):
     """The next evening this week with nothing on and no dinner planned."""
     a, z = EVENING
     events = [m for m in (f.moments(t) for t in f.between("calendar", f.today, f.today + 7 * DAY)) if m]
-    eaten = {p["day"] for p in asked(recipes.plan, f.today.isoformat(), (f.today + 7 * DAY).isoformat())["plan"] if p["meal"] == "dinner"}
+    eaten = {p["day"] for p in asked("recipes", recipes.plan, f.today.isoformat(), (f.today + 7 * DAY).isoformat())["plan"] if p["meal"] == "dinner"}
     for n in range(7):
         day = f.today + n * DAY
         start, end = (dt.datetime.combine(day, dt.time(h), f.viewer) for h in (a, z))
@@ -113,11 +113,11 @@ def free_evening(f):
 @kind("recipe-again", name="A recipe you haven't had for long", about="One you plan often, when it's been longer than usual, for an evening with nothing on", reads=("recipes", "calendar"), app="recipes", thing="recipe", every=6)
 def recipe_again(f):
     on, of = defaultdict(set), {}
-    for p in asked(recipes.plan, (f.today - LOST * DAY).isoformat(), f.today.isoformat())["plan"]:
+    for p in asked("recipes", recipes.plan, (f.today - LOST * DAY).isoformat(), f.today.isoformat())["plan"]:
         if p["recipe"]:
             of[p["recipe"]["slug"]] = p["recipe"]
             on[p["recipe"]["slug"]].add(dt.date.fromisoformat(p["day"]))
-    made = {r["slug"]: dt.date.fromisoformat(day) for day, r in asked(recipes.cooked, (f.today - LOST * DAY).isoformat(), f.today.isoformat(), f.viewer)} if on else {}
+    made = {r["slug"]: dt.date.fromisoformat(day) for day, r in asked("recipes", recipes.cooked, (f.today - LOST * DAY).isoformat(), f.today.isoformat(), f.viewer)} if on else {}
     found = []
     for slug, days in on.items():
         days = sorted(days | ({made[slug]} if slug in made else set()))

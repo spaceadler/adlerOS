@@ -116,7 +116,8 @@ class Past:
 
     def fill(self, facts, names, until):
         """The newest stretches, and a few of the older ones that aren't there
-        yet. until: when to stop, by time.monotonic()."""
+        yet. until: when to stop, by time.monotonic(). True when some are left."""
+        more = False
         if self.zone != str(facts.viewer):
             self.rows, self.zone = {}, str(facts.viewer)
         for name in sorted(names):
@@ -130,6 +131,7 @@ class Past:
                 if at is not None and time.monotonic() - at < (WEEK if lately else OLD):
                     continue
                 if not lately and (older >= AT_ONCE or time.monotonic() > until):
+                    more = True
                     break
                 older += not lately
                 try:
@@ -138,6 +140,7 @@ class Past:
                 except (NotThere, Away) as e:
                     self.wrong[name] = e
                     break
+        return more
 
     def of(self, name, today):
         """(the first day it's known from, the rows since then)."""

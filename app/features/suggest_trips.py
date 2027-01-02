@@ -79,7 +79,7 @@ def trip_free(f):
                        "Mark a trip", "trip", {"title": town, "from": first.isoformat(), "to": end.isoformat()}, by=first.isoformat(), strong=min(1, n / 10))]
 
 
-@kind("trip-noticed", name="Were these trips?", about="Days far from home that look like a trip and aren't among yours", reads=("places", "gallery", "trips"), app="trips", every=6,
+@kind("trip-noticed", name="Were these trips?", about="Days far from home that look like a trip and aren't among yours", reads=("places", "gallery", "trips"), app="trips", every=6, in_app=False,
       called=lambda key: f"Days away from {key}")
 def trip_noticed(f):
     kept = trips.load()
