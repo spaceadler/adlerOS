@@ -30,12 +30,12 @@ def immich():
     return url, install_setting("IMMICH_API_KEY") or None
 
 
-def immich_open(path, query=None, body=None, method="GET", headers=None, timeout=20):
+def immich_open(path, query=None, body=None, method="GET", headers=None, timeout=20, raw=None):
     url, key = immich()
     if not url or not key:
         raise LookupError("not set up")
     full = f"{url}/api/{path}" + (f"?{urllib.parse.urlencode(query)}" if query else "")
-    data = json.dumps(body).encode() if body is not None else None
+    data = json.dumps(body).encode() if body is not None else raw  # raw: a file, with its own Content-Type
     request = urllib.request.Request(full, data=data, method=method, headers={
         "x-api-key": key, "Accept": "application/json", **({"Content-Type": "application/json"} if data else {}), **(headers or {})})
     return urllib.request.urlopen(request, timeout=timeout)
