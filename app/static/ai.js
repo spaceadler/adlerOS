@@ -1,7 +1,8 @@
 // AI (MCP): keys that let an AI app, like one running on your own computer,
 // use your calendar, notes, tasks and the rest (app/mcp). In Settings under
 // Connections: what each key may see, whether it may change things, and what
-// was changed with them. A key is shown once, when it's made.
+// was changed with them. A key is shown once, when it's made. One that reads
+// what others write and may change things too gets a warning, and two instead.
 // Uses $, el, api, toast, openModal, closeModal, confirmDialog, state,
 // adminDialog, tdYmd.
 "use strict";
@@ -18,6 +19,10 @@ function aiKnow(got) {
   ai.got = got;
   ai.draw();
 }
+
+// Of these apps, the ones others can put words in without you.
+const aiStrangers = (apps) => apps.filter((a) => a.strangers);
+const aiNames = (apps) => (apps.length > 4 ? [...apps.slice(0, 3).map((a) => a.name), `${apps.length - 3} more`] : apps.map((a) => a.name)).join(", ").replace(/, ([^,]*)$/, " and $1");
 
 function aiRow(textBlock, control) {
   const box = el("div", { class: "ai-box" });
@@ -37,7 +42,8 @@ function aiRow(textBlock, control) {
         aiKnow(body);
       });
       return el("div", { class: "alert-row" }, el("div", { class: "alert-words" }, el("div", { dir: "auto" }, k.name),
-        el("div", { class: "row-detail" }, `${k.change ? "Sees and changes" : "Only sees"} ${k.apps.length === got.apps.length ? "every app" : k.apps.map(name).join(", ")}. ${k.used ? `Last used ${new Date(k.used * 1000).toLocaleDateString()}` : "Not used yet"}.`)), gone);
+        el("div", { class: "row-detail" }, `${k.change ? "Sees and changes" : "Only sees"} ${k.apps.length === got.apps.length ? "every app" : k.apps.map(name).join(", ")}. ${k.used ? `Last used ${new Date(k.used * 1000).toLocaleDateString()}` : "Not used yet"}.`),
+        ...(k.change && aiStrangers(got.apps.filter((a) => k.apps.includes(a.id))).length ? [el("div", { class: "row-detail" }, "It reads what others write and may change things. Two keys are safer.")] : [])), gone);
     }), ...(got.log.length ? [el("details", { class: "ai-log" }, el("summary", {}, "What was changed with them"), ...got.log.map((l) => el("div", { class: "row-detail", dir: "auto" }, `${new Date(l.at * 1000).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}, ${l.by}: ${l.tool}${l.about ? `, ${l.about}` : ""}`)))] : []));
   };
   draw();
@@ -57,19 +63,56 @@ function aiNew(got) {
   const error = el("p", { class: "error", role: "alert" });
   const ok = el("button", { type: "submit", class: "button-primary" }, "Make the key"), cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", closeModal);
+  const picked = () => picks.filter(([, c]) => c.checked).map(([a]) => a);
+  // The ones a key that changes things can have without reading a stranger's words.
+  const yours = () => picked().filter((a) => !a.strangers && a.tools[1]);
+  const warning = el("div", { class: "ai-warning", role: "status", hidden: "" }), two = el("button", { type: "button", class: "button-secondary" });
+  const warn = () => {
+    const from = aiStrangers(picked()), one = change.checked && from.length;
+    warning.hidden = !one;
+    ok.textContent = one ? "Make this one anyway" : "Make the key";
+    if (!one) return warning.replaceChildren();
+    two.textContent = yours().length ? "Make two keys" : "Only let it look";
+    warning.replaceChildren(el("b", {}, "Others could make it change things"),
+      el("p", {}, `It can read what other people write, in ${aiNames(from)}. Some write things just to make an AI do something, and adlerOS can't see whether your AI app asks you first.`),
+      el("p", {}, yours().length ? `Two keys are safer: one that only looks, in all of these, and one that changes things and only sees ${aiNames(yours())}. Use them in separate chats.` : "A key that only looks is safer."), two);
+  };
   const form = el("form", { class: "ai-form" }, name, el("div", { class: "ai-apps" }, ...picks.map(([a, c]) => el("label", { class: "ai-app" }, c, el("span", {}, el("b", {}, a.name), el("small", {}, a.about))))),
     el("label", { class: "ai-app" }, change, el("span", {}, el("b", {}, "It may change things too"), el("small", {}, "Add events, tasks and notes, tick off, link, write drafts, switch lights. Nothing of yours is deleted, and no mail is sent."))),
-    error, el("div", { class: "dialog-actions" }, cancel, ok));
+    warning, error, el("div", { class: "dialog-actions" }, cancel, ok));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (ok.disabled) return;
     ok.disabled = true;
-    const { status, body } = await aiPost("key", { name: name.value, apps: picks.filter(([, c]) => c.checked).map(([a]) => a.id), change: change.checked });
+    const made = await make([{ name: name.value, apps: picked(), change: change.checked }]);
     ok.disabled = false;
-    if (status !== 200) { error.textContent = body?.error || "That didn't work."; return; }
-    aiKnow(body);
-    aiShow(body.key, picks.filter(([, c]) => c.checked).map(([a]) => a));
+    if (made) aiShow(made);
   });
+  form.addEventListener("change", warn);
+  two.addEventListener("click", async () => {
+    if (two.disabled || !form.reportValidity()) return;
+    two.disabled = true;
+    const called = name.value.trim().slice(0, 48), mine = yours();
+    const made = await make([{ name: mine.length ? `${called}, looks` : called, apps: picked(), change: false }, ...(mine.length ? [{ name: `${called}, changes`, apps: mine, change: true }] : [])]);
+    two.disabled = false;
+    if (made) aiShow(made);
+  });
+  // Made one after the other. One that fails leaves the ones before it, which are shown.
+  async function make(wanted) {
+    const made = [];
+    for (const k of wanted) {
+      const { status, body } = await aiPost("key", { ...k, apps: k.apps.map((a) => a.id) });
+      if (status !== 200) {
+        const why = body?.error || "That didn't work.";
+        if (made.length) toast(`Only the first key was made. ${why}`);
+        else error.textContent = why;
+        break;
+      }
+      aiKnow(body);
+      made.push({ key: body.key, name: k.name, apps: k.apps });
+    }
+    return made.length ? made : null;
+  }
   openModal(el("div", { class: "dialog material ai-dialog", role: "dialog", "aria-modal": "true" }, el("h2", {}, "A key for an AI"), el("p", {}, "An AI that isn't on your own machine sends what it reads to whoever runs it. Give it only what you'd send them."), form));
   name.focus();
 }
@@ -80,8 +123,8 @@ async function aiCopy(text, button) {
   catch { toast("This browser only copies on an https address. Select it and copy it yourself."); }
 }
 
-// The key, once, with what to paste where.
-function aiShow(key, apps) {
+// The key, once, with what to paste where. Of two, the next comes after it.
+function aiShow([{ key, name: called, apps }, ...others]) {
   const pick = el("select", { class: "field-input", "aria-label": "Which apps" }, el("option", { value: "" }, "One address for all of it"), ...apps.map((a) => el("option", { value: a.id }, `Only ${a.name}, for a small model`)));
   const text = (app) => ({
     Address: aiAddress(app), Key: key,
@@ -96,7 +139,7 @@ function aiShow(key, apps) {
   }), el("p", { class: "row-detail" }, "The last one needs ", el("a", { href: AI_FILE, target: "_blank", rel: "noopener noreferrer" }, "adleros-mcp.py"), " on that computer."));
   pick.addEventListener("change", draw);
   draw();
-  const done = el("button", { type: "button", class: "button-primary" }, "Done");
-  done.addEventListener("click", closeModal);
-  openModal(el("div", { class: "dialog material ai-dialog", role: "dialog", "aria-modal": "true" }, el("h2", {}, "Your key"), el("p", {}, "It's shown only now. Whoever has it can use what you picked, so keep it like a password."), pick, list, el("div", { class: "dialog-actions" }, done)), { dismissable: false });
+  const done = el("button", { type: "button", class: "button-primary" }, others.length ? "Next key" : "Done");
+  done.addEventListener("click", () => { closeModal(); if (others.length) aiShow(others); });
+  openModal(el("div", { class: "dialog material ai-dialog", role: "dialog", "aria-modal": "true" }, el("h2", { dir: "auto" }, `Your key: ${called}`), el("p", {}, "It's shown only now. Whoever has it can use what you picked, so keep it like a password."), pick, list, el("div", { class: "dialog-actions" }, done)), { dismissable: false });
 }

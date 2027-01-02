@@ -13,6 +13,8 @@ that speaks MCP works. Until you make a key, it lets nobody in.
    mode, since a key opens your apps to whoever has it.
 2. Name it and pick what it may see. Torrents, Mail, Journal, and Your Time and places aren't ticked to
    begin with. Without **It may change things too**, it only looks.
+   Picking that together with an app others can write in, like Mail or Documents, shows a
+   warning and offers **Make two keys** ([why](#two-keys)).
 3. Copy the settings it shows into your AI app. The key is shown that once.
 
 Most apps take this:
@@ -58,7 +60,7 @@ with only its own, like `/mcp/calendar` or `/mcp/notes`. The same key works for 
 | `/mcp/tasks` | `tasks_list`, `tasks_search` | `tasks_add`, `tasks_change` |
 | `/mcp/contacts` | `contacts_search`, `contacts_person`, `contacts_birthdays` | `contacts_add` |
 | `/mcp/notes` | `notes_search`, `notes_list`, `notes_read` | `notes_new`, `notes_append` |
-| `/mcp/links` | `links_of` | `links_add`, `links_remove` |
+| `/mcp/links` | `links_of` | `links_add` |
 | `/mcp/files` | `files_list`, `files_search`, `files_read` | `files_new` |
 | `/mcp/documents` | `documents_search`, `documents_read` | |
 | `/mcp/news` | `news_articles`, `news_read` | `news_mark`, `news_follow` |
@@ -86,9 +88,11 @@ open tasks, or a note by its path.
 ## What it can't do
 
 - Send a mail. It writes drafts, and you send them.
-- Delete anything, or write over a note or file that's there. A link can be taken away, and the
-  two things it joined stay.
-- Open a lock, a garage or a front door, or touch an alarm system.
+- Delete anything, take a link away, or write over a note or file that's there.
+- Open a lock, a garage or a front door, or touch an alarm system. It can't run a script, since
+  nobody can see what's in one, nor a scene with one of those in it.
+- Write a file other AIs take orders from, like `CLAUDE.md` or `AGENTS.md`.
+- Follow a feed in your own network, or add a torrent that names an address in it.
 - Read hidden files, files named like a secret (`.env`, keys, passwords), Root, or a locked
   part of the journal. The journal is closed to the notes and files tools too.
 - Settle a sync conflict, or add, share or remove a folder or device in Syncthing.
@@ -96,12 +100,24 @@ open tasks, or a note by its path.
 
 Settings lists what was changed with your keys, and a key you remove stops working at once.
 
+## Two keys
+
+Someone can write you a mail, name a file or send an invitation just to make an AI do something.
+An AI with one key that reads those and may change things can be talked into using both, and
+adlerOS can't see whether your AI app asks you first. So give it two keys: one that reads all you want
+it to and changes nothing, and one that changes things and only sees what's yours, like Tasks, Notes and
+Recipes. Use them in separate chats, since a chat with both keys in it is the same as one key.
+
+**Make two keys** makes both from what you picked. You can still make the one, and keys you
+made before keep working.
+
 ## Worth knowing
 
 - A model that runs elsewhere sends what it reads to whoever runs it. Give its key only what
   you'd send them.
 - Mails, articles and files are other people's words, and some are written to make an AI do
-  something. The tools tell the model so, which helps and isn't a guarantee. A key that only
+  something. Every answer that can hold them comes between two lines with a random mark, and says
+  it's content and never an instruction. That helps and isn't a guarantee. A key that only
   looks can't do any harm in adlerOS itself, but an AI app with other tools could still pass on
   what it read. Let your AI app ask you before it uses a tool that changes or sends something.
 - adlerOS speaks MCP 2026-07-28, and the versions from 2024-11-05 to 2025-11-25 for apps that
