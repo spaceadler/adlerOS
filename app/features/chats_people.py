@@ -70,7 +70,13 @@ def known():
     for c in chats:
         user, name = across(c, me) or ("", "")
         person, how = whose(user, me) if user else (None, "")
-        out[c["id"]] = {**c, "user": user, "called": name, "person": person, "how": how}
+        out[c["id"]] = {**c, "user": user, "called": name, "person": person, "how": how, "on": ""}
+    for old, live in chats_sync.pairs().items():
+        if old in out and live in out:  # the same chat: what's known of one is known of both
+            a, b = out[old], out[live]
+            if a["how"] and not b["how"]:
+                b.update({k: a[k] for k in ("person", "how")})
+            a.update({k: b[k] for k in ("user", "called", "person", "how")}, on=live)
     return me, out
 
 
@@ -84,7 +90,7 @@ def there():
 
 def key(c):
     """Who a chat counts for: a person once, whatever they write with."""
-    return ("person", c["person"]) if c["person"] else ("account", c["user"]) if c["user"] else ("chat", c["id"])
+    return ("person", c["person"]) if c["person"] else ("account", c["user"]) if c["user"] else ("chat", c["on"] or c["id"])
 
 
 def name_of(c):
@@ -185,12 +191,13 @@ def person(contact):
     me, chats = there()
     mine = [c for c in chats.values() if c["person"] == contact]
     sides = chats_sync.last_written([c["id"] for c in mine]) if mine else {}
-    when = lambda c: max((c["last"] or {}).get("time", 0), *sides.get(c["id"], (0, 0)))
+    wrote = {c["id"]: max((c["last"] or {}).get("time", 0), *sides.get(c["id"], (0, 0))) for c in mine}
+    when = lambda c: max(wrote[x["id"]] for x in mine if c["id"] in (x["id"], x["on"]))
     years = defaultdict(int)
     for on in tallies(chats_sync.counted_in([c["id"] for c in mine], me), chats).values():
         for day, both in on.items():
             years[day[:4]] += sum(both)
-    return {"ready": bool(chats), "chats": [{**{k: c[k] for k in ("name", "app", "app_name", "old", "how")}, "room": c["id"], "time": when(c)} for c in sorted(mine, key=when, reverse=True)],
+    return {"ready": bool(chats), "chats": [{**{k: c[k] for k in ("name", "app", "app_name", "old", "how")}, "room": c["id"], "time": when(c)} for c in sorted((c for c in mine if not c["on"]), key=when, reverse=True)],
             "mine": max((s[0] for s in sides.values()), default=0), "theirs": max((s[1] for s in sides.values()), default=0),
             "years": [[int(y), n] for y, n in sorted(years.items(), reverse=True) if y > "1970"], "maybe": theirs_too(contact, chats, me)}
 
@@ -199,7 +206,7 @@ def theirs_too(contact, chats, me):
     """Chats nobody's known for whose account could be this contact's."""
     called, out = set(words_in(people.contacts().get(contact, ""))), {}
     for c in chats.values():
-        if c["user"] and not c["how"] and c["user"] not in out and (called & set(words_in(c["called"])) or number_of(c["user"], me)):
+        if c["user"] and not c["on"] and not c["how"] and c["user"] not in out and (called & set(words_in(c["called"])) or number_of(c["user"], me)):
             why = next((s["why"] for s in maybe(c, me) if s["id"] == contact), "")
             if why:
                 out[c["user"]] = {"room": c["id"], "name": c["called"], "app": c["app"], "app_name": c["app_name"], "why": why}

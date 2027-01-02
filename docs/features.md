@@ -760,7 +760,9 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
   sent stays with Retry, and never arrives twice.
 - **Search** chats by name and every message by its words, and open one where it was said.
-- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Old chats** brought in from Beeper are in the list of their own app. One that's live now
+  too is a single chat, and scrolling up in it goes on into the old messages. One that isn't has a
+  button to go on with it, and its bridge opens it without telling anybody.
 - **Read or not:** whether others see that you've read something is one setting for all your devices.
 - **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
   chats tell nothing.

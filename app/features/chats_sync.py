@@ -18,6 +18,7 @@ import urllib.error
 from core.config import DATA
 from core.kept import Kept
 from features import chats_api as api
+from features import chats_before
 from features.chats_clean import ROOM, as_count, as_dict, as_list, events
 from features.chats_rooms import STATE, Room, is_message, muted
 
@@ -335,14 +336,48 @@ def state():
 
 
 def chat_list():
+    """old: brought in, and goes_on: its bridge can open it. An old chat with a
+    live one isn't listed, the live one says it's before it."""
     with _news:
-        out = {"ready": bool(_chats and _chats.ready), "at": _version, "invites": len(_chats.invites) if _chats else 0, "chats": [], "archive": []}
+        out = {"ready": bool(_chats and _chats.ready), "at": _version, "invites": len(_chats.invites) if _chats else 0, "chats": []}
+        on = pairs()
+        before = {live: old for old, live in on.items()}
         for room in _chats.rooms.values() if _chats else ():
-            if not room.hidden(_chats.rooms):
-                out["archive" if room.old() else "chats"].append(room.shown(_chats.directs))
-    for some in (out["chats"], out["archive"]):
-        some.sort(key=lambda c: -(c["last"] or {}).get("time", 0))
+            if room.id in on or room.hidden(_chats.rooms):
+                continue
+            c, old = room.shown(_chats.directs), before.get(room.id, "")
+            if old and not c["last"] and not c["encrypted"]:
+                c["last"] = _chats.rooms[old].shown(_chats.directs)["last"]
+            out["chats"].append({**c, "old": room.old(), "before": old, "goes_on": room.old() and chats_before.may_go_on(room.id, c["direct"])})
+    out["chats"].sort(key=lambda c: -(c["last"] or {}).get("time", 0))
     return out
+
+
+def pairs():
+    """{old chat: the live one it goes on in}"""
+    with _news:
+        known = chats_before.ids() if _chats else {}
+        if not known:
+            return {}
+        live = {r.there(): r.id for r in _chats.rooms.values() if r.bridge and not r.hidden(_chats.rooms)}
+        return {old: live[there] for old, there in known.items() if there in live and old in _chats.rooms and _chats.rooms[old].old()}
+
+
+def both(room_id):
+    """(the live chat, the old one before it or None), by either's id."""
+    on = pairs()
+    return (on[room_id], room_id) if room_id in on else (room_id, next((old for old, live in on.items() if live == room_id), None))
+
+
+def bot_of(app):
+    """The chat with an app's bridge itself."""
+    with _news:
+        return next((r.id for r in _chats.rooms.values() if r.bot() and r.app() == app), None) if _chats else None
+
+
+def wait_for(true, seconds):
+    with _news:
+        return _news.wait_for(true, seconds)
 
 
 def unread_chats():
@@ -359,12 +394,14 @@ def chat(room_id):
         room = _chats.rooms.get(room_id) if _chats and _chats.ready else None
         if not room:
             raise KeyError("No such chat" if _chats and _chats.ready else "Your chats are still loading")
-        return room.shown(_chats.directs), dict(room.members)
+        return {**room.shown(_chats.directs), "old": room.old()}, dict(room.members)
 
 
 def chat_names():
+    """{chat: (the one it's shown as, its name, its app, whether it's an old one)}"""
     with _news:
-        return {r.id: (r.name(), r.app(), r.old()) for r in _chats.rooms.values()} if _chats else {}
+        on = pairs()
+        return {r.id: (s.id, s.name(), s.app(), s.old()) for r in _chats.rooms.values() for s in (_chats.rooms[on.get(r.id, r.id)],)} if _chats else {}
 
 
 def chats_now():

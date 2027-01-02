@@ -5,11 +5,12 @@ one connection in chats_sync.py, and what others wrote is made safe in
 chats_clean.py. It never deletes, leaves, invites or calls, and never fetches
 an address that's in a message."""
 import json
+import secrets
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 from features import chats_api as api
-from features import chats_sync
+from features import chats_before, chats_sync
 from features.chats_clean import EVENT, GEO, MEDIA, MIME, ROOM, as_count, as_dict, as_list, events, media_ref, plain, relation, reply_to, safe_name
 from features.chats_rooms import COMMAND, app_name, is_message, new_content, person, said
 
@@ -151,25 +152,60 @@ def dressed(room_id, some, state, known, conn):
     return out, {to: got for to, es in reactions.items() if (got := grouped(es, people, me))}
 
 
-def chat_messages(room_id, before="", after="", most=PAGE):
-    """A page of a chat, newest first: the latest, or those before a place
-    (older) or after one (newer, when it was opened in the middle)."""
-    conn, (entry, known) = connected(), chats_sync.chat(room_id)
-    if entry["encrypted"]:
-        return {"room": room_id, "encrypted": True, "messages": [], "older": "", "newer": "", "late": {}}
-    at, some, state = before or after, [], []
-    if at:
-        api.good(api.TOKEN, at, "The place")
-    way, which = "f" if after and not before else "b", json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})
+def read_on(conn, room_id, way, at, most, wanted=is_message):
+    """(events in the way they're read, state, where to go on or "")."""
+    some, state, which = [], [], json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})
     for _ in range(TRIES):  # a page can be all reactions, or empty
         got = api.ask("GET", api.room_path(room_id, "messages"), {"dir": way, "limit": max(1, min(most, PAGE_MOST)), "filter": which, **({"from": at} if at else {})}, conn=conn)
         some += events(got.get("chunk"))
         state += events(got.get("state"))
         on = got.get("end") or ""
         on = "" if on == at else on
-        if not on or any(is_message(e) for e in some):
+        if not on or any(wanted(e) for e in some):
             break
         at = on
+    return some, state, on
+
+
+def context(conn, room_id, event_id, most):
+    """(events newest first, state, the places before and after them) around a message, or None."""
+    try:
+        got = api.ask("GET", api.room_path(room_id, f"context/{api.part(event_id)}"),
+                      {"limit": max(2, min(most, PAGE_MOST)), "filter": json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})}, conn=conn)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    return [*reversed(events(got.get("events_after"))), *events([got.get("event")]), *events(got.get("events_before"))], events(got.get("state")), got.get("start") or "", got.get("end") or ""
+
+
+def as_one(room_id, parts, older, newer, conn):
+    """A page of a live chat and the old one before it. old: what the old one
+    has can be read and not answered."""
+    messages, late = [], {}
+    for room, some, state in parts:
+        got, more = dressed(room, some, state, chats_sync.chat(room)[1], conn) if some else ([], {})
+        late.update(more)
+        for m in got:
+            m["old"] = room != room_id
+            at = next((i for i, x in enumerate(messages) if x["time"] < m["time"]), len(messages)) if m["old"] else len(messages)
+            messages.insert(at, m)
+    return {"room": room_id, "encrypted": False, "messages": messages, "older": older, "newer": newer, "late": late}
+
+
+def chat_messages(room_id, before="", after="", most=PAGE):
+    """A page of a chat, newest first: the latest, or those before a place
+    (older) or after one (newer, when it was opened in the middle)."""
+    conn, (entry, known) = connected(), chats_sync.chat(room_id)
+    if entry["encrypted"]:
+        return {"room": room_id, "encrypted": True, "messages": [], "older": "", "newer": "", "late": {}}
+    if before or after:
+        api.good(api.TOKEN, before or after, "The place")
+    live, old = chats_sync.both(room_id)
+    if old:
+        return as_one(live, *chats_before.read(conn, live, old, before, after, max(1, min(most, PAGE_MOST)), read_on), conn)
+    way = "f" if after and not before else "b"
+    some, state, on = read_on(conn, room_id, way, before or after, most)
     if way == "f":
         some.reverse()
     messages, late = dressed(room_id, some, state, known, conn)
@@ -182,11 +218,15 @@ def chat_around(room_id, event_id, most=PAGE):
     api.good(EVENT, event_id, "The message")
     if entry["encrypted"]:
         return {"room": room_id, "encrypted": True, "messages": [], "older": "", "newer": "", "late": {}}
-    got = api.ask("GET", api.room_path(room_id, f"context/{api.part(event_id)}"),
-                  {"limit": max(2, min(most, PAGE_MOST)), "filter": json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})}, conn=conn)
-    some = [*reversed(events(got.get("events_after"))), *events([got.get("event")]), *events(got.get("events_before"))]
-    messages, late = dressed(room_id, some, events(got.get("state")), known, conn)
-    return {"room": room_id, "encrypted": False, "messages": messages, "older": got.get("start") or "", "newer": got.get("end") or "", "late": late}
+    live, old = chats_sync.both(room_id)
+    if old:
+        return as_one(live, *chats_before.around(conn, live, old, event_id, most, read_on, context), conn)
+    got = context(conn, room_id, event_id, most)
+    if not got:
+        raise KeyError("No such message")
+    some, state, older, newer = got
+    messages, late = dressed(room_id, some, state, known, conn)
+    return {"room": room_id, "encrypted": False, "messages": messages, "older": older, "newer": newer, "late": late}
 
 
 def connected():
@@ -209,6 +249,8 @@ def may_send(room_id, txn, words="", bot=False):
     conn, (entry, _) = connected(), chats_sync.chat(room_id)
     if entry["encrypted"]:
         raise ValueError("This chat is encrypted. Write in it with Element.")
+    if entry["old"]:
+        raise ValueError("This is an old chat. Go on with it first, then write.")
     api.good(api.TXN, txn, "The message's own id")
     if bot is not True and (entry["bot"] or COMMAND.search(words)):
         raise ToBot("The bridge takes this for a command.")
@@ -281,6 +323,12 @@ def send_file(room_id, source, length, name, mime, txn, caption="", reply="", si
     return put_event(conn, room_id, "m.room.message", {"msgtype": f"m.{kind}", "body": caption.strip() or name, "filename": name, "url": uri, "info": info, "m.mentions": {}, **answer}, txn)
 
 
+def go_on(room_id):
+    """{room}: the live chat of an old one, opened by its bridge if need be."""
+    conn = connected()
+    return chats_before.go_on(room_id, lambda bot, words: put_event(conn, bot, "m.room.message", {"msgtype": "m.text", "body": words, "m.mentions": {}}, secrets.token_hex(16)))
+
+
 def mark_read(room_id, event_id, quiet=False):
     """Read up to here. quiet: the others aren't told (and nor is the app behind the bridge)."""
     api.good(EVENT, event_id, "The message")
@@ -339,7 +387,7 @@ def chats_search(q, room_id="", at=""):
     """Messages with these words, newest first, by Synapse's own search."""
     conn, which = connected(), {"types": ["m.room.message"], "limit": 30}
     if room_id:
-        which["rooms"] = [api.good(ROOM, room_id, "The chat")]
+        which["rooms"] = [r for r in chats_sync.both(api.good(ROOM, room_id, "The chat")) if r]
     if at:
         api.good(api.TOKEN, at, "The place")
     if not q.strip():
@@ -355,12 +403,12 @@ def chats_search(q, room_id="", at=""):
             edit = bool(how == "m.replace" and to and isinstance(e["content"].get("m.new_content"), dict))
             if edit:  # an edit is a message of its own there: shown as the one it changed
                 e = {**e, "content": {k: v for k, v in e["content"]["m.new_content"].items() if k != "m.relates_to"}, "event_id": to}
-            if e["event_id"] in seen or not is_message(e):
+            if e["event_id"] in seen or not is_message(e) or not chats_before.only_there(conn, e.get("room_id"), e, read_on):
                 continue
             seen.add(e["event_id"])
-            name, app, old = names.get(e.get("room_id"), ("", "", False))
+            room, name, app, old = names.get(e.get("room_id"), (e.get("room_id") or "", "", "", False))
             m = shown(e, people, conn["user"])
             out.append({**{k: m[k] for k in ("id", "sender", "name", "picture", "mine", "time", "kind", "text", "file")}, "edited": edit or m["edited"],
-                        "room": e.get("room_id") or "", "chat": name, "app": app, "app_name": app_name(app), "archived": old})
+                        "room": room, "chat": name, "app": app, "app_name": app_name(app), "archived": old})
     on = found.get("next_batch")
     return {"results": out, "count": as_count(found.get("count")), "words": [w for w in map(plain, as_list(found.get("highlights"))) if w], "next": on if isinstance(on, str) else ""}
