@@ -11,7 +11,8 @@
 //   opens its person (or its number), as an iPhone's info page; the green
 //   button on its right calls.
 // Uses $, el, svg, api, toast, winLoad, winSave, openWindow, closeWindow,
-// registerWindow, toggleWindow, isOpen, openContacts, ctShow.
+// registerWindow, toggleWindow, isOpen, openContacts, ctShow,
+// lkItem, lkItems, LK_MAKE.
 "use strict";
 
 const PH_KEY = "adleros.phone";
@@ -223,7 +224,7 @@ function phRecents(main) {
     return phRow(name || r.number, `↗ ${who ? PH_TYPES[who.type] || who.type : name ? r.number : "phone"}${cnOf(r) ? `, ${cnOf(r).split("\n")[0].slice(0, 80)}` : ""}`, () => {
       if (who) dial.person = who.id; else dial.number = r.number;
       phRender();
-    }, side, [...phMenu(r.number, name), ...cnItems(r, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phForget({ at: r.at, number: r.number }); phRender(); } }]);
+    }, side, [...phMenu(r.number, name), ...cnItems(r, name), ...lkItems(LK_MAKE.call(r, name)), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phForget({ at: r.at, number: r.number }); phRender(); } }]);
   });
   const clear = el("button", { type: "button", class: "cl-text-button" }, "Clear");
   clear.addEventListener("click", () => { const y = phData(); y.recents = []; phSave(y); phForget({ all: true }); phRender(); });

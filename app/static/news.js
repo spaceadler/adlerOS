@@ -8,7 +8,7 @@
 // Uses $, el, svg, api, toast, showLock, openWindow, closeWindow,
 // registerWindow, registerNav, toggleWindow, sideToggle, confirmDialog,
 // nameDialog, openModal, closeModal, openMenu, isOpen, winLoad, winSave, and
-// Mail's list styles (ml-).
+// Mail's list styles (ml-), lkItems, lkSection, LK_MAKE.
 // Without Miniflux, adlerOS's server fetches the feeds (status.local).
 "use strict";
 
@@ -155,7 +155,7 @@ function nwFeedMenu(f) {
     { label: "Mark all as read", run: () => nwReadAll(`feed-${f.id}`) }, { label: "Look for new articles", run: async () => { if (await nwTry(() => nwDo("refresh", { feed: f.id }))) nwRefresh(); } },
     { label: "Rename…", run: async () => { const title = await nameDialog({ title: "Rename feed", value: f.title, button: "Rename" }); if (title && await nwTry(() => nwDo("edit", { feed: f.id, title }))) nwRefresh(); } },
     { label: "Move to", items: nw.groups.map((g) => ({ label: g.title, checked: g.id === f.group.id, run: async () => { if (g.id !== f.group.id && await nwTry(() => nwDo("edit", { feed: f.id, category: g.id }))) nwRefresh(); } })) },
-    ...(f.site ? [{ label: "Open its site", run: () => window.open(f.site, "_blank", "noopener,noreferrer") }] : []),
+    ...(f.site ? [{ label: "Open its site", run: () => window.open(f.site, "_blank", "noopener,noreferrer") }] : []), ...lkItems(LK_MAKE.feed(f)),
     { label: "Stop following", destructive: true, run: () => nwRemove(f) },
   ];
 }
@@ -279,7 +279,7 @@ function nwRows() {
   if (nw.more && box.clientHeight && box.scrollHeight <= box.clientHeight + 40) nwMore();
 }
 function nwMenu(e) {
-  return [{ label: e.read ? "Mark as unread" : "Mark as read", run: () => nwRead(e, !e.read) }, { label: e.starred ? "Remove the star" : "Star", run: () => nwStar(e) }, { label: "Open its site", run: () => nwOriginal(e) }];
+  return [{ label: e.read ? "Mark as unread" : "Mark as read", run: () => nwRead(e, !e.read) }, { label: e.starred ? "Remove the star" : "Star", run: () => nwStar(e) }, ...lkItems(LK_MAKE.article(e)), { label: "Open its site", run: () => nwOriginal(e) }];
 }
 
 // ------------------------------------------------------------- doing things
@@ -344,7 +344,7 @@ function nwReader() {
   const comments = /^https?:\/\//i.test(e.comments) ? [el("a", { class: "ml-file", href: e.comments, target: "_blank", rel: "noopener noreferrer" }, "Comments")] : [];
   const files = [...comments, ...e.files.map((f) => el("a", { class: "ml-file", href: f.url, target: "_blank", rel: "noopener noreferrer" }, el("span", {}, decodeURIComponent(f.url.split("?")[0].split("/").pop().replace(/%(?![0-9a-f]{2})/gi, "%25")) || "File"), el("small", {}, f.type)))];
   box.replaceChildren(el("div", { class: "ml-bar", id: "nw-bar" }), el("header", { class: "ml-head" }, el("h1", { dir: "auto" }, e.title || "Untitled"), el("p", { class: "ml-date", dir: "auto" }, facts)),
-    ...(files.length ? [el("div", { class: "ml-files" }, ...files)] : []), nwFrame(e));
+    ...(files.length ? [el("div", { class: "ml-files" }, ...files)] : []), nwFrame(e), lkSection(LK_MAKE.article(e), { seen: true }));
   nwBar();
   box.scrollTop = 0;
 }

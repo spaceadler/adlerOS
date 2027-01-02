@@ -9,7 +9,8 @@
 // Text. Where you are in each is kept on the server too.
 // Uses el, svg, $, api, toast, showLock, registerWindow, openWindow,
 // toggleWindow, closeWindow, isOpen, winLoad/winSave, phoneLayout,
-// registerNav, sideToggle, openMenu, and Luna's mdPdfJs (pdf.js, one worker).
+// registerNav, sideToggle, openMenu, and Luna's mdPdfJs (pdf.js, one worker),
+// lkItems, LK_MAKE.
 "use strict";
 
 const BK_KEY = "adleros.books";
@@ -244,7 +245,7 @@ function bkCoverImg(box, b) {
   box.append(img);
 }
 
-const bkMenu = (b) => [{ label: b.pct > 0 && b.pct < 0.995 ? "Go on reading" : "Read", run: () => bkOpenBook(b.id) }, { label: "Copy the title", run: () => copyText([b.title, b.author].filter(Boolean).join(", ")) }];
+const bkMenu = (b) => [{ label: b.pct > 0 && b.pct < 0.995 ? "Go on reading" : "Read", run: () => bkOpenBook(b.id) }, ...lkItems(LK_MAKE.book(b)), { label: "Copy the title", run: () => copyText([b.title, b.author].filter(Boolean).join(", ")) }];
 
 function bkGrid(list) {
   return el("div", { class: "bk-grid" }, ...list.map((b) => {

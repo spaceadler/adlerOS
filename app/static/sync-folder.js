@@ -2,7 +2,7 @@
 // missing, what went wrong, and the dialogs to set it, share it and take it out.
 // Uses sy and its helpers (sync.js), gtButton, gtDialog, gtLong, el, tdLine, tdAgo,
 // bytes, moMany, menuOn, copyText, confirmDialog, openFiles, openModal, closeModal,
-// adminDialog, toast, state.
+// adminDialog, toast, state, lkItems, lkSection, LK_MAKE.
 "use strict";
 
 const SY_TYPES = { sendreceive: ["Both ways", "Changes go out and come in."], sendonly: ["Only sends", "This device's files go out. What others change isn't taken over."], receiveonly: ["Only receives", "Others' changes come in. What's changed here stays here."], receiveencrypted: ["Receives encrypted", "It keeps files it can't read, for the others."] };
@@ -13,7 +13,7 @@ function syFolderMenu(f) {
   return [{ label: f.paused ? "Resume" : "Pause", run: () => syDo({ do: f.paused ? "resume" : "pause", folder: f.id }, f.paused ? `${f.name} goes on.` : `${f.name} is paused.`) },
     !f.paused && { label: "Look for changes", run: () => syDo({ do: "scan", folder: f.id }, `Looking through ${f.name}.`) },
     { label: "Share with a device…", run: () => syShareWith(f) }, { label: "Settings…", run: () => sySet(f) }, !f.paused && { label: "What it ignores…", run: () => syIgnores(f) },
-    { label: "Copy its ID", run: () => copyText(f.id) }, { label: "Remove from Syncthing…", run: () => syRemoveFolder(f), destructive: true }];
+    ...lkItems(LK_MAKE.syncfolder(f)), { label: "Copy its ID", run: () => copyText(f.id) }, { label: "Remove from Syncthing…", run: () => syRemoveFolder(f), destructive: true }];
 }
 async function syRemoveFolder(f) {
   if (!await confirmDialog({ title: `Remove ${f.name} from Syncthing?`, body: `It stops being synced on this device. The files stay where they are, at ${f.path}, and on your other devices too.`, button: "Remove", destructive: true })) return;
@@ -21,7 +21,7 @@ async function syRemoveFolder(f) {
 }
 function syDeviceMenu(d) {
   return [{ label: d.paused ? "Resume" : "Pause", run: () => syDo({ do: d.paused ? "resume" : "pause", device: d.id }, d.paused ? `${d.name} goes on.` : `${d.name} is paused.`) },
-    { label: "Share a folder with it…", run: () => syShareTo(d) }, { label: "Copy its ID", run: () => copyText(d.id) }, d.address && { label: "Copy its address", run: () => copyText(d.address) }, { label: "Remove from Syncthing…", run: () => syRemoveDevice(d), destructive: true }];
+    { label: "Share a folder with it…", run: () => syShareTo(d) }, ...lkItems(LK_MAKE.syncdevice(d)), { label: "Copy its ID", run: () => copyText(d.id) }, d.address && { label: "Copy its address", run: () => copyText(d.address) }, { label: "Remove from Syncthing…", run: () => syRemoveDevice(d), destructive: true }];
 }
 async function syRemoveDevice(d) {
   if (!await confirmDialog({ title: `Remove ${d.name} from Syncthing?`, body: "This device stops syncing with it. The files stay on both.", button: "Remove", destructive: true })) return;
@@ -49,7 +49,7 @@ function syFolder(f) {
     ...(f.local.length ? [part("Changed only here", ...f.local.map((x) => file(x, x.gone ? "Deleted" : "", x.gone ? "" : bytes(x.size))), ...cut(f.local, f.changed))] : []),
     ...(f.missing.length ? [part("Still missing", ...f.missing.map((x) => file(x, x.gone ? "To be deleted" : "", x.gone ? "" : bytes(x.size))), ...cut(f.missing, f.need))] : []),
     part("Who has it", ...(devices.length ? devices : [el("p", { class: "td-none" }, "It isn't shared with a device yet.")]), gtButton("Share with a device…", () => syShareWith(f))),
-    el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "About it"), el("dl", { class: "sy-facts" }, ...facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { dir: "auto" }, v)])), el("div", { class: "sy-acts" }, ...(f.at ? [gtButton("Show in My Computer", () => openFiles(f.at))] : []), gtButton("Settings…", () => sySet(f)), ...(f.paused ? [] : [gtButton("What it ignores…", () => syIgnores(f))])))];
+    el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "About it"), el("dl", { class: "sy-facts" }, ...facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { dir: "auto" }, v)])), el("div", { class: "sy-acts" }, ...(f.at ? [gtButton("Show in My Computer", () => openFiles(f.at))] : []), gtButton("Settings…", () => sySet(f)), ...(f.paused ? [] : [gtButton("What it ignores…", () => syIgnores(f))]))), el("section", { class: "td-part" }, lkSection(LK_MAKE.syncfolder(f), { seen: true }))];
 }
 
 // The two that throw changes away, each saying whose.
@@ -73,7 +73,7 @@ function syDevice(d) {
   return [syHead(d.name, "Device", gtButton(d.paused ? "Resume" : "Pause", () => syDo({ do: d.paused ? "resume" : "pause", device: d.id })), syMore(() => syDeviceMenu(d))),
     el("div", { class: "td-part sy-state" }, el("p", {}, el("span", { class: `sy-chip ${d.paused ? "off" : d.connected ? "good" : "wait"}` }, d.paused ? "Paused" : d.connected ? "Connected" : "Not connected"), el("span", {}, d.folders.length ? (d.has === null ? "Counting what it has…" : d.need ? `Has ${syPercent(d.has)}. ${syNeeds(d)}` : "Has everything") : "")), d.need ? syBar(d.has, "How much it has") : ""),
     el("section", { class: "td-part gt-rows" }, el("h2", { class: "lb-title" }, "Folders it shares"), ...(rows.length ? rows : [el("p", { class: "td-none" }, "None yet.")]), gtButton("Share a folder with it…", () => syShareTo(d))),
-    el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "About it"), el("dl", { class: "sy-facts" }, ...facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { dir: "auto" }, v)])))];
+    el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "About it"), el("dl", { class: "sy-facts" }, ...facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { dir: "auto" }, v)]))), el("section", { class: "td-part" }, lkSection(LK_MAKE.syncdevice(d), { seen: true }))];
 }
 
 // ---------------------------------------------------------------- dialogs

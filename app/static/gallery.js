@@ -758,7 +758,7 @@ async function gaRenderInfo() {
     row("Place", place, Number.isFinite(e.latitude) && Number.isFinite(e.longitude) ? el("small", {}, `${e.latitude.toFixed(5)}, ${e.longitude.toFixed(5)}`) : ""),
     ...(people.length ? [el("div", { class: "ga-irow" }, el("span", { class: "ga-ilabel" }, "People"), el("div", { class: "ga-chips" }, ...people))] : []),
     el("div", { class: "ga-irow" }, el("span", { class: "ga-ilabel" }, "Albums"), albumsBox),
-    lbThatDay(String(a.localDateTime || "").slice(0, 10), { skip: ["photos"], keep: "gallery" }) || "");
+    lkSection(lkPhoto(a.id, a.originalFileName), { seen: true }), lbThatDay(String(a.localDateTime || "").slice(0, 10), { skip: ["photos"], keep: "gallery" }) || "");
   const albums = await gaGet(`albums-of/${a.id}`).catch(() => []);
   if (gallery.viewer !== v || v.asset !== a) return;
   albumsBox.replaceChildren(...(albums.length ? albums.map((al) => {
@@ -889,7 +889,7 @@ function gaMenuItems(a, full = null) {
     { label: fav ? "Unfavorite" : "Favorite", run: () => gaFavorite(a, !fav) },
     { label: archived ? "Unarchive" : "Archive", run: () => gaArchive(a, !archived) },
     { label: "Add to an album…", run: () => gaAddToAlbum([a.id]) },
-    { label: "Links…", run: () => lkDialog(lkPhoto(a.id, full?.originalFileName)) },
+    ...lkItems(lkPhoto(a.id, full?.originalFileName)),
     { label: "Move to Trash", destructive: true, run: () => gaTrash(a) },
   ];
 }

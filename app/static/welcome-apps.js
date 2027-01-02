@@ -21,7 +21,7 @@ const TOPICS = [
     text: "All of it is plain files in your storage, so your other apps and your sync read the same ones.",
     apps: [["files", "Your storage as a desktop: open, edit, move, upload", "Drag something in from your computer, then right-click it"], ["luna", "Notes linked to each other, as Markdown. It opens Obsidian's vaults too", "You're in it. Make a note, and link it to this one"], ["journal", "A day at a time. A part can be locked with a passphrase", "Write three lines about today"],
       ["documents", "Your papers, with their tags and a search inside every page", "Search for a word you know is inside one of your papers"], ["notepad", "Text and code files", "Open a text file, change a line and save it"]],
-    more: "Right-click a file for a link you can share, or to send it to another of your devices. Links… in almost any menu ties two things together, like a note to its lecture or a mail to its task.",
+    more: "Right-click a file for a link you can share, or to send it to another of your devices. Connect to… in almost any menu ties two things together, like a note to its lecture or a mail to its task.",
   },
   {
     title: "Listen and watch",

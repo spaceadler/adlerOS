@@ -198,7 +198,7 @@ function mdFileMenu(path) {
       { label: "Move to…", run: () => mdMoveDialog(path) },
       { label: "Delete", run: () => mdDelete(path), destructive: true });
   }
-  if (mdIsNote(path)) items.push({ label: "Links to other apps…", run: () => lkDialog(lkNote(mdFull(path))) }, { label: "Open in Notepad", run: () => openNotepad(mdFull(path), { markdown: false }) });
+  if (mdIsNote(path)) items.push(...lkItems(lkNote(mdFull(path))), { label: "Open in Notepad", run: () => openNotepad(mdFull(path), { markdown: false }) });
   items.push({ label: `Show in ${computerName()}`, run: () => openFiles(mdFull(mdFolderOf(path) ? mdFolderOf(path) : "").replace(/\/$/, "")) });
   return items;
 }
