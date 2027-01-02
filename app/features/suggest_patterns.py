@@ -12,7 +12,9 @@ a pair has to get past all of this:
   are and takes away any real connection. Each time the strongest of ALL pairs
   is noted. A pair is only shown when at most 3 of those 199 were as strong: so
   it's about one chance in fifty that there's anything at all in pure noise,
-  however many pairs there were."""
+  however many pairs there were. Moods and habits that each go on for weeks can
+  still fall together by themselves more often than that, about one in seventeen
+  when it was tried."""
 import datetime as dt
 import random
 import statistics
@@ -222,6 +224,11 @@ def title(key):
 @kind("pattern", name="Side by side", about="How you were on days with something and on days without, when the difference is more than chance. Together, not why",
       reads=("mood", "music", "places", "chats", "phone", "mail", "calendar", "gallery", "contacts"), past=(*TOUCH, "places"), app="mood", every=24, limit=120, useful=1, page_only=True, called=title)
 def pattern(f):
+    for name in (*TOUCH, "places"):
+        try:
+            f.past(name)  # one that didn't answer says so here
+        except NotThere:
+            continue
     if not f.whole((*TOUCH, "places")):
         raise Away("The past year is still being read.")
     numbers, others, says = gathered(f)
