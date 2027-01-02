@@ -1,13 +1,11 @@
 """Tools for what you read and write: notes, journal, files, papers, mail
 and news. None of them deletes anything, and a mail is only ever a draft."""
-import posixpath
 import urllib.parse
 
-from features.files import good_name
 from features.notes import vault_list
 from mcp.ask import Failed, ask, get, post
 from mcp.registry import tool
-from mcp.shared import cut, day, may_see, near, open_to, short, tz, words
+from mcp.shared import cut, day, may_see, near, open_to, short, to_write, tz, words
 
 # ---------------------------------------------------------------- notes
 
@@ -51,12 +49,12 @@ def notes_read(key, path):
 
 @tool("notes", "notes_new", "New note", "Writes a new note. One by that name is never overwritten.", change=True, path=("text", "Where, like /user/Notes/Ideas/Garden.md. Its folder has to be there"), text=("text", "Markdown"))
 def notes_new(key, path, text):
-    return short(post("/api/files/text", path=note(key, path, new=True), text=text, create=True), "ok", "path")
+    return short(post("/api/files/text", path=to_write(note(key, path, new=True)), text=text, create=True), "ok", "path")
 
 
 @tool("notes", "notes_append", "Add to a note", "Adds text at the end of a note. What's in it stays.", change=True, path=("text", "The note's path"), text=("text", "Markdown"))
 def notes_append(key, path, text):
-    got = get("/api/files/text", path=note(key, path))
+    got = get("/api/files/text", path=to_write(note(key, path)))
     return short(post("/api/files/text", path=got["path"], text=f"{got['text'].rstrip()}\n\n{text.strip()}\n", mtime=got["mtime"]), "ok", "path")
 
 
@@ -102,10 +100,7 @@ def files_read(key, path):
 
 @tool("files", "files_new", "New file", "Writes a new text file. One by that name is never overwritten.", change=True, path=("text", "Where, like /desktop/list.txt. Its folder has to be there"), text=("text", "What's in it"))
 def files_new(key, path, text):
-    here = open_to(key, path, new=True)
-    if not good_name(posixpath.basename(here)):
-        raise Failed("that name can't be used")
-    return short(post("/api/files/text", path=here, text=text, create=True), "ok", "path")
+    return short(post("/api/files/text", path=to_write(open_to(key, path, new=True)), text=text, create=True), "ok", "path")
 
 
 # --------------------------------------------------------------- papers

@@ -5,12 +5,16 @@ import re
 from html.parser import HTMLParser
 
 from features.alerts import now, zone
-from features.files import WRITABLE, locate, place_path
+from features.files import WRITABLE, good_name, locate, place_path
 from features.journal import journal_folder
+from features.notes import locked_away
 from mcp.ask import Failed
 
 LONG = 60_000  # characters of one text, at most
 SECRET = re.compile(r"(^|[._-])env([._-]|$)|\.(pem|key|kdbx|p12|pfx|gpg|asc)$|^id_(rsa|ed25519|ecdsa)|password|passwort|secret|credential|token", re.I)
+
+# Files that other programs, an AI of yours on this machine say, take as orders.
+ORDERS = re.compile(r"(claude|claude\.local|agents?|gemini|copilot-instructions|skill|conventions)\.(md|txt)", re.I)
 
 
 def tz():
@@ -90,7 +94,7 @@ def journal_place():
 def open_to(key, path, new=False):
     """A path of yours that this key may see, as adlerOS writes it: in the
     Desktop or User folder, nothing hidden or named like a secret, and
-    nothing in the journal, which has its own tools."""
+    nothing in the journal, which has its own tools, or in a locked part."""
     place, real = locate(path, must_exist=not new)
     if not real:
         raise Failed(f"there's no {path!r}. Paths start with /user/ or /desktop/")
@@ -101,6 +105,19 @@ def open_to(key, path, new=False):
     journal = journal_place()
     if journal and real.is_relative_to(journal):
         raise Failed("the journal isn't open here")
+    if locked_away(real if real.is_dir() else real.parent, {}):
+        raise Failed("that's locked")
+    return here
+
+
+def to_write(here):
+    """A path from open_to() that may be written to: a name that shows as it
+    is, and no file another AI would take its orders from."""
+    name = here.rsplit("/", 1)[-1]
+    if not good_name(name):
+        raise Failed("that name can't be used")
+    if ORDERS.fullmatch(name):
+        raise Failed(f"{name} tells other AIs what to do, so only you write in it")
     return here
 
 
