@@ -3,7 +3,7 @@ kept. Deleting is a step of its own, for one that's off, and never happens by
 itself. Only the logged-in page comes here (routes/metrics.py)."""
 import threading
 
-from features import calculations, calls, chats_sync, house_days, kept_counts, lookback, metrics, music, places, shots, suggest, suggest_facts, suggest_kept, time_spent, year, years
+from features import calculations, calls, chats_sync, house_days, inside, kept_counts, lookback, metrics, music, places, shots, suggest, suggest_facts, suggest_kept, time_spent, year, years
 from features.metrics import KIND
 from mcp.registry import APPS
 
@@ -83,6 +83,8 @@ def forget_worked_out(ids):
     for module in (lookback, year, years):
         with module._lock:
             module._kept.clear()
+    with inside._lock:
+        inside._lists.clear()
     suggest.changed({PAST[i] for i in ids if i in PAST}, bool({*ids} & {"mood", "music", "mood-texting", "trips", "photo-places", *PAST}) or any(i.startswith(KIND) for i in ids))
 
 

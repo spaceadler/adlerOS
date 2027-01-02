@@ -10,7 +10,7 @@ from unittest import mock
 
 from world import DATA, P, TODAY, World, Y, ZONE, asked, forget_kept
 
-from features import calculations, calls, company, house_days, kept_counts, lookback, metrics, metrics_page, music, places, shots, suggest, suggest_kept, time_spent, trips, year, years
+from features import calculations, calls, company, house_days, inside, kept_counts, lookback, metrics, metrics_page, music, places, shots, suggest, suggest_kept, time_spent, trips, year, years
 from mcp.ask import Failed, get as as_a_tool, post as post_as_a_tool
 
 DAY = {"from": f"{Y}-05-10", "to": f"{Y}-05-10", "tz": ZONE}
@@ -102,6 +102,13 @@ class Off(Case):
         self.assertEqual(kinds(), {"song"})
         self.turn(False, "music")
         self.assertEqual(self.get("/api/lookback", part="heard", **DAY)[0], 409)
+
+    def test_no_place_in_a_search(self):
+        inside._lists["places", ] = (time.monotonic(), {"places": []})
+        self.turn(False, "places")
+        self.assertEqual(inside._lists, {})
+        with self.assertRaises(metrics.Off):
+            inside.of_places("garden", lookback.ical.named_zone(ZONE))
 
     def test_people_without_calls(self):
         self.dialled()
