@@ -1,9 +1,11 @@
 // Links between things in your apps: a mail on a task, a note on a lecture,
 // a paper on a person. "Linked" is on a thing's own page (an event, a task, a
-// person, a mail, a document), and "Links…" in its menu; a link shows at both
-// its ends, and a click opens the other one in its app.
-// A thing is {kind, key, title, at}: at is what its app needs to open it.
-// Uses el, svg, api, toast, openModal, closeModal, showLock, openInside,
+// person, a mail, a document), and "Connect to…" in its menu (connect.js); a
+// link shows at both its ends, and a click opens the other one in its app.
+// A thing is {kind, key, title, at}: at is what its app needs to open it. day
+// may stand beside them, for which time of an event or a song is meant; a link
+// doesn't keep it.
+// Uses el, svg, api, toast, showLock, closeModal, menuOn, tdYmd, lkItem,
 // docShow, openDocuments, gaOpen, openEntry, tdLine's look (css/today.css).
 "use strict";
 
@@ -19,7 +21,8 @@ const lkZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const lkName = (path) => path.split("/").pop();
 
 // What each app calls its things, as a thing to link.
-const lkEvent = (e) => ({ kind: "event", key: e.uid || e.id.slice(0, e.id.lastIndexOf("|")), title: e.title || "(No title)", at: {} });
+const lkDay = (at) => (/^\d{4}-\d\d-\d\d$/.test(at || "") ? at : at && !Number.isNaN(new Date(at).getTime()) ? tdYmd(new Date(at)) : ""); // yours, of a day or a moment
+const lkEvent = (e) => ({ kind: "event", key: e.uid || e.id.slice(0, e.id.lastIndexOf("|")), title: e.title || "(No title)", at: {}, day: lkDay(e.start) });
 const lkTask = (t) => ({ kind: "task", key: String(t.id), title: t.title, at: { project: String(t.project ?? "") } });
 // number: Monica's people have one, an address book's cards don't.
 const lkPerson = (p) => ({ kind: "person", key: String(p.id), title: p.name, at: typeof p.id === "number" ? { number: "1" } : {} });
@@ -36,9 +39,10 @@ const lkTorrent = (t) => ({ kind: "torrent", key: t.id, title: t.name, at: {} })
 const lkChat = (c) => ({ kind: "chat", key: c.id, title: c.name, at: {} });
 const lkPhoto = (id, name) => ({ kind: "photo", key: id, title: name || "A photo", at: {} });
 // A mail's number changes when it's moved: its Message-ID is what it's known by.
-async function lkMail(m) {
+// quiet: nobody asked, so nothing is said when it has none.
+async function lkMail(m, quiet = false) {
   const { status, body } = await api(`/api/links/mail-id?${new URLSearchParams({ account: m.account, folder: m.folder, validity: m.validity, uid: m.uid })}`).catch(() => ({ status: 0 }));
-  if (status !== 200 || !body.id) { toast(body?.error || "This message can't be linked: it has no ID of its own."); return null; }
+  if (status !== 200 || !body.id) { if (!quiet) toast(body?.error || "This message can't be linked: it has no ID of its own."); return null; }
   return { kind: "mail", key: `${m.account}|${body.id}`, title: m.subject || "(no subject)", at: { folder: m.folder } };
 }
 
@@ -62,9 +66,6 @@ async function lkUnlink(id, me, t, then) {
   then?.();
 }
 const lkEnd = ({ kind, key, title, at }) => ({ kind, key, title, at: at || {} });
-// The menu's words for a thing that can be linked. of: the thing, or a function
-// that finds it out (a mail's ID).
-const lkItem = (of) => ({ label: "Links…", run: async () => lkDialog(typeof of === "function" ? await of() : of) });
 
 // The thing itself, in its app.
 // Where an app has no page for one of its things, the app opens where it is.
@@ -114,87 +115,4 @@ function lkRow(t, { side = "", run, remove = null, open = "Open" }) {
     row.append(x);
   }
   return menuOn(row, () => [{ label: open, run }, t.key && lkItem(lkEnd(t)), remove && { label: "Unlink", destructive: true, run: remove }]);
-}
-
-// "Linked" for a thing's page: what it's linked to, and a button for more.
-// of: the thing, or a function that finds it out (a mail's ID) when needed.
-function lkSection(of, { title = true } = {}) {
-  const list = el("div", { class: "lk-list" });
-  const add = el("button", { type: "button", class: "lk-add" }, "+ Link something");
-  const thing = async () => (typeof of === "function" ? (of = await of()) : of);
-  const draw = async () => {
-    const me = await thing();
-    if (!me) return;
-    try {
-      const { links } = await lkGet(`/api/links?${new URLSearchParams({ kind: me.kind, key: me.key })}`);
-      list.replaceChildren(...links.map((l) => lkRow(l, { run: () => { closeModal(); lkOpen(l); }, remove: () => lkUnlink(l.id, me, l, draw) })));
-    } catch (e) { list.replaceChildren(el("p", { class: "lk-none" }, e.message)); }
-  };
-  add.addEventListener("click", async () => {
-    const me = await thing();
-    if (me) lkPick(me, draw);
-  });
-  draw();
-  return el("section", { class: "lk", "aria-label": "Linked" }, title ? el("h3", { class: "lk-title" }, "Linked") : "", list, add);
-}
-
-// From a menu: the same, in a dialog.
-function lkDialog(thing) {
-  if (!thing) return;
-  const done = el("button", { type: "button", class: "button-secondary" }, "Done");
-  done.addEventListener("click", closeModal);
-  openModal(el("div", { class: "dialog material lk-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Links" }, el("h2", { dir: "auto" }, thing.title), el("p", {}, "What it's linked to"),
-    lkSection(thing, { title: false }), el("div", { class: "dialog-actions" }, done)));
-}
-
-// Every kind of thing with these words, each app asked by itself.
-const LK_LOOK = {
-  person: (q) => lkInside("people", q, (p) => [lkPerson(p), p.about]),
-  event: (q) => lkInside("events", q, (e) => [lkEvent(e), searchDay(e.start)]),
-  task: (q) => lkInside("tasks", q, (t) => [lkTask(t), t.due ? `Due ${searchDay(t.due)}` : ""]),
-  note: (q) => lkInside("notes", q, (n) => [lkNote(n.path), n.line]),
-  document: async (q) => (await lkGet(`/api/paperless/list?${new URLSearchParams({ query: q })}`)).results.slice(0, 6).map((d) => [lkDocument(d), d.created ? searchDay(d.created.slice(0, 10)) : ""]),
-  mail: (q) => lkInside("mail", q, (m) => [m, m.from[0]?.name || m.from[0]?.email || ""]),
-  place: async (q) => (await lkGet(`/api/places?${new URLSearchParams({ tz: lkZone() })}`)).places.filter((p) => !p.hidden && (p.name || p.town).toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((p) => [lkPlace(p), p.name ? p.town : ""]),
-  trip: async (q) => (await lkGet(`/api/trips?${new URLSearchParams({ tz: lkZone() })}`)).trips.filter((t) => t.title.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((t) => [lkTrip(t), tpDates(t)]),
-  page: async (q) => (await lkGet("/api/web/start")).favourites.filter((p) => `${p.title} ${p.url}`.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((p) => [lkPage(p), wbHost(p.url)]),
-  repo: async (q) => (await lkGet("/api/code/repos")).repos.filter((r) => r.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((r) => [lkRepo(r), r.about]),
-  issue: async (q) => (await lkGet(`/api/code/issues?${new URLSearchParams({ q, kind: "both", state: "all" })}`)).issues.slice(0, 6).map((i) => [lkIssue(i), `${i.repo} #${i.n}`]),
-  torrent: async (q) => (await lkGet("/api/torrents")).torrents.filter((t) => t.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6).map((t) => [lkTorrent(t), bytes(t.size)]),
-  chat: async (q) => { const { chats, archive } = await lkGet("/api/chats/list"); return [...chats, ...archive].filter((c) => !c.bot && chFold(c.name).includes(chFold(q))).slice(0, 6).map((c) => [lkChat(c), c.app_name]); },
-  file: async (q) => (await lkGet(`/api/files/search?q=${encodeURIComponent(q)}`)).items.filter((f) => !f.dir && !/\.md$/i.test(f.name)).slice(0, 6).map((f) => [lkFile(f.path, f.kind), f.path.split("/").slice(2, -1).join("/")]),
-};
-const lkInside = async (where, q, say) => (await lkGet(`/api/search/inside?${new URLSearchParams({ in: where, q, tz: lkZone() })}`)).items.map(say);
-
-// Looking for the other end; picking one makes the link. then: after it.
-function lkPick(me, then) {
-  const input = el("input", { class: "field-input wide-input", type: "search", placeholder: "A person, place, trip, event, task, note, email, document, file, favourite page, issue, torrent or chat", spellcheck: "false", autocomplete: "off", "aria-label": "Look for it" });
-  const results = el("div", { class: "lk-results" });
-  const cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
-  cancel.addEventListener("click", closeModal);
-  let timer = null, asked = 0;
-  const link = async (found) => {
-    const other = found.kind === undefined || found.uid ? await lkMail(found) : found; // a mail, as search has it
-    const made = other && await lkSend({ do: "add", a: me, b: other });
-    if (!made) return;
-    closeModal();
-    if (made.new) toast(`Linked to ${other.title}.`, { label: "Undo", run: async () => { if (await lkSend({ do: "remove", id: made.id })) then?.(); } });
-    else toast(`Already linked to ${other.title}.`);
-    then?.();
-  };
-  const look = (q) => {
-    const ask = ++asked, parts = Object.keys(LK_LOOK).map((kind) => el("div", { "data-kind": kind }));
-    results.replaceChildren(...parts);
-    if (q.length < 2) return;
-    let waiting = parts.length;
-    Object.entries(LK_LOOK).forEach(async ([kind, find], i) => {
-      const found = await find(q).catch(() => []); // an app that isn't set up, or doesn't answer
-      if (ask !== asked) return;
-      parts[i].replaceChildren(...found.filter(([t]) => !(t.kind === me.kind && t.key === me.key)).map(([t, about]) => lkRow(kind === "mail" ? { kind, title: t.subject || "(no subject)" } : t, { side: about, run: () => link(t), open: "Link it" })));
-      if (!--waiting && !results.querySelector(".lk-row")) results.replaceChildren(el("p", { class: "lk-none" }, "Nothing found."));
-    });
-  };
-  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => look(input.value.trim()), 350); });
-  openModal(el("div", { class: "dialog material lk-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Link something" }, el("h2", { dir: "auto" }, `Link “${me.title}” to`), input, results, el("div", { class: "dialog-actions" }, cancel)));
-  input.focus();
 }
