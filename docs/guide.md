@@ -1599,8 +1599,8 @@ stops all of them. Deleting a chat (right-click or long press) deletes its words
 ## Links
 
 Anything in your apps can be linked to anything else: a mail to the task it's
-about, a note to its lecture. Use **Linked** on a contact, event, task,
-document or torrent, or **Links…** in the menu of anything else, then search for the other
+about, a note to its lecture. Use **Connect to…** in the menu of anything,
+or **Linked** on its page, where **Around this** has what shares its day, place or people. Then search for the other
 end. The link shows at both, and a click opens the other one in its app.
 
 Linked the wrong thing? Press **Undo** in the message that says so. Later, right-click the
