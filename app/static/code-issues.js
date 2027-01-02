@@ -14,7 +14,7 @@ async function gtOpenClose(i, then) {
   toast(`${i.pull ? "The pull request" : "The issue"} is ${open ? "open again" : "closed"}.`, { label: "Undo", run: async () => { if (await gtChange({ do: "state", repo: i.repo, n: i.n, open: !open })) then(); } });
   then();
 }
-const gtIssueMenu = (i, then) => [!i.merged && { label: i.open ? "Close it" : "Open it again", run: () => gtOpenClose(i, then) }, { label: "Copy its address", run: () => copyText(i.url) }, lkItem(lkIssue(i)), gtWeb(i.url)];
+const gtIssueMenu = (i, then) => [!i.merged && { label: i.open ? "Close it" : "Open it again", run: () => gtOpenClose(i, then) }, { label: "Copy its address", run: () => copyText(i.url) }, lkItem(lkIssue(i)), ...(i.open ? twItems(lkIssue(i)) : []), gtWeb(i.url)];
 
 function gtIssueLine(i, everywhere) {
   const go = () => gtGo({ view: "issue", repo: i.repo, n: i.n });

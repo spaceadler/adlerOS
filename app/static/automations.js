@@ -82,7 +82,7 @@ function auList() {
       auSwitch(au.all.on, "All automations", (to) => auTurn({ on: to }))), el("div", { class: "au-list" }, ...au.list.map(auRow))]
       : [el("div", { class: "td-part au-empty" }, el("p", {}, "When something happens in one of your apps, adlerOS can do something in another by itself. Every one is made by you, can be tried on last week first, and can be turned off."),
         el("p", {}, "Nothing here deletes, and words from outside, like a mail's, never decide what's done. Your house's own automations stay in Home Assistant."))]),
-    ...(starts.length ? [el("h2", { class: "lb-next" }, "To start from"), el("div", { class: "au-starts" }, ...starts.map((s) => acButton(el("span", {}, s.name), () => auForm({ ...s, id: undefined }), "au-start")))] : []));
+    ...(starts.length ? [el("h2", { class: "lb-next" }, "To start from"), el("div", { class: "au-starts" }, ...starts.map((s) => acButton(el("span", {}, s.name), () => auForm({ ...s, id: undefined }), "au-start")))] : []), twList());
 }
 
 function auRow(a) {

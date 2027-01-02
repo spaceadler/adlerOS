@@ -41,7 +41,7 @@ const LK_MAKE = {
 // The menu's words. of: the thing, or a function that finds it out (a mail's ID).
 // lkItems adds "Around this", for what has no page of its own that shows it.
 const lkItem = (of) => ({ label: "Connect to…", run: async () => lkDialog(typeof of === "function" ? await of() : of) });
-const lkItems = (of) => [lkItem(of), ...(typeof of === "function" || arCan(of) ? [arItem(of)] : [])];
+const lkItems = (of) => [lkItem(of), ...(typeof of === "function" || arCan(of) ? [arItem(of)] : []), ...twItems(of)];
 
 // ---------------------------------------------------------- on a thing's page
 

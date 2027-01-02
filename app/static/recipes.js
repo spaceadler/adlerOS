@@ -225,7 +225,7 @@ async function rpShopping() {
       () => [{ label: i.done ? "Not bought yet" : "Bought", run: () => tick.click() }, { label: "Copy", run: () => copyText(i.text) }, { label: "Remove", destructive: true, run: () => off.click() }]);
   };
   const left = on.items.filter((i) => !i.done).length;
-  $("rp-main").replaceChildren(rpHead("Shopping", left ? `${left} to buy` : "Nothing left to buy"), chips, el("section", { class: "td-part rp-list" }, form, ...on.items.map(line)));
+  $("rp-main").replaceChildren(rpHead("Shopping", left ? `${left} to buy` : "Nothing left to buy"), chips, el("section", { class: "td-part rp-list" }, form, ...on.items.map(line), left ? rpButton("A task for the day you shop…", () => twShop(on)) : ""));
 }
 
 async function rpBuy(r, times, e) {
