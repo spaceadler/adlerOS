@@ -36,8 +36,12 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.25:
+New in 2.9 to 2.28:
 
+- **The home screen's pages go by kind**, five of them, and Arrange by kind brings them to one you arranged yourself.
+- **Metrics**: everything adlerOS counts about you on one page, each with a switch, and your mood next to how much you
+  text somebody.
+- **Old chats and live ones are one chat**, and an old one can be gone on with.
 - **More about the people you know**: what names them and where you meet on their page, a task for their gift, notes to
   calls, and a chat message or a mail made into what it's about.
 - **Connect to… and Around this**, for everything in every app: link any two [things](#links), and see what shares a
@@ -700,6 +704,12 @@ year, [your time](#your-time) and your [links](#links).
 
   A notification offers it in November, and search opens it (and any year
   before) at any time. It's put together on your machine and isn't kept.
+- **Metrics:** everything adlerOS counts or compares about you, what each one reads, where it
+  shows, what's kept and whether an AI can ask for it. Each has a switch, and so does each
+  group. Off means it isn't worked out at all. What was kept stays until you delete it there, and
+  turning one on again says what can be counted again and what's lost.
+- **Mood next to texting**, in Metrics: your mood beside the messages of each day, with everybody or
+  one person. It's among the patterns in [Suggestions](#suggestions) when it's more than chance.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
 
@@ -767,7 +777,9 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
   sent stays with Retry, and never arrives twice.
 - **Search** chats by name and every message by its words, and open one where it was said.
-- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Old chats** brought in from Beeper are in the list of their own app. One that's live now
+  too is a single chat, and scrolling up in it goes on into the old messages. One that isn't has a
+  button to go on with it, and its bridge opens it without telling anybody.
 - **Read or not:** whether others see that you've read something is one setting for all your devices.
 - **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
   chats tell nothing.

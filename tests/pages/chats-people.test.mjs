@@ -25,7 +25,7 @@ beforeEach(async () => {
     if (s.refuse) return [s.refuse, { error: "Chats isn't connected" }];
     if (options.method === "POST") return [200, what === "who" ? { ...s.who, was: s.was ?? null } : { ok: true }];
     if (what === "status") return [200, { connected: true, url: "http://m", user: "@me:test", ready: true, error: "" }];
-    if (what === "list") return [200, { ready: true, at: 5, invites: 0, chats: s.chats, archive: [] }];
+    if (what === "list") return [200, { ready: true, at: 5, invites: 0, chats: s.chats }];
     if (what === "messages") return [200, { room: ROOM, encrypted: false, messages: [], older: "", newer: "", late: {} }];
     if (what === "news") return [200, { at: 5, reset: false, rooms: [] }];
     return [200, structuredClone({ who: s.who, person: s.person, waiting: { items: s.waiting } }[what] || {})];

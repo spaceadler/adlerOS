@@ -48,6 +48,17 @@ def turn(kind, on):
         db.execute("DELETE FROM off WHERE kind = ?" if on else "INSERT OR IGNORE INTO off VALUES (?)", (kind,))
 
 
+def was_shown(kind):
+    with _db as db:
+        return db.execute("SELECT 1 FROM shown WHERE kind = ? LIMIT 1", (kind,)).fetchone() is not None
+
+
+def forget(kind):
+    """The days one was shown. What you said no to stays said."""
+    with _db as db:
+        db.execute("DELETE FROM shown WHERE kind = ?", (kind,))
+
+
 def shown(today):
     """{(kind, key): on how many days before today}. One that rested for long
     enough begins again."""

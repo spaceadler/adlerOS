@@ -97,7 +97,7 @@ function cwSection(p, chats) {
 // A chat of theirs that isn't known as theirs yet.
 async function cwLink(p, got, then) {
   const list = await cwAsk("list"), have = new Set(got.chats.map((c) => c.room));
-  const some = [...(list?.chats || []), ...(list?.archive || [])].filter((c) => c.direct && !c.bot && !have.has(c.id));
+  const some = (list?.chats || []).filter((c) => c.direct && !c.bot && !have.has(c.id));
   if (!some.length) return toast(list ? "There's no other chat with one person." : "Chats didn't answer. Try again.");
   cfPicker({ title: `Which chat is with ${p.name}?`, say: "Your chats with one person.", people: some.map((c) => ({ ...c, face: el("span", { class: "ga-face cf-none" }, chFace(c.name, c.picture, c.app ? chMark(c.app, c.app_name) : "")) })),
     run: (c) => cwSay(c.id, String(p.id), `That chat is ${p.name}'s.`, then) });

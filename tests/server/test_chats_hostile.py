@@ -205,7 +205,7 @@ class Commands(t.ChatsCase):
         self.s.room("!h:test", "Bank (WhatsApp)", [(ANN, "Ann"), (WABOT, "b")], state=[bridge(""), IMPORTED], tags=["m.lowpriority"])
         self.connect()
         self.assertTrue(self.entry("!h:test"))
-        self.assertEqual(self.entry(OLD, "archive")["name"], "Hut trip")
+        self.assertEqual(self.entry(OLD)["name"], "Hut trip")
 
 
 def broken():

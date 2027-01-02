@@ -15,7 +15,7 @@ const CH_NEAR = 90; // pixels from the bottom that still are the bottom
 function chOpen(id, at = "") {
   const c = chEntry(id);
   if (!c) return toast("That chat isn't here any more.");
-  const r = { id, messages: [], older: "", newer: "", tail: !at, late: new Map(), fresh: 0, mark: "", readTo: "", reply: null, busy: false, again: false, until: 0, ready: false };
+  const r = { id: c.id, messages: [], older: "", newer: "", tail: !at, late: new Map(), fresh: 0, mark: "", readTo: "", reply: null, busy: false, again: false, until: 0, ready: false };
   ch.room = r;
   $("ch-split").classList.add("reading");
   const line = el("div", { class: "ch-line", id: "ch-line", tabindex: "0", role: "log", "aria-label": "Messages" }, el("div", { class: "ch-messages", id: "ch-messages" }));
@@ -55,7 +55,7 @@ function chShut() {
 function chHead(c) {
   const back = el("button", { type: "button", class: "ch-icon ch-back", "aria-label": "Back to the list", title: "Back to the list" }, svg(CH_ICONS.back));
   back.addEventListener("click", () => chShut());
-  const what = [c.app_name, c.bot ? "the bridge itself" : ch.archive.includes(c) ? "an old chat" : c.encrypted ? "encrypted" : c.direct ? "" : "a group"].filter(Boolean).join(", ");
+  const what = [c.app_name, c.bot ? "the bridge itself" : c.old ? "an old chat" : c.encrypted ? "encrypted" : c.direct ? "" : "a group"].filter(Boolean).join(", ");
   return el("header", { class: "ch-head" }, back, chFace(c.name, c.picture, c.app ? chMark(c.app, c.app_name) : ""), el("div", {}, el("h1", { dir: "auto" }, c.name), el("p", {}, what)), cwHead(c));
 }
 
@@ -178,8 +178,8 @@ function chJump(id) { if (!chShow(id)) chOpen(ch.room.id, id); }
 // Read up to the last one, once it's on the screen of a window you're using.
 async function chRead() {
   const r = ch.room;
-  if (!r?.ready || !r.tail || document.hidden || !isActive("chats") || !chLow() || ch.archive.some((c) => c.id === r.id)) return;
-  const last = r.messages.findLast((m) => !m.mine);
+  if (!r?.ready || !r.tail || document.hidden || !isActive("chats") || !chLow() || chEntry(r.id)?.old) return;
+  const last = r.messages.findLast((m) => !m.mine && !m.old);
   if (!last || last.id === r.readTo) return;
   const before = r.readTo;
   r.readTo = last.id;
@@ -214,7 +214,7 @@ function chDayName(ms) {
 }
 
 function chMessage(m, c, first, last) {
-  const act = el("div", { class: "ch-act" }), group = !c.direct && !m.mine, can = !c.encrypted && !ch.archive.includes(c);
+  const act = el("div", { class: "ch-act" }), group = !c.direct && !m.mine, can = !c.encrypted && !c.old && !m.old;
   const small = (label, icon, run) => { const b = el("button", { type: "button", class: "ch-icon", title: label, "aria-label": label }, svg(CH_ICONS[icon])); b.addEventListener("click", () => run(b)); return b; };
   const below = (b, items) => { const at = b.getBoundingClientRect(); openMenu(at.left, at.bottom + 4, items); };
   if (can) act.append(small("Reply", "reply", () => chReply(m)), ...(c.bot ? [] : [small("React", "react", (b) => below(b, chReactItems(m)))]));

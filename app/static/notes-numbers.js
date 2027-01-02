@@ -19,6 +19,7 @@ const nnNumber = (n) => Number(n.toFixed(n % 1 ? 1 : 0)).toLocaleString();
 // Every vault with its notes and what each Base in it says. year: only what
 // has a day in that year, where a Base's notes have days.
 async function nnLook(year = 0) {
+  if (!await mtOn("note-numbers")) throw new Error("This is off. Turn on Notes in numbers in Overview, Metrics, to see it.");
   const ask = async (path) => { const { status, body } = await api(path); if (status !== 200) throw new Error(body?.error || "Can't reach your notes right now."); return body; };
   const { vaults } = await ask("/api/notes/vaults");
   return Promise.all(vaults.map(async (v) => {

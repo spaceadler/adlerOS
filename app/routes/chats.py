@@ -6,7 +6,7 @@ import urllib.parse
 from web.router import get, post, put
 from web.upstream import Upstream, asks, content_type
 
-from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_choose, chats_search, chats_status, mark_read, media_name, open_media, send_file,
+from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_choose, chats_search, chats_status, go_on, mark_read, media_name, open_media, send_file,
                             send_reaction, send_text)
 from features.chats_api import NotMatrix, errcode
 from features.chats_people import days, not_waiting, person, say_who, waiting, who_is
@@ -64,7 +64,7 @@ def settings(req):
 @get("/api/chats/list")
 @asks(SYNAPSE)
 def listed(req):
-    """{ready, at, invites, chats, archive}: archive, the old ones brought in."""
+    """{ready, at, invites, chats}: the old ones brought in are among them, or before the live one they go on in."""
     if not chats_status()["connected"]:
         raise LookupError
     return req.send_json(200, chat_list())
@@ -182,6 +182,13 @@ def react(req):
     """{room, id, key, txn, bot?}"""
     b = req.body
     return sending(req, lambda: send_reaction(b.get("room"), b.get("id"), b.get("key"), b.get("txn"), b.get("bot") is True))
+
+
+@post("/api/chats/go-on")
+@asks(SYNAPSE)
+def goes_on(req):
+    """{room}: an old chat. Gives the live one, which its bridge opens if there's none."""
+    return req.send_json(200, go_on(req.body.get("room")))
 
 
 @post("/api/chats/read")

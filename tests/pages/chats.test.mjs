@@ -24,7 +24,7 @@ function answer(path, options = {}) {
   if (!url.pathname.startsWith("/api/chats/")) return [200, {}];
   if (s.refuse[what]) return s.refuse[what](options, q);
   if (what === "status") return [200, { connected: s.connected, url: "http://m", user: "@me:test", ready: true, error: "", tell_text: false, quiet: false }];
-  if (what === "list") return [200, structuredClone({ ready: true, at: s.at, invites: s.invites, chats: s.chats, archive: s.archive })];
+  if (what === "list") return [200, structuredClone({ ready: true, at: s.at, invites: s.invites, chats: s.chats })];
   if (what === "news") return [200, { at: s.at, reset: false, rooms: s.moved.splice(0) }];
   if (what === "messages") {
     const got = q.get("before") ? s.before : q.get("after") ? s.after : { messages: s.messages, older: s.older, newer: "", late: s.late };
@@ -53,18 +53,18 @@ async function write(text, enter = {}) {
 beforeEach(async () => {
   page = new Page();
   assert.deepEqual(page.load(), []);
-  s = { connected: true, at: 5, invites: 0, chats: [chat()], archive: [], messages: [msg(1), msg(2)], older: "", late: {}, moved: [], found: [], sent: 0, refuse: {}, around: [], before: null, after: null };
+  s = { connected: true, at: 5, invites: 0, chats: [chat()], messages: [msg(1), msg(2)], older: "", late: {}, moved: [], found: [], sent: 0, refuse: {}, around: [], before: null, after: null };
   page.answer = answer;
   await page.settle();
   page.errors.length = 0;
 });
 
 test("the window opens with its list and a chat, newest last, without an error", async () => {
-  await open({ chats: [chat({ unread: 1, last: { id: "$2", kind: "image", text: "", sender: "x", name: "Ann", mine: false, time: T } }), chat({ id: "!b:test", name: "WhatsApp bridge", bot: true })], archive: [chat({ id: "!o:test", name: "Hut trip" })], invites: 1 });
-  assert.deepEqual(all(".ch-row").map((r) => r.dataset.id), [ROOM]); // the bridge and the old one are apart
+  await open({ chats: [chat({ unread: 1, last: { id: "$2", kind: "image", text: "", sender: "x", name: "Ann", mine: false, time: T } }), chat({ id: "!b:test", name: "WhatsApp bridge", bot: true }), chat({ id: "!o:test", name: "Hut trip", old: true })], invites: 1 });
+  assert.deepEqual(all(".ch-row").map((r) => r.dataset.id), [ROOM, "!o:test"]); // the bridge is apart, an old chat isn't
   assert.match(all(".ch-row")[0].textContent, /Ann.*Photo/);
   assert.match($("ch-rows").textContent, /asks you into a chat/);
-  assert.deepEqual(all("#ch-side .mu-nav").map((n) => n.querySelector("span").textContent), ["All chats", "Unread", "WhatsApp", "Old chats", "Bridges", "Chats settings"]);
+  assert.deepEqual(all("#ch-side .mu-nav").map((n) => n.querySelector("span").textContent), ["All chats", "Unread", "WhatsApp", "Bridges", "Chats settings"]);
   assert.deepEqual(all(".ch-msg").map((n) => n.dataset.id), ["$1", "$2"]);
   assert.equal(all(".ch-day").length, 2); // the day, and where the new ones begin
   assert.deepEqual(asked("read", "POST").map((a) => a.body), [{ room: ROOM, id: "$2" }]);
@@ -282,16 +282,36 @@ test("a photo goes without the place it was taken, and the right way up", async 
 });
 
 test("an old chat and an encrypted one can't be written in", async () => {
-  await open({ chats: [chat({ encrypted: true })], archive: [chat({ id: "!o:test", name: "Hut trip" })] });
+  await open({ chats: [chat({ encrypted: true }), chat({ id: "!o:test", name: "Hut trip", old: true })] });
   assert.equal($("ch-text"), null);
   assert.match($("ch-pane").textContent, /Open it in Element/);
   assert.equal(asked("messages").length, 0);
-  page.get("chPick")("old");
-  all(".ch-row")[0].click();
+  all(".ch-row")[1].click();
   await page.settle();
   assert.equal($("ch-text"), null);
   assert.equal(all("button", node("$1")).some((b) => b.title === "Reply"), false);
   assert.equal(asked("read").length, 0);
+});
+
+test("an old chat goes on in its live one, which opens by the old one's id as well", async () => {
+  await open({ chats: [chat(), chat({ id: "!o:test", name: "Bob", old: true, goes_on: true })], refuse: { "go-on": () => { s.chats = [chat(), chat({ id: "!n:test", name: "Bob", before: "!o:test" })]; return [200, { room: "!n:test" }]; } } });
+  all(".ch-row").find((r) => r.dataset.id === "!o:test").click();
+  await page.settle();
+  all("#ch-pane .ch-closed button")[0].click();
+  await page.settle();
+  assert.deepEqual(asked("go-on", "POST").map((a) => a.body), [{ room: "!o:test" }]);
+  assert.ok($("ch-text"));
+  page.get("chShut")();
+  page.get("chOpen")("!o:test");
+  await page.settle();
+  await write("hi again");
+  assert.equal(asked("send", "POST").at(-1).body.room, "!n:test");
+});
+
+test("what the old chat has is read there, and not answered or marked as read", async () => {
+  await open({ messages: [msg(1, { old: true }), msg(2, { old: true })] });
+  assert.equal(all("button", node("$2")).some((b) => b.title === "Reply"), false);
+  assert.equal(asked("read", "POST").length, 0);
 });
 
 test("found elsewhere: opened around it, and back to the newest", async () => {

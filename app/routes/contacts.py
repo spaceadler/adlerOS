@@ -11,7 +11,7 @@ from web.router import get, post
 
 from features.carddav import (CARD_ID, card_by_id, card_detail, card_public, card_write, carddav_state,
                               carddav_status, vcard_props)
-from features import faces
+from features import faces, metrics
 from features.mail import MailError
 from features.together import PARTS, together
 from features.monica import (CONTACT_ID, contact_detail, contacts_connect, contacts_list, contacts_status,
@@ -153,7 +153,10 @@ def with_you(req):
     if part not in PARTS or not req.arg("name").strip():
         return req.send_json(400, {"error": "a part and a name"})
     try:
+        metrics.need("people" if part == "over" else "together")
         return req.send_json(200, together(part, req.arg("name")[:300], emails, req.arg("tz")[:64], req.arg("key")[:300], req.arg("phones")[:2000].split(",")))
+    except metrics.Off as e:
+        return req.send_json(409, {"error": str(e)})
     except LookupError:
         return req.send_json(409, {"error": "That app isn't set up."})
     except MailError as e:

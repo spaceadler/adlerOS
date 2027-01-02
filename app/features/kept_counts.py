@@ -15,7 +15,7 @@ import ical
 from core.config import DATA
 from core.kept import Kept
 from core.settings import install_setting, load_settings
-from features import syncthing, torrents
+from features import metrics, syncthing, torrents
 
 EVERY = 300
 CHANGES = 1000  # what Syncthing remembers
@@ -69,11 +69,20 @@ def count_all(which=tuple(COUNTED)):
     """Looks at each; {what: why not} of those that didn't answer."""
     wrong = {}
     for name in which:
+        if not metrics.on(name):
+            continue
         try:
             COUNTED[name]()
         except (*AWAY, sqlite3.Error) as e:
             wrong[name] = e
     return wrong
+
+
+def forget(which):
+    """All of one. Syncthing's latest changes count again from the first it still has."""
+    with _kept as db:
+        db.execute(f"DELETE FROM {which}")
+        db.execute("DELETE FROM seen WHERE what = ?", (which,))
 
 
 def counts_keeper():

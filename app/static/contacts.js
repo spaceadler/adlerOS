@@ -336,7 +336,7 @@ function ctTogether(p, emails, chats = Promise.resolve(null)) {
     touch(got.items[0].date, "by email");
     put(slots[1], `Mail (${got.total})`, ...got.items.map((m) => row({ kind: "mail", title: m.subject || "(no subject)" }, `${m.kind === "sent" ? "You, " : ""}${m.date ? day(new Date(m.date * 1000)) : ""}`, () => mlGoTo(m))));
   });
-  chats.then((got) => { if (got) touch(Math.max(got.mine, got.theirs) / 1000, "in a chat"); });
+  chats.then(async (got) => { if (got && await mtOn("together")) touch(Math.max(got.mine, got.theirs) / 1000, "in a chat"); });
   ask("photos").then((got) => {
     if (!got?.items.length) return;
     put(slots[2], "Photos", got.person ? cfAll(got.person) : "", el("div", { class: "ct-photos" }, ...got.items.map((a) => {

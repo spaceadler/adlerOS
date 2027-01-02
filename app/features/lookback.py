@@ -7,7 +7,7 @@ import time as clock
 from collections import defaultdict
 
 import ical
-from features import calculations, calls, channels, company, gitea, house_days, kept_counts, memos, mood, recipes, trips, year_apps
+from features import calculations, calls, channels, company, gitea, house_days, kept_counts, memos, metrics, mood, recipes, trips, year_apps
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events
 from features.gallery import gallery_asset_lite, immich_json
@@ -64,7 +64,7 @@ def heard(first, last, viewer):
     """What you listened to and watched, the longest first: songs with what
     Navidrome's log has of them too. Live TV is by itself."""
     by = defaultdict(lambda: {"seconds": 0, "times": 0})
-    songs = [{"kind": "song", "item": p["item"], "title": p["title"], "by": ", ".join(p["artists"]), "of": p["album"], "seconds": p["seconds"], "times": p["times"]} for p in listens(first, last, viewer)[0]]
+    songs = [{"kind": "song", "item": p["item"], "title": p["title"], "by": ", ".join(p["artists"]), "of": p["album"], "seconds": p["seconds"], "times": p["times"]} for p in listens(first, last, viewer)[0]] if metrics.on("music") else []
     for p in songs + [p for p in played(first, last) if p["kind"] not in ("channel", "song")]:
         one = by[(p["kind"], p["of"] if p["kind"] == "podcast" and p["of"] else p["item"])]
         one.update({k: p[k] for k in ("kind", "item", "title", "by", "of")}, seconds=one["seconds"] + p["seconds"], times=one["times"] + p.get("times", 1))
@@ -129,4 +129,5 @@ PARTS = {"events": events, "tasks": tasks, "photos": photos, "places": places, "
 def lookback(part, first, last, zone):
     viewer = ical.named_zone(zone) or dt.timezone.utc
     list(span(first, last, viewer))  # the days are real ones, and not too many
+    metrics.need_part(part, True)
     return PARTS[part](first, last, viewer)

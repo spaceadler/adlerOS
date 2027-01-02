@@ -18,7 +18,7 @@ from core.util import stamp, write_private
 from features.gallery import immich_json
 from features.links import links_gone
 from features.places import metres, opened, places_all
-from features import shots
+from features import metrics, shots
 from features.year import PARTS, top
 
 TRIPS_FILE = DATA / "trips.json"
@@ -102,6 +102,9 @@ def towns_in(first, last, viewer):
     """The towns of that time, the one you were in longest first. Where you
     live isn't one of them, unless you were nowhere else."""
     a, z = (int(dt.datetime.combine(d, dt.time(), viewer).timestamp()) for d in (dt.date.fromisoformat(first), dt.date.fromisoformat(last) + dt.timedelta(days=1)))
+    if not metrics.on("places"):
+        rows = shots.towns_seen(first, last)
+        return [r[0] for r in rows], sorted({r[1] for r in rows if r[1]})
     with opened() as db:
         rows = db.execute("SELECT p.town, p.country, sum(min(s.stop, ?) - max(s.start, ?)) FROM stays s JOIN places p ON p.id = s.place"
                           " WHERE s.stop > ? AND s.start < ? AND p.hidden = 0 AND p.town != '' GROUP BY p.town, p.country ORDER BY 3 DESC", (z, a, a, z)).fetchall()
@@ -117,6 +120,7 @@ def overlap(a, b):
 def maybe(viewer, taken):
     """Times that look like a trip: days in a row, far from home, at places
     you don't go to all the time. The newest first."""
+    metrics.need("trips")
     known = [p for p in places_all(viewer)["places"] if not p["hidden"]]
     homes = [(p["lat"], p["lon"]) for p in known if "home" in (p["kind"], p.get("guess"))]
     if not homes:
@@ -170,7 +174,7 @@ def trips(viewer):
         found.append({**t, "towns": towns[:3], "allTowns": len(towns), "countries": lands})
     try:
         ideas = maybe(viewer, [(t["from"], t["to"]) for t in kept["trips"]] + [tuple(n) for n in kept["no"]])
-    except (sqlite3.Error, OSError):
+    except (sqlite3.Error, OSError, metrics.Off):
         ideas = []
     return {"trips": found, "maybe": ideas}
 
@@ -185,6 +189,7 @@ def part(trip_id, name, viewer):
     trip, today = one(trip_id), dt.datetime.now(viewer).date().isoformat()
     if trip["from"] > today:
         return {"found": None}
+    metrics.need_part(name)
     return {"found": PARTS[name](trip["from"], min(trip["to"], today), viewer)}
 
 

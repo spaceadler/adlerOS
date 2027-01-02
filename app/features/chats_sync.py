@@ -9,6 +9,7 @@ What a message says is never written down.
     gaps     what Synapse left out because it was too much at once, and at
              the first connection all of the past: read page by page between
              two waits, and counted the same way
+    off      with "Messages a day" off in Metrics there's none of that (chats_off.py)
 """
 import json
 import threading
@@ -18,6 +19,7 @@ import urllib.error
 from core.config import DATA
 from core.kept import Kept
 from features import chats_api as api
+from features import chats_before, chats_off, metrics
 from features.chats_clean import ROOM, as_count, as_dict, as_list, events
 from features.chats_rooms import STATE, Room, is_message, muted
 
@@ -135,8 +137,8 @@ def apply_room(chats, room, r):
 
 # ------------------------------------------------------------------ counting
 
-def count(db, chats, room_id, some):
-    """Who wrote, by the day. The bridges' own words, and your commands to them, aren't messages."""
+def count(db, chats, room_id, some, daily=True):
+    """Who wrote, by the day, and when each side last did. The bridges' own words, and your commands to them, aren't messages."""
     room = chats.rooms.get(room_id)
     if room and room.bot():
         return
@@ -144,24 +146,52 @@ def count(db, chats, room_id, some):
         sender, at = e["sender"], e["origin_server_ts"]
         if not at or not is_message(e) or e["content"].get("msgtype") == "m.notice" or room and room.is_bot(sender):
             continue
-        day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
-        db.execute("INSERT INTO days VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1", (room_id, day, sender))
+        if daily:
+            day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
+            db.execute("INSERT INTO days VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1", (room_id, day, sender))
         mine = sender == chats.me
         db.execute("UPDATE sides SET mine = MAX(mine, ?), theirs = MAX(theirs, ?) WHERE room = ?", (at if mine else 0, 0 if mine else at, room_id))
 
 
 def count_sync(chats, got, since):
     """The new messages, what was left out, and where to go on: all of it or nothing."""
+    daily, sides = metrics.on("texts"), metrics.on("waiting")
     with _kept as db:
         if chats.stop.is_set():
             return
+        if daily:
+            chats_off.ended(db, since)
+        else:
+            chats_off.began(db, since)
         for room_id, r in joined(got):
             line = as_dict(r.get("timeline"))
             new = db.execute("INSERT OR IGNORE INTO sides (room) VALUES (?)", (room_id,)).rowcount
-            count(db, chats, room_id, events(line.get("events")))
-            if line.get("limited") and isinstance(line.get("prev_batch"), str):
+            if daily or sides:
+                count(db, chats, room_id, events(line.get("events")), daily)
+            if not daily:
+                if new:
+                    chats_off.new_chat(db, room_id, since)
+            elif line.get("limited") and isinstance(line.get("prev_batch"), str):
                 db.execute("INSERT INTO gaps (room, at, until) VALUES (?, ?, ?)", (room_id, line["prev_batch"], "" if new else since or ""))
         db.execute("INSERT OR REPLACE INTO here VALUES ('next', ?)", (got["next_batch"],))
+
+
+def forget():
+    """The messages a day, while counting them is off."""
+    with _kept as db:
+        chats_off.forget(db)
+
+
+def forget_sides():
+    """When each side last wrote. The chats stay known, so none counts as new."""
+    with _kept as db:
+        db.execute("UPDATE sides SET mine = 0, theirs = 0")
+
+
+def reading():
+    """Whether some of the past is still to be read and counted."""
+    with _kept as db:
+        return db.execute("SELECT 1 FROM gaps WHERE at != '' LIMIT 1").fetchone() is not None
 
 
 def place():
@@ -189,6 +219,8 @@ def same_person(conn):
 
 def fill_gap(chats):
     """One page of what was left out. False when there's nothing left."""
+    if not metrics.on("texts"):
+        return False
     with _kept as db:
         gap = db.execute("SELECT id, room, at, until FROM gaps ORDER BY id LIMIT 1").fetchone()
     if not gap:
@@ -335,14 +367,48 @@ def state():
 
 
 def chat_list():
+    """old: brought in, and goes_on: its bridge can open it. An old chat with a
+    live one isn't listed, the live one says it's before it."""
     with _news:
-        out = {"ready": bool(_chats and _chats.ready), "at": _version, "invites": len(_chats.invites) if _chats else 0, "chats": [], "archive": []}
+        out = {"ready": bool(_chats and _chats.ready), "at": _version, "invites": len(_chats.invites) if _chats else 0, "chats": []}
+        on = pairs()
+        before = {live: old for old, live in on.items()}
         for room in _chats.rooms.values() if _chats else ():
-            if not room.hidden(_chats.rooms):
-                out["archive" if room.old() else "chats"].append(room.shown(_chats.directs))
-    for some in (out["chats"], out["archive"]):
-        some.sort(key=lambda c: -(c["last"] or {}).get("time", 0))
+            if room.id in on or room.hidden(_chats.rooms):
+                continue
+            c, old = room.shown(_chats.directs), before.get(room.id, "")
+            if old and not c["last"] and not c["encrypted"]:
+                c["last"] = _chats.rooms[old].shown(_chats.directs)["last"]
+            out["chats"].append({**c, "old": room.old(), "before": old, "goes_on": room.old() and chats_before.may_go_on(room.id, c["direct"])})
+    out["chats"].sort(key=lambda c: -(c["last"] or {}).get("time", 0))
     return out
+
+
+def pairs():
+    """{old chat: the live one it goes on in}"""
+    with _news:
+        known = chats_before.ids() if _chats else {}
+        if not known:
+            return {}
+        live = {r.there(): r.id for r in _chats.rooms.values() if r.bridge and not r.hidden(_chats.rooms)}
+        return {old: live[there] for old, there in known.items() if there in live and old in _chats.rooms and _chats.rooms[old].old()}
+
+
+def both(room_id):
+    """(the live chat, the old one before it or None), by either's id."""
+    on = pairs()
+    return (on[room_id], room_id) if room_id in on else (room_id, next((old for old, live in on.items() if live == room_id), None))
+
+
+def bot_of(app):
+    """The chat with an app's bridge itself."""
+    with _news:
+        return next((r.id for r in _chats.rooms.values() if r.bot() and r.app() == app), None) if _chats else None
+
+
+def wait_for(true, seconds):
+    with _news:
+        return _news.wait_for(true, seconds)
 
 
 def unread_chats():
@@ -359,12 +425,14 @@ def chat(room_id):
         room = _chats.rooms.get(room_id) if _chats and _chats.ready else None
         if not room:
             raise KeyError("No such chat" if _chats and _chats.ready else "Your chats are still loading")
-        return room.shown(_chats.directs), dict(room.members)
+        return {**room.shown(_chats.directs), "old": room.old()}, dict(room.members)
 
 
 def chat_names():
+    """{chat: (the one it's shown as, its name, its app, whether it's an old one)}"""
     with _news:
-        return {r.id: (r.name(), r.app(), r.old()) for r in _chats.rooms.values()} if _chats else {}
+        on = pairs()
+        return {r.id: (s.id, s.name(), s.app(), s.old()) for r in _chats.rooms.values() for s in (_chats.rooms[on.get(r.id, r.id)],)} if _chats else {}
 
 
 def chats_now():
@@ -382,12 +450,14 @@ def chats_now():
 def counted(first, last, me):
     """[(the chat, the day, yours, theirs)]: how many messages on these days,
     which are the days of the clock here."""
+    metrics.need("texts")
     with _kept as db:
         return db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE day BETWEEN ? AND ? GROUP BY room, day", (me, me, first, last)).fetchall()
 
 
 def counted_in(rooms, me):
     """The same of these chats, from the first day on."""
+    metrics.need("texts")
     with _kept as db:
         return [row for room in rooms for row in db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE room = ? GROUP BY day", (me, me, room))]
 

@@ -24,6 +24,8 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, field
 from typing import Callable, Optional
 
+from features.metrics import Off
+
 AWAY = (LookupError, OSError, ValueError, TypeError, AttributeError, sqlite3.Error)  # isn't set up, didn't answer, or answered something odd
 PATIENCE = 8      # seconds the others wait for a slow app
 THEIRS, SOME, TAKEN, NONE = True, "some", "taken", False  # whose words an app's things hold (App.outside)
@@ -160,7 +162,7 @@ def everyone(what, *args, apps=None, patience=PATIENCE):
         try:
             got[name] = answer.result()
         except AWAY as e:
-            without[name] = "not set up" if type(e) is LookupError else "didn't answer"
+            without[name] = "off in Metrics" if isinstance(e, Off) else "not set up" if type(e) is LookupError else "didn't answer"
         except Exception as e:  # a mistake in one app's file
             print(f"register: {name}.{what}: {e!r}"[:300], flush=True)
             without[name] = "went wrong"

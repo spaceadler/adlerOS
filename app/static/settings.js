@@ -43,7 +43,7 @@ const ICONS = {
 // What turning a device-switch row on or off does, beyond keeping it.
 const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on), "adleros.drawerHide": (on) => setDrawerHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v) };
-const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout(), arrange: () => arrangeByKind() };
+const OPENERS = { terminal: () => openTerminal(), metrics: () => { closeSettings(); openMetrics(); }, welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout(), arrange: () => arrangeByKind() };
 
 // Named read-only values for "info" rows.
 const FORMATTERS = {
