@@ -229,7 +229,8 @@ else, over https or to your own network.
 only pictures, films and sound open in the page, and everything else is a download. Its token
 is in `data/`, readable by adlerOS's user only, and never follows an address that sends it on.
 What looks like a command to a bridge is refused until you say yes to it, and no AI gets to see your
-chats or the notifications about them.
+chats, the notifications about them or what they're linked to. Whose a chat is counts only when you said so or
+when exactly one contact has its number. A name somebody gave themselves is a guess.
 
 **Automations** run without you, so they're held tighter than the AI app. They can't delete, and can't be made or
 changed by an AI or a key. What somebody else wrote only goes into the titles and notes on a fixed list, never into

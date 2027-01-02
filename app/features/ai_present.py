@@ -203,11 +203,12 @@ THING = {"tasks_change": lambda a: ("task", a["id"]), "calendar_change": lambda 
 
 
 def depends(tool, a):
-    """What's linked to it. known: only whether adlerOS could look."""
+    """What's linked to it. known: only whether adlerOS could look. Of a chat only
+    that there's one: nothing of the AI app keeps whose."""
     thing = attempt(lambda: THING[tool](a)) if tool in THING else None
     if not thing or thing[0] not in KINDS:
         return {"known": False, "links": []}
-    return {"known": True, "links": [{"kind": x["kind"], "title": x["title"]} for x in links_of(*thing)][:50]}
+    return {"known": True, "links": [{"kind": x["kind"], "title": x["title"] if x["kind"] != "chat" else ""} for x in links_of(*thing)][:50]}
 
 
 def facts(tool, a):

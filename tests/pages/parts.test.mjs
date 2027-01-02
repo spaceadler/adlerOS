@@ -45,6 +45,7 @@ test("the page and the server name the same parts", () => {
   same(Object.keys(page.get("YS_GROWN")), [...server("years.py", "GROWN"), "commits"], "how years compare");
   same(Object.keys(page.get("INSIDE")), server("inside.py", "INSIDE"), "search");
   const days = server("lookback.py", "PARTS");
-  for (const part of Object.keys(page.get("LB_PARTS"))) assert.ok(days.includes(part), `the server has no ${part} of a day`);
+  for (const part of Object.keys(page.get("LB_PARTS")).filter((p) => p !== "chats")) assert.ok(days.includes(part), `the server has no ${part} of a day`);
+  assert.ok(!days.includes("chats") && page.get("lbPath")("chats", "2026-05-10", "2026-05-10").startsWith("/api/chats/days?")); // not among what an AI may ask for
   for (const part of ["people", "calls"]) for (const list of ["YR_PARTS", "YV_PARTS", "YR_ERAS", "TP_PARTS"]) assert.ok(page.get(list).includes(part), `${part} in ${list}`);
 });

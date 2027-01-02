@@ -8,7 +8,7 @@
 // chat changes.
 // Uses $, el, svg, api, toast, showLock, state, openApp, openWindow, closeWindow,
 // toggleWindow, registerWindow, registerNav, sideToggle, menuOn, confirmDialog,
-// isOpen, winLoad, winSave, and Mail's list and form styles (ml-).
+// isOpen, winLoad, winSave, lkItem, lkChat, and Mail's list and form styles (ml-).
 "use strict";
 
 const CH_ICONS = {
@@ -252,7 +252,7 @@ function chList() {
   if (q) out.push(...chFoundRows());
   chFill($("ch-rows"), out);
 }
-const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) },
+const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) }, lkItem(lkChat(c)),
   c.unread && c.last && { label: "Mark as read", run: () => chPost("read", { room: c.id, id: c.last.id }).then(chFetch).then(chList, (e) => toast(chDot(e.message))) }];
 
 // The app Matrix's chats are seen in otherwise, for what Chats can't do.
@@ -319,6 +319,7 @@ function chChoices(s) {
   return el("div", { class: "ml-form ch-choices" },
     chSwitch("Let people see you've read it", "Their app shows that you read their message, as WhatsApp does it. Off, only you know.", !s.quiet, (on) => chPost("settings", { quiet: !on })),
     chSwitch("Show the message in notifications", "Off, a notification says who wrote and in which chat. It can go out by email too, if you turn that on in Settings.", s.tell_text, (on) => chPost("settings", { tell_text: on })),
+    chSwitch("Tell me who's waiting for an answer", "Between six and nine in the evening, once: who wrote to you hours or days ago and has no answer. Their names, not what they wrote.", s.tell_waiting, (on) => chPost("settings", { tell_waiting: on })),
     el("p", {}, `Connected as ${s.user}. Linking WhatsApp or another app, starting a chat, calls and encrypted chats are Element's.`),
     el("div", { class: "mu-head-actions" }, chButton("Back to your chats", "primary", () => chMain()), chElementButton(), chButton("Disconnect", "secondary", off)));
 }

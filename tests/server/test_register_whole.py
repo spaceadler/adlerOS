@@ -22,7 +22,6 @@ LEFT_OUT = {
     "calculator": "a sum has no name to find it by and nothing to connect it to; looking back at a day shows them",
     "notepad": "its texts are files",
     "automations": "reads the register itself, and what it did is among the others' things",
-    "chats": "comes once each account in a chat is known for the contact it belongs to",
 }
 PRIVATE = {"mail", "journal", "torrents", "places", "mood", "phone", "chats"}
 # Whose words its things hold, as each app says it in its file. Strangers' is the answer when in doubt.
@@ -94,7 +93,7 @@ class Whole(World):
         found.setdefault("syncdevice", sync.device({"deviceID": "-".join(["AAAAAAA"] * 8), "name": "Laptop"}))
         for kind, key, at in (("mail", "m1|<a.b+c@example.org>", {"folder": "INBOX"}), ("task", "12", {"project": "1"}), ("alarm", "a1", {}), ("issue", "toni/kayak-log#4", {}), ("meal", "7", {}), ("song", "Lake/Élan - One.mp3", {}), ("album", "elan\x01lake", {}),
                               ("playlist", "Rowing.m3u8", {}), ("episode", "Media/Podcasts/Pond Talk|01 - Frogs.mp3", {"show": "Media/Podcasts/Pond Talk"}), ("audiobook", "li_1", {}), ("book", "a/Reed Boats - Ida Holm.epub", {}), ("film", "v1", {}),
-                              ("series", "s1", {}), ("recording", "5", {}), ("article", "9", {"url": "https://news.example.org/9"}), ("feed", "2", {}), ("memo", "/user/Voice Memos/Idea.m4a", {}), ("photo", "00000001-1111-4111-8111-111111111111", {})):
+                              ("series", "s1", {}), ("recording", "5", {}), ("article", "9", {"url": "https://news.example.org/9"}), ("feed", "2", {}), ("chat", "!aBc:example.org", {}), ("memo", "/user/Voice Memos/Idea.m4a", {}), ("photo", "00000001-1111-4111-8111-111111111111", {})):
             found.setdefault(kind, Thing(kind, key, "x", at))
         mine = {k for a in register.APPS.values() for k in a.kinds}
         self.assertEqual(mine - set(found), set())

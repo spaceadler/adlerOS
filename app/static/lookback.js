@@ -17,7 +17,9 @@ const LB_KEY = "adleros.lookback"; // whether a day's look-back is open, on this
 const LB_ICONS = { left: ["m15 6-6 6 6 6"], right: ["m9 6 6 6-6 6"], close: ["M18 6 6 18", "M6 6l12 12"] };
 const lb = { monday: null, ask: 0 };
 
-const lbAsk = async (part, from, to) => { const { status, body } = await api(`/api/lookback?${new URLSearchParams({ part, from, to, tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : status === 409 ? null : undefined; };
+// Your chats have an address of their own, since an AI may ask for the rest.
+const lbPath = (part, from, to) => (part === "chats" ? `/api/chats/days?${new URLSearchParams({ from, to })}` : `/api/lookback?${new URLSearchParams({ part, from, to, tz: lkZone() })}`);
+const lbAsk = async (part, from, to) => { const { status, body } = await api(lbPath(part, from, to)).catch(() => ({ status: 0 })); return status === 200 ? body : status === 409 ? null : undefined; };
 const lbDay = (at) => new Date(at).toLocaleDateString([], { weekday: "short" });
 
 const lbAt = (at, week) => { const d = new Date(at * 1000); return [week && lbDay(d), tdTime(d)].filter(Boolean).join(" "); };
@@ -40,6 +42,7 @@ const LB_PARTS = {
   heard: (got) => got.items.length && ["Listened and watched", ...(got.songs > 3 ? [el("p", { class: "lb-words" }, `${got.songs} songs${got.artist ? `, mostly ${got.artist}` : ""}. ${ytLong(got.seconds)} in all.`)] : []),
     ...got.items.slice(0, 6).map((p) => tdLine({ title: p.kind === "podcast" && p.of ? p.of : p.title, sub: p.by || (p.kind === "video" ? p.of : ""), side: ytLong(p.seconds), run: { song: () => openMusic(), station: () => openMusic(), podcast: () => openPodcasts(), book: () => openBooks(), video: () => openVideos() }[p.kind] }))],
   calls: (got, week) => got.total && [`Calls (${got.total})`, ...got.items.slice(-10).map((c) => tdLine({ title: c.name, sub: [c.them ? "Called you" : "You called", c.text].filter(Boolean).join(" · "), side: c.at ? lbAt(c.at, week) : week ? lbDay(`${c.day}T00:00`) : "", run: () => (c.person == null ? openPhone("recents") : ctGoTo(c.person)) }))],
+  chats: (got) => got.total && [`Messages (${got.total.toLocaleString()})`, ...got.items.slice(0, 10).map(cwLine)],
   videos: (got) => got.items.length && ["Watched", ...got.items.slice(0, 8).map((v) => tdLine({ title: v.title, sub: v.kind === "series" ? moMany(v.times, "episode") : "", run: () => openVideos() }))],
   tv: (got) => got.items.length && ["Live TV", ...got.items.slice(0, 6).map((c) => tdLine({ title: c.title, sub: c.times > 1 ? `${c.times} times` : "", side: ytLong(c.seconds), run: () => openIptv() }))],
   memos: (got, week) => got.items.length && [`Voice memos (${got.total})`, ...got.items.slice(0, 12).map((m) => tdLine({ title: m.name, side: lbAt(m.at, week), run: () => rdMemo(m.path) }))],

@@ -232,7 +232,7 @@ async function ctPersonPage(page, id) {
     ctShow({ kind: "home" }, true);
   });
   const sub = [p.nickname && `“${p.nickname}”`, [p.job, p.company].filter(Boolean).join(" at ")].filter(Boolean).join(" · ");
-  const more = cmParts(p, { card: false, known: true });
+  const more = cmParts(p, { card: false, known: true }), chats = cwPerson(p.id);
   const head = el("header", { class: "mu-head ct-head" }, cfAvatar(p),
     el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
     el("div", { class: "ct-actions" }, cmAddButton(), edit, del));
@@ -299,7 +299,7 @@ async function ctPersonPage(page, id) {
     el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...fields, el("div", { class: "ct-add" }, kind, value)),
     el("section", { class: "ct-section", ...(about.length || more.about.childElementCount ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about),
     more.ahead, more.family, more.past,
-    ctOver(p), ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value)),
+    ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.fields.filter((f) => f.kind === "email" || /mail/i.test(f.type)).map((f) => f.value), chats),
     el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })),
     more.life, more.gifts, more.files,
     el("section", { class: "ct-section" }, el("h2", {}, "Notes"), noteBox, el("div", { class: "ct-add-row" }, addNote), ...notes), more.say);
@@ -310,7 +310,7 @@ async function ctPersonPage(page, id) {
 
 // The mails between you, the events with them, the photos they're in, and
 // when you were last in touch by any of it: each app asked by itself.
-function ctTogether(p, emails) {
+function ctTogether(p, emails, chats = Promise.resolve(null)) {
   const last = el("p", { class: "vd-dim ct-last" }), parts = el("div"), found = [];
   const box = el("section", { class: "ct-section ct-together", hidden: "" }, el("h2", {}, "You and them"), last, parts);
   const ask = async (part) => { const { status, body } = await api(`/api/contacts/together?${new URLSearchParams({ part, key: String(p.id), name: p.name, emails: emails.join(","), tz: lkZone() })}`).catch(() => ({ status: 0 })); return status === 200 ? body : null; };
@@ -336,6 +336,7 @@ function ctTogether(p, emails) {
     touch(got.items[0].date, "by email");
     put(slots[1], `Mail (${got.total})`, ...got.items.map((m) => row({ kind: "mail", title: m.subject || "(no subject)" }, `${m.kind === "sent" ? "You, " : ""}${m.date ? day(new Date(m.date * 1000)) : ""}`, () => mlGoTo(m))));
   });
+  chats.then((got) => { if (got) touch(Math.max(got.mine, got.theirs) / 1000, "in a chat"); });
   ask("photos").then((got) => {
     if (!got?.items.length) return;
     put(slots[2], "Photos", got.person ? cfAll(got.person) : "", el("div", { class: "ct-photos" }, ...got.items.map((a) => {
@@ -350,18 +351,28 @@ function ctTogether(p, emails) {
 // You and them over the years: a line for each year, your trips together and
 // the towns (features/company.py). Hidden until there's something. Monica's
 // people have their numbers and emails in fields, a card has a list of each.
-function ctOver(p) {
-  const box = el("section", { class: "ct-section ct-over", hidden: "" }, el("h2", {}, "Over the years"));
+function ctOver(p, chats = Promise.resolve(null)) {
+  const box = el("section", { class: "ct-section ct-over", hidden: "" });
   const of = (kind) => (p.fields ? p.fields.filter((f) => f.kind === kind || new RegExp(kind === "phone" ? "phone" : "mail", "i").test(f.type)) : p[`${kind}s`] || []).map((f) => f.value).join(",");
-  api(`/api/contacts/together?${new URLSearchParams({ part: "over", key: String(p.id), name: p.name, emails: of("email"), phones: of("phone"), tz: lkZone() })}`).then(({ status, body: g }) => {
-    if (status !== 200 || !g.years.length) return;
-    const count = { photos: ["photo"], events: ["event"], calls: ["call"], together: ["thing you did", "things you did"] };
-    const line = (y) => tdLine({ title: String(y.year), sub: Object.entries(count).filter(([k]) => y[k]).map(([k, say]) => moMany(y[k], ...say)).join(", "), side: moMany(y.days, "day"), run: () => openYear(y.year) });
-    const since = new Date(`${g.since}T00:00`).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
-    box.append(el("p", { class: "vd-dim ct-last" }, `${moMany(g.days, "day")} together that adlerOS knows of, the first on ${since}.${g.towns.length > 1 ? ` Mostly in ${new Intl.ListFormat("en").format(g.towns.slice(0, 3).map(([t]) => t))}.` : ""}`), ...g.years.map(line),
-      ...(g.trips.length ? [el("h3", { class: "lk-title" }, "Trips together"), ...g.trips.map((t) => tdLine({ title: t.title, sub: tpDates(t), side: moMany(t.days, "day"), run: () => openTrips({ id: t.id }) }))] : []), lbThatDay(g.since, { title: "The first day, from your apps" }) || "");
+  const count = { photos: ["photo"], events: ["event"], calls: ["call"], together: ["thing you did", "things you did"], messages: ["message"] };
+  const line = (y) => tdLine({ title: String(y.year), sub: Object.entries(count).filter(([k]) => y[k]).map(([k, say]) => moMany(y[k], ...say)).join(", "), side: y.days ? moMany(y.days, "day") : "", run: () => openYear(y.year) });
+  const got = {};
+  // Drawn with what has come: neither waits for the other.
+  const draw = () => {
+    const g = got.over, years = new Map((g?.years || []).map((y) => [y.year, { ...y }]));
+    for (const [year, messages] of got.chats?.years || []) years.set(year, { year, ...years.get(year), messages });
+    if (!years.size) return;
+    const since = g && new Date(`${g.since}T00:00`).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
+    box.replaceChildren(el("h2", {}, "Over the years"), ...(g ? [el("p", { class: "vd-dim ct-last" }, `${moMany(g.days, "day")} together that adlerOS knows of, the first on ${since}.${g.towns.length > 1 ? ` Mostly in ${new Intl.ListFormat("en").format(g.towns.slice(0, 3).map(([t]) => t))}.` : ""}`)] : []),
+      ...[...years.values()].sort((a, b) => b.year - a.year).map(line),
+      ...(g?.trips.length ? [el("h3", { class: "lk-title" }, "Trips together"), ...g.trips.map((t) => tdLine({ title: t.title, sub: tpDates(t), side: moMany(t.days, "day"), run: () => openTrips({ id: t.id }) }))] : []), (g && lbThatDay(g.since, { title: "The first day, from your apps" })) || "");
     box.hidden = false;
-  }).catch((e) => console.error("over the years", e));
+  };
+  const wrong = (e) => console.error("over the years", e);
+  api(`/api/contacts/together?${new URLSearchParams({ part: "over", key: String(p.id), name: p.name, emails: of("email"), phones: of("phone"), tz: lkZone() })}`).then(({ status, body }) => {
+    if (status === 200 && body.years.length) { got.over = body; draw(); }
+  }).catch(wrong);
+  chats.then((body) => { if (body?.years.length) { got.chats = body; draw(); } }).catch(wrong);
   return box;
 }
 
@@ -517,12 +528,12 @@ async function ctCardPage(page, id) {
       notes.append(el("div", { class: "ct-note" }, el("div", { class: "ct-note-top" }, el("span", { class: "vd-dim" }, n.at), x), el("p", {}, n.body)));
     }
   }
-  const more = cmParts(p, { card: true, known: Boolean(p.monica) });
+  const more = cmParts(p, { card: true, known: Boolean(p.monica) }), chats = cwPerson(p.id);
   page.replaceChildren(el("header", { class: "mu-head ct-head" }, cfAvatar(p), el("div", {}, el("h1", {}, p.name), sub ? el("p", { class: "vd-dim" }, sub) : ""),
     el("div", { class: "ct-actions" }, p.monicaOn ? cmAddButton() : "", edit, del)),
   el("section", { class: "ct-section" }, el("h2", {}, "Reach them"), ...(reach.length ? reach : [el("p", { class: "vd-dim cm-none" }, "No number or email yet: Edit adds them.")]), more.reach),
   el("section", { class: "ct-section", ...(about.length ? {} : { hidden: "" }) }, el("h2", {}, "About"), ...about, more.about), more.ahead, more.family, more.past,
-  ctOver(p), ctTogether(p, p.emails.map((f) => f.value)), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
+  ctOver(p, chats), cwSection(p, chats), ctTogether(p, p.emails.map((f) => f.value), chats), el("section", { class: "ct-section" }, el("h2", {}, "Linked"), lkSection(lkPerson(p), { title: false })), more.life, more.gifts, more.files, notes, more.say);
   cmLoad(more);
 }
 

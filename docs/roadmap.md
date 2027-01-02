@@ -52,8 +52,8 @@ In this order:
    before it makes one. You bring the connection: a model on a computer of your own, or a
    key for a service. You can keep several and switch between them by hand.
 4. **Chats:** WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own
-   Matrix server. The window is there since 2.17.
-   Still to come: your chats on a person's page, and who's waiting for an answer, in Your Day.
+   Matrix server. The window is there since 2.17,
+   and your chats on a person's page and who's waiting for an answer since 2.19.
 5. **Connections:** anything in any app can be tied to anything in any other, and each thing
    shows what shares its day, its place or its people.
 6. **Suggestions** in every app, each with its reason: someone to write to, a trip that fits

@@ -6,7 +6,7 @@ import time
 from features.alerts import now, zone
 from features.birthdays import is_birthdays
 from features.clock import clock_get, clock_set
-from features.links import KINDS
+from features.links import KINDS as EVERY_KIND
 from features.together import PARTS as WITH
 from mcp.ask import Failed, get, post
 from mcp.registry import tool
@@ -270,6 +270,9 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 
 # ---------------------------------------------------------------- links
+
+KINDS = tuple(k for k in EVERY_KIND if group_of(k))  # no AI and no key gets Chats, so it isn't told that one is linked either
+
 
 def linkable(key, kind, its_key):
     if kind not in KINDS:

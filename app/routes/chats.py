@@ -9,9 +9,11 @@ from web.upstream import Upstream, asks, content_type
 from features.chats import (FILE_MOST, INLINE, ToBot, chat_around, chat_messages, chats_connect, chats_disconnect, chats_choose, chats_search, chats_status, mark_read, media_name, open_media, send_file,
                             send_reaction, send_text)
 from features.chats_api import NotMatrix, errcode
+from features.chats_people import days, not_waiting, person, say_who, waiting, who_is
 from features.chats_sync import chat_list, news
 
 SYNAPSE = Upstream("Matrix", "matrix", "Chats isn't connected", status=chats_status, passed_on=(400, 403, 404, 413, 429), missing=True)
+WAITING = 6  # people in Your Day
 LONGEST = 25  # seconds a question for news is held
 
 
@@ -53,8 +55,9 @@ def disconnect(req):
 @post("/api/chats/settings")
 @asks(SYNAPSE)
 def settings(req):
-    """{tell_text?, quiet?}: whether notifications say what a message says, and
-    whether the others aren't told that you've read something."""
+    """{tell_text?, quiet?, tell_waiting?}: whether notifications say what a
+    message says, whether the others aren't told that you've read something,
+    and whether the evening says who's waiting for you."""
     return req.send_json(200, chats_choose(req.body))
 
 
@@ -108,6 +111,53 @@ def media(req):
         name = f"attachment; filename*=UTF-8''{urllib.parse.quote(media_name(r.headers), safe='')}"
         req.pass_on(r, kind if kind in INLINE else "application/octet-stream", status=r.status, copy=("Content-Length", "Content-Range", "Accept-Ranges"),
                     disposition="inline" if inline else name, cache="private, max-age=86400")
+
+
+# ---------------------------------------- whose a chat is, and who's waiting
+
+@get("/api/chats/who")
+@asks(SYNAPSE)
+def who(req):
+    """?room=: the contact across in a chat, or who it could be."""
+    return req.send_json(200, who_is(req.arg("room")))
+
+
+@post("/api/chats/who")
+@asks(SYNAPSE)
+def say(req):
+    """{room, person}: a contact's id, "" for none of them, null to take back what you said."""
+    if "person" not in req.body:
+        raise ValueError("Which contact?")
+    return req.send_json(200, say_who(req.body.get("room"), req.body["person"]))
+
+
+@get("/api/chats/person")
+@asks(SYNAPSE)
+def of_person(req):
+    """?id=: a contact's chats in every app, and how many messages in each year."""
+    return req.send_json(200, person(req.arg("id")[:300]))
+
+
+@get("/api/chats/days")
+@asks(SYNAPSE)
+def on_days(req):
+    """?from=&to=: how many messages with whom. Not a part of /api/lookback,
+    which an AI may ask."""
+    return req.send_json(200, days(req.arg("from"), req.arg("to")))
+
+
+@get("/api/chats/waiting")
+@asks(SYNAPSE)
+def waits(req):
+    """Who wrote last and has no answer yet, a few at most."""
+    return req.send_json(200, {"items": waiting()[:WAITING]})
+
+
+@post("/api/chats/waiting")
+@asks(SYNAPSE)
+def calm(req):
+    """{room, until}: nobody waits there until they write again; until is the time it was shown with, 0 to take it back."""
+    return req.send_json(200, not_waiting(req.body.get("room"), req.body.get("until")))
 
 
 def sending(req, send):
