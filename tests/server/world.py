@@ -361,11 +361,17 @@ class World(unittest.TestCase):
     def post(self, path, body=None, **more):
         return self.ask("POST", path, body, **more)
 
-    def tool(self, name, apps=tuple(MCP_APPS), **given):
-        """What an AI gets for a tool: its answer, or the text of what went wrong."""
-        key = keys.make("Tests", list(apps), False, MCP_APPS)["key"]
-        status, said = self.post("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": given}}, login=False, headers={"Authorization": f"Bearer {key}"})
+    def mcp(self, method, params, apps=tuple(MCP_APPS), change=False):
+        """What /mcp says to a key with these apps."""
+        key = keys.make("Tests", list(apps), change, MCP_APPS)["key"]
+        status, said = self.post("/mcp", {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, login=False, headers={"Authorization": f"Bearer {key}"})
         self.assertEqual(status, 200, said)
+        return said
+
+    def tool(self, name, apps=tuple(MCP_APPS), change=False, **given):
+        """What an AI gets for a tool: its answer, or the text of what went wrong."""
+        said = self.mcp("tools/call", {"name": name, "arguments": given}, apps, change)
         self.assertIn("result", said)
-        text = said["result"]["content"][0]["text"]
+        content = said["result"]["content"]
+        text = content[len(content) // 2]["text"]  # strangers' words have a line before and after them
         return text if said["result"]["isError"] else json.loads(text)

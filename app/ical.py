@@ -24,7 +24,7 @@ def parse(text):
     {"name", "props": [(NAME, {PARAM: value}, value)], "children"}."""
     root = {"name": "", "props": [], "children": []}
     stack = [root]
-    for line in re.sub(r"\r?\n[ \t]", "", text).splitlines():
+    for line in re.split(r"\r\n|[\r\n]", re.sub(r"\r?\n[ \t]", "", text)):  # not splitlines(), which ends one in the middle of some words
         if not line.strip():
             continue
         name, params, value = parse_line(line)
@@ -476,8 +476,10 @@ def iso(when):
 # ------------------------------------------------------------ writing
 
 def escape(value):
-    """A TEXT value, escaped."""
-    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n")
+    """A TEXT value, escaped. Whatever can end a line is one here, or what comes
+    after it would be a line of its own, like one that invites somebody."""
+    value = re.sub("\r\n|[\r\x0b\x0c\x1c-\x1e\x85\u2028\u2029]", "\n", value)
+    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
 def fold(line):
