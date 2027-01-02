@@ -21,7 +21,23 @@ from features.places import DAY, HOUR, NEAR, metres, opened, stretch
 APART = 10000        # metres: a spot of its own, to tell the wrong ones
 FAST = 250           # metres a second: more than a plane, so one of the two is wrong
 AROUND = 2 * DAY     # how near in time a contradiction counts
-JAMMED = DATA / "jammed.json"  # [[lat, lon]] of airports where jammers put a phone. Yours to fill in, and it works without
+JAMMED = DATA / "jammed.json"  # [[lat, lon]] of more airports, yours to fill in
+KNOWN = (            # airports that false GPS signals have put ships, planes and phones at, by OPSGROUP's report of 2024, C4ADS' of 2019 and the news
+    (31.72, 35.99),  # Amman
+    (45.00, 37.35),  # Anapa
+    (33.82, 35.49),  # Beirut
+    (30.11, 31.40),  # Cairo
+    (44.58, 38.01),  # Gelendzhik
+    (45.03, 39.17),  # Krasnodar
+    (55.98, 37.39),  # Moscow, Sheremetyevo
+    (55.59, 37.26),  # Moscow, Vnukovo
+    (59.80, 30.26),  # Saint Petersburg, Pulkovo
+    (45.05, 33.98),  # Simferopol
+    (54.82, 32.03),  # Smolensk
+    (43.45, 39.96),  # Sochi
+    (32.01, 34.89),  # Tel Aviv
+    (43.40, 132.15),  # Vladivostok
+)
 DRIFT = 25000        # metres around those that it wanders
 OFTEN = 60           # days at a spot, and it's one of yours
 SPOT = 400           # metres: one dot on the map
@@ -43,6 +59,7 @@ def line(a):
 
 
 def jammed():
+    """The airports on your own list."""
     try:
         return [(float(lat), float(lon)) for lat, lon in json.loads(JAMMED.read_text())]
     except (OSError, ValueError, TypeError):
@@ -64,10 +81,12 @@ def spots_of(rows):
 def wrong_ones(rows):
     """The ids of photos that say they're where you can't have been. `rows` in
     the order they were taken. Of two spots minutes apart, the wrong one is
-    around an airport that jammers are known to put phones at, else that which
-    contradicts the most others, else the one you're at less. One you're at
-    all the time (OFTEN) isn't wrong."""
-    known = jammed()
+    around an airport on your own list, else the one you aren't at all the time
+    (OFTEN), else around a KNOWN airport, else that which contradicts the most
+    others, else the one you're at less. So who lives near a KNOWN one keeps
+    their photos."""
+    yours = jammed()
+    known = (*yours, *KNOWN)
     airport = [next((-1 - i for i, j in enumerate(known) if metres(j, r[3:5]) <= DRIFT), None) for r in rows]
     spots, clashes = [s if a is None else a for s, a in zip(spots_of(rows), airport)], []
     for i in range(1, len(rows)):
@@ -80,7 +99,7 @@ def wrong_ones(rows):
     for _, a, b in clashes:
         against[a].add(b)
         against[b].add(a)
-    doubt = lambda spot: (spot < 0, len(days[spot]) < OFTEN, len(against[spot]), -len(days[spot]))
+    doubt = lambda spot: (-len(yours) <= spot < 0, len(days[spot]) < OFTEN, spot < 0, len(against[spot]), -len(days[spot]))
     when = defaultdict(list)  # when each spot was the wrong one of two
     for at, a, b in clashes:
         when[max(a, b, key=doubt)].append(at)

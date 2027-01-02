@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.22:
+New in 2.9 to 2.23:
 
+- **Photos a false GPS signal moved**: [Places](#places) knows 14 airports that jammers put phones at, and leaves those
+  photos out of where you were.
 - **[Suggestions](#suggestions)**: what you might want to do next, each with its reason, in Your Day, in the app it
   belongs to and on a tab of their own in Overview.
 - **Safer for [AI](#ai)**: no scripts and no scenes with a lock or a garage in them, nothing that leads into your own
@@ -928,7 +930,10 @@ Dawarich, and adlerOS works out the rest by itself.
 - **A place's page:** its visits, the days and hours you're usually there, the photos taken
   there, the events, and what you've linked it to.
 - **From your photos too:** a time shows the towns your photos were taken in, also from
-  before you had Dawarich. Ones a jammed GPS signal put at an airport are left out.
+  before you had Dawarich.
+- **False GPS signals:** near some conflicts and borders a phone believes it's at an airport far
+  away. 14 airports known for it are built in, and a photo that says it's at one is left out
+  when another from minutes away was elsewhere. Your real visits stay, and you can add more.
 - Two that are really one can be joined, and one you'd rather not see can be hidden from
   every app.
 - [Your Week](#overview), [Your Month](#overview), [Your Year](#overview),

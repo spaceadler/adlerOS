@@ -36,6 +36,26 @@ class Jammed(unittest.TestCase):
             self.file.write_text(text)
             self.assertEqual(shots.jammed(), [], text)
 
+    def test_a_known_airport_is_wrong_without_a_list(self):
+        for known in shots.KNOWN:
+            self.assertEqual(shots.wrong_ones([photo("a", 1000, TOWN), photo("b", 1060, known)]), {"b"})
+            self.assertEqual(shots.wrong_ones([photo("b", 1000, known), photo("a", 1060, TOWN)]), {"b"})
+
+    def test_one_at_a_known_airport_stays_when_nothing_contradicts_it(self):
+        self.assertEqual(shots.wrong_ones([photo("a", 1000, TOWN), photo("b", 1000 + 86400, shots.KNOWN[0])]), set())
+
+    def test_who_lives_near_a_known_airport_keeps_their_photos(self):
+        home = [(f"h{n}", n * 86400, f"day {n}", *shots.KNOWN[0]) for n in range(shots.OFTEN)]
+        end = home[-1][1]
+        self.assertEqual(shots.wrong_ones([*home, photo("b", end + 60, TOWN)]), {"b"})
+        self.file.write_text(json.dumps([shots.KNOWN[0]]))  # unless they say so themselves
+        self.assertNotIn("b", shots.wrong_ones([*home, photo("b", end + 60, TOWN)]))
+
+    def test_each_known_airport_is_there_once_and_on_the_earth(self):
+        for n, (lat, lon) in enumerate(shots.KNOWN):
+            self.assertTrue(-90 < lat < 90 and -180 < lon < 180)
+            self.assertFalse([k for k in shots.KNOWN[n + 1:] if shots.metres(k, (lat, lon)) < 5000])
+
 
 if __name__ == "__main__":
     unittest.main()
