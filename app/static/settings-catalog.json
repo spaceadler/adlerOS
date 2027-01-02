@@ -842,6 +842,19 @@
       "keywords": "connect key token login api paperless"
     },
     {
+      "id": "conn-map",
+      "category": "connections",
+      "group": "Your days and papers",
+      "icon": "compass",
+      "title": "The map",
+      "description": "One file of OpenStreetMap on this machine, for the streets in Places, Trips, Gallery and Car mode.",
+      "control": {
+        "type": "connection",
+        "service": "map"
+      },
+      "keywords": "map streets openstreetmap osm offline pmtiles protomaps places car"
+    },
+    {
       "id": "conn-dawarich",
       "category": "connections",
       "group": "Your days and papers",

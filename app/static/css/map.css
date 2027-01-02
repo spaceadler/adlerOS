@@ -1,0 +1,13 @@
+/* The map from your own file (map-ground.js), under the dots and lines. */
+.ga-map .map-ground { position: absolute; inset: 0; pointer-events: none; }
+.ga-map.light { background: #f3f1ec; }
+.ga-map.light .wr-dot { color: #1d2026; }
+.ga-map.light .wr-dot span { text-shadow: 0 0 4px #fff, 0 1px 3px #fff; }
+.ga-map.light .wr-way polyline { stroke: #16895a; }
+.map-tone { position: absolute; right: 12px; top: 12px; z-index: 3; }
+.ga-vbutton.map-tone { background: rgb(20 20 24 / 0.85); }
+body:not(.wm) .map-big .map-tone { right: 68px; }
+.map-how p { margin: 0 0 10px; line-height: 1.5; text-align: left; }
+.map-how .map-small { color: rgb(255 255 255 / 0.6); font-size: 13px; }
+.map-how .map-wrong { color: #ffb35c; }
+.map-line { display: block; margin: 0 0 12px; padding: 9px 12px; overflow-x: auto; border-radius: 10px; background: rgb(0 0 0 / 0.35); font-size: 13px; text-align: left; white-space: nowrap; user-select: all; -webkit-user-select: all; }
