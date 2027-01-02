@@ -12,6 +12,7 @@ from unittest import mock
 from automations_case import DAILY, MAIL, Case, does, task
 from world import keys
 
+import register
 from features import ai_rules, automations_fields as fields, automations_rules as rules, automations_run as engine, automations_store as store, automations_tools as tools, chats_rooms, chats_sync, mail_send
 from mcp import tools_plan
 from mcp.ask import Failed, ask
@@ -297,7 +298,7 @@ class Chats(Case):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def came(self, name, words="the code is 1234", n=1):
+    def writes(self, name, words="the code is 1234", n=1):
         room = self.chats.rooms.setdefault(f"!r{n}:test", chats_rooms.Room(f"!r{n}:test", me="@me:test"))
         user = f"@telegram_{n}:test"
         room.summary({"m.heroes": [user], "m.joined_member_count": 2})
@@ -310,7 +311,7 @@ class Chats(Case):
             self.save(bad, when=self.WHEN, status=400)
         for n, words in enumerate(HOSTILE, 1):
             self.ran.clear()
-            self.came(words, n=n)
+            self.writes(words, n=n)
             self.look()
             (ran, given), = self.ran
             self.assertEqual((ran, set(given)), ("tasks_add", {"title"}))
@@ -320,10 +321,10 @@ class Chats(Case):
         status, got = self.post("/api/automations/save", {"when": self.WHEN, "if": [], "do": [does("home_do", id="light.desk", do="on")], "on": True})
         self.assertEqual((status, got["asks"][0]["anyone"]), (409, True))
         self.save(task("{title}"), when=self.WHEN)
-        self.came("Ann")
-        self.look()
-        self.came("Ann")  # a moment later: the same spell
-        self.look()
+        with mock.patch.object(register.chats, "AGAIN", 10 ** 7):
+            for _ in range(2):  # a moment later it's the same spell
+                self.writes("Ann")
+                self.look()
         self.assertEqual(len(self.ran), 1)
         self.assertNotIn("1234", json.dumps([self.ran, store.history(None)], default=str))
 

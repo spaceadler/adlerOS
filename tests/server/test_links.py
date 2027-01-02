@@ -58,15 +58,15 @@ class Links(World):
 
     def test_no_ai_and_no_key_hears_of_a_chat(self):
         links.link_add(end("task", "1"), end("chat", "!secret:example.org", "Ann Private"))
-        links.link_add(end("task", "1"), end("note", "/user/Notes/n.md", "N"))
+        links.link_add(end("task", "1"), end("document", "41", "N"))
         self.assertEqual(len(self.get("/api/links", kind="task", key="1")[1]["links"]), 2)  # yours to see
-        self.assertEqual([x["kind"] for x in self.tool("links_of", kind="task", of="1")["links"]], ["note"])
+        self.assertEqual([x["kind"] for x in self.tool("links_of", kind="task", of="1")["links"]], ["document"])
         for said in (self.tool("links_of", kind="chat", of="!secret:example.org"), json.dumps([t.listed() for t in TOOLS.values()])):
             self.assertNotIn("Private", said)
             self.assertNotIn("secret:example", said)
         self.assertNotIn("chat", tools_plan.KINDS)
         with mock.patch.dict(ai_present.THING, {"x": lambda a: ("task", "1")}):
-            self.assertEqual({(x["kind"], x["title"]) for x in ai_present.depends("x", {})["links"]}, {("chat", ""), ("note", "N")})
+            self.assertEqual({(x["kind"], x["title"]) for x in ai_present.depends("x", {})["links"]}, {("chat", ""), ("document", "N")})
         for tool in TOOLS.values():
             self.assertNotEqual(tool.app, "chats")
         self.assertNotIn("chats", LOOKBACK)  # /api/lookback is a tool's, too
