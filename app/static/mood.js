@@ -177,10 +177,11 @@ function feNumbers() {
     return el("section", { class: "td-part fe-stat" }, el("h2", {}, `${t.emoji} ${t.label}`.trim()), el("p", {}, el("b", {}, feSays(t, main)), ` ${mean ? "on average, " : "in all, "}on ${moMany(by.size, "day")}`), feBars(values, top, (i, v) => `${day(i)}: ${v == null ? "nothing" : feSays(t, v)}`,
       (i) => (year ? slots[i].toLocaleDateString([], { month: "narrow" }) : fe.span === "week" ? slots[i].toLocaleDateString([], { weekday: "narrow" }) : (i + 1) % 5 === 0 ? String(i + 1) : "")));
   });
-  const told = feTells();
+  const told = el("div");
+  // Worked out only while it's on in Metrics.
+  mtOn("mood-tells").then((on) => { const says = on ? feTells() : []; if (says.length) told.replaceWith(el("section", { class: "td-part fe-tells" }, el("h2", { class: "lb-title" }, "What goes together"), ...says.map((w) => el("p", {}, w)), el("small", {}, "It says what happened on the same days, not what caused what."))); });
   $("fe-main").replaceChildren(feHead(title, moMany(fe.entries.length, "entry", "entries"), spans, ...feTurn(fe.span)),
-    ...(told.length ? [el("section", { class: "td-part fe-tells" }, el("h2", { class: "lb-title" }, "What goes together"), ...told.map((w) => el("p", {}, w)), el("small", {}, "It says what happened on the same days, not what caused what."))] : []),
-    cards.length ? el("div", { class: "fe-stats" }, ...cards) : el("p", { class: "td-none" }, "Nothing entered in this time."));
+    told, cards.length ? el("div", { class: "fe-stats" }, ...cards) : el("p", { class: "td-none" }, "Nothing entered in this time."));
 }
 
 // Your mood on the days with something against the days without it, or with more

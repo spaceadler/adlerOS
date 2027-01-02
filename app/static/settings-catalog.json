@@ -189,6 +189,19 @@
       }
     },
     {
+      "id": "metrics",
+      "category": "you",
+      "icon": "compass",
+      "title": "Metrics",
+      "description": "Everything adlerOS counts or compares about you, what it reads for that and what it keeps, each with a switch.",
+      "control": {
+        "type": "open",
+        "target": "metrics",
+        "label": "Open"
+      },
+      "keywords": "metrics privacy counted statistics numbers tracking transparent turn off data about me mood texting overview"
+    },
+    {
       "id": "device",
       "category": "you",
       "subpage": "about",

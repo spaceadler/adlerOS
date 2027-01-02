@@ -58,7 +58,7 @@ async function yrLoad() {
     const { status, body } = await api(`/api/year?${new URLSearchParams({ part, year, tz: lkZone() })}`).catch(() => ({ status: 0 }));
     if (ask === yr.ask) yr.got[part] = status === 200 ? body.found : status === 409 || status === 0 ? null : { failed: true };
     took(part);
-  }), own("tracked", async () => (await nnLook(year)).flatMap((v) => v.bases)), own("chapters", yrChapters)]);
+  }), own("tracked", async () => (await nnLook(year)).flatMap((v) => v.bases)), own("chapters", async () => (await mtOn("events") ? yrChapters() : null))]);
   if (ask !== yr.ask) return;
   const failed = YR_PARTS.filter((p) => yr.got[p]?.failed), got = yr.got;
   for (const p of failed) got[p] = null;
