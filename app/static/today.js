@@ -137,7 +137,7 @@ const tdSay = (text) => el("p", { class: "td-none" }, text);
 
 // What you did today in an app, as a look back on the day has it (lookback.js).
 async function tdDone(part) {
-  const today = tdYmd(new Date()), got = await tdGet(`/api/lookback?${new URLSearchParams({ part, from: today, to: today, tz: tdZone() })}`);
+  const today = tdYmd(new Date()), got = await tdGet(lbPath(part, today, today));
   const [, ...rows] = (got && LB_PARTS[part](got)) || [];
   return rows.length ? [...rows.slice(0, 5), ...(got.items?.length > 5 && got.total && part !== "photos" ? [tdSay(`${part === "code" ? moMany(got.total, "commit") : got.total} in all today.`)] : [])] : null;
 }
@@ -202,6 +202,7 @@ const TD_PARTS = [
     return [...got.items.map((m) => tdLine({ title: m.from[0]?.name || m.from[0]?.email || "?", sub: m.subject || "(no subject)", side: m.date ? tdAgo(m.date * 1000) : "", of: () => lkMail(m), run: () => mlGoTo(m) })),
       ...(got.total > got.items.length ? [tdSay(`${got.total} unread in all.`)] : []), ...lost];
   } },
+  { id: "waiting", title: "Who's waiting for you", icon: "chats", open: () => openChats(), load: () => cwWaiting() },
   { id: "journal", title: "Journal", open: () => openJournal(), async load() {
     const got = await tdGet("/api/journal");
     if (!got?.folder) return null;
@@ -230,6 +231,7 @@ const TD_PARTS = [
   { id: "videos", title: "Watched", open: () => openVideos(), load: () => tdDone("videos") },
   { id: "company", title: "Who you were with", icon: "contacts", open: () => openContacts(), load: () => tdDone("people") },
   { id: "phone", title: "Calls", open: () => openPhone("recents"), load: () => tdDone("calls") },
+  { id: "chats", title: "Messages", open: () => openChats(), load: () => tdDone("chats") },
   { id: "iptv", title: "Live TV", open: () => openIptv(), load: () => tdDone("tv") },
   { id: "documents", title: "Documents", open: () => openDocuments(), load: () => tdDone("documents") },
   { id: "torrents", title: "Torrents", open: () => openTorrents(), load: () => tdDone("torrents") },
