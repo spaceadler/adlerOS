@@ -4,7 +4,7 @@
 // playlists play as ever.
 // Uses $, el, svg, api, toast, openModal, closeModal, confirmDialog, bytes,
 // ytLong, iptv, ltGet, ltPost, ltShow, ltSide, ltPlay, ltLoad, ltGroups,
-// ltStage, LT_ICONS, LT_WONT.
+// ltStage, LT_ICONS, LT_WONT, lkItems, LK_MAKE.
 "use strict";
 
 const LG_MINUTE = 5; // how wide a minute of the guide is, in pixels
@@ -167,6 +167,7 @@ function lgDialog(title, about, content, actions) {
 
 // ---------------------------------------------------------- recordings
 
+const lgRecordingMenu = (r) => [r.plays && { label: "Watch", run: () => lgWatch(r) }, ...lkItems(LK_MAKE.recording(r))];
 async function lgRecordings(box) {
   if (!iptv.vini) return box.replaceChildren(lgHead("Recordings"), lgCard("Recordings are made by ViniPlay, also while adlerOS is closed."));
   let got;
@@ -192,7 +193,7 @@ async function lgRecordings(box) {
     ...part("Recorded", by(got.done).map((r) => {
       const watch = el("button", { type: "button", class: "mu-button primary" }, "Watch");
       watch.addEventListener("click", () => lgWatch(r));
-      return row(r, [r.channel, when(r), r.seconds ? ytLong(r.seconds) : "", r.bytes ? bytes(r.bytes) : ""].filter(Boolean).join(", "), r.plays ? watch : act("Make it playable", "convert", r), act("Delete", "delete", r, `Delete ${r.title}?`));
+      return menuOn(row(r, [r.channel, when(r), r.seconds ? ytLong(r.seconds) : "", r.bytes ? bytes(r.bytes) : ""].filter(Boolean).join(", "), r.plays ? watch : act("Make it playable", "convert", r), act("Delete", "delete", r, `Delete ${r.title}?`)), () => lgRecordingMenu(r));
     })),
     ...part("Didn't work", by(got.failed).map((r) => row(r, `${r.channel}, ${when(r)}${r.why ? `. ${r.why}` : ""}`, act("Clear", "forget", r))))];
   box.replaceChildren(lgHead("Recordings", got.space.total ? el("span", { class: "vd-dim" }, `${bytes(got.space.free)} free`) : ""),

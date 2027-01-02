@@ -8,7 +8,8 @@
 // chat changes.
 // Uses $, el, svg, api, toast, showLock, state, openApp, openWindow, closeWindow,
 // toggleWindow, registerWindow, registerNav, sideToggle, menuOn, confirmDialog,
-// isOpen, winLoad, winSave, lkItem, lkChat, and Mail's list and form styles (ml-).
+// isOpen, winLoad, winSave, lkItem, lkChat, and Mail's list and form styles (ml-),
+// lkItems.
 "use strict";
 
 const CH_ICONS = {
@@ -252,7 +253,7 @@ function chList() {
   if (q) out.push(...chFoundRows());
   chFill($("ch-rows"), out);
 }
-const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) }, lkItem(lkChat(c)),
+const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) }, ...lkItems(lkChat(c)),
   c.unread && c.last && { label: "Mark as read", run: () => chPost("read", { room: c.id, id: c.last.id }).then(chFetch).then(chList, (e) => toast(chDot(e.message))) }];
 
 // The app Matrix's chats are seen in otherwise, for what Chats can't do.

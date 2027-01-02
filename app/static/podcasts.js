@@ -11,7 +11,7 @@
 // Uses el, svg, $, api, toast, showLock, registerWindow, openWindow,
 // toggleWindow, closeWindow, isOpen, winLoad/winSave, phoneLayout,
 // registerNav, sideToggle, openMenu, openModal, closeModal, settingsFile,
-// and Music's music, musicNowPlaying.
+// and Music's music, musicNowPlaying, lkItems, lkSection, LK_MAKE.
 "use strict";
 
 const PC_KEY = "adleros.podcasts";
@@ -327,7 +327,7 @@ function pcItemMenu(item, x, y) {
   if (item.kind === "book") {
     const st = pcState(item.id, "", item.duration);
     items.unshift({ label: st.started ? "Resume" : "Play", run: () => pcPlay(item.id) });
-    items.push(st.done ? { label: "Mark as Not Finished", run: () => pcMarkPlayed(item.id, "", false) } : { label: "Mark as Finished", run: () => pcMarkPlayed(item.id, "", true) });
+    items.push(st.done ? { label: "Mark as Not Finished", run: () => pcMarkPlayed(item.id, "", false) } : { label: "Mark as Finished", run: () => pcMarkPlayed(item.id, "", true) }, ...lkItems(LK_MAKE.audiobook(item)));
   }
   openMenu(x, y, items);
 }
@@ -389,6 +389,7 @@ function pcContinueCard(x) {
     openMenu(e.clientX, e.clientY, [
       { label: "Resume", run: () => pcPlay(x.id, x.ep) },
       { label: x.ep ? "Go to Podcast" : "Go to Book", run: () => pcShow({ kind: "item", id: x.id }) },
+      ...lkItems(x.ep ? LK_MAKE.episode(x.id, { ep: x.ep, title: titleNode.textContent }) : LK_MAKE.audiobook(item)),
       { label: "Mark as Played", run: () => pcMarkPlayed(x.id, x.ep, true) },
       { label: "Remove from Continue", run: () => pcHide(x.id, x.ep) },
     ]);
@@ -535,6 +536,7 @@ function pcItemDraw(page, d) {
   if (isBook) {
     const chapters = d.chapters || [];
     if (chapters.length > 1) page.append(pcShelf("Chapters", [el("ol", { class: "pc-chapters" }, ...chapters.map((c, i) => pcChapterRow(d, c, i)))]));
+    page.append(lkSection(LK_MAKE.audiobook(d), { seen: true }));
   } else {
     const eps = d.episodes || [];
     page.append(pcShelf("Episodes", eps.length ? [el("div", { class: "pc-eps" }, ...eps.map((e) => pcEpisodeRow(e)))] : [el("p", { class: "pc-dim" }, "No episodes downloaded yet.")]) || "");
@@ -575,7 +577,7 @@ function pcEpisodeRow(e, { show = false } = {}) {
     { label: now ? (pc.audio.paused ? "Play" : "Pause") : st.started ? "Resume" : "Play", run: () => (now ? pcToggle() : pcPlay(e.id, e.ep)) },
     ...(st.started || now ? [{ label: "Play from the Start", run: () => pcPlay(e.id, e.ep, 0) }] : []),
     st.done ? { label: "Mark as Unplayed", run: () => pcMarkPlayed(e.id, e.ep, false) } : { label: "Mark as Played", run: () => pcMarkPlayed(e.id, e.ep, true) },
-    ...(show ? [{ label: "Go to Podcast", run: () => pcShow({ kind: "item", id: e.id }) }] : []),
+    ...(show ? [{ label: "Go to Podcast", run: () => pcShow({ kind: "item", id: e.id }) }] : []), ...lkItems(LK_MAKE.episode(e.id, e)),
   ]);
   more.addEventListener("click", (ev) => { ev.stopPropagation(); const r = more.getBoundingClientRect(); menu(r.left, r.bottom + 4); });
   const row = el("div", { class: `pc-ep${st.done ? " played" : ""}${now ? " now" : ""}`, "data-key": pcKey(e.id, e.ep), tabindex: "0" },

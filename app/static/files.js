@@ -8,7 +8,7 @@
 // folder of its own.
 // Uses $, el, svg, api, toast, state, isOpen, isActive, openWindow,
 // closeWindow, openModal, closeModal, confirmDialog, openMenu, bytes,
-// waitForJob, showLock.
+// waitForJob, showLock, lkItems, lkFile.
 "use strict";
 
 // What every My Computer window shares: what you cut or copied, copies and
@@ -594,7 +594,7 @@ function entryMenu(entry, path, f = null) {
   if (!entry.dir && docSendable([path])) items.push({ label: "Upload to Documents", run: () => docUploadPaths([path]) });
   if (tsSendable([entry])) items.push(...tsSendItem([path]));
   items.push({ label: "Copy", run: () => clip(entry, path, true) }, copyLocationItem(path));
-  if (placeOf(path) !== "root") items.push({ label: "Links…", run: () => lkDialog(lkFile(path, entry.dir ? "folder" : entry.kind)) });
+  if (placeOf(path) !== "root") items.push(...lkItems(lkFile(path, entry.dir ? "folder" : entry.kind)));
   if (f ? f.writable : true) {
     items.push({ label: "Cut", run: () => clip(entry, path, false) });
     items.push({ label: "Rename…", run: () => renamePath(entry, path) });

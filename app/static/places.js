@@ -6,7 +6,8 @@
 // Uses $, el, svg, api, toast, openWindow, closeWindow, toggleWindow, registerWindow,
 // openMenu, openModal, closeModal, winLoad, winSave, wrMap, tdLine, tdYmd,
 // tdTime, tdDays, lkGet, lkZone, lkPlace, lkSection, lbPlus, lbFill, lbConnect,
-// ytLong, ytBars, tpEdit, LB_ICONS, calGoTo, openGallery, gaOpen, wl, wlDraw, wlLeave.
+// ytLong, ytBars, tpEdit, LB_ICONS, calGoTo, openGallery, gaOpen, wl, wlDraw, wlLeave,
+// lkItem.
 "use strict";
 
 const WR_KINDS = { home: "Home", work: "Work", study: "Study", people: "People", food: "Food and drink", shop: "Shopping", sport: "Sport", travel: "Travel", other: "Other" };
@@ -209,7 +210,7 @@ async function wrPlace() {
   const tip = (label, as = "") => { const b = wrButton(label, () => { name.value = label; if (as) kind.value = as; name.focus(); }); tips.append(b); };
   if (guess && !p.name) tip("Home", "home");
   const more = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(WR_ICONS.more));
-  more.addEventListener("click", () => { const r = more.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, wrMenu(p, again)); });
+  more.addEventListener("click", () => { const r = more.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [lkItem(lkPlace(p)), ...wrMenu(p, again)]); });
   const back = wrButton("All places", () => { wr.view = "places"; wrDraw(); });
   const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i)), hours = p.hours, months = p.months.slice(-12);
   const card = (title, ...inside) => el("section", { class: "td-part yt-card" }, el("h2", {}, title), ...inside);

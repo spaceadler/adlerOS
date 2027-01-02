@@ -7,7 +7,8 @@
 // - Automations: when something happens, do this. Ones made here open again
 //   here; any other can be switched, run and removed.
 // Uses ha…, haApi, haCap and HA_ICONS (hass.js), jlForm (journal-lock.js:
-// a dialog with fields), $, el, svg, toast, confirmDialog, nameDialog.
+// a dialog with fields), $, el, svg, toast, confirmDialog, nameDialog,
+// lkItems, LK_MAKE.
 "use strict";
 
 const HA_DAYS = [["mon", "Mon"], ["tue", "Tue"], ["wed", "Wed"], ["thu", "Thu"], ["fri", "Fri"], ["sat", "Sat"], ["sun", "Sun"]];
@@ -375,7 +376,7 @@ async function haAutomationPage(auto = null) {
 function haCardMenu(d, x, y) {
   const fav = ha.favourites?.includes(d.id), remove = async (what, body) => { if (await confirmDialog({ title: `Remove ${d.name}?`, body, button: "Remove", destructive: true }) && await haChange(what, { id: ha.devices.find((o) => o.id === d.id)?.uid })) setTimeout(haRefresh, 600); };
   openMenu(x, y, [
-    { label: fav ? "Remove from favourites" : "Add to favourites", run: async () => { if (await haChange("favourite", { id: d.id, on: !fav })) haRefresh(); } },
+    { label: fav ? "Remove from favourites" : "Add to favourites", run: async () => { if (await haChange("favourite", { id: d.id, on: !fav })) haRefresh(); } }, ...lkItems(LK_MAKE.device(d)),
     ...(d.kind === "sensor" || d.kind === "binary_sensor" || d.kind === "climate" ? [{ label: "Its last day", run: () => haHistory(d) }] : []),
     ...(d.kind === "automation" ? [{ label: "Run it now", run: () => haDo(d, "press") }, ...(d.uid ? [{ label: "Change…", run: () => haAutomationPage({ id: d.uid }) }, { label: "Remove", destructive: true, run: () => remove("automation-remove", "It stops happening. This can't be undone.") }] : [])] : []),
     ...(d.kind === "scene" && d.uid ? [{ label: "Remove", destructive: true, run: () => remove("scene-remove", "The lights and the rest stay as they are.") }] : []),

@@ -17,7 +17,7 @@
 // clockNextAlarm() tells StandBy the next one.
 // Uses $, el, svg, api, toast, winLoad, winSave, openWindow, closeWindow,
 // registerWindow, toggleWindow, sideToggle, openModal, closeModal, SB_MAP
-// (standby.js).
+// (standby.js), lkItems, LK_MAKE.
 "use strict";
 
 const CL_KEY = "adleros.clock";
@@ -340,7 +340,7 @@ function clAlarms(main) {
       remove || toggle);
     row.addEventListener("click", () => clAlarmEditor(a));
     row.addEventListener("keydown", (e) => { if (e.key === "Enter") clAlarmEditor(a); });
-    return menuOn(row, () => [{ label: "Edit…", run: () => clAlarmEditor(a) }, { label: a.on ? "Turn off" : "Turn on", run: () => toggle.click() }, { label: "Delete", destructive: true, run: () => { const x = clData(); x.alarms = x.alarms.filter((y) => y.id !== a.id); clSave(x); clRender(); } }]);
+    return menuOn(row, () => [{ label: "Edit…", run: () => clAlarmEditor(a) }, { label: a.on ? "Turn off" : "Turn on", run: () => toggle.click() }, ...lkItems(LK_MAKE.alarm(a)), { label: "Delete", destructive: true, run: () => { const x = clData(); x.alarms = x.alarms.filter((y) => y.id !== a.id); clSave(x); clRender(); } }]);
   });
   main.replaceChildren(el("div", { class: "mu-page cl-page" }, clHead("Alarms", { edit: d.alarms.length > 0, add: () => clAlarmEditor(null) }),
     ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "No alarms: + sets one. They ring on every device where adlerOS is open.")])));

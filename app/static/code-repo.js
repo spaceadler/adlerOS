@@ -1,7 +1,8 @@
 // Code's repository: its README, files, commits and releases, a file to read,
 // and what a commit changed. Markdown is drawn as in Notepad (markdown.js).
 // Uses gt and its helpers (code.js), mdRender, normalizePath, copyText, el, svg,
-// menuOn, tdLine, moMany, lkItem, lkRepo, gtIssueRows (code-issues.js).
+// menuOn, tdLine, moMany, lkItem, lkRepo, gtIssueRows (code-issues.js),
+// lkSection.
 "use strict";
 
 const GT_TABS = [["", "Files"], ["commits", "Commits"], ["issues", "Issues"], ["pulls", "Pull requests"], ["releases", "Releases"]];
@@ -54,7 +55,7 @@ async function gtRepo(at) {
   if (r.empty && !["issues", "pulls"].includes(tab)) return [head, ...about, tabs, el("p", { class: "td-none" }, "It's empty. Push something to it and it's here.")];
   const bar = el("div", { class: "gt-bar" }, tabs, ["", "commits"].includes(tab) ? branch : "");
   const part = { "": () => gtTop(r, at), commits: () => gtCommits(at, ref), issues: () => gtIssueRows(at, "issues"), pulls: () => gtIssueRows(at, "pulls"), releases: () => gtReleases(r) }[tab];
-  return [head, ...about, bar, ...await part()];
+  return [head, ...about, bar, ...await part(), ...(tab ? [] : [el("section", { class: "td-part" }, lkSection(lkRepo(r), { seen: true }))])];
 }
 
 function gtTop(r, at) {

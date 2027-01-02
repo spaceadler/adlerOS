@@ -8,7 +8,8 @@
 // Uses $, el, svg, api, toast, showLock, openWindow, closeWindow,
 // registerWindow, registerNav, toggleWindow, sideToggle, confirmDialog,
 // nameDialog, filePicker, filesPost, openMenu, openLuna, openFiles, fileUrl,
-// winLoad, winSave, mdRender, mdDate, isOpen, jl… (journal-lock.js), jn… (journal-numbers.js), and Mail's list styles (ml-).
+// winLoad, winSave, mdRender, mdDate, isOpen, jl… (journal-lock.js), jn… (journal-numbers.js), and Mail's list styles (ml-),
+// lkItem, lkSection, LK_MAKE.
 "use strict";
 
 const JR_ICONS = {
@@ -265,8 +266,10 @@ function jrRows() {
     return [...head, row];
   }));
 }
+// Of a part with a lock nothing leaves this window, not even of a file in it that can be read.
+const jrShut = (e) => e.locked || (e.part?.lock ?? null) !== null;
 function jrMenu(e) {
-  return [...(jr.data.vault && !e.locked ? [{ label: "Open in Luna", run: async () => { await jrSave(); openLuna(e.path); } }] : []), { label: "Show in Files", run: () => openFiles(e.path.split("/").slice(0, -1).join("/")) },
+  return [...(jr.data.vault && !e.locked ? [{ label: "Open in Luna", run: async () => { await jrSave(); openLuna(e.path); } }] : []), ...(jrShut(e) ? [] : [lkItem(LK_MAKE.entry(e))]), { label: "Show in Files", run: () => openFiles(e.path.split("/").slice(0, -1).join("/")) },
     ...(jr.data.writable ? [{ label: "Delete", destructive: true, run: () => jrDelete(e) }] : [])];
 }
 async function jrDelete(e) {
@@ -350,7 +353,7 @@ function jrRead() {
     const text = o.text.slice(jrFront(o.text).length);
     const shown = el("div", { class: "md-view jr-text", dir: "auto" }, text.trim() ? mdRender(text, jrCtx(o)) : el("p", { class: "ml-note" }, "Nothing written yet."));
     if (o.writable) shown.addEventListener("dblclick", jrEdit);
-    parts.push(shown);
+    parts.push(shown, jrShut(o) ? "" : lkSection(LK_MAKE.entry(o), { seen: true }));
   }
   const then = o.text === null || o.problem ? null : lbBeside(o);
   if (then) parts.push(then);

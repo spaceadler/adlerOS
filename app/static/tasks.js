@@ -9,7 +9,7 @@
 // Uses el, svg, $, api, toast, showLock, registerWindow, openWindow,
 // toggleWindow, closeWindow, isOpen, winLoad/winSave, phoneLayout, appById,
 // openApp, openMenu, openModal, closeModal, confirmDialog, settingsFile,
-// settingsThen.
+// settingsThen, lkItem, lkSection.
 "use strict";
 
 const TASKS_KEY = "adleros.tasks";
@@ -553,7 +553,7 @@ function tkTaskMenu(t) {
     { label: "Due today", run: () => tkPatch(t, { due: tkEndOf(0) }) },
     { label: "Due tomorrow", run: () => tkPatch(t, { due: tkEndOf(1) }) },
     ...(t.done ? [] : [{ label: "Plan it…", run: () => plDialog(t) }]),
-    { label: "Links…", run: () => lkDialog(lkTask(t)) },
+    lkItem(lkTask(t)),
     { label: "Delete", run: () => tkDelete(t), destructive: true },
   ];
 }
