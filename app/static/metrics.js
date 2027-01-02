@@ -10,13 +10,16 @@
 
 const MT_SPANS = { 30: "30 days", 90: "90 days", 365: "A year" };
 const MT_MORE = "more"; // in the list of people: those who aren't offered first
-const mt = { page: null, open: new Set(), ask: 0, known: null, days: 90, person: "", more: false, view: null, looking: 0 };
+const MT_FRESH = 60 * 1000;
+const mt = { at: 0, page: null, open: new Set(), ask: 0, known: null, days: 90, person: "", more: false, view: null, looking: 0 };
 
 const mtAll = (page) => page.groups.flatMap((g) => g.metrics);
 
 // Whether something the browser adds up by itself may be. When the server
 // can't say, it isn't: it could be one you turned off.
 async function mtOn(id) {
+  if (Date.now() - mt.at > MT_FRESH) mt.known = null; // another device may have turned one off
+  if (!mt.known) mt.at = Date.now();
   mt.known ??= api("/api/metrics").then(({ status, body }) => (status === 200 ? mtTake(body) : null), () => null);
   const known = await mt.known;
   if (!known) mt.known = null; // asked again the next time
@@ -24,7 +27,7 @@ async function mtOn(id) {
 }
 function mtTake(page) {
   const known = new Map(mtAll(page).map((m) => [m.id, m.on && !m.without.length]));
-  mt.known = Promise.resolve(known);
+  Object.assign(mt, { known: Promise.resolve(known), at: Date.now() });
   return known;
 }
 
