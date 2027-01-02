@@ -22,7 +22,7 @@ import time
 from collections import defaultdict, namedtuple
 from operator import itemgetter
 
-from features import people
+from features import chats_sync, metrics, people, texting
 from features.mood import entries, trackers
 from features.suggest_facts import TOUCH, Shot
 from features.suggest_kinds import MOST, Away, NotThere, Suggestion, kind
@@ -149,6 +149,7 @@ def gathered(f):
             says[tag, "much"] = f"{label} above {said(usual)}"
     others.update(music(f, start, nth, says))
     others.update(touched(f, nth, says))
+    others.update(texted(f, start, nth, says))
     others.update(visited(f, nth, says))
     return numbers, others, says
 
@@ -194,6 +195,39 @@ def touched(f, nth, says):
     return out
 
 
+def texted(f, start, nth, says):
+    """The days with more messages than usual, with all of your contacts and with
+    one: how much, where touched() only has whether. Who isn't there any more or
+    is never to be suggested is in neither."""
+    if not metrics.on("mood-texting"):
+        return {}
+    try:
+        by = texting.daily(start.isoformat(), (f.today - dt.timedelta(days=1)).isoformat())
+        if by and chats_sync.reading():
+            raise Away("Your older messages are still being counted.")
+    except LookupError:
+        return {}
+    except AWAY as e:
+        raise e if isinstance(e, Away) else Away("chats: didn't answer") from e
+    out_of_it = f.never | f.gone()
+    by = {p: {nth(day): sum(both) for day, both in on.items()} for p, on in by.items() if p not in out_of_it}
+    if not any(by.values()):
+        return {}
+    every, known, out = defaultdict(int), set(range(max(0, min(i for on in by.values() for i in on)), YEAR)), {}
+    for on in by.values():
+        for i, n in on.items():
+            every[i] += n
+    for key, name, on in (("all", "your contacts", every), *((p, None, by[p]) for p in sorted(by, key=lambda p: (-sum(by[p].values()), p)))):
+        usual = texting.usual(on)
+        much = {i for i, n in on.items() if n > usual} & known
+        if len(out) > TRIED or len(much) < SIDE:
+            continue
+        who = name or getattr(f.person(key), "title", "")
+        if who:
+            out[f"texts:{key}"], says[f"texts:{key}"] = (much, known), f"more than {round(usual)} messages with {who}"
+    return out
+
+
 def visited(f, nth, says):
     try:
         _, rows = f.past("places")
@@ -209,13 +243,19 @@ def visited(f, nth, says):
     return out
 
 
+def whose(other):
+    """The contact it's about, for "Never suggest them"."""
+    kind, _, who = other.partition(":")
+    return who if kind in ("person", "texts") and who != "all" else ""
+
+
 def title(key):
     """What a pattern you said no to was about, by the names there are now."""
     one, _, other = key.partition("|")
     try:
         labels = {t["tag"]: t["label"] for t in trackers()}
         what, _, which = other.partition(":")
-        name = {"person": lambda: people.contacts().get(which), "music": lambda: "music", "place": lambda: "a place"}.get(what, lambda: labels.get(other))()
+        name = {"person": lambda: people.contacts().get(which), "music": lambda: "music", "texts": lambda: "messages with " + (people.contacts().get(which) or "") if which != "all" else "messages with your contacts", "place": lambda: "a place"}.get(what, lambda: labels.get(other))()
     except AWAY:
         return ""
     return line(f"{labels.get(one, one)} and {name}", 200) if name else ""
@@ -224,6 +264,7 @@ def title(key):
 @kind("pattern", name="Side by side", about="How you were on days with something and on days without, when the difference is more than chance. Together, not why",
       reads=("mood", "music", "places", "chats", "phone", "mail", "calendar", "gallery", "contacts"), past=(*TOUCH, "places"), app="mood", every=24, limit=120, useful=1, page_only=True, called=title)
 def pattern(f):
+    metrics.need("mood")
     for name in (*TOUCH, "places"):
         try:
             f.past(name)  # one that didn't answer says so here
@@ -239,5 +280,5 @@ def pattern(f):
         one, other = says[p.one], says.get((p.other, "much"), says[p.other])
         out.append(Suggestion(f"{p.one}|{p.other}", f"{one} and {says[p.other].partition(' (')[0]}",
                               f"On days with {other} ({p.with_it} days), {one} was {p.here:.1f} on average. On days without ({p.without} days), it was {p.there:.1f}. They go together, and that says nothing about why.",
-                              "Open Mood", "mood", person=p.other.removeprefix("person:") if p.other.startswith("person:") else "", strong=min(1, p.strong / 10)))
+                              "Open Mood", "mood", person=whose(p.other), strong=min(1, p.strong / 10)))
     return out
