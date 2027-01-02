@@ -89,7 +89,7 @@ function rpList() {
   };
   find.addEventListener("input", () => { rp.q = find.value; draw(); });
   draw();
-  $("rp-main").replaceChildren(rpHead("Recipes", moMany(rp.all.length, "recipe"), rpButton("Add a recipe", rpImport)), find, ...(count.size ? [chips] : []), grid);
+  $("rp-main").replaceChildren(rpHead("Recipes", moMany(rp.all.length, "recipe"), rpButton("Add a recipe", rpImport)), sgLine("recipes"), find, ...(count.size ? [chips] : []), grid);
 }
 
 function rpImport() {

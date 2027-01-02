@@ -192,7 +192,7 @@ async function ctRender() {
   if (v.kind === "person") return ctDav() ? ctCardPage(page, v.id) : ctPersonPage(page, v.id);
   if (v.kind === "edit") return ctDav() ? ctCardEdit(page, v.id) : ctEditPage(page, v.id);
   page.append(el("div", { class: "mu-empty ct-pick" }, el("h2", {}, "Contacts"),
-    el("p", {}, ct.list.length ? `${ct.list.length} ${ct.list.length === 1 ? "person" : "people"}. Pick one, or search.` : "No one yet: New contact adds the first.")));
+    el("p", {}, ct.list.length ? `${ct.list.length} ${ct.list.length === 1 ? "person" : "people"}. Pick one, or search.` : "No one yet: New contact adds the first."), sgLine("contacts")));
   // A phone's first page: the search, New contact and everyone.
   const search = el("input", { class: "field-input mu-search", type: "search", placeholder: "Search", value: ct.q, spellcheck: "false", autocomplete: "off" });
   let timer = null;
@@ -202,7 +202,7 @@ async function ctRender() {
   });
   const add = el("button", { type: "button", class: "mu-nav ct-new" }, svg(CT_ICONS.plus), el("span", {}, "New contact"));
   add.addEventListener("click", () => ctShow({ kind: "edit", id: null }));
-  page.append(el("div", { class: "ct-phone-home" }, el("h1", { class: "ct-phone-title" }, "Contacts"),
+  page.append(el("div", { class: "ct-phone-home" }, el("h1", { class: "ct-phone-title" }, "Contacts"), sgLine("contacts"),
     el("label", { class: "mu-search-box ct-phone-search" }, svg(CT_ICONS.search), search), add,
     el("nav", { class: "ct-list ct-home-list", id: "ct-home-list", "aria-label": "People" }, ...ctRows())));
 }

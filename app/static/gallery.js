@@ -194,6 +194,7 @@ function gaRender(scroll = 0) {
   const page = el("div", { class: "ga-page" });
   // A key that can't do all of it: what's missing (On this day, say).
   if (gallery.status.missing?.length) page.append(el("p", { class: "ga-note" }, `Immich's key can't ${gallery.status.missing.join(", ")}: some of Gallery won't show. A new key with those permissions fixes it.`));
+  if (v.kind === "photos") page.append(sgLine("gallery"));
   main.replaceChildren(page);
   main.scrollTop = 0;
   const go = {

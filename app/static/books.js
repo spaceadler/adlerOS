@@ -211,7 +211,7 @@ function bkRender() {
   if (bk.view === "now") {
     const reading = bk.books.filter((b) => b.at && b.pct < 0.995).sort((a, b) => b.at - a.at);
     const done = bk.books.filter((b) => b.pct >= 0.995).sort((a, b) => b.at - a.at);
-    page.append(el("h1", { class: "bk-h1" }, "Reading Now"));
+    page.append(el("h1", { class: "bk-h1" }, "Reading Now"), sgLine("books"));
     if (reading.length) page.append(el("div", { class: "bk-hero-row" }, ...reading.slice(0, 3).map(bkHero)));
     else page.append(el("p", { class: "bk-dim bk-lead" }, "Open a book and it waits here, where you left it."));
     if (reading.length > 3) page.append(el("h2", { class: "bk-h2" }, "Also Reading"), bkGrid(reading.slice(3)));

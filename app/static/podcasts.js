@@ -407,7 +407,7 @@ function pcNowPage(page) {
     pcShelf("New Episodes", pc.episodes.length ? [el("div", { class: "pc-eps" }, ...pc.episodes.slice(0, 8).map((e) => pcEpisodeRow(e, { show: true })))] : []),
     pcShelf("Recently Added", [el("div", { class: "pc-grid pc-grid-row" }, ...[...pc.items].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 8).map(pcTile))]),
   ].filter(Boolean);
-  page.append(...shelves);
+  page.append(sgLine("podcasts"), ...shelves);
 }
 
 function pcNothingYet(page) {

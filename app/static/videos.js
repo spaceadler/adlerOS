@@ -201,7 +201,7 @@ function vdShelf(title, items, wide = false) {
 
 function vdHomePage(page) {
   const h = vd.home;
-  page.append(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Videos"), el("p", { class: "mu-head-sub" }, "From Jellyfin"))));
+  page.append(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Videos"), el("p", { class: "mu-head-sub" }, "From Jellyfin"))), sgLine("videos"));
   const shelves = [vdShelf("Continue watching", h.resume, true), vdShelf("Next up", h.next, true),
     ...h.latest.map((s) => vdShelf(`New in ${s.library.name}`, s.items))].filter(Boolean);
   page.append(...(shelves.length ? shelves : [el("p", { class: "mu-empty-line" }, "Jellyfin's libraries are empty. Put your videos in their folders, then let Jellyfin scan them.")]));
@@ -209,7 +209,7 @@ function vdHomePage(page) {
 
 function vdLocalHome(page) {
   page.append(el("header", { class: "mu-head" }, el("div", {}, el("h1", {}, "Videos"),
-    el("p", { class: "mu-head-sub" }, vd.status?.error === "unreachable" ? "Jellyfin isn't answering: your files, played from here" : "Your video files, played from here"))));
+    el("p", { class: "mu-head-sub" }, vd.status?.error === "unreachable" ? "Jellyfin isn't answering: your files, played from here" : "Your video files, played from here"))), sgLine("videos"));
   const watching = (vd.local || []).flatMap((f) => f.items.flatMap((i) => i.type === "series" ? i.seasons[0].episodes : [i])).filter((i) => i.pos > 10 && !i.played);
   const shelves = [vdShelf("Continue watching", watching, true), ...(vd.local || []).map((f) => vdShelf(f.name, f.items))].filter(Boolean);
   if (shelves.length) return page.append(...shelves);

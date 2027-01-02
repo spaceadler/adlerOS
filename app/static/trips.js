@@ -106,7 +106,7 @@ function tpList() {
   };
   $("tp-main").replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("p", {}, been.length ? [moMany(been.length, "trip"), moMany(away, "day"), lands.size > 1 && moMany(lands.size, "country", "countries")].filter(Boolean).join(", ") : ""), el("h1", {}, "Trips")),
     tpButton("New trip", () => tpEdit({ title: "", from: today, to: today, note: "", list: [] }), "button-primary")),
-  ...(trips.length ? [] : [el("div", { class: "td-part wr-empty" }, el("p", {}, "Give a time you were away a name, and everything your apps have from it comes together on one page: where you were, photos, what you wrote and what you listened to. A day out counts too, and so does one that's still to come."))]),
+  sgLine("trips"), ...(trips.length ? [] : [el("div", { class: "td-part wr-empty" }, el("p", {}, "Give a time you were away a name, and everything your apps have from it comes together on one page: where you were, photos, what you wrote and what you listened to. A day out counts too, and so does one that's still to come."))]),
   ...(ahead.length ? part("Now and next", "", ahead) : []),
   ...(maybe.length ? [el("h2", { class: "lb-next" }, "Were these trips?"), el("div", { class: "td-part" }, ...maybe.map(idea))] : []),
   ...[...years].flatMap(([y, list]) => part(y, `${moMany(list.length, "trip")}, ${moMany(list.reduce((n, t) => n + tpLong(t), 0), "day")}`, list)));

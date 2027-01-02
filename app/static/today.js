@@ -15,8 +15,8 @@ const td = { built: false, tab: "day", ask: 0, at: 0, day: "" };
 
 // Its tabs, each a page of its own that draws into its own part of the window
 // (id): Your Day here, Your Week (lookback.js), Your Month (month.js), Your
-// Year (year-view.js), This Day in every year (years.js), Your Time (time.js)
-// and Links (links-page.js).
+// Year (year-view.js), This Day in every year (years.js), Your Time (time.js),
+// Links (links-page.js) and Suggestions (suggest.js).
 const TD_TABS = {
   day: { name: "Your Day", id: "td-main", open: () => openToday() },
   week: { name: "Your Week", id: "lb-main", open: () => openWeek() },
@@ -25,6 +25,7 @@ const TD_TABS = {
   years: { name: "This Day", id: "ys-main", open: () => openYears() },
   time: { name: "Your Time", id: "yt-main", cls: "yt-main time-app", open: () => openTime() },
   links: { name: "Links", id: "lp-main", cls: "lp-main links-app", open: () => openLinks() },
+  suggest: { name: "Suggestions", id: "sg-main", cls: "sg-main", open: () => openSuggestions() },
 };
 const tdOn = (tab) => isOpen("today") && td.tab === tab;
 
@@ -203,6 +204,7 @@ const TD_PARTS = [
       ...(got.total > got.items.length ? [tdSay(`${got.total} unread in all.`)] : []), ...lost];
   } },
   { id: "waiting", title: "Who's waiting for you", icon: "chats", open: () => openChats(), load: () => cwWaiting() },
+  { id: "suggestions", title: "Suggestions", icon: "", wide: true, open: () => openSuggestions(), load: () => sgDay() },
   { id: "journal", title: "Journal", open: () => openJournal(), async load() {
     const got = await tdGet("/api/journal");
     if (!got?.folder) return null;

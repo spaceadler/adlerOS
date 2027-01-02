@@ -252,7 +252,7 @@ function tkRenderNow() {
     head.append(el("div", { class: "tk-head-tools" }, seg, more));
   }
   const body = project && tkMode() === "board" ? tkBoard(project) : tkList(project);
-  main.replaceChildren(head, body);
+  main.replaceChildren(head, ...(v.kind === "today" ? [sgLine("tasks")] : []), body);
   main.scrollTop = scroll;
   tkMarkSelected();
 }
