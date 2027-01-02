@@ -1410,6 +1410,8 @@ key (in Dawarich, under Account).
 - **Your photos** fill in what the phone didn't send. The towns they were taken in show
   too, and the spots are dots on the map. If a jammed GPS signal put one at an airport while
   another photo minutes away was elsewhere, it's left out. Immich's own data stays as it is.
+  It works better if you list the airports your phone has wrongly shown, as `[[lat, lon]]` in
+  `data/jammed.json`.
 - **Places** lists them all. Under **Which places are these?** are the ones to
   name. Click one, take a name that's offered or type your own, pick what kind
   of place it is, and save.
