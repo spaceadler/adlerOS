@@ -149,7 +149,7 @@ async function tpTrip(t) {
   });
   const where = el("div", {}), photos = el("div", {}), flights = el("div", {}), day = el("div", {}), was = el("div", { class: "td-parts lb-week tp-was" }), rest = el("div", { class: "td-parts lb-week tp-was" });
   main.replaceChildren(el("header", { class: "td-head" }, back, el("div", {}, say, el("h1", { dir: "auto" }, t.title)), el("span", { class: "td-weather" }, tpWhen(t)), more),
-    photos, where, flights, tpOwn(t), day, ...(begun ? [el("h2", { class: "lb-next tp-its", hidden: "" }, "What it was"), was, rest] : []));
+    photos, where, flights, tpOwn(t), tqTrip(t), day, ...(begun ? [el("h2", { class: "lb-next tp-its", hidden: "" }, "What it was"), was, rest] : []));
   const some = (n) => { if (still() && n) main.querySelector(".tp-its").hidden = false; };
   tpAsk("/flights", { id: t.id }).then((got) => { if (still() && got.flights.length) flights.append(tpFlights(got.flights)); }).catch(() => {}); // not connected: nothing said
   tpDays(t, last, begun, still).then((made) => { if (still() && made) day.append(made); });

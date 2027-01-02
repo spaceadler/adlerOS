@@ -174,7 +174,7 @@ function wbStarDrawn() {
 }
 // What a right click on anything with an address offers.
 const wbItems = (p) => [{ label: "Read it here", run: () => wbRead(p) }, { label: "Open in a tab", run: () => wbTab(p.url) }, { label: "Copy its address", run: () => copyText(p.url) },
-  { label: wbStarred(p.url) ? "Remove from favourites" : "Add to favourites", run: () => wbStar(p) }, lkItem(lkPage(p))];
+  { label: wbStarred(p.url) ? "Remove from favourites" : "Add to favourites", run: () => wbStar(p) }, lkItem(lkPage(p)), tqItem(lkPage(p))];
 
 // ------------------------------------------------------------- searching
 

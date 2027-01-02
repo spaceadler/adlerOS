@@ -43,5 +43,5 @@ function hcDraw(box, rules) {
     change({ add: { when: when.value, before: when.value === "start" ? Number(before.value) : 0, words: words.value, place: place.checked, evening: evening.checked, entity, do: how, name: d?.name || "" } });
   });
   box.replaceChildren(...(rows.length ? rows : [el("p", { class: "ml-note" }, "Nothing yet. For example: when an evening event with a place starts, all lights off.")]),
-    el("h2", {}, "New"), el("div", { class: "hc-new" }, when, event, what, add));
+    el("h2", {}, "New"), el("div", { class: "hc-new" }, when, event, what, add), tqHouse());
 }
