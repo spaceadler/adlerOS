@@ -1,5 +1,5 @@
 // The home screen's pages: adlerOS's own apps by kind, as they were before for
-// whoever arranged them, and Arrange by kind.
+// whoever arranged them, a kind shared out over its pages, and Arrange by kind.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { Page } from "./page.mjs";
@@ -35,6 +35,22 @@ test("one arranged by hand has the pages it had", () => {
   assert.deepEqual(now.map(([name, list]) => [name, list.length]), [["adlerOS", 5], ["Listen & Watch", 6], ["Your Day", 22], ["Notes & Documents", 4]]);
   assert.deepEqual(now[0][1], ["settings", "files", "app-store", "live-usage", "terminal"]);
   assert.deepEqual(now[2][1].slice(0, 5), ["tasks", "calendar", "today", "places", "trips"]);
+});
+
+test("a kind that needs several pages is shared out over them", () => {
+  const size = page.get("pageSize");
+  assert.equal(size(12, 6, 12), 12);
+  assert.equal(size(13, 6, 12), 7); // not 12 and 1
+  assert.equal(size(18, 6, 12), 12); // whole rows
+  assert.equal(size(9, 4, 8), 5);
+  for (const [row, whole] of [[4, 8], [4, 20], [6, 12], [6, 24], [3, 3], [1, 1]]) {
+    for (let n = 1; n < 80; n++) {
+      const s = size(n, row, whole), last = n - s * (Math.ceil(n / s) - 1);
+      assert.ok(s <= whole && Math.ceil(n / s) === Math.ceil(n / whole) && last >= 1, `${n} at ${whole}`);
+    }
+  }
+  state.homePages = "before";
+  assert.equal(size(13, 6, 12), 12);
 });
 
 test("a new app goes on its kind's page, and the folders stay", () => {

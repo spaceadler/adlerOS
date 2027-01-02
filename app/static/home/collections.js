@@ -97,6 +97,16 @@ function groupApps() {
   }).filter((c) => c.apps.length);
 }
 
+// How many of a kind's apps go on each of its pages. One that needs several
+// is shared out over them, in whole rows where that works, rather than a full
+// page and one with the app that was left over.
+function pageSize(count, perRow, perPage) {
+  const pages = Math.ceil(count / perPage);
+  if (pages < 2 || state.homePages === "before") return perPage;
+  const size = Math.ceil(count / pages), rows = Math.min(perPage, Math.ceil(size / perRow) * perRow);
+  return count - rows * (pages - 1) >= perRow ? rows : size;
+}
+
 function draw(groups, perRow, perPage) {
   const pages = $("pages");
   state.tiles = new Map();
@@ -110,8 +120,9 @@ function draw(groups, perRow, perPage) {
   let index = 0;
   const titles = [];
   for (const c of groups) {
-    for (let start = 0; start < c.items.length; start += perPage) {
-      const slice = c.items.slice(start, start + perPage);
+    const size = pageSize(c.items.length, perRow, perPage);
+    for (let start = 0; start < c.items.length; start += size) {
+      const slice = c.items.slice(start, start + size);
       const grid = el("div", { class: "app-grid", "data-collection": c.id, "data-start": String(start) },
         ...slice.map((item) => (item.app ? tile(item.app, index++) : folderTile(item.folder, index++))));
       // A short collection sits centred, like a folder; a full one fills the row.

@@ -194,7 +194,8 @@ New in 1.3.0 and 1.2.0:
   Day, newest documents, coming up in Calendar, and tasks due.
 - Your apps on pages: adlerOS's own by kind (Your Day, Listen & Watch, Notes &
   Work, Home & Away, adlerOS), then a page for each collection. A newly
-  installed app goes on its collection's page.
+  installed app goes on its collection's page, and a collection too big for one
+  page is shared out over several.
 - **Arrange by kind**, in the menu of an empty spot on the home screen and in
   Settings under Modes and windows. A home screen you arranged yourself keeps its pages until
   you ask for these. It shows the pages first, with the apps you use most at the
