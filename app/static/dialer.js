@@ -182,8 +182,8 @@ function phHistory(numbers) {
   if (!calls.length) return [];
   return [el("h3", { class: "ph-history-title" }, "Recent calls"), el("div", { class: "ph-history" }, ...calls.map((r) => {
     const t = new Date(r.at);
-    return el("div", { class: "ph-history-row" }, el("span", {}, `${phWhen(r.at)}${t.toDateString() === new Date().toDateString() ? "" : `, ${t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`}`),
-      el("span", { class: "vd-dim" }, numbers.length > 1 ? `Outgoing · ${r.number}` : "Outgoing call"));
+    return menuOn(el("div", { class: "ph-history-row" }, el("span", {}, `${phWhen(r.at)}${t.toDateString() === new Date().toDateString() ? "" : `, ${t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`}`),
+      el("span", { class: "vd-dim" }, numbers.length > 1 ? `Outgoing · ${r.number}` : "Outgoing call")), () => cnItems(r, phWho(r.number)?.name || r.name || ""));
   }))];
 }
 
@@ -215,14 +215,15 @@ function phFavorites(main) {
 // info page, never a call by accident; the green button calls.
 function phRecents(main) {
   const d = phData();
+  cnLoad();
   const rows = d.recents.map((r) => {
     const who = phWho(r.number);
     const name = who?.name || r.name || "";
     const side = el("span", { class: "ph-row-side" }, el("span", { class: "ph-when" }, phWhen(r.at)), phCallButton(r.number, name));
-    return phRow(name || r.number, `↗ ${who ? PH_TYPES[who.type] || who.type : name ? r.number : "phone"}`, () => {
+    return phRow(name || r.number, `↗ ${who ? PH_TYPES[who.type] || who.type : name ? r.number : "phone"}${cnOf(r) ? `, ${cnOf(r).split("\n")[0].slice(0, 80)}` : ""}`, () => {
       if (who) dial.person = who.id; else dial.number = r.number;
       phRender();
-    }, side, [...phMenu(r.number, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phForget({ at: r.at, number: r.number }); phRender(); } }]);
+    }, side, [...phMenu(r.number, name), ...cnItems(r, name), { label: "Remove from Recents", destructive: true, run: () => { const y = phData(); y.recents = y.recents.filter((z) => z.at !== r.at || z.number !== r.number); phSave(y); phForget({ at: r.at, number: r.number }); phRender(); } }]);
   });
   const clear = el("button", { type: "button", class: "cl-text-button" }, "Clear");
   clear.addEventListener("click", () => { const y = phData(); y.recents = []; phSave(y); phForget({ all: true }); phRender(); });
@@ -279,7 +280,7 @@ function phPerson(main, id) {
   });
   main.replaceChildren(el("div", { class: "mu-page ph-page" }, el("div", { class: "ph-person-bar" }, back, open),
     el("div", { class: "ph-person-head" }, phAvatar(c), el("h1", {}, c.name), c.company ? el("p", { class: "vd-dim" }, c.company) : ""), ...rows,
-    ...phHistory(c.phones.map((p) => p.value))));
+    ...phHistory(c.phones.map((p) => p.value)), ...cnHistory(c.phones.map((p) => p.value), c.name)));
 }
 
 // A number that's no one's in your contacts: it, the star, the calls to it.
@@ -299,7 +300,7 @@ function phNumber(main, number) {
   });
   main.replaceChildren(el("div", { class: "mu-page ph-page" }, el("div", { class: "ph-person-bar" }, back, el("span")),
     el("div", { class: "ph-person-head" }, phAvatar({ name: "#" }), el("h1", {}, name || number), el("p", { class: "vd-dim" }, name ? number : "Not in your contacts")),
-    phRow(number, "phone", () => phCall(number, name), el("span", { class: "ph-row-side" }, star, phCallButton(number, name))), ...phHistory([number])));
+    phRow(number, "phone", () => phCall(number, name), el("span", { class: "ph-row-side" }, star, phCallButton(number, name))), ...phHistory([number]), ...cnHistory([number], name)));
 }
 
 // --------------------------------------------------------------- Keypad

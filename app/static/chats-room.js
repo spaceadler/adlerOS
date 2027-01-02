@@ -239,7 +239,7 @@ function chMessage(m, c, first, last) {
 }
 function chMenu(m, c, can) {
   const file = chMedia(m.file?.media, "?download=1");
-  return [can && { label: "Reply", run: () => chReply(m) }, can && !c.bot && { label: "React", items: chReactItems(m) }, m.text && { label: "Copy text", run: () => copyText(m.text) },
+  return [can && { label: "Reply", run: () => chReply(m) }, can && !c.bot && { label: "React", items: chReactItems(m) }, m.text && { label: "Copy text", run: () => copyText(m.text) }, ...ckItems(m, c),
     file && { label: "Download", run: () => downloadFile("", file) }, { label: "Who wrote it", run: () => toast(`${m.name}: ${m.sender}`) }].filter(Boolean);
 }
 const CH_REACTIONS = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"];

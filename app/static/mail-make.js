@@ -46,12 +46,14 @@ async function mkTask({ heading, title: name, due: day = "", words = "", descrip
   const kept = winLoad("adleros.mailTaskProject", "");
   const title = el("input", { class: "field-input wide-input", type: "text", maxlength: "250", value: (name || "").slice(0, 250), "aria-label": "What to do" });
   const due = el("input", { class: "field-input", type: "date", value: day || "", "aria-label": "Due" });
+  const notes = el("textarea", { class: "field-input wide-input keep-words", rows: "4", maxlength: "20000", dir: "auto", "aria-label": "Notes" }); // all that's saved is seen first
+  notes.value = description;
   const project = el("select", { class: "field-input", "aria-label": "Project" }, ...projects.map((x) => el("option", { value: x.id }, x.title)));
   if (projects.some((x) => x.id === kept)) project.value = kept;
   const add = el("button", { type: "submit", class: "button-primary wide" }, "Add task"), cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", closeModal);
   const form = el("form", {}, title, el("label", { class: "pl-length" }, "Due", due), el("label", { class: "pl-length" }, "In", project),
-    words ? el("p", { class: "ml-found" }, words) : "", el("div", { class: "dialog-actions" }, cancel, add));
+    words ? el("p", { class: "ml-found" }, words) : "", description ? notes : "", el("div", { class: "dialog-actions" }, cancel, add));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (add.disabled) return; // sent already
@@ -59,7 +61,7 @@ async function mkTask({ heading, title: name, due: day = "", words = "", descrip
     add.disabled = true;
     winSave("adleros.mailTaskProject", project.value);
     const { status, body } = await api("/api/tasks/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "task-create", project: project.value,
-      task: { title: title.value.trim(), description, ...(due.value ? { due: new Date(`${due.value}T23:59`).toISOString() } : {}) } }) }).catch(() => ({ status: 0 }));
+      task: { title: title.value.trim(), description: notes.value, ...(due.value ? { due: new Date(`${due.value}T23:59`).toISOString() } : {}) } }) }).catch(() => ({ status: 0 }));
     add.disabled = false;
     if (status !== 200) return toast(body?.error || "Tasks didn't answer.");
     closeModal();
@@ -75,8 +77,7 @@ async function mlToDocuments(ref, f, button) {
   if (button) button.disabled = true;
   try {
     const got = await mlPost("to-documents", { account: ref.account, folder: ref.folder, validity: ref.validity, uid: ref.uid, n: String(f.n) });
-    toast(got.local ? `${got.name} is in Documents.` : "Sent to Documents. Paperless is reading it; it shows up in a minute.");
-    if (!got.local) docsRefreshSoon();
+    await keepPaper(await lkMail(ref), got, "its mail");
   } catch (e) { toast(e.message); }
   if (button) button.disabled = false;
 }

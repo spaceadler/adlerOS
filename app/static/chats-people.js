@@ -14,12 +14,12 @@ const cwAsk = async (path) => { const { status, body } = await api(`/api/chats/$
 // A contact's id as Contacts has it: Monica's are numbers.
 const cwId = (id) => (/^\d{1,12}$/.test(id) ? Number(id) : id);
 
-// One chat, from anywhere.
-async function chGoTo(room) {
+// One chat, from anywhere. message: opened at that one.
+async function chGoTo(room, message = "") {
   await openChats();
   if (ch.page !== "chats" || !$("ch-split")) return; // it says itself what's wrong
   if (!ch.ready) return toast("Your chats are still loading. Try again in a moment.");
-  chOpen(room);
+  chOpen(room, message);
 }
 
 // ------------------------------------------------------------- saying who it is

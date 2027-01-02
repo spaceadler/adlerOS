@@ -573,7 +573,7 @@ function mlRender() {
   const parts = [el("div", { class: "ml-bar" }, back, star, pin, act("reply", "Reply", () => mlAnswer(o, "reply")), act("replyAll", "Reply to all", () => mlAnswer(o, "all")),
     act("forward", "Forward", () => mlAnswer(o, "forward")), act("unread", "Mark unread", async () => { await mlSeen(o.row, false, o); if (ml.open === o) mlCloseMessage(); }),
     act("move", "Move to another folder", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, mlMoveItems(o.row, at)); }),
-    act("make", "Make a task or an event of it", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [...mlMakeItems(mlRef(o.row, o)), { label: "Links…", run: async () => lkDialog(await lkMail(mlRef(o.row, o))) }]); }),
+    act("make", "Make a task or an event of it", (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 6, [...mlMakeItems(mlRef(o.row, o)), ...mbItems(o), { label: "Links…", run: async () => lkDialog(await lkMail(mlRef(o.row, o))) }]); }),
     act("trash", mlForever(o.folder) ? "Delete forever" : "Delete", () => mlDelete(o.row, at))),
     el("header", { class: "ml-head" }, el("h1", { dir: "auto" }, b.subject || "(no subject)"), line("From", b.from), line("To", b.to), line("Cc", b.cc), el("p", { class: "ml-date" }, mlWhen(b.date || o.row.date, true)))];
   if (b.files.length) {
@@ -585,6 +585,7 @@ function mlRender() {
       return el("span", { class: "ml-file-box" }, file, ...(docSendable([f.name]) ? [keep] : []));
     })));
   }
+  parts.push(mbOffers(o));
   // Another app's draft with formatting: opened as it looks, and gone on with once you say so.
   if (b.html && mlIsDraft(o)) {
     const go = el("button", { type: "button", class: "mu-button primary" }, "Go on writing");
