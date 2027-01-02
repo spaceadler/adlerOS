@@ -15,6 +15,8 @@ QUIET = 300  # seconds before the same unread chat is told about again
 BEFORE = 600  # what came this long before adlerOS started still counts
 SEVERAL = 3  # more chats than this at once are told together
 
+EVENING = 18, 21  # when it's told who's waiting, if you want that
+
 _since = time.time() - BEFORE
 _told = {}  # chat -> (the message, when)
 
@@ -41,11 +43,26 @@ def words(c, text):
 KINDS = {"image": "A photo", "video": "A video", "audio": "A recording", "file": "A file", "sticker": "A sticker", "location": "A place"}
 
 
-def check_chats(once):
-    """once: alerts.py's, so a restart doesn't tell the same message again."""
+def tell_waiting(once, at):
+    """Once in an evening, and of each message once."""
+    from features import chats_people  # here, since what it's made of has alerts.py in it
+    some = chats_people.waiting()
+    if not some or not once(f"chats waiting {at.date()}"):
+        return
+    some = [w for w in some if once(f"chats waits {w['room']} {w['message']}")]
+    if some:
+        names = [w["name"] for w in some]
+        notify("chats", "Somebody is waiting for your answer" if len(names) == 1 else f"{len(names)} people are waiting for your answer", ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else ""), "app:chats")
+
+
+def check_chats(once, at=None):
+    """once: alerts.py's, so a restart doesn't tell the same message again. at:
+    the time where you are."""
     conn = chats_api.matrix()
     if not conn:
         return
+    if at and conn.get("tell_waiting") is True and EVENING[0] <= at.hour < EVENING[1]:
+        tell_waiting(once, at)
     new = []
     for c in waiting():
         _told[c["id"]] = c["last"]["id"], time.time()

@@ -19,7 +19,7 @@ from core.config import DATA
 from core.kept import Kept
 from features import chats_api as api
 from features.chats_clean import ROOM, as_count, as_dict, as_list, events
-from features.chats_rooms import STATE, Room, is_message
+from features.chats_rooms import STATE, Room, is_message, muted
 
 WAIT, FIRST, PAGE = 30, 300, 250  # seconds Synapse holds a question, seconds the first may take, events read at once
 RETRY, RETRY_MOST, PAUSE, REST = 2, 300, 0.2, 60
@@ -28,7 +28,7 @@ OLD_LAST = 20  # how far back a chat's last message is looked for
 LISTENERS = 8  # windows that may wait for news at once
 
 _none = {"not_types": ["*"]}
-FILTER = {"presence": _none, "account_data": {"types": ["m.direct"]},
+FILTER = {"presence": _none, "account_data": {"types": ["m.direct", "m.push_rules"]},
           "room": {"account_data": _none, "ephemeral": {"types": ["m.receipt"]},
                    "state": {"types": list(STATE), "lazy_load_members": True},
                    "timeline": {"types": [*MESSAGES, "m.reaction", "m.room.redaction", "m.room.encrypted", *STATE], "limit": 50, "lazy_load_members": True}}}
@@ -36,6 +36,8 @@ FIRST_FILTER = {**FILTER, "room": {**FILTER["room"], "timeline": {**FILTER["room
 
 _kept = Kept(DATA / "chats.db", """
     CREATE TABLE IF NOT EXISTS days (room TEXT, day TEXT, sender TEXT, n INTEGER, PRIMARY KEY (room, day, sender)) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS days_day ON days (day);
+    CREATE TABLE IF NOT EXISTS calm (room TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS sides (room TEXT PRIMARY KEY, mine INTEGER NOT NULL DEFAULT 0, theirs INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS gaps (id INTEGER PRIMARY KEY, room TEXT, at TEXT, until TEXT);
     CREATE TABLE IF NOT EXISTS here (key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;""")
@@ -48,6 +50,7 @@ class Chats:
         self.conn, self.me = conn, conn["user"]
         self.rooms, self.directs, self.invites = {}, set(), set()
         self.bots = set()  # the bridges' own users
+        self.muted = set()
         self.lastless = []  # chats whose last message isn't known yet
         self.ready, self.error = False, ""
         self.stop = threading.Event()  # the login is another one now, or none
@@ -87,7 +90,9 @@ def account(r, kind):
 
 def apply(chats, got):
     """Under _news: a sync's answer into the list. Gives the chats that changed."""
-    directs, rooms = account(got, "m.direct"), as_dict(got.get("rooms"))
+    directs, rules, rooms = account(got, "m.direct"), account(got, "m.push_rules"), as_dict(got.get("rooms"))
+    if rules is not None:
+        chats.muted = muted(rules)
     if directs is not None:
         chats.directs = {r for ids in directs.values() for r in as_list(ids) if isinstance(r, str)}
     left, moved = set(as_dict(rooms.get("leave"))), []
@@ -167,7 +172,7 @@ def place():
 
 def start_over():
     with _kept as db:
-        db.executescript("DELETE FROM days; DELETE FROM sides; DELETE FROM gaps; DELETE FROM here;")
+        db.executescript("DELETE FROM days; DELETE FROM sides; DELETE FROM calm; DELETE FROM gaps; DELETE FROM here;")
 
 
 def same_person(conn):
@@ -360,6 +365,52 @@ def chat(room_id):
 def chat_names():
     with _news:
         return {r.id: (r.name(), r.app(), r.old()) for r in _chats.rooms.values()} if _chats else {}
+
+
+def chats_now():
+    """(your own id there, [what the other apps need of each chat]), without the
+    bridges' own. LookupError when Chats isn't connected, OSError while it's
+    still reading the list."""
+    with _news:
+        if not _chats:
+            raise LookupError("Chats isn't connected")
+        if not _chats.ready:
+            raise OSError("your chats are still loading")
+        return _chats.me, [{**r.facts(_chats.directs), "muted": r.id in _chats.muted} for r in _chats.rooms.values() if not r.bot() and not r.hidden(_chats.rooms)]
+
+
+def counted(first, last, me):
+    """[(the chat, the day, yours, theirs)]: how many messages on these days,
+    which are the days of the clock here."""
+    with _kept as db:
+        return db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE day BETWEEN ? AND ? GROUP BY room, day", (me, me, first, last)).fetchall()
+
+
+def counted_in(rooms, me):
+    """The same of these chats, from the first day on."""
+    with _kept as db:
+        return [row for room in rooms for row in db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE room = ? GROUP BY day", (me, me, room))]
+
+
+def last_written(rooms):
+    """{chat: (when you last wrote, when they did)}, in milliseconds, 0 for never."""
+    with _kept as db:
+        return {room: row for room in rooms if (row := db.execute("SELECT mine, theirs FROM sides WHERE room = ?", (room,)).fetchone())}
+
+
+def calm():
+    """{chat: up to which moment nobody in it waits for you}, as you said."""
+    with _kept as db:
+        return dict(db.execute("SELECT room, at FROM calm"))
+
+
+def keep_calm(moments):
+    """{chat: the moment, 0 to take it back}"""
+    with _kept as db:
+        for room, at in moments.items():
+            db.execute("DELETE FROM calm WHERE room = ?", (room,))
+            if at:
+                db.execute("INSERT INTO calm VALUES (?, ?)", (room, at))
 
 
 def was_read(room_id):

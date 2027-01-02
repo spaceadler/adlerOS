@@ -62,7 +62,7 @@ class OnlyText(t.ChatsCase):
                 self.assertEqual((m["file"]["media"], m["file"]["thumb"], m["file"]["type"], m["file"]["size"]), ("", "", "", None))
                 self.assertFalse(set(m["file"]["name"]) & set('/\\\n\r"<>'), m["file"]["name"])
                 self.assertLessEqual(len(m["file"]["name"]), 161)
-        self.assertEqual(len(self.rows("SELECT name FROM sqlite_master WHERE type = 'table'")), 4)
+        self.assertEqual(len(self.rows("SELECT name FROM sqlite_master WHERE type = 'table'")), 5)
         self.assertEqual(self.good("GET", "search", q=ROBERT[:30])["results"][0]["room"], "!evil0:test")
         self.assertEqual(sorted(p.name for p in DATA.iterdir() if "etc" in p.name or "passwd" in p.name), [])
 

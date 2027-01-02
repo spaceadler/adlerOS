@@ -18,7 +18,7 @@ class Synapse:
         self.rooms, self.pos, self.tokens, self.txns, self.media = {}, 0, set(), {}, {}
         self.asked, self.sent, self.markers, self.logins = [], [], [], 0
         self.down, self.forget_tokens_before, self.refuse_duplicate, self.lose_answers = False, 0, True, 0
-        self.directs, self.slow_rooms = {}, set()
+        self.directs, self.rules, self.slow_rooms = {}, {}, set()
         self.odd = []  # broken events, added to whatever is asked about a chat
         self.moved_to = ""  # where a file called "moved" is said to be
         outer = self
@@ -115,7 +115,7 @@ class Synapse:
                                  "unread_notifications": {"notification_count": room["unread"], "highlight_count": 0}, "ephemeral": {"events": []},
                                  "account_data": {"events": [{"type": "m.tag", "content": {"tags": {t: {} for t in room["tags"]}}}] if fresh and room["tags"] else []},
                                  **({"summary": {"m.heroes": heroes, "m.joined_member_count": len(room["members"]), "m.invited_member_count": 0}} if fresh else {})}
-            return {"next_batch": f"s{self.pos}", "rooms": {"join": join, "leave": leave, "invite": {"!asked:test": {}}}, "account_data": {"events": [{"type": "m.direct", "content": self.directs}] if not since else []}}
+            return {"next_batch": f"s{self.pos}", "rooms": {"join": join, "leave": leave, "invite": {"!asked:test": {}}}, "account_data": {"events": [{"type": "m.direct", "content": self.directs}, {"type": "m.push_rules", "content": self.rules}] if not since else []}}
 
     def page(self, room_id, query):
         which, back, limit = json.loads(query["filter"]), query["dir"] == "b", int(query["limit"])
