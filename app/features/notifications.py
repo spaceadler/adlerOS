@@ -39,16 +39,18 @@ def load_notifications():
     return [n for n in items if isinstance(n, dict)]
 
 
-def notify(kind, title, body="", open_target=""):
+def notify(kind, title, body="", open_target="", mail=True):
     """Add a notification: kind is offline, online, job-done, job-failed, disk,
     heat or updates, or an app's (alerts.py); open_target what clicking it
-    opens (as in widgets, or app:<one of adlerOS's own>)."""
+    opens (as in widgets, or app:<one of adlerOS's own>). mail=False: for
+    this page only, never sent by email and never told to an AI or a key."""
     with _notifications_lock:
         items = load_notifications()
         items.append({"id": secrets.token_hex(6), "time": int(time.time()), "kind": kind, "title": title,
-                      "body": body, "open": open_target, "read": False})
+                      "body": body, "open": open_target, "read": False, **({} if mail else {"private": True})})
         write_private(NOTIFICATIONS_FILE, json.dumps({"items": items[-KEEP_NOTIFICATIONS:]}))
-    tell(items[-1])  # by email too, if that's on
+    if mail:
+        tell(items[-1])  # by email too, if that's on
 
 
 def update_notifications(change, ids=None):
