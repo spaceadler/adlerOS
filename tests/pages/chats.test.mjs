@@ -131,6 +131,24 @@ test("a message that failed stays, and Retry sends the same one", async () => {
   assert.notEqual(asked("send", "POST").at(-1).body.txn, sent[0].txn);
 });
 
+test("the keyboard on the screen doesn't come by itself, and stays after sending", async () => {
+  await open();
+  await page.wait(50);
+  assert.equal(page.document.activeElement, $("ch-text")); // with a mouse the cursor is there already
+  const tap = new Event_("mousedown", { bubbles: true });
+  all(".ch-send")[0].dispatchEvent(tap);
+  assert.ok(tap.defaultPrevented); // so the tap doesn't take the cursor away
+
+  const was = page.get("matchMedia");
+  page.window.matchMedia = (media) => ({ ...was(media), matches: media.includes("coarse") });
+  page.get("chShut")();
+  page.document.activeElement?.blur?.();
+  all(".ch-row").find((r) => r.dataset.id === ROOM).click();
+  await page.wait(50);
+  assert.ok($("ch-text"));
+  assert.notEqual(page.document.activeElement, $("ch-text"));
+});
+
 test("Shift and Enter is a new line, and an answer names its message", async () => {
   await open();
   await write("one", { shiftKey: true });

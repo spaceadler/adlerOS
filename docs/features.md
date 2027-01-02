@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.23:
+New in 2.9 to 2.24:
 
+- **Connect to… and Around this**, for everything in every app: link any two [things](#links), and see what shares a
+  thing's day, place or people.
 - **Photos a false GPS signal moved**: [Places](#places) knows 14 airports that jammers put phones at, and leaves those
   photos out of where you were.
 - **[Suggestions](#suggestions)**: what you might want to do next, each with its reason, in Your Day, in the app it
@@ -1061,11 +1063,17 @@ The folders Syncthing keeps the same on all your devices. An optional app.
 
 What belongs together, linked across your apps.
 
-- Contacts, events, tasks, notes, mails, documents, photos, files, places, trips,
-  web pages, repositories, issues and torrents, each to any other.
-- **Linked** on a contact, an event, a task, a document and a torrent, and **Links…** in the
-  menu of the rest.
-- Picking the other end by searching all your apps at once.
+- 35 kinds of things, each to any other: contacts, events, tasks, notes, mails, photos, papers
+  and places, and also songs, films, books, episodes, articles, recipes, calls, journal entries,
+  chats, alarms and devices.
+- **Connect to…** is in the menu of everything. It shows what it's linked to, offers what shares
+  its day first, and searches all your apps at once, or one kind of thing.
+- **Linked** is on the page of everything that has one.
+- **Around this** shows what in your other apps shares a thing's day, place or people, and says
+  which. The strongest come first, and one click links them. It's worked out when you open it,
+  nothing is kept, and an app that doesn't answer is named.
+- Around this is for you alone: no AI, key or automation gets it. An entry in a locked part of
+  the journal isn't in it and can't be linked, and locking one deletes the links it had.
 - A link shows at both its ends, and a click opens the other one in its app.
 - **Unlink** with a right click on it, or its ×, wherever it shows. After making a link or
   taking one away, **Undo** is there for a few seconds.
