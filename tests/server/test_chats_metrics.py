@@ -38,7 +38,7 @@ class Case(PeopleCase):
     def came(self, room, text="x", who=ANN, **more):
         """One more message, and adlerOS has it."""
         its_id = self.s.text(room, text, who, **more)
-        self.until(lambda: (self.entry(room) or {"last": {}})["last"].get("id") == its_id)
+        self.until(lambda: ((self.entry(room) or {}).get("last") or {}).get("id") == its_id)
         self.quiet()
 
     def quiet(self):
