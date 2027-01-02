@@ -187,7 +187,7 @@ def around(conn, live, old, event_id, most, page, context):
 def only_there(conn, room, event, page):
     """Whether an old chat's message isn't in the live one too, for search."""
     live, old = chats_sync.both(room)
-    if room != old:
+    if not old or room != old:
         return True
     start, only = meeting(conn, live, old, page)
     return at_of(event) < start or any(e["event_id"] == event["event_id"] for e in only)
