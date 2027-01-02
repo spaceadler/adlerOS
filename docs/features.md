@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.20:
+New in 2.9 to 2.21:
 
+- **Safer for [AI](#ai)**: no scripts and no scenes with a lock or a garage in them, nothing that leads into your own
+  network, and a warning for a key that reads what others write and may change things too.
 - **A live map in [Places](#places)**: the people and devices you picked, with how old and how exact each position is,
   and Ring for a lost phone.
 - **Drive in [Car mode](#car-mode)**: your speed in big figures over a map that turns with you.
