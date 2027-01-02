@@ -190,13 +190,13 @@ async function wrPlaces() {
   const towns = new Set(shown.map((p) => p.town).filter(Boolean)), most = shown[0]?.seconds || 1;
   $("wr-main").replaceChildren(wrHead("Places", [`${shown.length} places`, towns.size && `${towns.size} ${towns.size === 1 ? "town" : "towns"}`, `since ${wrDate(wr.all.since, { day: "numeric", month: "long" })}`].filter(Boolean).join(", ")),
     ...(wr.all.behind ? [el("p", { class: "td-none" }, wr.all.behind)] : []),
-    el("div", { class: "wr-two" }, el("div", { class: "wr-lists" }, ...part("Your places", named), ...part("Which places are these?", open, "Click one to name it. A name counts for every visit, also the ones before."), ...fold("Stopped at once", once), ...fold("Hidden", hidden)),
+    el("div", { class: "wr-two" }, el("div", { class: "wr-lists" }, ...part("Your places", named), ...part("Which places are these?", open, "Click one to name it. A name counts for every visit, also the ones before."), ...fold("Stopped at once", once), ...fold("Hidden", hidden), ...tpxAll()),
       wrMap({ dots: shown.map((p) => wrDot(p, Math.round(10 + 16 * Math.sqrt(p.seconds / most)))) })));
 }
 
 // ---------------------------------------------------------------- one place
 
-const wrMenu = (p, again) => [{ label: "The same place as…", run: () => wrMerge(p, again) },
+const wrMenu = (p, again) => [tqItem(lkPlace(p)), { label: "The same place as…", run: () => wrMerge(p, again) },
   { label: p.hidden ? "Show it again" : "Hide it everywhere", run: async () => { if (await wrChange({ id: p.id, hidden: !p.hidden })) { toast(p.hidden ? "It shows again." : "It's under Hidden now, and in no other app."); again(); } } }];
 
 async function wrPlace() {
@@ -218,7 +218,7 @@ async function wrPlace() {
   draw(8);
   const events = el("section", { class: "td-part", hidden: "" }), peak = hours.indexOf(Math.max(...hours));
   $("wr-main").replaceChildren(wrHead(p.says, [p.name && p.town, p.country, `${ytLong(p.seconds)} in all`].filter(Boolean).join(", "), back, more), el("div", { class: "wr-two" },
-    el("div", { class: "wr-lists" }, el("section", { class: "td-part wr-card" }, form, tips), visits, events, el("section", { class: "td-part wr-card" }, lkSection(lkPlace(p)))),
+    el("div", { class: "wr-lists" }, el("section", { class: "td-part wr-card" }, form, tips), visits, events, tpxPlace(p), el("section", { class: "td-part wr-card" }, lkSection(lkPlace(p)))),
     el("div", { class: "wr-lists" }, wrMap({ dots: [wrDot(p, 20)] }),
       ...(p.photoCount ? [el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, `Photos (${p.photoCount})`), el("div", { class: "ct-photos" }, ...p.photos.slice(0, 12).map((id) => { const b = el("button", { type: "button", "aria-label": "Open the photo" }, el("img", { src: `/api/gallery/thumb/${id}`, alt: "", loading: "lazy" })); b.addEventListener("click", async () => { await openGallery(); gaOpen({ list: p.photos.map((x) => ({ id: x, isImage: true })) }, id); }); return b; })))] : []),
       ...(p.count >= 3 ? [card("When you arrive", wrBars(p.weekdays, (i) => week[i].toLocaleDateString([], { weekday: "short" }), (i) => `${week[i].toLocaleDateString([], { weekday: "long" })}: ${wrTimes(p.weekdays[i])}`)),
