@@ -1833,6 +1833,22 @@ notification for the evening.
 A message that starts with `!` and a word is a command to the bridge, so Chats asks before it sends one.
 Some of them log you out or delete chats.
 
+## The live map
+
+Places opens on **Live** once Home Assistant is connected and somebody is on the map.
+
+1. Put Home Assistant's app on the phone, log in and allow its location, also in the background.
+2. In Places, open **Who's on the map** and pick the phone or the person. For somebody else, read what sharing means
+   with them first, and tick that they agreed.
+3. **Follow live** asks the phones while you look, for 15 minutes at most. **Ring** makes a phone ring, also on silent when its
+   app is allowed to.
+
+An old position looks faded and says its age. Streets come from your own map file when there is one. On the machine
+adlerOS runs on, `agent/get-map.sh switzerland` gets one, and shows the size before it downloads. Without an argument it
+lists the regions, and it takes any box of coordinates too.
+
+**Drive** is in Car mode, on a phone over https. Tap the speed to change between km/h and mph.
+
 ## Automations
 
 Open it from All apps or Alt+Space "Automations". Start from one of the examples or from nothing.

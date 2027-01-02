@@ -1,7 +1,7 @@
 // Car mode: adlerOS on a phone in the car (turned sideways, on a mount).
 // Only big things you can hit without looking twice: what's playing (Music
 // or Podcasts) with large controls, and the apps' own icons, big, two to a
-// row, scrolled up and down: Navigate and Music, Podcasts and Phone, Calendar and Photos,
+// row, scrolled up and down: Navigate and Drive (car-hud.js), Music and Podcasts, Phone and Calendar, Photos,
 // Videos (a film for the passengers) and Live TV (the same), and the way
 // out, back to the mode you came from. Phone calls your favorites, recents
 // and contacts, or a number on its keypad (bigui.js, CarPlay's way). Navigate hands the drive to the phone's Google Maps (it has
@@ -47,7 +47,7 @@ function setCar(on, quiet = false) {
   document.body.classList.toggle("car", on);
   winSave(CAR_KEY, on);
   if (on) carShow();
-  else { bigClose(); $("car")?.setAttribute("hidden", ""); clearInterval(car.timer); layout(true); landSync(); }
+  else { hudClose(); bigClose(); $("car")?.setAttribute("hidden", ""); clearInterval(car.timer); layout(true); landSync(); }
   if (!quiet) toast(on ? "Car mode. Eyes on the road." : "Car mode off.");
 }
 
@@ -91,6 +91,7 @@ function carBuild() {
       el("button", { type: "button", class: "car-expand", id: "car-expand", "aria-label": "Full screen" }, svg(CAR_ICONS.expand))),
     el("div", { class: "car-tiles", id: "car-tiles" }, el("div", { class: "car-track", id: "car-track" },
       tile("nav", "navigate", "Navigate", () => carNavigate()),
+      tile("hud", "places", "Drive", () => hudOpen()),
       ...[["music", "music"], ["pods", "podcasts"], ["phone", "phone"], ["calendar", "calendar"], ["photos", "photos"], ["videos", "videos"], ["livetv", "livetv"]]
         .map(([cls, page]) => tile(cls, BIG_APPS[page].icon, BIG_APPS[page].name, () => bigOpen(page, "car"))),
       tile("exit", CAR_ICONS.exit, "Leave car mode", () => carLeave()))),

@@ -62,7 +62,7 @@ In this order:
 7. **A live map in Places:** your devices and the people who agreed to share with you, over
    Home Assistant, on a map from your own machine. It finds your phone and can ring it, and
    Car mode gets it as a display for the drive. A phone that's offline shows where it
-   was last.
+   was last. It's there since 2.20.
 8. **An Android app** (an APK): music with the screen off, real notifications, sharing to
    adlerOS, and your phone's home screen. In Android Auto it has music, podcasts,
    audiobooks, radio and messages. Android Auto doesn't show maps from apps installed this

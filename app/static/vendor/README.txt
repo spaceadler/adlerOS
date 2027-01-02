@@ -23,3 +23,23 @@ hls.js 1.5.17 (Dailymotion, Apache 2.0: hls-LICENSE.txt), npm's
 dist/hls.min.js, as hls.js. Live TV plays a channel's HLS stream (.m3u8)
 with it in browsers that don't play HLS themselves; it runs without its
 worker, the page's CSP allowing media from blob: only.
+
+MapLibre GL JS 6.23.1 (MapLibre contributors, BSD 3-clause: maplibre-LICENSE.txt),
+from npm's maplibre-gl-6.23.1.tgz
+(sha512-9vAWeyIugeEHxp64//YDmnQmM7jEBzpxrw6iZVqwYrDo8BSz1/9H5Dy3OzlaizwDVaZEXP5pf3BvNHZOlkMm9Q==),
+the same bytes as in dist.zip of its release on GitHub
+(sha256 d53d30e7a87847a9a68e9ec5fe6cdfe23e9432bd73c6c4e4612366f905b19acd):
+
+  maplibre.js         dist/maplibre-gl.mjs
+  maplibre-worker.js  dist/maplibre-gl-worker.mjs
+  maplibre.css        dist/maplibre-gl.css
+
+Renamed as pdf.js's are. map-ground.js loads them with the first map, tells
+MapLibre where its worker is, and gives it a style of our own (map-style.js)
+with no address in it but this server's. The names on the map are drawn in the
+page's own Inter, so no font files of its own are needed.
+
+PMTiles 4.5.0 (Protomaps, BSD 3-clause: pmtiles-LICENSE.txt, from its
+repository), from npm's pmtiles-4.5.0.tgz
+(sha512-CBeD4SoUluFziGdy/8k7FOjQxQy486n+929W/tWophauvMICpkZ26vGBWhDt/6b1FZQWNaf4jFdT/5+q0Wii5w==),
+dist/pmtiles.js. It reads the map's one file piece by piece.

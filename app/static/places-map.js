@@ -1,28 +1,43 @@
 // The map in Places: your places as dots and a day's way as a line. It draws
-// those by itself; the streets under them are asked of a map server only once
+// those by itself, on the streets of your own map where there's one
+// (map-ground.js). Without it, streets are asked of a map server only once
 // you've said so, as it then sees which area you look at.
-// Uses el, svg, GA_ICONS, GA_TILE, gaTileUrl, gaMercator, drawnScale, winLoad, winSave.
+// Uses el, svg, api, GA_ICONS, GA_TILE, gaTileUrl, gaMercator, drawnScale,
+// winLoad, winSave, mapGround, mapAbout, mapHow, mapLight, mapLeast, MAP_LIGHT.
 "use strict";
 
 const WR_MAP = "adleros.places.map"; // whether the streets are shown, on this device
 
-// dots: [{lat, lon, label, size, cls, run}], path: [[lat, lon]]. It gets CARTO's key itself.
+const MAP_TONE = ["M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 3v2", "M12 19v2", "M3 12h2", "M19 12h2", "m5.6 5.6 1.4 1.4", "m17 17 1.4 1.4", "m5.6 18.4 1.4-1.4", "m17 7 1.4-1.4"];
+
+// dots: [{lat, lon, label, size, cls, run, metres}] (metres: how sure the
+// place is, as a circle), path: [[lat, lon]]. What comes back can be told of
+// others with .show({dots}), and to go somewhere with .go(lat, lon).
 let wrKey = ""; // CARTO's, asked for until there is one
 function wrMap({ dots, path = [] }) {
   const at = (p) => { const [x, y] = gaMercator(p[0], p[1]); return { x, y }; };
-  const places = dots.map((d) => ({ ...d, ...at([d.lat, d.lon]) })), way = path.map(at);
+  const placed = (list) => list.map((d) => ({ ...d, ...at([d.lat, d.lon]) })), way = path.map(at);
+  let places = placed(dots);
   const tiles = el("div", { class: "ga-tiles" }), line = svg([]), pins = el("div", { class: "ga-pins" });
   line.classList.add("wr-way");
   line.replaceChildren(document.createElementNS("http://www.w3.org/2000/svg", "polyline"));
   const button = (label, icon, run) => { const b = el("button", { type: "button", class: "ga-vbutton", title: label, "aria-label": label }, svg(GA_ICONS[icon])); b.addEventListener("click", run); return b; };
   const credit = el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO");
-  const streets = el("button", { type: "button", class: "wr-streets" });
+  const streets = el("button", { type: "button" }), own = el("button", { type: "button" }, "Get your own map"), ask = el("div", { class: "wr-streets", hidden: "" }, streets, own);
+  const tone = button("Light or dark map", "plus", () => { winSave(MAP_LIGHT, { light: !mapLight() }); map.ground?.light(mapLight()); box.classList.toggle("light", mapLight()); });
+  tone.classList.add("map-tone");
+  tone.replaceChildren(svg(MAP_TONE));
+  tone.hidden = true;
+  own.addEventListener("click", () => mapHow());
   streets.addEventListener("click", () => { map.streets = !map.streets; winSave(WR_MAP, { streets: map.streets }); say(); keyed(); });
-  const box = el("div", { class: "ga-map wr-map", tabindex: "0", role: "region", "aria-label": "Map" }, tiles, line, pins, el("div", { class: "ga-map-zoom" }, button("Zoom in", "plus", () => zoom(1)), button("Zoom out", "minus", () => zoom(-1)), mapGrow(() => box, soonly)), streets, credit);
-  const map = { z: 13, cx: 0.5, cy: 0.5, streets: winLoad(WR_MAP, {}).streets === true, images: new Map(), fitted: false, raf: 0 };
+  const box = el("div", { class: "ga-map wr-map", tabindex: "0", role: "region", "aria-label": "Map" }, tiles, line, pins, el("div", { class: "ga-map-zoom" }, button("Zoom in", "plus", () => zoom(1)), button("Zoom out", "minus", () => zoom(-1)), mapGrow(() => box, soonly)), ask, tone, credit);
+  const map = { z: 13, cx: 0.5, cy: 0.5, streets: winLoad(WR_MAP, {}).streets === true, images: new Map(), fitted: false, raf: 0, ground: null, tried: false };
   function soonly() { soon(); }
   const say = () => {
-    credit.hidden = !map.streets;
+    credit.hidden = !map.streets && !map.ground;
+    credit.textContent = map.ground ? "© OpenStreetMap contributors" : "© OpenStreetMap contributors · © CARTO";
+    ask.hidden = !map.tried || Boolean(map.ground);
+    tone.hidden = !map.ground;
     streets.textContent = map.streets ? "Hide the streets" : "Show the streets";
     streets.title = map.streets ? "" : "They come from CARTO's map server, which then sees which area you look at";
   };
@@ -37,7 +52,16 @@ function wrMap({ dots, path = [] }) {
     draw();
   };
   say();
-  if (map.streets) keyed();
+  // Your own map first. Only without it do the streets from CARTO come into question.
+  const begin = async () => {
+    map.ground = await mapGround(box);
+    map.tried = true;
+    box.classList.toggle("light", Boolean(map.ground) && mapLight());
+    own.hidden = Boolean(map.ground) || Boolean((await mapAbout())?.file);
+    say();
+    if (!map.ground && map.streets) return keyed();
+    draw();
+  };
 
   function fit() {
     const all = way.length ? [...way, ...places] : places;
@@ -52,9 +76,17 @@ function wrMap({ dots, path = [] }) {
 
   function draw() {
     if (!box.isConnected || !box.clientWidth) return;
+    if (!map.began) { map.began = true; begin(); }
     if (!map.fitted) fit();
-    const w = box.clientWidth, h = box.clientHeight, n = 2 ** map.z, world = GA_TILE * n, left = map.cx * world - w / 2, top = map.cy * world - h / 2, keep = new Set();
-    if (map.streets && ready) for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) for (let tx = Math.floor(left / GA_TILE); tx <= Math.floor((left + w) / GA_TILE); tx++) {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (map.ground) {
+      map.z = Math.max(map.z, mapLeast(h));
+      const half = h / 2 / (GA_TILE * 2 ** map.z);
+      map.cy = Math.max(half, Math.min(1 - half, map.cy));
+      map.ground.show(map.cx, map.cy, map.z);
+    }
+    const n = 2 ** map.z, world = GA_TILE * n, left = map.cx * world - w / 2, top = map.cy * world - h / 2, keep = new Set();
+    if (map.streets && ready && map.tried && !map.ground) for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) for (let tx = Math.floor(left / GA_TILE); tx <= Math.floor((left + w) / GA_TILE); tx++) {
       const id = `${map.z}/${tx}/${ty}`;
       keep.add(id);
       let img = map.images.get(id);
@@ -68,7 +100,8 @@ function wrMap({ dots, path = [] }) {
     line.firstChild.setAttribute("points", way.map((p) => on(p).join(",")).join(" "));
     // Names where there's room: the first (the biggest) wins.
     const taken = [];
-    pins.replaceChildren(...places.map((p) => {
+    const sure = places.filter((p) => p.metres > 0).map((p) => [p, p.metres * 2 ** map.z / (156543 * Math.cos((p.lat * Math.PI) / 180))]).filter(([p, px]) => px > (p.size || 14) / 2 && px < 2 * (w + h));
+    pins.replaceChildren(...sure.map(([p, px]) => { const [x, y] = on(p); return el("i", { class: `wr-sure ${p.cls || ""}`, style: `width: ${Math.round(2 * px)}px; height: ${Math.round(2 * px)}px; transform: translate(${x - Math.round(px)}px, ${y - Math.round(px)}px)` }); }), ...places.map((p) => {
       const [x, y] = on(p), size = p.size || 14, wide = Math.min(p.label.length, 24) * 7 + size + 10;
       const free = !taken.some(([a, b, c]) => Math.abs(b - y) < 18 && x < a + c && a < x + wide);
       if (free) taken.push([x, y, wide]);
@@ -130,6 +163,8 @@ function wrMap({ dots, path = [] }) {
     draw();
   });
   new ResizeObserver(soon).observe(box);
+  box.show = (now) => { places = placed(now.dots); soon(); };
+  box.go = (lat, lon, z = 15) => { Object.assign(map, { cx: at([lat, lon]).x, cy: at([lat, lon]).y, z: Math.max(map.z, z), fitted: true }); draw(); };
   return box;
 }
 

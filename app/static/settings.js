@@ -147,6 +147,8 @@ const CONNECTIONS = {
   immich: { path: "/api/gallery/status", own: "gallery", key: "IMMICH_API_KEY (Immich: Account Settings, API Keys)" },
   carto: { path: "/api/gallery/status", app: "Gallery's map", go: "Open Gallery", open: () => openGallery(), key: "CARTO_API_KEY (free: carto.com/basemaps/apikey)",
     state: (b) => (b.mapKey ? { ok: true, label: "Key set" } : { label: "No key", why: "The map's tiles say \"API key required\" until there's one." }) },
+  map: { path: "/api/map", app: "The map", go: "How", open: () => mapHow(), paste: "Optional. Press How. A script on this machine gets a region of OpenStreetMap as one file, and Places, Trips, Gallery and Car mode draw their streets from it.",
+    state: (b) => (b.file ? { ok: true, label: `${b.file.name}, ${bytes(b.file.size)}` } : { label: b.wrong?.length ? "Can't be used" : "No map yet", why: b.wrong?.length ? `${b.wrong[0]} isn't whole, or is another kind of file.` : "Without one, maps show your dots and lines, and streets only from CARTO." }) },
   paperless: { path: "/api/paperless/status", own: "documents", key: "PAPERLESS_TOKEN (Paperless: My Profile, API Auth Token)" },
   radicale: { path: "/api/calendar/status", own: "calendar", key: "CALDAV_USER and CALDAV_PASSWORD (your login)" },
   vikunja: { path: "/api/tasks/status", own: "tasks", key: "VIKUNJA_TOKEN, or VIKUNJA_USER and VIKUNJA_PASSWORD" },

@@ -994,6 +994,8 @@ const gaMercator = (lat, lon) => {
 async function gaMapView(page) {
   const markers = (await gaGet("markers")).filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lon))
     .map((m) => { const [x, y] = gaMercator(m.lat, m.lon); return { ...m, x, y }; });
+  // Your own map (map-ground.js) when there's one: then CARTO isn't asked for anything.
+  let own = Boolean((await mapAbout())?.file) && mapCan(), ground = null;
   page.classList.add("ga-map-page");
   const tiles = el("div", { class: "ga-tiles" });
   const pins = el("div", { class: "ga-pins" });
@@ -1003,11 +1005,12 @@ async function gaMapView(page) {
     b.addEventListener("click", (e) => { e.stopPropagation(); zoomAt(map.z + dz); });
     return b;
   };
+  const credit = el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO");
   const box = el("div", { class: "ga-map", tabindex: "0", "aria-label": "Map of your photos" }, tiles, pins,
     el("div", { class: "ga-map-zoom" }, zoomButton("Zoom in", "plus", 1), zoomButton("Zoom out", "minus", -1), mapGrow(() => box, () => gallery.map?.redraw())),
-    el("div", { class: "ga-map-credit" }, "© OpenStreetMap contributors · © CARTO"), panel);
+    credit, panel);
   page.append(el("header", { class: "ga-head" }, el("h1", {}, "Map"), el("p", { class: "ga-dim" }, `${markers.length.toLocaleString()} photos with a place`)),
-    ...(gallery.status?.mapKey ? [] : [el("p", { class: "ga-note" }, `The map's tiles need a key from CARTO (free): ask for one at carto.com/basemaps/apikey, then put it in ${settingsFile()} as CARTO_API_KEY=… (read as it changes: no restart). Until then the map says "API key required".`)]),
+    ...(gallery.status?.mapKey || own ? [] : [el("p", { class: "ga-note" }, `The map's tiles need a key from CARTO (free): ask for one at carto.com/basemaps/apikey, then put it in ${settingsFile()} as CARTO_API_KEY=… (read as it changes: no restart). Until then the map says "API key required". Or get a map of your own: Settings, Connections, says how.`)]),
     box);
   const map = { z: 2, cx: 0.5, cy: 0.5, cache: new Map() };
   gallery.map = { redraw: () => draw() };
@@ -1030,12 +1033,18 @@ async function gaMapView(page) {
     if (!box.isConnected) return;
     const w = box.clientWidth;
     const h = box.clientHeight;
+    if (ground) { // your own map: it moves along, and nothing is asked of CARTO
+      map.z = Math.max(map.z, mapLeast(h));
+      const half = h / 2 / (GA_TILE * 2 ** map.z);
+      map.cy = Math.max(half, Math.min(1 - half, map.cy));
+      ground.show(map.cx, map.cy, map.z);
+    }
     const world = GA_TILE * 2 ** map.z;
     const left = map.cx * world - w / 2;
     const top = map.cy * world - h / 2;
     const n = 2 ** map.z;
     const keep = new Set();
-    for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) {
+    if (!own) for (let ty = Math.max(0, Math.floor(top / GA_TILE)); ty <= Math.min(n - 1, Math.floor((top + h) / GA_TILE)); ty++) {
       for (let tx = Math.floor(left / GA_TILE); tx <= Math.floor((left + w) / GA_TILE); tx++) {
         const x = ((tx % n) + n) % n;
         const key = `${map.z}/${tx}/${ty}`;
@@ -1177,6 +1186,13 @@ async function gaMapView(page) {
   box.addEventListener("pointercancel", up);
   // A new size (the window resized, or zoomed): drawn again for it.
   new ResizeObserver(() => { if (!map.raf && map.drawn) map.raf = requestAnimationFrame(() => { map.raf = 0; draw(); }); }).observe(box);
+  if (own) mapGround(box).then((got) => {
+    ground = got;
+    own = Boolean(got);
+    credit.textContent = own ? "© OpenStreetMap contributors" : "© OpenStreetMap contributors · © CARTO";
+    box.classList.toggle("light", own && mapLight());
+    draw();
+  });
   let wheelAt = 0;
   box.addEventListener("wheel", (e) => {
     e.preventDefault();

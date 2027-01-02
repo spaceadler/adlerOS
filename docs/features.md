@@ -36,8 +36,12 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.19:
+New in 2.9 to 2.20:
 
+- **A live map in [Places](#places)**: the people and devices you picked, with how old and how exact each position is,
+  and Ring for a lost phone.
+- **Drive in [Car mode](#car-mode)**: your speed in big figures over a map that turns with you.
+- **A map of your own**: the streets in Places, Trips and Gallery from one file on your machine.
 - **Chats know your [contacts](#contacts)**: all of somebody's chats on their page, and **who's waiting for you** in
   [Your Day](#overview).
 - **[Automations](#automations)**, an optional app: when something happens in one of your apps, do something in
@@ -280,6 +284,9 @@ For a phone on a mount, with nothing small to hit.
   CarPlay.
 - An event's place opens in Navigate.
 - Tiles that move a row at a time, upright or sideways.
+- **Drive:** your speed in big figures over a tilted map that turns the way you drive, with your next event and the
+  people who share. It gives no directions, and one button opens your navigation app. It needs https for your
+  position, and works as a speedometer without a map.
 
 ## StandBy
 
@@ -923,7 +930,14 @@ Dawarich, and adlerOS works out the rest by itself.
 - [Your Week](#overview), [Your Month](#overview), [Your Year](#overview),
   [Your Time](#your-time) and the [Journal](#journal) show where you were from here.
 - The map draws your places and ways by itself. The streets under them are only fetched
-  once you ask for them.
+  once you ask for them, unless you have a map of your own.
+- **A map of your own:** Places, Trips, Gallery and Car mode draw their streets from one OpenStreetMap file on your
+  machine, dark or light, so nobody else sees where you look. `agent/get-map.sh` gets a region and says its size first.
+- **Live:** where the people and devices you picked are now, from Home Assistant, with the age, the accuracy as a
+  circle and the battery. **Follow live** asks their phones every 15 seconds while you look, for 15 minutes at
+  most. Ring a lost phone, or get directions to it.
+- **Sharing:** nobody is on the map until you put them there, and others only once they've said yes. A page says what
+  it means and how they stop. adlerOS never writes a live position down or gives one to an AI.
 
 ## Trips
 

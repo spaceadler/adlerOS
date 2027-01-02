@@ -317,7 +317,7 @@ class Request(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass  # the page stopped it (a video sought elsewhere)
 
-    def send_file_stream(self, real, inline):
+    def send_file_stream(self, real, inline, cache="private, no-cache"):
         """A file, streamed; Range requests (seeking in a video) work. Inline
         only for types that can't run code."""
         size = real.stat().st_size
@@ -344,7 +344,7 @@ class Request(BaseHTTPRequestHandler):
         # PDFs keep the browser's viewer; everything else can't run anything.
         self.send_header("Content-Security-Policy", "default-src 'none'" if real.suffix.lower() == ".pdf" else "default-src 'none'; img-src 'self'; media-src 'self'; sandbox")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Cache-Control", "private, no-cache")
+        self.send_header("Cache-Control", cache)
         self.end_headers()
         if self.command == "HEAD":
             return
