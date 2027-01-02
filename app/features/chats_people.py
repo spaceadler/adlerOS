@@ -152,17 +152,17 @@ def tallies(rows, chats):
     return out
 
 
-def span(first, last):
+def span(first, last, most=MOST_DAYS):
     a, z = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
-    if not 0 <= (z - a).days < MOST_DAYS:
-        raise ValueError(f"up to {MOST_DAYS} days")
+    if not 0 <= (z - a).days < most:
+        raise ValueError(f"up to {most} days")
     return a.isoformat(), z.isoformat()
 
 
-def days(first, last):
+def days(first, last, most=MOST_DAYS):
     """Who you wrote with on these days and how much, the most first. A group
     is there when you wrote in it yourself."""
-    first, last = span(first, last)
+    first, last = span(first, last, most)
     me, chats = there()
     if not chats:
         return {"items": [], "total": 0}
