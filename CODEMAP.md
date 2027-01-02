@@ -2,7 +2,7 @@
 
 ← [README](README.md)
 
-> Generated from commit `6522eec` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
+> Generated from commit `f436227` by `scripts/codemap.py`. Regenerate it from the workspace root with `python3 scripts/codemap.py adleros`; don't edit it by hand.
 
 ## Files
 
@@ -15,8 +15,8 @@ flowchart LR
     n_app_static_windows_js["app/static/windows.js · 97"]
     n_app_static_files_js["app/static/files.js · 93"]
     n_app_static_books_js["app/static/books.js · 80"]
-    n_app_static_settings_js["app/static/settings.js · 78"]
     n_app_static_podcasts_js["app/static/podcasts.js · 78"]
+    n_app_static_settings_js["app/static/settings.js · 78"]
     n_tests_server_test_chats_py["tests/server/test_chats.py · 76"]
     n_app_static_calendar_js["app/static/calendar.js · 75"]
     n_app_static_gallery_js["app/static/gallery.js · 75"]
@@ -34,10 +34,11 @@ flowchart LR
     n_app_static_documents_js["app/static/documents.js · 45"]
     n_app_static_chats_js["app/static/chats.js · 45"]
     n_app_static_store_js["app/static/store.js · 44"]
-    n_app_features_gitea_py["app/features/gitea.py · 42"]
+    n_tests_server_test_chats_people_py["tests/server/test_chats_people.py · 43"]
+    n_tests_server_test_chats_people_py -->|57| n_tests_server_test_chats_py
 ```
 
-(386 smaller files not drawn.)
+(426 smaller files not drawn.)
 
 ## Hubs
 
@@ -46,38 +47,38 @@ The most connected functions: where a change reaches furthest.
 | Function | Where | Called by | Calls |
 |---|---|---|---|
 | `get()` | `app/mcp/ask.py:66` | 78 | 1 |
+| `Thing` | `app/register/__init__.py:45` | 76 | 0 |
 | `locate()` | `app/features/files.py:81` | 71 | 2 |
-| `write_private()` | `app/core/util.py:13` | 67 | 0 |
-| `good()` | `app/register/shared.py:62` | 66 | 0 |
-| `line()` | `app/register/shared.py:26` | 56 | 0 |
-| `Thing` | `app/register/__init__.py:43` | 52 | 0 |
+| `good()` | `app/register/shared.py:62` | 70 | 0 |
+| `write_private()` | `app/core/util.py:13` | 69 | 0 |
+| `line()` | `app/register/shared.py:26` | 64 | 0 |
+| `.connect()` | `tests/server/test_chats.py:110` | 58 | 2 |
+| `.post()` | `tests/server/world.py:361` | 47 | 1 |
 | `Failed` | `app/mcp/ask.py:13` | 48 | 0 |
-| `short()` | `app/mcp/shared.py:48` | 48 | 0 |
+| `short()` | `app/mcp/shared.py:52` | 48 | 0 |
 | `install_setting()` | `app/core/settings.py:49` | 46 | 1 |
-| `.connect()` | `tests/server/test_chats.py:110` | 37 | 2 |
+| `.of()` | `tests/server/suggest_world.py:68` | 45 | 1 |
+| `.get()` | `tests/server/world.py:358` | 38 | 1 |
 | `.say()` | `tests/server/ai_case.py:197` | 38 | 1 |
 | `.ask()` | `tests/server/ai_case.py:182` | 38 | 0 |
-| `Happened` | `app/register/__init__.py:74` | 35 | 0 |
-| `.save()` | `tests/server/automations_case.py:79` | 31 | 1 |
-| `immich_json()` | `app/features/gallery.py:44` | 31 | 1 |
 
 ```mermaid
 flowchart LR
     n_app_mcp_ask_get["get()"]
-    n_app_features_files_locate["locate()"]
-    n_app_core_util_write_private["write_private()"]
-    n_app_register_shared_good["good()"]
-    n_app_register_shared_line["line()"]
     n_app_register_init_thing["Thing"]
+    n_app_features_files_locate["locate()"]
+    n_app_register_shared_good["good()"]
+    n_app_core_util_write_private["write_private()"]
+    n_app_register_shared_line["line()"]
+    n_tests_server_test_chats_chatscase_connect[".connect()"]
+    n_tests_server_world_world_post[".post()"]
     n_app_mcp_ask_failed["Failed"]
     n_app_mcp_shared_short["short()"]
     n_app_core_settings_install_setting["install_setting()"]
-    n_tests_server_test_chats_chatscase_connect[".connect()"]
+    n_tests_server_suggest_world_life_of[".of()"]
+    n_tests_server_world_world_get[".get()"]
     n_tests_server_ai_case_case_say[".say()"]
     n_tests_server_ai_case_case_ask[".ask()"]
-    n_app_register_init_happened["Happened"]
-    n_tests_server_automations_case_case_save[".save()"]
-    n_app_features_gallery_immich_json["immich_json()"]
     n_tests_server_ai_case_case_say --> n_tests_server_ai_case_case_ask
 ```
 
@@ -213,6 +214,12 @@ flowchart LR
 - `read_request()` L238 → `Refused`, `own_folder()`
 - `main()` L258 → `read_request()`, `terminal_on()`, `Refused`, `places()`
 
+### `agent/get-map.sh`
+
+- `region()` L19
+- `stop()` L33
+- `usage()` L34
+
 ### `agent/maint`
 
 - `run()` L9
@@ -344,10 +351,10 @@ flowchart LR
 - `settled()` L65 → `changes_of()`
 - `refuse()` L73 → `write()`, `refused()`, `settled()`
 - `carry_out()` L79 → `end()`, `attempt()`, `before()`, `ran()`, `after()`, `keep_undo()`, `tools_of()`, `Busy`, `present()`, `plain()`, +2
-- `end()` L115 → `write()`, `content()`, `moved()`, `ended()`, `settled()`, `heard_from()`, `end()`
-- `heard_from()` L127 → `outside()`, `marked()`, `end()`
-- `undo()` L134 → `answering`, `changes_of()`, `moved()`, `back()`, `ended()`, `opened()`
-- `turn_auto()` L154 → `chat_of()`, `end()`, `state()`, `answering`, `marked()`, `turn_on()`
+- `end()` L115 → `write()`, `content()`, `moved()`, `ended()`, `settled()`, `end()`, `heard_from()`
+- `heard_from()` L128 → `marked()`, `end()`
+- `undo()` L135 → `answering`, `changes_of()`, `moved()`, `back()`, `ended()`, `opened()`
+- `turn_auto()` L155 → `chat_of()`, `end()`, `state()`, `answering`, `marked()`, `turn_on()`
 
 ### `app/features/ai_chat.py`
 
@@ -416,15 +423,14 @@ flowchart LR
 - `of_trip()` L177 → `trip()`, `rows()`
 - `present()` L189 → `attempt()`
 - `depends()` L205 → `attempt()`, `links_of()`
-- `facts()` L213 → `names()`, `level()`, `present()`, `depends()`, `can()`
+- `facts()` L214 → `names()`, `level()`, `present()`, `depends()`, `can()`
 
 ### `app/features/ai_rules.py`
 
-- `level()` L141
-- `private()` L150
-- `outside()` L156
-- `goes_out()` L160
-- `framed()` L165 → `outside()`
+- `level()` L130
+- `private()` L139
+- `goes_out()` L145
+- `framed()` L150 → `frame()`
 
 ### `app/features/ai_store.py`
 
@@ -542,21 +548,21 @@ flowchart LR
 - `read()` L214 → `zone()`, `tasks_read()`
 - `ready()` L217 → `load()`, `coming()`, `moment()`, `zone()`
 - `check_mail()` L239 → `accounts()`, `load()`, `arrived()`, `keep()`, `ours()`, `listed()`, `notify()`
-- `check_contacts()` L262 → `now()`, `carddav()`, `daytime()`, `was_told()`, `carddav_state()`, `once()`, `notify()`
-- `check_podcasts()` L277 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
-- `check_videos()` L293 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
-- `standing()` L308 → `keep()`
-- `change()` L310
-- `check_news()` L318 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
-- `check_sync()` L325 → `syncthing()`, `troubles()`, `standing()`, `notify()`
-- `check_home()` L333 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
-- `low()` L353
-- `check_documents()` L360 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
-- `check_week()` L374 → `now()`, `once()`, `notify()`
-- `check_year()` L381 → `now()`, `once()`, `notify()`
-- `check_heat()` L388 → `device_info()`, `notify()`
-- `watch()` L418 → `alert_settings()`
-- `start_alerts()` L433
+- `check_contacts()` L262 → `now()`, `carddav()`, `daytime()`, `was_told()`, `birthdays()`, `once()`, `notify()`
+- `check_podcasts()` L275 → `abs_conn()`, `abs_json()`, `new_ones()`, `listed()`, `notify()`
+- `check_videos()` L291 → `jf_conn()`, `jf_json()`, `jf_user()`, `new_ones()`, `listed()`, `notify()`
+- `standing()` L306 → `keep()`
+- `change()` L308
+- `check_news()` L316 → `news_on()`, `standing()`, `notify()`, `news_feeds()`
+- `check_sync()` L323 → `syncthing()`, `troubles()`, `standing()`, `notify()`
+- `check_home()` L331 → `hass()`, `load()`, `ask()`, `notify()`, `low()`, `standing()`
+- `low()` L351
+- `check_documents()` L358 → `newest()`, `new_ones()`, `now()`, `deadlines()`, `notify()`
+- `check_week()` L372 → `now()`, `once()`, `notify()`
+- `check_year()` L379 → `now()`, `once()`, `notify()`
+- `check_heat()` L386 → `device_info()`, `notify()`
+- `watch()` L416 → `alert_settings()`
+- `start_alerts()` L431
 
 ### `app/features/apps.py`
 
@@ -679,7 +685,8 @@ flowchart LR
 - `history()` L193 → `a_run()`
 - `last_runs()` L204 → `a_run()`
 - `mark()` L212
-- `chain_of()` L220
+- `made_keys()` L220
+- `chain_of()` L226
 
 ### `app/features/automations_tools.py`
 
@@ -861,48 +868,49 @@ flowchart LR
 
 ### `app/features/chats.py`
 
-- `chats_status()` L34 → `matrix()`, `state()`, `found_matrix()`
-- `chats_connect()` L41 → `connect()`, `start_chats()`, `log_out()`, `chats_status()`
-- `chats_choose()` L48 → `change()`, `chats_status()`
-- `chats_disconnect()` L53 → `disconnect()`, `start_chats()`, `log_out()`, `chats_status()`
-- `number()` L63
-- `file_of()` L67 → `as_dict()`, `media_ref()`, `safe_name()`, `number()`
-- `newest_edit()` L75 → `new_content()`
-- `name_in()` L81
-- `shown()` L85 → `newest_edit()`, `said()`, `name_in()`, `file_of()`
-- `grouped()` L99 → `relation()`, `name_in()`
-- `people_in()` L107 → `person()`
-- `answered()` L112 → `events()`
-- `one()` L114 → `ask()`, `part()`, `room_path()`, `events()`
-- `dressed()` L125 → `people_in()`, `relation()`, `is_message()`, `reply_to()`, `answered()`, `shown()`, `grouped()`
-- `chat_messages()` L153 → `connected()`, `chat()`, `good()`, `ask()`, `room_path()`, `events()`, `is_message()`, `dressed()`
-- `chat_around()` L178 → `connected()`, `chat()`, `good()`, `ask()`, `part()`, `room_path()`, `events()`, `dressed()`
-- `connected()` L191 → `matrix()`
-- `ToBot` L200
-- `may_send()` L204 → `connected()`, `chat()`, `good()`, `ToBot`
-- `put_event()` L217 → `ask()`, `room_path()`
-- `replying()` L224 → `good()`
-- `send_text()` L228 → `may_send()`, `put_event()`, `replying()`
-- `send_reaction()` L237 → `good()`, `may_send()`, `put_event()`, `errcode()`
-- `Some` L250
-- `.__init__()` L252
-- `.read()` L255
-- `send_file()` L263 → `safe_name()`, `may_send()`, `replying()`, `ask()`, `Some`, `media_ref()`, `put_event()`
-- `mark_read()` L283 → `good()`, `connected()`, `ask()`, `room_path()`, `was_read()`
-- `Passed` L295
-- `.__init__()` L297
-- `.read()` L300
-- `.__enter__()` L305
-- `.__exit__()` L308
-- `open_media()` L312 → `connected()`, `part()`, `ask_open()`, `Passed`
-- `media_name()` L329 → `safe_name()`
-- `chats_search()` L337 → `connected()`, `good()`, `ask()`, `as_dict()`, `chat_names()`, `as_list()`, `events()`, `person()`, `relation()`, `is_message()`, +3
+- `chats_status()` L35 → `matrix()`, `state()`, `found_matrix()`
+- `chats_connect()` L42 → `connect()`, `start_chats()`, `log_out()`, `chats_status()`
+- `chats_choose()` L49 → `change()`, `chats_status()`
+- `chats_disconnect()` L54 → `disconnect()`, `start_chats()`, `log_out()`, `chats_status()`
+- `number()` L64
+- `file_of()` L68 → `as_dict()`, `media_ref()`, `safe_name()`, `number()`
+- `newest_edit()` L76 → `new_content()`
+- `name_in()` L82
+- `shown()` L86 → `newest_edit()`, `said()`, `name_in()`, `file_of()`
+- `grouped()` L100 → `relation()`, `name_in()`
+- `people_in()` L108 → `person()`
+- `answered()` L113 → `events()`
+- `one()` L115 → `ask()`, `part()`, `room_path()`, `events()`
+- `dressed()` L126 → `people_in()`, `relation()`, `is_message()`, `reply_to()`, `answered()`, `shown()`, `grouped()`
+- `chat_messages()` L154 → `connected()`, `chat()`, `good()`, `ask()`, `room_path()`, `events()`, `is_message()`, `dressed()`
+- `chat_around()` L179 → `connected()`, `chat()`, `good()`, `ask()`, `part()`, `room_path()`, `events()`, `dressed()`
+- `connected()` L192 → `matrix()`
+- `ToBot` L201
+- `may_send()` L205 → `connected()`, `chat()`, `good()`, `ToBot`
+- `put_event()` L218 → `ask()`, `room_path()`
+- `replying()` L225 → `good()`
+- `send_text()` L229 → `may_send()`, `put_event()`, `replying()`
+- `send_reaction()` L238 → `good()`, `may_send()`, `put_event()`, `errcode()`
+- `Some` L251
+- `.__init__()` L253
+- `.read()` L256
+- `send_file()` L264 → `safe_name()`, `may_send()`, `replying()`, `ask()`, `Some`, `media_ref()`, `put_event()`
+- `mark_read()` L284 → `good()`, `connected()`, `ask()`, `room_path()`, `was_read()`
+- `Passed` L296
+- `.__init__()` L298
+- `.read()` L301
+- `.__enter__()` L306
+- `.__exit__()` L309
+- `open_media()` L313 → `connected()`, `part()`, `ask_open()`, `Passed`
+- `media_name()` L330 → `safe_name()`
+- `chats_search()` L338 → `connected()`, `good()`, `ask()`, `as_dict()`, `chat_names()`, `as_list()`, `events()`, `person()`, `relation()`, `is_message()`, +3
 
 ### `app/features/chats_alerts.py`
 
-- `waiting()` L22 → `unread_chats()`
-- `words()` L31 → `plain()`
-- `check_chats()` L44 → `matrix()`, `waiting()`, `notify()`, `words()`
+- `waiting()` L24 → `unread_chats()`
+- `words()` L33 → `plain()`
+- `tell_waiting()` L46 → `waiting()`, `notify()`
+- `check_chats()` L58 → `matrix()`, `tell_waiting()`, `waiting()`, `notify()`, `words()`
 
 ### `app/features/chats_api.py`
 
@@ -937,65 +945,96 @@ flowchart LR
 - `reply_to()` L82 → `as_dict()`
 - `events()` L89 → `as_list()`, `as_dict()`
 
+### `app/features/chats_people.py`
+
+- `kind_of()` L27
+- `number_of()` L33
+- `whose()` L39 → `kind_of()`, `said()`, `number_of()`, `who_calls()`
+- `across()` L49 → `whose()`, `you()`, `words_in()`
+- `known()` L66 → `chats_now()`, `across()`, `whose()`
+- `there()` L77 → `known()`
+- `key()` L85
+- `name_of()` L90 → `contacts()`
+- `one()` L96 → `known()`
+- `who_is()` L103 → `one()`, `contacts()`, `maybe()`
+- `maybe()` L112 → `number_of()`, `kind_of()`, `suggestions()`
+- `say_who()` L122 → `one()`, `kind_of()`, `said()`, `confirm()`, `who_is()`
+- `tallies()` L137 → `key()`
+- `span()` L155
+- `days()` L162 → `span()`, `there()`, `key()`, `tallies()`, `counted()`, `name_of()`
+- `person()` L182 → `there()`, `last_written()`, `tallies()`, `counted_in()`, `theirs_too()`
+- `theirs_too()` L198 → `contacts()`, `words_in()`, `number_of()`, `maybe()`
+- `waits()` L211
+- `waiting()` L218 → `there()`, `waits()`, `calm()`, `key()`, `last_written()`, `name_of()`
+- `not_waiting()` L237 → `known()`, `key()`, `keep_calm()`
+
 ### `app/features/chats_rooms.py`
 
 - `is_message()` L29 → `relation()`
 - `said()` L36 → `text()`, `reply_to()`
 - `new_content()` L49
-- `person()` L56 → `media_ref()`, `plain()`
-- `app_name()` L61
-- `Room` L65
-- `.__init__()` L66
-- `.note()` L73 → `person()`, `.seen()`
-- `.seen()` L87
-- `.summary()` L91 → `as_count()`
-- `.got()` L98
-- `.hidden()` L101 → `.got()`
-- `.encrypted()` L106
-- `.is_bot()` L109
-- `.others()` L112 → `.is_bot()`
-- `.bot()` L115 → `.is_bot()`, `.others()`
-- `.app()` L119 → `.old()`, `.network()`, `as_dict()`, `plain()`
-- `.direct()` L129 → `plain()`, `.got()`, `.others()`
-- `.name_of()` L138
-- `.name()` L141 → `plain()`, `.got()`, `.old()`, `.old_name()`, `.others()`, `.name_of()`
-- `.picture()` L151 → `media_ref()`, `.got()`, `.others()`, `.direct()`
-- `.old()` L155 → `.old_topic()`
-- `.old_topic()` L161 → `.got()`
-- `.network()` L165 → `plain()`, `.got()`, `.old_topic()`
-- `.old_name()` L170 → `.got()`, `.network()`, `plain()`
-- `.saw()` L178 → `.seen()`, `is_message()`, `new_content()`, `said()`, `relation()`
-- `.shown()` L190 → `.encrypted()`, `.name_of()`, `app_name()`, `.app()`, `.bot()`, `.direct()`, `.name()`, `.picture()`
+- `muted()` L56 → `as_dict()`, `as_list()`
+- `person()` L69 → `media_ref()`, `plain()`
+- `app_name()` L74
+- `Room` L78
+- `.__init__()` L79
+- `.note()` L87 → `person()`, `.seen()`
+- `.seen()` L101
+- `.summary()` L105 → `as_count()`
+- `.got()` L112
+- `.hidden()` L115 → `.got()`
+- `.encrypted()` L120
+- `.is_bot()` L123
+- `.others()` L126 → `.is_bot()`
+- `.bot()` L129 → `.is_bot()`, `.others()`
+- `.app()` L133 → `.old()`, `.network()`, `as_dict()`, `plain()`
+- `.direct()` L143 → `plain()`, `.got()`, `.others()`
+- `.name_of()` L152
+- `.name()` L155 → `plain()`, `.got()`, `.old()`, `.old_name()`, `.others()`, `.name_of()`
+- `.picture()` L165 → `media_ref()`, `.got()`, `.others()`, `.direct()`
+- `.old()` L169 → `.old_topic()`
+- `.old_topic()` L175 → `.got()`
+- `.network()` L179 → `plain()`, `.got()`, `.old_topic()`
+- `.old_name()` L184 → `.got()`, `.network()`, `plain()`
+- `.facts()` L192 → `.encrypted()`, `app_name()`, `.app()`, `.direct()`, `.name()`, `.old()`, `.is_bot()`, `.name_of()`, `.others()`
+- `.saw()` L198 → `.seen()`, `is_message()`, `new_content()`, `said()`, `relation()`
+- `.shown()` L212 → `.encrypted()`, `.name_of()`, `app_name()`, `.app()`, `.bot()`, `.direct()`, `.name()`, `.picture()`
 
 ### `app/features/chats_sync.py`
 
-- `Chats` L44
-- `.__init__()` L47
-- `bump()` L64
-- `joined()` L74 → `as_dict()`
-- `part_of()` L79 → `as_dict()`, `events()`
-- `account()` L83 → `as_dict()`, `as_list()`
-- `apply()` L88 → `apply_room()`, `as_dict()`, `account()`, `as_list()`, `joined()`, `Room`
-- `apply_room()` L111 → `as_dict()`, `part_of()`, `as_count()`
-- `count()` L133 → `is_message()`
-- `count_sync()` L148 → `joined()`, `as_dict()`, `events()`, `count()`
-- `place()` L162
-- `start_over()` L168
-- `same_person()` L173 → `start_over()`
-- `fill_gap()` L185 → `ask()`, `room_path()`, `events()`, `count()`
-- `find_last()` L214 → `ask()`, `room_path()`, `events()`, `bump()`
-- `sync()` L241 → `ask()`
-- `take()` L246 → `apply()`, `count_sync()`, `bump()`
-- `catch_up()` L264 → `fill_gap()`, `find_last()`
-- `listen()` L269 → `same_person()`, `place()`, `sync()`, `take()`, `catch_up()`, `errcode()`, `bump()`, `start_over()`
-- `start_chats()` L308 → `matrix()`, `Chats`, `bump()`
-- `state()` L326
-- `chat_list()` L332
-- `unread_chats()` L343
-- `chat()` L350 → `good()`
-- `chat_names()` L360
-- `was_read()` L365 → `bump()`
-- `news()` L374
+- `Chats` L46
+- `.__init__()` L49
+- `bump()` L67
+- `joined()` L77 → `as_dict()`
+- `part_of()` L82 → `as_dict()`, `events()`
+- `account()` L86 → `as_dict()`, `as_list()`
+- `apply()` L91 → `Room`, `apply_room()`, `as_dict()`, `account()`, `muted()`, `as_list()`, `joined()`
+- `apply_room()` L116 → `as_dict()`, `part_of()`, `as_count()`
+- `count()` L138 → `is_message()`
+- `count_sync()` L153 → `joined()`, `as_dict()`, `events()`, `count()`
+- `place()` L167
+- `start_over()` L173
+- `same_person()` L178 → `start_over()`
+- `fill_gap()` L190 → `ask()`, `room_path()`, `events()`, `count()`
+- `find_last()` L219 → `ask()`, `room_path()`, `events()`, `bump()`
+- `sync()` L246 → `ask()`
+- `take()` L251 → `apply()`, `count_sync()`, `bump()`
+- `catch_up()` L269 → `fill_gap()`, `find_last()`
+- `listen()` L274 → `same_person()`, `place()`, `sync()`, `take()`, `catch_up()`, `errcode()`, `bump()`, `start_over()`
+- `start_chats()` L313 → `matrix()`, `Chats`, `bump()`
+- `state()` L331
+- `chat_list()` L337
+- `unread_chats()` L348
+- `chat()` L355 → `good()`
+- `chat_names()` L365
+- `chats_now()` L370
+- `counted()` L382
+- `counted_in()` L389
+- `last_written()` L395
+- `calm()` L401
+- `keep_calm()` L407
+- `was_read()` L416 → `bump()`
+- `news()` L425
 
 ### `app/features/clock.py`
 
@@ -1330,22 +1369,23 @@ flowchart LR
 
 ### `app/features/inside.py`
 
-- `has()` L26
-- `events()` L32 → `calendar_state()`, `has()`, `expand()`
-- `tasks()` L56 → `tasks_read()`
-- `people()` L60 → `card_public()`, `carddav_state()`, `contacts_list()`, `has()`
-- `notes()` L76 → `vault_list()`, `vault_search()`
-- `mail()` L82 → `accounts()`
-- `ask()` L88 → `find()`
-- `listed()` L101 → `ask()`
-- `things()` L112 → `has()`
-- `of_trips()` L123 → `load()`, `things()`
-- `of_places()` L128 → `listed()`, `places_all()`, `things()`
-- `of_recipes()` L133 → `listed()`, `things()`
-- `of_code()` L137 → `listed()`, `things()`
-- `of_torrents()` L141 → `listed()`, `things()`
-- `of_documents()` L145 → `paperless_json()`
-- `inside()` L154 → `named_zone()`
+- `has()` L28
+- `of_register()` L34
+- `events()` L39 → `calendar_state()`, `has()`, `expand()`
+- `tasks()` L63 → `tasks_read()`
+- `people()` L67 → `of_register()`
+- `notes()` L73 → `vault_list()`, `vault_search()`
+- `mail()` L79 → `accounts()`
+- `ask()` L85 → `find()`
+- `listed()` L98 → `ask()`
+- `things()` L109 → `has()`
+- `of_trips()` L120 → `of_register()`
+- `of_places()` L124 → `listed()`, `places_all()`, `things()`
+- `of_recipes()` L129 → `listed()`, `things()`
+- `of_code()` L133 → `listed()`, `things()`
+- `of_torrents()` L137 → `listed()`, `things()`
+- `of_documents()` L141 → `paperless_json()`
+- `inside()` L150 → `named_zone()`
 
 ### `app/features/iptv.py`
 
@@ -1642,6 +1682,12 @@ flowchart LR
 - `set_maint_schedule()` L211 → `maint_rule()`, `load_settings()`, `maint_time()`, `save_settings()`, `maint_status()`
 - `maint_scheduler()` L234 → `maint_schedule_tick()`
 
+### `app/features/map_file.py`
+
+- `map_path()` L14
+- `covers()` L22
+- `map_now()` L38 → `map_path()`, `covers()`
+
 ### `app/features/memos.py`
 
 - `memos()` L12 → `locate()`
@@ -1773,34 +1819,34 @@ flowchart LR
 
 ### `app/features/news.py`
 
-- `Stay` L31
-- `.redirect_request()` L33
-- `miniflux()` L40 → `install_setting()`, `found_miniflux()`
-- `found_miniflux()` L50 → `service_url()`
-- `ask()` L55 → `news_alone()`, `ask()`, `miniflux()`
-- `news_alone()` L71 → `local_on()`, `miniflux()`
-- `news_on()` L76 → `local_on()`, `miniflux()`
-- `said()` L80
-- `news_status()` L88 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
-- `news_connect()` L95 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
-- `news_feeds()` L123 → `ask()`
-- `Pictures` L139
-- `.handle_starttag()` L143
-- `beside()` L149
-- `picture_of()` L155 → `Pictures`, `beside()`, `joined()`
-- `about()` L165 → `beside()`, `picture_of()`
-- `news_entries()` L174 → `ask()`, `about()`
-- `Article` L194
-- `.__init__()` L199 → `.__init__()`
-- `.picture()` L203 → `.picture()`
-- `.handle_starttag()` L207 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
-- `joined()` L222
-- `news_page()` L234 → `ask()`, `Article`, `beside()`, `.picture()`
-- `news_picture()` L250 → `miniflux()`
-- `news_icon()` L260 → `ask()`
-- `news_star()` L272 → `ask()`
-- `news_read_all()` L278 → `ask()`
-- `news_add()` L288 → `ask()`
+- `Stay` L32
+- `.redirect_request()` L34
+- `miniflux()` L41 → `install_setting()`, `found_miniflux()`
+- `found_miniflux()` L51 → `service_url()`
+- `ask()` L56 → `news_alone()`, `ask()`, `miniflux()`
+- `news_alone()` L72 → `local_on()`, `miniflux()`
+- `news_on()` L77 → `local_on()`, `miniflux()`
+- `said()` L81
+- `news_status()` L89 → `miniflux()`, `news_alone()`, `folder_shown()`, `opml_file()`, `install_setting()`
+- `news_connect()` L96 → `install_setting()`, `found_miniflux()`, `ask()`, `write_private()`
+- `news_feeds()` L124 → `ask()`
+- `Pictures` L140
+- `.handle_starttag()` L144
+- `beside()` L150
+- `picture_of()` L156 → `Pictures`, `beside()`, `joined()`
+- `about()` L166 → `beside()`, `picture_of()`
+- `news_entries()` L175 → `ask()`, `about()`
+- `Article` L195
+- `.__init__()` L200 → `.__init__()`
+- `.picture()` L204 → `.picture()`
+- `.handle_starttag()` L208 → `joined()`, `.handle_starttag()`, `.handle_data()`, `.handle_endtag()`
+- `joined()` L223
+- `news_page()` L235 → `ask()`, `Article`, `beside()`, `.picture()`
+- `news_picture()` L251 → `miniflux()`
+- `news_icon()` L261 → `ask()`
+- `news_star()` L273 → `ask()`
+- `news_read_all()` L279 → `ask()`
+- `news_add()` L289 → `_public()`, `ask()`
 
 ### `app/features/news_local.py`
 
@@ -1922,19 +1968,21 @@ flowchart LR
 
 ### `app/features/outside.py`
 
-- `_public()` L11
-- `_Trail` L24
-- `.__init__()` L27
-- `.arrived()` L30
-- `_checked()` L40
-- `connect()` L42
-- `_Http` L52
-- `.__init__()` L53
-- `.http_open()` L57 → `_checked()`
-- `_Https` L61
-- `.__init__()` L62
-- `.https_open()` L66 → `_checked()`
-- `open_outside()` L70 → `_Trail`, `_Http`, `_Https`
+- `_public()` L12
+- `inside()` L25 → `wait()`
+- `own()` L28
+- `_Trail` L46
+- `.__init__()` L49
+- `.arrived()` L52
+- `_checked()` L62
+- `connect()` L64
+- `_Http` L74
+- `.__init__()` L75
+- `.http_open()` L79 → `_checked()`
+- `_Https` L83
+- `.__init__()` L84
+- `.https_open()` L88 → `_checked()`
+- `open_outside()` L92 → `_Trail`, `_Http`, `_Https`
 
 ### `app/features/pasted.py`
 
@@ -1943,21 +1991,24 @@ flowchart LR
 
 ### `app/features/people.py`
 
-- `plain()` L31 → `tail()`, `called()`
-- `kept()` L42
-- `forget()` L58
-- `confirmed()` L65
-- `confirm()` L75 → `plain()`, `contacts()`, `confirmed()`, `write_private()`, `forget()`
-- `everybody()` L95 → `plain()`, `carddav_state()`, `everybody()`
-- `contacts()` L114 → `kept()`
-- `holders()` L119 → `kept()`
-- `of_faces()` L126 → `holders()`, `picked()`, `contacts()`, `plain()`, `faces_of()`
-- `who()` L137 → `contacts()`, `plain()`, `kept()`, `holders()`
-- `yours()` L149 → `accounts()`, `addresses()`, `kept()`, `plain()`
-- `you()` L154 → `words_in()`, `kept()`
-- `look()` L156 → `yours()`, `kept()`, `yours()`, `words_in()`
-- `found()` L162 → `who()`, `plain()`, `yours()`, `you()`
-- `suggestions()` L177 → `contacts()`, `plain()`, `kept()`, `who()`, `holders()`, `called()`, `named()`, `words_in()`
+- `plain()` L32 → `tail()`, `called()`
+- `kept()` L43
+- `forget()` L59
+- `confirmed()` L66
+- `confirm()` L76 → `plain()`, `contacts()`, `confirmed()`, `write_private()`, `forget()`
+- `everybody()` L96 → `plain()`, `carddav_state()`, `bare()`, `everybody()`
+- `contacts()` L118 → `kept()`
+- `holders()` L123 → `kept()`
+- `of_faces()` L130 → `holders()`, `picked()`, `contacts()`, `plain()`, `faces_of()`
+- `said()` L141 → `contacts()`, `kept()`, `plain()`
+- `who()` L148 → `plain()`, `said()`, `holders()`
+- `bare()` L160
+- `who_calls()` L169 → `said()`, `kept()`, `bare()`
+- `yours()` L183 → `accounts()`, `addresses()`, `kept()`, `plain()`
+- `you()` L188 → `words_in()`, `kept()`
+- `look()` L190 → `yours()`, `kept()`, `yours()`, `words_in()`
+- `found()` L196 → `who()`, `plain()`, `yours()`, `you()`
+- `suggestions()` L211 → `contacts()`, `plain()`, `kept()`, `who()`, `holders()`, `called()`, `named()`, `words_in()`
 
 ### `app/features/places.py`
 
@@ -2120,6 +2171,148 @@ flowchart LR
 - `_up()` L19 → `local_address()`
 - `app_status()` L40 → `port_status()`
 - `port_status()` L48
+
+### `app/features/suggest.py`
+
+- `suggest_keeper()` L33 → `look()`, `now()`
+- `look()` L48 → `now()`, `noes()`, `off()`, `Facts`, `alone()`, `.whole()`
+- `alone()` L75
+- `find()` L81 → `tidy()`, `said_why()`
+- `tidy()` L99 → `checked()`
+- `app_name()` L109
+- `said_why()` L113 → `app_name()`
+- `there()` L122 → `refused()`
+- `refused()` L130 → `now()`
+- `worth()` L135
+- `said()` L140
+- `shown_for()` L144 → `now()`, `shown()`, `noes()`, `off()`, `there()`, `worth()`, `show()`, `said()`
+- `page()` L164 → `now()`, `noes()`, `off()`, `there()`, `worth()`, `app_name()`, `said()`
+- `dismissed()` L175 → `contacts()`, `noes()`, `called()`
+- `called()` L185 → `now()`
+- `known()` L201
+- `no()` L208 → `known()`, `no()`
+- `back()` L213 → `known()`, `back()`
+- `turn()` L218 → `turn()`, `look_again()`
+- `never()` L228 → `back()`, `look_again()`, `contacts()`, `no()`
+- `look_again()` L240
+
+### `app/features/suggest_facts.py`
+
+- `said_day()` L33
+- `month()` L38
+- `ago()` L42
+- `ahead()` L53
+- `quoted()` L57 → `line()`
+- `listed()` L63
+- `called()` L69 → `named()`, `kept()`, `words_in()`
+- `who_and_when()` L77 → `called()`
+- `faces_and_days()` L82 → `who()`
+- `stays()` L94
+- `Past` L111
+- `.__init__()` L114
+- `.fill()` L117
+- `.of()` L145 → `Away`
+- `.whole()` L158
+- `Facts` L167
+- `.__init__()` L170 → `Past`
+- `.asked()` L174
+- `.between()` L180 → `.asked()`
+- `.find()` L190 → `.asked()`
+- `.lately()` L193 → `.asked()`
+- `.there()` L196 → `.asked()`
+- `.past()` L204
+- `.whole()` L207
+- `.day()` L210
+- `.moments()` L214
+- `.person()` L221 → `contacts()`, `you()`, `.gone()`, `Away`
+- `.gone()` L231 → `gone()`
+- `slim()` L239
+- `gone()` L243 → `carddav_state()`, `Away`, `monica_conn()`, `monica_kept()`, `contacts_links()`
+
+### `app/features/suggest_kept.py`
+
+- `noes()` L21
+- `no()` L27
+- `back()` L34
+- `off()` L41
+- `turn()` L46
+- `shown()` L51
+- `show()` L59
+
+### `app/features/suggest_kinds.py`
+
+- `NotThere` L26
+- `Away` L30
+- `Suggestion` L35
+- `Kind` L50
+- `.private()` L68
+- `kind()` L72
+- `claim()` L74 → `Kind`
+- `checked()` L82 → `Suggestion`, `line()`
+
+### `app/features/suggest_media.py`
+
+- `asked()` L27 → `NotThere`, `Away`
+- `days_since()` L36
+- `length()` L40
+- `left()` L45 → `days_since()`, `ago()`, `Suggestion`
+- `book_left()` L52 → `asked()`, `left()`
+- `listen_left()` L57 → `asked()`, `length()`, `left()`
+- `watch_left()` L70 → `jf_conn()`, `asked()`, `good()`, `watched_at()`, `thing()`, `length()`, `line()`, `left()`
+- `free_evening()` L100 → `asked()`
+- `recipe_again()` L114 → `asked()`, `free_evening()`, `good()`, `ago()`, `ahead()`, `said_day()`, `Suggestion`
+- `its_recipe()` L137 → `thing()`
+
+### `app/features/suggest_patterns.py`
+
+- `evened()` L41
+- `columns()` L46
+- `strength()` L52
+- `sides()` L64
+- `steady()` L69
+- `beside()` L81 → `steady()`, `columns()`, `evened()`, `sides()`, `strength()`, `Found`
+- `gathered()` L121 → `entries()`, `trackers()`, `NotThere`, `Away`, `line()`, `said()`, `music()`, `touched()`, `visited()`
+- `said()` L156
+- `music()` L160 → `listens()`, `Away`
+- `touched()` L178
+- `visited()` L197 → `line()`
+- `title()` L212 → `trackers()`, `contacts()`, `line()`
+- `pattern()` L226 → `Away`, `gathered()`, `beside()`, `Suggestion`
+
+### `app/features/suggest_people.py`
+
+- `lost_touch()` L21 → `NotThere`, `coming()`, `ago()`, `said_day()`, `Suggestion`
+- `coming()` L55 → `called()`
+- `birthday()` L65 → `there()`, `called()`, `words_in()`, `NotThere`, `said_day()`, `Suggestion`, `before()`
+- `before()` L87
+- `there()` L92
+
+### `app/features/suggest_photos.py`
+
+- `shots()` L20
+- `counted()` L25
+- `albums()` L29 → `immich_json()`, `NotThere`, `Away`
+- `photos_day()` L42 → `shots()`, `albums()`, `said_day()`, `Suggestion`, `counted()`
+- `trip_photos()` L63 → `shots()`, `links_of()`, `quoted()`, `Suggestion`, `counted()`
+- `together()` L74 → `metres()`
+- `same_day()` L82 → `called()`, `load()`, `who()`, `together()`, `quoted()`, `said_day()`, `Suggestion`
+
+### `app/features/suggest_tasks.py`
+
+- `free_hours()` L19
+- `task_plan()` L39 → `free_hours()`, `todo()`, `Away`, `ahead()`, `listed()`, `Suggestion`
+- `event_prep()` L63 → `load()`, `ahead()`, `said_day()`, `Suggestion`
+- `paper_due()` L80 → `links_of()`, `said_day()`, `Suggestion`
+
+### `app/features/suggest_trips.py`
+
+- `busy()` L20
+- `free_days()` L31 → `busy()`
+- `towns()` L50
+- `trip_free()` L63 → `towns()`, `free_days()`, `metres()`, `ago()`, `month()`, `said_day()`, `Suggestion`
+- `trip_noticed()` L84 → `load()`, `maybe()`, `Away`, `said_day()`, `listed()`, `Suggestion`
+- `trip_coming()` L102 → `load()`, `links_of()`, `papers()`, `ahead()`, `said_day()`, `Suggestion`
+- `papers()` L115
 
 ### `app/features/sync_conflicts.py`
 
@@ -2305,9 +2498,10 @@ flowchart LR
 - `torrent_id()` L306 → `_end()`
 - `magnet_id()` L325
 - `fetched()` L334 → `open_outside()`
-- `add()` L353 → `words()`, `yes()`, `fetched()`, `magnet_id()`, `torrent_id()`, `everything()`, `asked()`
-- `change()` L403 → `_change()`
-- `_change()` L414 → `real()`, `_in()`, `qbittorrent()`, `asked()`, `torrents()`, `speed()`, `raw()`, `words()`, `everything()`, `yes()`, +5
+- `asks()` L353
+- `add()` L362 → `words()`, `yes()`, `fetched()`, `magnet_id()`, `torrent_id()`, `inside()`, `asks()`, `everything()`, `asked()`
+- `change()` L415 → `_change()`
+- `_change()` L426 → `real()`, `_in()`, `qbittorrent()`, `asked()`, `torrents()`, `speed()`, `raw()`, `words()`, `everything()`, `yes()`, +5
 
 ### `app/features/transfers.py`
 
@@ -2438,6 +2632,26 @@ flowchart LR
 - `fetched()` L306 → `_public()`, `address()`, `NewsError`, `open_outside()`
 - `reading()` L329 → `fetched()`, `whole_article()`, `NewsError`, `page_text()`, `Reading`
 
+### `app/features/whereabouts.py`
+
+- `listed()` L60 → `good_id()`
+- `good_id()` L68
+- `put_on()` L72 → `good_id()`, `listed()`, `write_private()`, `forget()`
+- `take_off()` L96 → `write_private()`, `listed()`, `forget()`
+- `forget()` L103
+- `choices()` L109 → `ask()`, `good_id()`, `name_of()`
+- `name_of()` L132
+- `number()` L138
+- `when()` L146
+- `state_of()` L157 → `ask()`
+- `one_place()` L168 → `state_of()`, `good_id()`, `name_of()`, `when()`, `number()`
+- `connected()` L192 → `hass()`
+- `look()` L196 → `connected()`, `ask_phones()`, `listed()`, `one_place()`
+- `ask_phones()` L222 → `listed()`
+- `try_to_say()` L232 → `say()`
+- `say()` L239 → `listed()`, `ask()`
+- `ring()` L252 → `say()`
+
 ### `app/features/widgets.py`
 
 - `widget_catalog()` L13
@@ -2530,18 +2744,18 @@ flowchart LR
 - `add_occurrence()` L442 → `instant()`, `iso()`
 - `iso()` L472
 - `escape()` L478
-- `fold()` L483
-- `param_text()` L498
-- `serialize()` L505 → `fold()`
-- `emit()` L510 → `param_text()`
-- `_reindex()` L526
-- `remove()` L532 → `_reindex()`
-- `put()` L538 → `_reindex()`
-- `add()` L552
-- `when_text()` L556
-- `offset_text()` L570
-- `vtimezone()` L577 → `offset_text()`, `month_days()`
-- `rrule_text()` L613
+- `fold()` L485
+- `param_text()` L500
+- `serialize()` L507 → `fold()`
+- `emit()` L512 → `param_text()`
+- `_reindex()` L528
+- `remove()` L534 → `_reindex()`
+- `put()` L540 → `_reindex()`
+- `add()` L554
+- `when_text()` L558
+- `offset_text()` L572
+- `vtimezone()` L579 → `offset_text()`, `month_days()`
+- `rrule_text()` L615
 
 ### `app/mcp/ask.py`
 
@@ -2579,49 +2793,51 @@ flowchart LR
 - `.checked()` L62 → `Failed`, `.schema()`
 - `tool()` L80
 - `add()` L83 → `Tool`
-- `allowed()` L91
+- `allowed()` L91 → `level()`
 
 ### `app/mcp/server.py`
 
-- `Wrong` L43
-- `.__init__()` L44
-- `answer()` L49 → `wrong()`, `version()`, `named()`
-- `wrong()` L72
-- `version()` L76 → `unsupported()`, `Wrong`, `plain()`
-- `plain()` L100
-- `unsupported()` L110 → `Wrong`
-- `named()` L114
-- `capabilities()` L118
-- `unknown()` L124 → `Wrong`
-- `initialize()` L128 → `capabilities()`, `named()`
-- `discover()` L133 → `capabilities()`
-- `tools_list()` L137 → `allowed()`
-- `tools_call()` L141 → `allowed()`, `Wrong`, `too_many()`, `Failed`, `log()`
-- `prompts()` L160
-- `prompts_list()` L164 → `prompts()`
-- `prompts_get()` L169 → `prompts()`, `Wrong`
-- `resources()` L186 → `allowed()`
-- `resources_list()` L191 → `resources()`
-- `templates_list()` L195 → `allowed()`
-- `resources_read()` L200 → `allowed()`, `notes_read()`, `resources()`, `Failed`, `Wrong`
+- `Wrong` L45
+- `.__init__()` L46
+- `answer()` L51 → `wrong()`, `version()`, `named()`
+- `wrong()` L74
+- `version()` L78 → `unsupported()`, `Wrong`, `plain()`
+- `plain()` L102
+- `unsupported()` L112 → `Wrong`
+- `named()` L116
+- `capabilities()` L120
+- `unknown()` L126 → `Wrong`
+- `initialize()` L130 → `capabilities()`, `named()`
+- `discover()` L135 → `capabilities()`
+- `tools_list()` L139 → `allowed()`
+- `tools_call()` L143 → `allowed()`, `Wrong`, `too_many()`, `Failed`, `told()`, `log()`
+- `told()` L162 → `outside()`, `frame()`
+- `prompts()` L172
+- `prompts_list()` L176 → `prompts()`
+- `prompts_get()` L181 → `prompts()`, `Wrong`
+- `resources()` L198 → `allowed()`
+- `resources_list()` L203 → `resources()`
+- `templates_list()` L207 → `allowed()`
+- `resources_read()` L212 → `allowed()`, `notes_read()`, `resources()`, `Failed`, `Wrong`, `outside()`, `frame()`
 
 ### `app/mcp/shared.py`
 
-- `tz()` L16 → `zone()`
-- `day()` L20 → `now()`, `Failed`
-- `moment()` L30 → `Failed`, `zone()`
-- `near()` L39 → `zone()`
-- `short()` L48
-- `cut()` L53
-- `Words` L58
-- `.__init__()` L61
-- `.handle_starttag()` L65
-- `.handle_endtag()` L70
-- `.handle_data()` L73
-- `words()` L78 → `Words`
-- `journal_place()` L85 → `journal_folder()`, `locate()`
-- `open_to()` L90 → `journal_place()`, `locate()`, `Failed`, `place_path()`
-- `may_see()` L107 → `open_to()`
+- `tz()` L20 → `zone()`
+- `day()` L24 → `now()`, `Failed`
+- `moment()` L34 → `Failed`, `zone()`
+- `near()` L43 → `zone()`
+- `short()` L52
+- `cut()` L57
+- `Words` L62
+- `.__init__()` L65
+- `.handle_starttag()` L69
+- `.handle_endtag()` L74
+- `.handle_data()` L77
+- `words()` L82 → `Words`
+- `journal_place()` L89 → `journal_folder()`, `locate()`
+- `open_to()` L94 → `Failed`, `place_path()`, `journal_place()`, `locked_away()`, `locate()`
+- `to_write()` L113 → `good_name()`, `Failed`
+- `may_see()` L124 → `open_to()`
 
 ### `app/mcp/tools_code.py`
 
@@ -2636,67 +2852,67 @@ flowchart LR
 
 ### `app/mcp/tools_plan.py`
 
-- `event()` L18 → `near()`, `short()`
-- `events_between()` L24 → `get()`, `tz()`, `is_birthdays()`
-- `calendar_events()` L31 → `day()`, `events_between()`, `tz()`, `event()`
-- `calendar_free_time()` L42 → `day()`, `Failed`, `moment()`, `events_between()`, `now()`, `zone()`, `near()`, `tz()`
-- `calendar_get_ready()` L63 → `get()`, `tz()`, `may_see()`, `event()`
-- `when()` L77 → `day()`, `moment()`
-- `calendar_add()` L90 → `when()`, `get()`, `day()`, `tz()`, `Failed`, `post()`, `short()`
-- `calendar_change()` L103 → `get()`, `tz()`, `Failed`, `moment()`, `near()`, `when()`, `post()`
-- `calendar_plan_task()` L122 → `Failed`, `moment()`, `post()`, `tz()`, `short()`
-- `task()` L132 → `near()`, `short()`
-- `projects()` L136 → `get()`
-- `tasks_list()` L142 → `projects()`, `named_project()`, `get()`, `task()`, `day()`, `tz()`
-- `named_project()` L156 → `Failed`
-- `tasks_search()` L164 → `projects()`, `get()`, `task()`
-- `tasks_add()` L171 → `projects()`, `Failed`, `named_project()`, `due_at()`, `post()`, `task()`
-- `due_at()` L181 → `day()`, `moment()`
-- `tasks_change()` L188 → `Failed`, `due_at()`, `post()`
-- `person()` L201 → `short()`
-- `contacts_search()` L206 → `get()`, `tz()`
-- `known()` L210 → `get()`, `tz()`, `short()`
-- `contacts_person()` L232 → `get()`, `person()`, `short()`, `known()`, `tz()`
-- `contacts_birthdays()` L248 → `get()`, `tz()`
-- `contacts_add()` L259 → `Failed`, `post()`, `day()`
-- `linkable()` L279 → `Failed`, `may_see()`
-- `links_of()` L291 → `linkable()`, `get()`
-- `end()` L303 → `get()`, `projects()`, `Failed`, `tz()`
-- `links_add()` L336 → `linkable()`, `post()`, `end()`
-- `links_remove()` L343 → `post()`
-- `clock_alarms()` L350 → `clock_get()`, `short()`
-- `clock_add_alarm()` L356 → `Failed`, `clock_get()`, `clock_set()`, `now_ms()`
-- `now_ms()` L368
+- `event()` L19 → `near()`, `short()`
+- `events_between()` L25 → `get()`, `tz()`, `is_birthdays()`
+- `calendar_events()` L32 → `day()`, `events_between()`, `tz()`, `event()`
+- `calendar_free_time()` L43 → `day()`, `Failed`, `moment()`, `events_between()`, `now()`, `zone()`, `near()`, `tz()`
+- `calendar_get_ready()` L64 → `get()`, `tz()`, `may_see()`, `event()`
+- `when()` L78 → `day()`, `moment()`
+- `calendar_add()` L91 → `when()`, `get()`, `day()`, `tz()`, `Failed`, `post()`, `short()`
+- `calendar_change()` L104 → `get()`, `tz()`, `Failed`, `moment()`, `near()`, `when()`, `post()`
+- `calendar_plan_task()` L123 → `Failed`, `moment()`, `post()`, `tz()`, `short()`
+- `task()` L133 → `near()`, `short()`
+- `projects()` L137 → `get()`
+- `tasks_list()` L143 → `projects()`, `named_project()`, `get()`, `task()`, `day()`, `tz()`
+- `named_project()` L157 → `Failed`
+- `tasks_search()` L165 → `projects()`, `get()`, `task()`
+- `tasks_add()` L172 → `projects()`, `Failed`, `named_project()`, `due_at()`, `post()`, `task()`
+- `due_at()` L182 → `day()`, `moment()`
+- `tasks_change()` L189 → `Failed`, `due_at()`, `post()`
+- `person()` L202 → `short()`
+- `contacts_search()` L207 → `get()`, `tz()`
+- `known()` L211 → `get()`, `tz()`, `short()`
+- `contacts_person()` L233 → `get()`, `person()`, `short()`, `known()`, `tz()`
+- `contacts_birthdays()` L249 → `get()`, `tz()`
+- `contacts_add()` L260 → `Failed`, `post()`, `day()`
+- `linkable()` L277 → `Failed`, `may_see()`, `group_of()`
+- `links_of()` L289 → `linkable()`, `get()`
+- `end()` L301 → `get()`, `projects()`, `Failed`, `tz()`
+- `links_add()` L334 → `linkable()`, `post()`, `end()`
+- `links_remove()` L341 → `post()`
+- `clock_alarms()` L348 → `clock_get()`, `short()`
+- `clock_add_alarm()` L354 → `Failed`, `clock_get()`, `clock_set()`, `now_ms()`
+- `now_ms()` L366
 
 ### `app/mcp/tools_read.py`
 
-- `note()` L15 → `open_to()`, `vault_list()`, `Failed`
-- `notes_search()` L23 → `vault_list()`, `get()`, `may_see()`
-- `notes_list()` L34 → `vault_list()`, `open_to()`, `Failed`, `get()`, `may_see()`
-- `notes_read()` L47 → `get()`, `note()`, `cut()`
-- `notes_new()` L53 → `post()`, `short()`, `note()`
-- `notes_append()` L58 → `get()`, `note()`, `post()`, `short()`
-- `journal_entries()` L66 → `day()`, `open_entries()`, `cut()`
-- `journal_search()` L75 → `journal_search()`
-- `files_list()` L83 → `open_to()`, `get()`, `may_see()`
-- `files_search()` L93 → `get()`, `may_see()`
-- `files_read()` L98 → `cut()`, `get()`, `open_to()`
-- `files_new()` L104 → `open_to()`, `good_name()`, `Failed`, `post()`, `short()`
-- `documents_search()` L114 → `get()`, `short()`
-- `documents_read()` L120 → `get()`, `cut()`, `short()`, `tz()`
-- `mail_ref()` L127
-- `mail_open()` L131 → `Failed`
-- `letter()` L138 → `short()`, `mail_ref()`
-- `one_account()` L142 → `get()`, `Failed`
-- `mail_list()` L155 → `one_account()`, `get()`, `Failed`, `letter()`
-- `mail_search()` L167 → `get()`, `tz()`, `letter()`
-- `mail_read()` L172 → `mail_open()`, `get()`, `cut()`, `short()`
-- `mail_draft()` L185 → `one_account()`, `post()`
-- `mail_mark()` L193 → `mail_open()`, `post()`
-- `news_articles()` L206 → `Failed`, `get()`, `near()`, `short()`
-- `news_read()` L214 → `ask()`, `cut()`, `words()`
-- `news_mark()` L219 → `post()`
-- `news_follow()` L228 → `post()`
+- `note()` L13 → `open_to()`, `vault_list()`, `Failed`
+- `notes_search()` L21 → `vault_list()`, `get()`, `may_see()`
+- `notes_list()` L32 → `vault_list()`, `open_to()`, `Failed`, `get()`, `may_see()`
+- `notes_read()` L45 → `get()`, `note()`, `cut()`
+- `notes_new()` L51 → `post()`, `short()`, `to_write()`, `note()`
+- `notes_append()` L56 → `get()`, `to_write()`, `note()`, `post()`, `short()`
+- `journal_entries()` L64 → `day()`, `open_entries()`, `cut()`
+- `journal_search()` L73 → `journal_search()`
+- `files_list()` L81 → `open_to()`, `get()`, `may_see()`
+- `files_search()` L91 → `get()`, `may_see()`
+- `files_read()` L96 → `get()`, `open_to()`, `cut()`
+- `files_new()` L102 → `post()`, `open_to()`, `short()`, `to_write()`
+- `documents_search()` L109 → `get()`, `short()`
+- `documents_read()` L115 → `get()`, `cut()`, `short()`, `tz()`
+- `mail_ref()` L122
+- `mail_open()` L126 → `Failed`
+- `letter()` L133 → `short()`, `mail_ref()`
+- `one_account()` L137 → `get()`, `Failed`
+- `mail_list()` L150 → `one_account()`, `get()`, `Failed`, `letter()`
+- `mail_search()` L162 → `get()`, `tz()`, `letter()`
+- `mail_read()` L167 → `mail_open()`, `get()`, `cut()`, `short()`
+- `mail_draft()` L180 → `one_account()`, `post()`
+- `mail_mark()` L188 → `mail_open()`, `post()`
+- `news_articles()` L201 → `Failed`, `get()`, `near()`, `short()`
+- `news_read()` L209 → `ask()`, `cut()`, `words()`
+- `news_mark()` L214 → `post()`
+- `news_follow()` L223 → `post()`
 
 ### `app/mcp/tools_rest.py`
 
@@ -2710,37 +2926,37 @@ flowchart LR
 - `media_going_on()` L74 → `get()`, `film()`, `short()`
 - `media_search()` L93 → `get()`, `film()`, `short()`
 - `can()` L112
-- `home_devices()` L120 → `get()`, `Failed`, `short()`, `can()`
-- `home_do()` L132 → `get()`, `Failed`, `can()`, `post()`
-- `machine_status()` L145 → `get()`
-- `machine_apps()` L151 → `get()`, `short()`
-- `machine_notifications()` L158 → `get()`, `short()`
-- `clock()` L166
-- `program()` L170 → `near()`, `clock()`
-- `tv_on_now()` L175 → `get()`, `program()`
-- `tv_guide_search()` L185 → `get()`, `program()`
-- `tv_recordings()` L190 → `get()`, `near()`, `short()`
-- `tv_record()` L198 → `moment()`, `get()`, `post()`, `short()`
-- `recipes_search()` L210 → `get()`, `short()`
-- `recipes_read()` L216 → `get()`, `short()`
-- `recipes_plan()` L222 → `day()`, `get()`, `short()`
-- `recipes_plan_add()` L230 → `Failed`, `post()`
-- `recipes_buy()` L237 → `get()`, `Failed`, `post()`
-- `web_search()` L249 → `post()`, `short()`
-- `you_time()` L258 → `get()`, `day()`
-- `you_look_back()` L270 → `day()`, `parts()`
-- `moment()` L275 → `near()`
-- `you_places()` L281 → `get()`, `day()`, `short()`, `tz()`, `moment()`
-- `you_trips()` L293 → `get()`, `tz()`, `short()`
-- `you_trip_mark()` L300 → `post()`, `short()`
-- `you_mood()` L309 → `day()`, `get()`, `tz()`, `short()`
-- `you_year()` L317 → `parts()`
-- `you_growth()` L323 → `Failed`, `day()`, `parts()`
-- `parts()` L330 → `get()`, `tz()`
-- `today()` L344 → `near()`, `tz()`, `moment_now()`, `day()`, `get()`, `unread()`
-- `moment_now()` L358 → `now()`
-- `unread()` L363 → `get()`, `tz()`, `short()`
-- `search_everything()` L369 → `get()`, `tz()`, `may_see()`
+- `home_devices()` L130 → `get()`, `Failed`, `short()`, `can()`
+- `home_do()` L142 → `get()`, `Failed`, `can()`, `post()`
+- `machine_status()` L156 → `get()`
+- `machine_apps()` L162 → `get()`, `short()`
+- `machine_notifications()` L169 → `get()`, `short()`
+- `clock()` L177
+- `program()` L181 → `near()`, `clock()`
+- `tv_on_now()` L186 → `get()`, `program()`
+- `tv_guide_search()` L196 → `get()`, `program()`
+- `tv_recordings()` L201 → `get()`, `near()`, `short()`
+- `tv_record()` L209 → `moment()`, `get()`, `post()`, `short()`
+- `recipes_search()` L221 → `get()`, `short()`
+- `recipes_read()` L227 → `get()`, `short()`
+- `recipes_plan()` L233 → `day()`, `get()`, `short()`
+- `recipes_plan_add()` L241 → `Failed`, `post()`
+- `recipes_buy()` L248 → `get()`, `Failed`, `post()`
+- `web_search()` L260 → `post()`, `short()`
+- `you_time()` L269 → `get()`, `day()`
+- `you_look_back()` L281 → `day()`, `parts()`
+- `moment()` L286 → `near()`
+- `you_places()` L292 → `get()`, `day()`, `short()`, `tz()`, `moment()`
+- `you_trips()` L304 → `get()`, `tz()`, `short()`
+- `you_trip_mark()` L311 → `post()`, `short()`
+- `you_mood()` L320 → `day()`, `get()`, `tz()`, `short()`
+- `you_year()` L328 → `parts()`
+- `you_growth()` L334 → `Failed`, `day()`, `parts()`
+- `parts()` L341 → `get()`, `tz()`
+- `today()` L355 → `near()`, `tz()`, `moment_now()`, `day()`, `get()`, `unread()`
+- `moment_now()` L369 → `now()`
+- `unread()` L374 → `get()`, `tz()`, `short()`
+- `search_everything()` L380 → `get()`, `tz()`, `may_see()`
 
 ### `app/mcp/tools_sync.py`
 
@@ -2762,6 +2978,13 @@ flowchart LR
 - `torrents_add()` L39 → `post()`
 - `torrents_pause()` L44 → `post()`
 - `torrents_resume()` L49 → `post()`
+
+### `app/mcp/whose.py`
+
+- `outside()` L21
+- `strangers()` L27
+- `group_of()` L33 → `app_of()`
+- `frame()` L40 → `outside()`
 
 ### `app/musictags.py`
 
@@ -2795,21 +3018,21 @@ flowchart LR
 
 ### `app/register/__init__.py`
 
-- `Place` L35
-- `Thing` L43
-- `.days()` L59
-- `.said()` L69
-- `Happened` L74
-- `App` L85
-- `register()` L102
-- `app_of()` L109
-- `asked()` L113 → `marked()`
-- `marked()` L123 → `Thing`, `Happened`
-- `everyone()` L134 → `wait()`
-- `find()` L163 → `everyone()`
-- `between()` L168 → `everyone()`
-- `lately()` L175 → `everyone()`
-- `get()` L182 → `app_of()`, `asked()`
+- `Place` L37
+- `Thing` L45
+- `.days()` L61
+- `.said()` L71
+- `Happened` L76
+- `App` L87
+- `register()` L105
+- `app_of()` L114
+- `asked()` L118 → `marked()`
+- `marked()` L128 → `Thing`, `Happened`
+- `everyone()` L141 → `wait()`
+- `find()` L170 → `everyone()`
+- `between()` L175 → `everyone()`
+- `lately()` L182 → `everyone()`
+- `get()` L189 → `app_of()`, `asked()`
 
 ### `app/register/books.py`
 
@@ -2824,7 +3047,7 @@ flowchart LR
 - `times()` L20 → `calendar_state()`, `is_birthdays()`, `expand()`
 - `spots()` L37 → `places_all()`, `Place`
 - `where()` L45 → `Place`
-- `maker()` L53 → `spots()`, `from_mail()`, `Thing`, `line()`
+- `maker()` L53 → `spots()`, `taken()`, `Thing`, `line()`
 - `thing()` L57 → `found()`, `ends()`, `where()`, `Thing`, `yours()`, `line()`
 - `ends()` L66 → `moment()`
 - `nearest()` L70 → `ends()`
@@ -2833,14 +3056,25 @@ flowchart LR
 - `between()` L97 → `ends()`, `maker()`, `times()`, `good()`
 - `lately()` L102 → `alert_settings()`, `times()`, `ends()`, `line()`, `maker()`, `thing()`, `Happened`, `good()`
 
+### `app/register/chats.py`
+
+- `about()` L15
+- `thing()` L19 → `Thing`, `line()`, `about()`
+- `last()` L25 → `said()`
+- `find()` L29 → `known()`, `name_of()`, `has()`, `last()`, `thing()`, `good()`
+- `get()` L35 → `known()`, `last()`, `thing()`
+- `between()` L40 → `known()`, `counted()`, `thing()`, `good()`
+- `lately()` L48 → `known()`, `whose()`, `you()`, `about()`, `Thing`, `line()`, `said()`, `contacts()`, `Happened`
+
 ### `app/register/clock.py`
 
 - `thing()` L12 → `Thing`, `line()`
-- `alarms()` L17 → `clock_get()`
-- `find()` L22 → `alarms()`, `good()`, `has()`
-- `get()` L26 → `alarms()`, `good()`
-- `lately()` L30 → `said()`, `Happened`, `line()`, `alarms()`, `good()`
-- `rang()` L35 → `said()`, `thing()`, `Happened`, `line()`
+- `maker()` L17 → `taken()`, `thing()`
+- `alarms()` L22 → `clock_get()`
+- `find()` L27 → `alarms()`, `maker()`, `good()`, `has()`
+- `get()` L31 → `alarms()`, `maker()`, `good()`
+- `lately()` L35 → `maker()`, `said()`, `Happened`, `line()`, `alarms()`, `good()`
+- `rang()` L40 → `said()`, `Happened`, `line()`
 
 ### `app/register/code.py`
 
@@ -2974,9 +3208,9 @@ flowchart LR
 
 - `thing()` L9 → `Thing`, `line()`, `said()`
 - `vaults()` L13 → `vault_list()`
-- `find()` L20 → `opener()`, `vaults()`, `vault_search()`, `thing()`, `good()`
-- `get()` L29 → `thing()`, `opener()`
-- `between()` L33 → `opener()`, `midnight()`, `vaults()`, `locate()`, `vault_walk()`, `good()`
+- `find()` L20 → `opener()`, `taken()`, `vaults()`, `vault_search()`, `thing()`, `good()`
+- `get()` L29 → `thing()`, `opener()`, `taken()`
+- `between()` L33 → `opener()`, `taken()`, `midnight()`, `vaults()`, `locate()`, `vault_walk()`, `good()`
 - `changed()` L38 → `thing()`, `real()`
 
 ### `app/register/phone.py`
@@ -2995,7 +3229,7 @@ flowchart LR
 - `every()` L16 → `places_all()`, `dawarich()`
 - `find()` L23 → `every()`, `has()`, `good()`
 - `get()` L28 → `every()`, `thing()`
-- `between()` L32 → `between()`, `midnight()`, `every()`, `thing()`, `good()`, `said()`
+- `between()` L32 → `between()`, `midnight()`, `every()`, `thing()`, `good()`, `said()`, `stays()`
 
 ### `app/register/podcasts.py`
 
@@ -3031,14 +3265,14 @@ flowchart LR
 - `said()` L49
 - `midnight()` L54
 - `good()` L62
-- `from_mail()` L73 → `load()`
-- `matching()` L80 → `has()`
-- `within()` L85
-- `plays()` L89 → `played()`, `said()`
-- `batches()` L100
-- `reach()` L113
-- `opener()` L120 → `journal_folder()`, `locate()`, `place_path()`, `locked_away()`
-- `real()` L129 → `locate()`, `place_path()`, `locked_away()`
+- `taken()` L73 → `load()`, `made_keys()`
+- `matching()` L82 → `has()`
+- `within()` L87
+- `plays()` L91 → `played()`, `said()`
+- `batches()` L102
+- `reach()` L115
+- `opener()` L122 → `journal_folder()`, `locate()`, `place_path()`, `locked_away()`
+- `real()` L131 → `locate()`, `place_path()`, `locked_away()`
 
 ### `app/register/sync.py`
 
@@ -3056,7 +3290,7 @@ flowchart LR
 ### `app/register/tasks.py`
 
 - `due()` L15 → `moment()`
-- `maker()` L21 → `from_mail()`, `moment()`, `Thing`, `line()`
+- `maker()` L21 → `taken()`, `moment()`, `Thing`, `line()`
 - `thing()` L24 → `moment()`, `due()`, `Thing`, `line()`
 - `waiting()` L35 → `tasks_read()`
 - `made()` L40 → `tasks_connected()`, `vk_all()`, `vk_task()`, `tasks_local()`
@@ -3080,13 +3314,14 @@ flowchart LR
 
 ### `app/register/trips.py`
 
-- `thing()` L9 → `Thing`
-- `every()` L13 → `load()`
-- `find()` L17 → `every()`, `thing()`
-- `get()` L22 → `every()`, `thing()`
-- `between()` L26 → `every()`, `thing()`
-- `lately()` L30 → `Happened`, `every()`, `thing()`
-- `midnight()` L32
+- `thing()` L10 → `Thing`
+- `maker()` L14 → `taken()`, `thing()`
+- `every()` L19 → `load()`
+- `find()` L23 → `maker()`, `has()`, `every()`
+- `get()` L31 → `maker()`, `every()`
+- `between()` L36 → `maker()`, `every()`
+- `lately()` L41 → `maker()`, `Happened`, `every()`
+- `midnight()` L43
 
 ### `app/register/videos.py`
 
@@ -3211,22 +3446,28 @@ flowchart LR
 
 ### `app/routes/chats.py`
 
-- `number()` L18
-- `status()` L23 → `chats_status()`
-- `connect()` L28 → `chats_connect()`, `errcode()`
-- `disconnect()` L48 → `chats_disconnect()`
-- `settings()` L55 → `chats_choose()`
-- `listed()` L63 → `chats_status()`, `chat_list()`
-- `changes()` L72 → `chats_status()`, `news()`, `number()`
-- `messages()` L81 → `chat_messages()`, `number()`
-- `around()` L88 → `chat_around()`, `number()`
-- `search()` L95 → `chats_search()`
-- `media()` L102 → `open_media()`, `content_type()`, `media_name()`
-- `sending()` L113
-- `send()` L123 → `send_text()`, `sending()`
-- `react()` L131 → `send_reaction()`, `sending()`
-- `read()` L139 → `mark_read()`
-- `file()` L147 → `number()`, `send_file()`, `sending()`, `content_type()`
+- `number()` L20
+- `status()` L25 → `chats_status()`
+- `connect()` L30 → `chats_connect()`, `errcode()`
+- `disconnect()` L50 → `chats_disconnect()`
+- `settings()` L57 → `chats_choose()`
+- `listed()` L66 → `chats_status()`, `chat_list()`
+- `changes()` L75 → `chats_status()`, `news()`, `number()`
+- `messages()` L84 → `chat_messages()`, `number()`
+- `around()` L91 → `chat_around()`, `number()`
+- `search()` L98 → `chats_search()`
+- `media()` L105 → `open_media()`, `content_type()`, `media_name()`
+- `who()` L120 → `who_is()`
+- `say()` L127 → `say_who()`
+- `of_person()` L136 → `person()`
+- `on_days()` L143 → `days()`
+- `waits()` L151 → `waiting()`
+- `calm()` L158 → `not_waiting()`
+- `sending()` L163
+- `send()` L173 → `send_text()`, `sending()`
+- `react()` L181 → `send_reaction()`, `sending()`
+- `read()` L189 → `mark_read()`
+- `file()` L197 → `number()`, `send_file()`, `sending()`, `content_type()`
 
 ### `app/routes/code.py`
 
@@ -3435,6 +3676,15 @@ flowchart LR
 - `message_id()` L45 → `mail_id()`
 - `mail()` L54 → `mail_where()`
 
+### `app/routes/live.py`
+
+- `now()` L10 → `look()`
+- `live()` L17 → `look()`
+- `ringing()` L24 → `ring()`
+- `the_list()` L31 → `connected()`, `listed()`
+- `to_pick()` L37 → `choices()`
+- `change()` L42 → `take_off()`, `put_on()`
+
 ### `app/routes/lookback.py`
 
 - `asked()` L13
@@ -3468,16 +3718,21 @@ flowchart LR
 - `add_account()` L171 → `connect()`
 - `remove_account()` L177 → `disconnect()`
 
+### `app/routes/map.py`
+
+- `the_map()` L7 → `map_now()`
+- `piece()` L12 → `map_path()`
+
 ### `app/routes/mcp.py`
 
-- `server()` L15 → `whose()`, `answer()`
-- `every_app()` L37 → `server()`
-- `one_app()` L42 → `server()`
-- `only_post()` L48
-- `told()` L52 → `listed()`, `logged()`
-- `everything()` L58 → `told()`
-- `new_key()` L63 → `make()`, `told()`
-- `remove_key()` L72 → `remove()`, `told()`
+- `server()` L16 → `whose()`, `answer()`
+- `every_app()` L38 → `server()`
+- `one_app()` L43 → `server()`
+- `only_post()` L49
+- `told()` L53 → `allowed()`, `listed()`, `logged()`, `strangers()`
+- `everything()` L62 → `told()`
+- `new_key()` L67 → `make()`, `told()`
+- `remove_key()` L76 → `remove()`, `told()`
 
 ### `app/routes/mood.py`
 
@@ -3609,6 +3864,18 @@ flowchart LR
 - `update_settings()` L61 → `app_folders()`, `app_order()`, `widget_catalog()`, `valid_search_url()`, `valid_note_settings()`, `valid_alerts()`, `alert_settings()`, `wallpaper_path()`, `placements()`, `save_settings()`, +3
 - `alert_mail()` L186 → `send_notes()`
 
+### `app/routes/suggest.py`
+
+- `few()` L11 → `shown_for()`
+- `every()` L18 → `page()`
+- `dismissed()` L24 → `dismissed()`
+- `body()` L28
+- `no()` L37 → `no()`, `body()`
+- `back()` L45 → `back()`, `body()`
+- `kind()` L52 → `turn()`, `body()`
+- `never()` L60 → `never()`, `body()`
+- `look()` L68 → `look_again()`
+
 ### `app/routes/sync.py`
 
 - `answered()` L9 → `find()`, `why()`
@@ -3706,8 +3973,8 @@ flowchart LR
 
 ### `app/server.py`
 
-- `Server` L55
-- `main()` L62 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `start_chats()`, `Server`, `migrate_settings()`
+- `Server` L56
+- `main()` L63 → `cpu_usage()`, `load_settings()`, `save_settings()`, `Watcher`, `start_notes_mail()`, `start_alerts()`, `start_house()`, `start_chats()`, `Server`, `migrate_settings()`
 
 ### `app/static/ai-app-cards.js`
 
@@ -3807,13 +4074,16 @@ flowchart LR
 
 ### `app/static/ai.js`
 
-- `aiPost()` L10
-- `aiAddress()` L11
-- `aiKnow()` L17
-- `aiRow()` L22 → `aiPost()`, `aiKnow()`, `aiNew()`
-- `aiNew()` L53 → `aiPost()`, `aiKnow()`, `aiShow()`
-- `aiCopy()` L77
-- `aiShow()` L84 → `aiAddress()`, `aiCopy()`
+- `aiPost()` L11
+- `aiAddress()` L12
+- `aiKnow()` L18
+- `aiStrangers()` L24
+- `aiNames()` L25
+- `aiRow()` L27 → `aiPost()`, `aiKnow()`, `aiStrangers()`, `aiNew()`
+- `aiNew()` L59 → `aiStrangers()`, `aiNames()`, `aiShow()`
+- `make()` L101 → `aiPost()`, `aiKnow()`
+- `aiCopy()` L120
+- `aiShow()` L127 → `aiAddress()`, `aiCopy()`
 
 ### `app/static/automations-form.js`
 
@@ -4195,42 +4465,74 @@ flowchart LR
 - `calEditor()` L1174 → `calAdd()`, `calYmd()`, `calMinutes()`, `calRuleParse()`, `calRulePreset()`, `calFromYmd()`, `calRuleSentence()`, `calWdName()`, `calMonthName()`, `calCalendar()`, +10
 - … and 15 less-connected functions
 
+### `app/static/car-hud.js`
+
+- `hudStep()` L19
+- `hudMph()` L29
+- `hudSpeed()` L30
+- `hudWay()` L31
+- `hudZoom()` L32
+- `hudOpen()` L36 → `hudMph()`, `hudShow()`, `hudFind()`, `hudOthers()`
+- `hudClose()` L62
+- `hudKey()` L76 → `hudClose()`
+- `hudAwake()` L80
+- `hudFind()` L89 → `hudStep()`, `hudShow()`, `hudFollow()`
+- `hudShow()` L107 → `hudMph()`, `hudSpeed()`, `hudWay()`, `hudPeople()`
+- `hudFollow()` L128 → `hudZoom()`, `hudShow()`
+- `hudOthers()` L153 → `hudShow()`
+- `hudPeople()` L165
+
 ### `app/static/car.js`
 
 - `carOn()` L35
 - `setCar()` L37 → `carOn()`, `carShow()`
 - `carLeave()` L56 → `setCar()`
-- `carBuild()` L67 → `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`, `carLeave()`, `carPaging()`
-- `carPaging()` L115
-- `carShow()` L169 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
-- `carDuration()` L182 → `carPods()`, `carMusicReady()`
-- `carClock()` L187
-- `carShowAt()` L192 → `carDuration()`, `carClock()`
-- `carSeekBar()` L201 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
-- `carPods()` L229
-- `carMusicReady()` L230
-- `carToggle()` L232 → `carPods()`, `carMusicReady()`
-- `carUpdate()` L243 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
-- `carLyricsWanted()` L293
-- `carLyricsLoad()` L295 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
-- `carLyricsDraw()` L314 → `carPods()`, `carLyricsFollow()`
-- `carLyricsFollow()` L327 → `carLyricsWanted()`
-- `carLyricsMode()` L348 → `carGlide()`, `carLyricsLoad()`
-- `carGlide()` L356
-- `carFull()` L371 → `carMorph()`, `carLyricsLoad()`
-- `carMorph()` L390 → `carLyricsFollow()`
-- `carNextEvent()` L404 → `carEventShow()`
-- `carEventShow()` L411
-- `carPlacesClean()` L426
-- `carPlaces()` L430 → `carPlacesClean()`
-- `carPlacesLoad()` L432 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
-- `carPlacesSave()` L443 → `carPlacesClean()`
-- `carGo()` L452 → `carPlaces()`, `carPlacesSave()`
-- `carPlacesChange()` L464 → `carPlaces()`, `carPlacesSave()`
-- `carNavigate()` L473 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
-- `carCorner()` L489
-- `carNavigateDraw()` L495 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
-- `carNameIt()` L531 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
+- `carBuild()` L67 → `carPaging()`, `carSeekBar()`, `carLyricsMode()`, `carFull()`, `carMusicReady()`, `carPods()`, `carNavigate()`, `carLeave()`
+- `carPaging()` L116
+- `carShow()` L170 → `carBuild()`, `carUpdate()`, `carPlacesLoad()`, `carNextEvent()`
+- `carDuration()` L183 → `carPods()`, `carMusicReady()`
+- `carClock()` L188
+- `carShowAt()` L193 → `carDuration()`, `carClock()`
+- `carSeekBar()` L202 → `carDuration()`, `carShowAt()`, `carPods()`, `carUpdate()`
+- `carPods()` L230
+- `carMusicReady()` L231
+- `carToggle()` L233 → `carPods()`, `carMusicReady()`
+- `carUpdate()` L244 → `carOn()`, `carNextEvent()`, `carEventShow()`, `carPods()`, `carMusicReady()`, `carLyricsLoad()`, `carShowAt()`
+- `carLyricsWanted()` L294
+- `carLyricsLoad()` L296 → `carLyricsWanted()`, `carMusicReady()`, `carPods()`, `carLyricsDraw()`
+- `carLyricsDraw()` L315 → `carPods()`, `carLyricsFollow()`
+- `carLyricsFollow()` L328 → `carLyricsWanted()`
+- `carLyricsMode()` L349 → `carGlide()`, `carLyricsLoad()`
+- `carGlide()` L357
+- `carFull()` L372 → `carMorph()`, `carLyricsLoad()`
+- `carMorph()` L391 → `carLyricsFollow()`
+- `carNextEvent()` L405 → `carEventShow()`
+- `carEventShow()` L412
+- `carPlacesClean()` L427
+- `carPlaces()` L431 → `carPlacesClean()`
+- `carPlacesLoad()` L433 → `carPlaces()`, `carPlacesClean()`, `carPlacesSave()`
+- `carPlacesSave()` L444 → `carPlacesClean()`
+- `carGo()` L453 → `carPlaces()`, `carPlacesSave()`
+- `carPlacesChange()` L465 → `carPlaces()`, `carPlacesSave()`
+- `carNavigate()` L474 → `carGo()`, `carNavigateDraw()`, `carPlacesLoad()`
+- `carCorner()` L490
+- `carNavigateDraw()` L496 → `carPlaces()`, `carCorner()`, `carPlacesChange()`, `carGo()`
+- `carNameIt()` L532 → `carPlaces()`, `carPlacesChange()`, `carNavigateDraw()`, `carCorner()`
+
+### `app/static/chats-people.js`
+
+- `cwAsk()` L13
+- `cwId()` L15
+- `chGoTo()` L18
+- `cwSay()` L29
+- `cwPick()` L36 → `cwSay()`
+- `cwHead()` L45 → `cwAsk()`, `cwMenu()`
+- `cwMenu()` L59 → `cwId()`, `cwSay()`, `cwPick()`
+- `cwPerson()` L71 → `cwAsk()`
+- `cwSection()` L73 → `cwPerson()`, `chGoTo()`, `cwSay()`, `cwLink()`
+- `cwLink()` L98 → `cwSay()`, `cwAsk()`
+- `cwLine()` L109 → `chGoTo()`
+- `cwWaiting()` L112 → `chGoTo()`
 
 ### `app/static/chats-photo.js`
 
@@ -4337,7 +4639,7 @@ flowchart LR
 - `chSettingsPage()` L296 → `chSide()`, `chChoices()`, `chLogin()`
 - `chSwitch()` L303 → `chDot()`
 - `chChoices()` L311 → `chDot()`, `chPost()`, `chLoad()`, `chSwitch()`, `chButton()`, `chElementButton()`, `chMain()`
-- `chLogin()` L325 → `chPost()`, `chLoad()`, `chDot()`
+- `chLogin()` L326 → `chPost()`, `chLoad()`, `chDot()`
 
 ### `app/static/clock.js`
 
@@ -4512,12 +4814,12 @@ flowchart LR
 - `ctRender()` L181 → `ctShow()`, `ctConnectPage()`, `ctOnline()`, `ctCardPage()`, `ctDav()`, `ctPersonPage()`, `ctCardEdit()`, `ctEditPage()`, `ctLoadList()`, `ctRows()`
 - `ctPersonPage()` L212 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`, `ctOver()`, `ctTogether()`
 - `ctTogether()` L313
-- `ctOver()` L353
-- `ctEditPage()` L370 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`
-- `ctConnectPage()` L401 → `ctDav()`, `ctPost()`, `ctLoad()`, `ctShow()`
-- `ctTypeName()` L451
-- `ctCardPage()` L453 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`, `ctTypeName()`, `ctOver()`, `ctTogether()`
-- `ctCardEdit()` L531 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`
+- `ctOver()` L354
+- `ctEditPage()` L381 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`
+- `ctConnectPage()` L412 → `ctDav()`, `ctPost()`, `ctLoad()`, `ctShow()`
+- `ctTypeName()` L462
+- `ctCardPage()` L464 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`, `ctTypeName()`, `ctOver()`, `ctTogether()`
+- `ctCardEdit()` L542 → `ctGet()`, `ctShow()`, `ctPost()`, `ctLoadList()`
 
 ### `app/static/desk.js`
 
@@ -4794,51 +5096,51 @@ flowchart LR
 - `gaShow()` L153 → `gaRender()`
 - `gaNav()` L164 → `gaStep()`, `gaRender()`, `gaRenderSide()`
 - `gaRender()` L177 → `gaStopTimeline()`, `gaSetupPage()`, `gaLocalPhotos()`, `gaPhotosView()`, `gaTimelineInto()`, `gaAlbumsView()`, `gaAlbumView()`, `gaPersonView()`, `gaSearchView()`, `gaPlacesView()`, +1
-- `gaSetupPage()` L218 → `gaShow()`
-- `gaTimelineInto()` L245 → `gaGet()`, `gaQuery()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
-- `gaEstimate()` L276 → `gaRowHeight()`
-- `gaLoadBucket()` L282 → `gaGet()`, `gaQuery()`
-- `gaShowBucket()` L292 → `gaLoadBucket()`, `gaDrawBucket()`
-- `gaDrawBucket()` L300 → `gaLayout()`, `gaTile()`
-- `gaHideBucket()` L310
-- `gaRelayout()` L319 → `gaDrawFaces()`, `gaDrawBucket()`, `gaEstimate()`
-- `gaLayout()` L333 → `gaRowHeight()`, `gaLocal()`, `gaDay()`, `gaDayLabel()`
-- `gaTile()` L363 → `gaThumb()`, `gaDuration()`, `gaOpen()`, `gaMenuItems()`
-- `gaPhotosView()` L382 → `gaGet()`, `gaThumb()`, `gaMemorySource()`, `gaOpen()`, `gaTimelineInto()`
-- `gaAlbumsView()` L405 → `gaGet()`, `gaThumb()`, `gaShow()`
-- `gaAlbumView()` L425 → `gaGet()`, `gaDownloadAlbum()`, `gaTimelineInto()`
-- `gaDownloadAlbum()` L437 → `gaGet()`
-- `gaPlacesView()` L454 → `gaGet()`, `gaThumb()`, `gaShow()`
-- `gaPeopleView()` L467 → `gaGet()`, `gaShow()`, `gaRender()`
-- `gaPersonView()` L485 → `gaGet()`, `gaTimelineInto()`
-- `gaSearchView()` L497 → `gaLayout()`, `gaTile()`
-- `gaOpen()` L531 → `gaBuildViewer()`, `gaShowAsset()`
-- `gaPhotoWindow()` L541 → `gaViewerKeys()`
-- `gaBuildViewer()` L554 → `gaPlayLive()`, `gaReveal()`, `gaRenderInfo()`, `gaDownload()`, `gaStep()`, `gaFind()`, `gaMenuItems()`, `gaCloseViewer()`, `gaPhotoWindow()`
-- `gaCloseViewer()` L597
-- `gaNeighbor()` L608 → `gaLoadBucket()`
-- `gaFind()` L632
-- `gaStep()` L639 → `gaNeighbor()`, `gaShowAsset()`
-- `gaShowAsset()` L646 → `gaFind()`, `gaSegments()`, `gaShowFile()`, `gaThumb()`, `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`, `gaGet()`, `gaWhen()`, `gaDrawFaces()`, +1
-- `gaDrawFaces()` L700
-- `gaWhen()` L722
-- `gaRenderInfo()` L727 → `gaCloseViewer()`, `gaShow()`, `gaWhen()`, `gaGet()`
-- `gaPlayLive()` L771 → `gaFind()`
-- `gaDownload()` L781 → `gaDownloadId()`
-- `gaViewerKeys()` L792 → `gaCloseViewer()`, `gaStep()`, `gaRenderInfo()`
-- `gaReveal()` L831 → `gaFind()`, `gaCloseViewer()`, `gaShow()`, `gaShowBucket()`
-- `gaMenuItems()` L883 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
-- `gaChange()` L896
-- `gaFavorite()` L907 → `gaChange()`, `gaGone()`
-- `gaArchive()` L920 → `gaChange()`, `gaGone()`
-- `gaTrash()` L926 → `gaChange()`, `gaGone()`
-- `gaGone()` L934 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
-- `gaAddToAlbum()` L952 → `gaGet()`, `gaThumb()`, `gaChange()`
-- `gaMapView()` L994 → `gaGet()`, `gaMercator()`
-- `draw()` L1029 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
-- `openCluster()` L1112 → `fit()`, `gaThumb()`, `gaOpen()`
-- `gaLocalPhotos()` L1224 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
-- `gaShowFile()` L1258 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
+- `gaSetupPage()` L219 → `gaShow()`
+- `gaTimelineInto()` L246 → `gaGet()`, `gaQuery()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
+- `gaEstimate()` L277 → `gaRowHeight()`
+- `gaLoadBucket()` L283 → `gaGet()`, `gaQuery()`
+- `gaShowBucket()` L293 → `gaLoadBucket()`, `gaDrawBucket()`
+- `gaDrawBucket()` L301 → `gaLayout()`, `gaTile()`
+- `gaHideBucket()` L311
+- `gaRelayout()` L320 → `gaDrawFaces()`, `gaDrawBucket()`, `gaEstimate()`
+- `gaLayout()` L334 → `gaRowHeight()`, `gaLocal()`, `gaDay()`, `gaDayLabel()`
+- `gaTile()` L364 → `gaThumb()`, `gaDuration()`, `gaOpen()`, `gaMenuItems()`
+- `gaPhotosView()` L383 → `gaGet()`, `gaThumb()`, `gaMemorySource()`, `gaOpen()`, `gaTimelineInto()`
+- `gaAlbumsView()` L406 → `gaGet()`, `gaThumb()`, `gaShow()`
+- `gaAlbumView()` L426 → `gaGet()`, `gaDownloadAlbum()`, `gaTimelineInto()`
+- `gaDownloadAlbum()` L438 → `gaGet()`
+- `gaPlacesView()` L455 → `gaGet()`, `gaThumb()`, `gaShow()`
+- `gaPeopleView()` L468 → `gaGet()`, `gaShow()`, `gaRender()`
+- `gaPersonView()` L486 → `gaGet()`, `gaTimelineInto()`
+- `gaSearchView()` L498 → `gaLayout()`, `gaTile()`
+- `gaOpen()` L532 → `gaBuildViewer()`, `gaShowAsset()`
+- `gaPhotoWindow()` L542 → `gaViewerKeys()`
+- `gaBuildViewer()` L555 → `gaPlayLive()`, `gaReveal()`, `gaRenderInfo()`, `gaDownload()`, `gaStep()`, `gaFind()`, `gaMenuItems()`, `gaCloseViewer()`, `gaPhotoWindow()`
+- `gaCloseViewer()` L598
+- `gaNeighbor()` L609 → `gaLoadBucket()`
+- `gaFind()` L633
+- `gaStep()` L640 → `gaNeighbor()`, `gaShowAsset()`
+- `gaShowAsset()` L647 → `gaFind()`, `gaSegments()`, `gaShowFile()`, `gaThumb()`, `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`, `gaGet()`, `gaWhen()`, `gaDrawFaces()`, +1
+- `gaDrawFaces()` L701
+- `gaWhen()` L723
+- `gaRenderInfo()` L728 → `gaCloseViewer()`, `gaShow()`, `gaWhen()`, `gaGet()`
+- `gaPlayLive()` L772 → `gaFind()`
+- `gaDownload()` L782 → `gaDownloadId()`
+- `gaViewerKeys()` L793 → `gaCloseViewer()`, `gaStep()`, `gaRenderInfo()`
+- `gaReveal()` L832 → `gaFind()`, `gaCloseViewer()`, `gaShow()`, `gaShowBucket()`
+- `gaMenuItems()` L884 → `gaDownloadId()`, `gaFavorite()`, `gaArchive()`, `gaAddToAlbum()`, `gaTrash()`
+- `gaChange()` L897
+- `gaFavorite()` L908 → `gaChange()`, `gaGone()`
+- `gaArchive()` L921 → `gaChange()`, `gaGone()`
+- `gaTrash()` L927 → `gaChange()`, `gaGone()`
+- `gaGone()` L935 → `gaNeighbor()`, `gaShowAsset()`, `gaCloseViewer()`, `gaDrawBucket()`
+- `gaAddToAlbum()` L953 → `gaGet()`, `gaThumb()`, `gaChange()`
+- `gaMapView()` L995 → `gaGet()`, `gaMercator()`
+- `draw()` L1033 → `gaTileUrl()`, `gaThumb()`, `openCluster()`, `fit()`
+- `openCluster()` L1122 → `fit()`, `gaThumb()`, `gaOpen()`
+- `gaLocalPhotos()` L1241 → `gaLocalNote()`, `gaEstimate()`, `gaMonthLabel()`, `gaHideBucket()`, `gaShowBucket()`
+- `gaShowFile()` L1275 → `gaDayLabel()`, `gaLocal()`, `gaNeighbor()`
 - … and 15 less-connected functions
 
 ### `app/static/getting-started.js`
@@ -5302,37 +5604,39 @@ flowchart LR
 - `lkRepo()` L32
 - `lkIssue()` L34
 - `lkTorrent()` L35
-- `lkPhoto()` L36
-- `lkMail()` L38
-- `lkGet()` L44
-- `lkSend()` L50
-- `lkUnlink()` L58 → `lkSend()`, `lkEnd()`
-- `lkEnd()` L63
-- `lkItem()` L66 → `lkDialog()`
-- `lkVideo()` L70 → `lkName()`
-- `lkShow()` L71
-- `lkOpen()` L84 → `lkName()`, `lkGet()`, `lkZone()`
-- `lkRow()` L105 → `lkEnd()`, `lkItem()`
-- `lkSection()` L120 → `lkGet()`, `lkOpen()`, `lkRow()`, `lkUnlink()`, `lkPick()`
-- `lkDialog()` L141 → `lkSection()`
-- `lkInside()` L165 → `lkGet()`, `lkZone()`
-- `lkPick()` L168 → `lkMail()`, `lkSend()`, `lkRow()`
+- `lkChat()` L36
+- `lkPhoto()` L37
+- `lkMail()` L39
+- `lkGet()` L45
+- `lkSend()` L51
+- `lkUnlink()` L59 → `lkSend()`, `lkEnd()`
+- `lkEnd()` L64
+- `lkItem()` L67 → `lkDialog()`
+- `lkVideo()` L71 → `lkName()`
+- `lkShow()` L72
+- `lkOpen()` L85 → `lkName()`, `lkGet()`, `lkZone()`
+- `lkRow()` L106 → `lkEnd()`, `lkItem()`
+- `lkSection()` L121 → `lkGet()`, `lkOpen()`, `lkRow()`, `lkUnlink()`, `lkPick()`
+- `lkDialog()` L142 → `lkSection()`
+- `lkInside()` L167 → `lkGet()`, `lkZone()`
+- `lkPick()` L170 → `lkMail()`, `lkSend()`, `lkRow()`
 
 ### `app/static/lookback.js`
 
-- `lbAsk()` L20
-- `lbDay()` L21
-- `lbAt()` L23 → `lbDay()`
-- `lbFill()` L67 → `lbAsk()`, `lbOfferPlaces()`
-- `lbBeside()` L85 → `lbThatDay()`
-- `lbThatDay()` L94 → `lbFill()`
-- `lbMonday()` L108
-- `lbPlus()` L109
-- `openWeek()` L111 → `lbMonday()`, `lbWeek()`
-- `lbWeek()` L117 → `lbPlus()`, `lbFill()`, `lbComing()`
-- `lbComing()` L130 → `lbDay()`
-- `lbOfferPlaces()` L151
-- `lbConnect()` L159 → `lbWeek()`
+- `lbPath()` L21
+- `lbAsk()` L22 → `lbPath()`
+- `lbDay()` L23
+- `lbAt()` L25 → `lbDay()`
+- `lbFill()` L70 → `lbAsk()`, `lbOfferPlaces()`
+- `lbBeside()` L88 → `lbThatDay()`
+- `lbThatDay()` L97 → `lbFill()`
+- `lbMonday()` L111
+- `lbPlus()` L112
+- `openWeek()` L114 → `lbMonday()`, `lbWeek()`
+- `lbWeek()` L120 → `lbPlus()`, `lbFill()`, `lbComing()`
+- `lbComing()` L133 → `lbDay()`
+- `lbOfferPlaces()` L154
+- `lbConnect()` L162 → `lbWeek()`
 
 ### `app/static/luna/bases.js`
 
@@ -5640,6 +5944,26 @@ flowchart LR
 - `mlAccountsPage()` L897 → `mlSide()`, `mlPost()`, `mlAccountForm()`
 - `mlAccountForm()` L924 → `mlPost()`, `mlPickAccount()`
 - … and 4 less-connected functions
+
+### `app/static/map-ground.js`
+
+- `mapLight()` L11
+- `mapLanguage()` L12
+- `mapAbout()` L15
+- `mapCan()` L23
+- `mapGet()` L32
+- `mapProgram()` L37 → `mapGet()`
+- `mapMake()` L49 → `mapAbout()`, `mapCan()`, `mapProgram()`, `mapDrop()`, `mapLanguage()`
+- `mapDrop()` L66
+- `mapGround()` L74 → `mapLight()`, `mapMake()`
+- `mapTurn()` L84
+- `mapLeast()` L86
+- `mapHow()` L91 → `mapAbout()`, `mapCan()`
+
+### `app/static/map-style.js`
+
+- `mapName()` L18
+- `mapStyle()` L26 → `mapName()`
 
 ### `app/static/markdown.js`
 
@@ -6050,16 +6374,50 @@ flowchart LR
 - `homeTouchStart()` L114
 - `homeTouchMove()` L120
 
+### `app/static/places-live.js`
+
+- `wlPost()` L12
+- `wlNow()` L22
+- `wlSince()` L23
+- `wlIsOld()` L24 → `wlSince()`
+- `wlAge()` L25
+- `wlMetres()` L30
+- `wlHas()` L31
+- `wlWhere()` L34 → `wlHas()`, `wlMetres()`
+- `wlWords()` L42 → `wlHas()`, `wlSince()`, `wlAge()`
+- `wlDraw()` L50 → `wlFrame()`, `wlShow()`, `wlTick()`
+- `wlFrame()` L59
+- `wlOpen()` L64
+- `wlTick()` L67 → `wlLeave()`, `wlOpen()`, `wlLoad()`
+- `wlLoad()` L74 → `wlPost()`, `wlOpen()`, `wlShow()`
+- `wlLeave()` L87 → `wlPost()`
+- `wlEmpty()` L92
+- `wlShow()` L98 → `wlHas()`, `wlWhere()`, `wlWords()`, `wlRows()`, `wlDots()`, `wlNow()`
+- `wlRows()` L105 → `wlEmpty()`, `wlTo()`, `wlLoad()`, `wlRow()`
+- `wlRow()` L121 → `wlIsOld()`, `wlHas()`, `wlWhere()`, `wlWords()`, `wlRing()`, `wlWay()`
+- `wlWay()` L129
+- `wlRing()` L131 → `wlPost()`, `wlOpen()`, `wlShow()`
+- `wlTo()` L142 → `wlDraw()`, `wlLeave()`
+- `wlDot()` L146 → `wlAge()`, `wlIsOld()`, `wlSince()`
+- `wlDots()` L147 → `wlDot()`
+
 ### `app/static/places-map.js`
 
-- `wrMap()` L11 → `mapGrow()`
-- `soonly()` L23
-- `fit()` L42
-- `draw()` L53 → `fit()`
-- `zoom()` L83 → `draw()`
-- `mapGrow()` L141
-- `done()` L154
-- `toggle()` L165 → `done()`
+- `wrMap()` L17 → `mapGrow()`
+- `soonly()` L35
+- `fit()` L66
+- `draw()` L77 → `fit()`
+- `zoom()` L116 → `draw()`
+- `mapGrow()` L176
+- `done()` L189
+- `toggle()` L200 → `done()`
+
+### `app/static/places-share.js`
+
+- `wlShare()` L17 → `wlDay()`
+- `wlDay()` L37
+- `wlPick()` L40 → `wlShare()`
+- `wlOff()` L65 → `wlShare()`
 
 ### `app/static/places.js`
 
@@ -6073,22 +6431,24 @@ flowchart LR
 - `wrTimes()` L42
 - `wrButton()` L43
 - `wrChange()` L44
-- `wrLoad()` L50 → `wrEmpty()`, `wrAsk()`, `wrDraw()`
-- `wrEmpty()` L63 → `wrButton()`
-- `wrHead()` L71
-- `wrDraw()` L80 → `wrHead()`
-- `wrDot()` L87 → `wrGo()`
-- `wrGo()` L88 → `wrDraw()`
-- `wrDay()` L90 → `wrFar()`, `wrDate()`, `wrGo()`, `wrHead()`, `wrButton()`, `wrDot()`, `wrAsk()`
-- `wrRange()` L120 → `wrDraw()`, `wrButton()`, `wrHead()`, `wrAsk()`, `wrGo()`, `wrTimes()`, `wrFar()`, `wrPhoto()`, `wrFromPhotos()`, `wrDot()`, +1
-- `wrSeen()` L154 → `wrPhoto()`
-- `wrFromPhotos()` L155
-- `wrPhoto()` L156
-- `wrPlaces()` L164 → `wrDraw()`, `wrAsk()`, `wrDate()`, `wrGo()`, `wrMenu()`, `wrTimes()`, `wrHead()`, `wrDot()`
-- `wrMenu()` L178 → `wrMerge()`, `wrChange()`
-- `wrPlace()` L181 → `wrDraw()`, `wrAsk()`, `wrChange()`, `wrButton()`, `wrMenu()`, `wrDate()`, `wrTimes()`, `wrHead()`, `wrDot()`, `wrBars()`
-- `wrBars()` L215
-- `wrMerge()` L221 → `wrChange()`, `wrFar()`, `wrTimes()`
+- `wrLoad()` L50 → `wrEmpty()`, `wrAsk()`, `wrHead()`
+- `wrEmpty()` L73 → `wrHead()`, `wrButton()`
+- `wrHead()` L81 → `wrTo()`
+- `wrTo()` L90 → `wrDraw()`
+- `wrSpan()` L97 → `wrButton()`, `wrTo()`
+- `wrDraw()` L99 → `wrLoad()`, `wrHead()`
+- `wrDot()` L107 → `wrGo()`
+- `wrGo()` L108 → `wrDraw()`
+- `wrDay()` L110 → `wrAsk()`, `wrFar()`, `wrDate()`, `wrGo()`, `wrHead()`, `wrSpan()`, `wrButton()`, `wrDot()`
+- `wrRange()` L140 → `wrDraw()`, `wrButton()`, `wrHead()`, `wrSpan()`, `wrAsk()`, `wrGo()`, `wrTimes()`, `wrFar()`, `wrPhoto()`, `wrFromPhotos()`, +2
+- `wrSeen()` L174 → `wrPhoto()`
+- `wrFromPhotos()` L175
+- `wrPhoto()` L176
+- `wrPlaces()` L184 → `wrDraw()`, `wrAsk()`, `wrDate()`, `wrGo()`, `wrMenu()`, `wrTimes()`, `wrHead()`, `wrDot()`
+- `wrMenu()` L198 → `wrMerge()`, `wrChange()`
+- `wrPlace()` L201 → `wrDraw()`, `wrAsk()`, `wrChange()`, `wrButton()`, `wrMenu()`, `wrDate()`, `wrTimes()`, `wrHead()`, `wrDot()`, `wrBars()`
+- `wrBars()` L235
+- `wrMerge()` L241 → `wrChange()`, `wrFar()`, `wrTimes()`
 
 ### `app/static/plan.js`
 
@@ -6211,63 +6571,63 @@ flowchart LR
 - `saveAlerts()` L68
 - `alertsRow()` L74 → `saveAlerts()`
 - `alertsMail()` L93 → `saveAlerts()`
-- `connectionAsk()` L198 → `connectionState()`
-- `connectionChip()` L203 → `connectionAsk()`
-- `connectionRow()` L210 → `closeSettings()`, `connectionChip()`, `connectionAsk()`
-- `icon()` L242
-- `lookup()` L270
-- `openSettings()` L286 → `loadCatalog()`, `loadSettings()`, `refreshLive()`, `renderNav()`, `settingsPlace()`, `settingsGo()`
-- `closeSettings()` L306
-- `loadSettings()` L332 → `closeSettings()`, `renderSide()`
-- `refreshLive()` L351 → `loadSettings()`
-- `previewTv()` L382 → `icon()`
-- `previewCar()` L389 → `icon()`
-- `renderSide()` L396 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `navOwner()`, `duration()`
-- `forMode()` L466
-- `categoryLabel()` L474
-- `pageOf()` L478
-- `pageRows()` L479 → `forMode()`
-- `subOf()` L481
-- `subPage()` L482 → `subOf()`
-- `settingsWhere()` L487 → `pageOf()`, `categoryLabel()`, `subPage()`
-- `settingsPlace()` L494 → `forMode()`, `subOf()`, `pageOf()`
-- `settingsGo()` L510 → `settingsNarrow()`, `renderRows()`
-- `renderNav()` L550 → `pageRows()`, `pageIcon()`, `categoryLabel()`, `settingsGo()`, `navOwner()`
-- `pageIcon()` L565 → `icon()`
-- `navOwner()` L568 → `icon()`
-- `renderRows()` L587 → `pageOf()`, `subPage()`, `categoryLabel()`, `pageNodes()`, `searchNodes()`, `updateApplyBar()`
-- `pageNodes()` L613 → `pageRows()`, `subOf()`, `buildRow()`, `subLink()`, `subPage()`, `connectionHow()`
-- `linkRow()` L628 → `icon()`, `settingsGo()`
-- `subLink()` L635 → `connectionChip()`, `lookup()`, `icon()`, `linkRow()`
-- `saysAll()` L648
-- `matches()` L649 → `forMode()`, `saysAll()`
-- `searchNodes()` L652 → `pageRows()`, `categoryLabel()`, `saysAll()`, `linkRow()`, `pageIcon()`, `matches()`, `settingsWhere()`, `pageOf()`, `settingsGo()`, `buildRow()`, +3
-- `adminNote()` L676
-- `buildRow()` L682 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `alertsMail()`, `adminNote()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, +3
-- `wallpaperPicker()` L845 → `renderSide()`
-- `configInput()` L868 → `updateApplyBar()`
-- `configRows()` L895
-- `updateApplyBar()` L899 → `configRows()`
-- `applyPending()` L910 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
-- `maintLoad()` L952
-- `maintSetupRow()` L967 → `adminNote()`, `maintLoad()`
-- `maintTaskRow()` L993 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `adminNote()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
-- `ordinal()` L1032
-- `maintScheduleText()` L1036 → `ordinal()`
-- `maintScheduleDialog()` L1052 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
-- `maintRun()` L1120 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
-- `maintLogs()` L1132 → `maintLoad()`, `openModal()`
-- `runAction()` L1156 → `confirmDialog()`, `startAction()`
-- `startAction()` L1166 → `jobDialog()`
-- `adminSwitch()` L1184 → `adminDialog()`, `setAdmin()`
-- `setAdmin()` L1191 → `showAdmin()`, `armAdmin()`
-- `showAdmin()` L1208 → `renderNav()`, `renderRows()`, `renderSide()`
-- `armAdmin()` L1229 → `noteAdmin()`
-- `noteAdmin()` L1233 → `showAdmin()`
-- `adminDialog()` L1241 → `setAdmin()`, `openModal()`
-- `openModal()` L1272 → `closeModal()`
-- `confirmDialog()` L1293 → `closeModal()`, `openModal()`
-- `jobDialog()` L1349 → `waitForRestart()`, `loadSettings()`, `openModal()`
+- `connectionAsk()` L200 → `connectionState()`
+- `connectionChip()` L205 → `connectionAsk()`
+- `connectionRow()` L212 → `closeSettings()`, `connectionChip()`, `connectionAsk()`
+- `icon()` L244
+- `lookup()` L272
+- `openSettings()` L288 → `loadCatalog()`, `loadSettings()`, `refreshLive()`, `renderNav()`, `settingsPlace()`, `settingsGo()`
+- `closeSettings()` L308
+- `loadSettings()` L334 → `closeSettings()`, `renderSide()`
+- `refreshLive()` L353 → `loadSettings()`
+- `previewTv()` L384 → `icon()`
+- `previewCar()` L391 → `icon()`
+- `renderSide()` L398 → `icon()`, `previewDesktop()`, `previewTv()`, `previewCar()`, `navOwner()`, `duration()`
+- `forMode()` L468
+- `categoryLabel()` L476
+- `pageOf()` L480
+- `pageRows()` L481 → `forMode()`
+- `subOf()` L483
+- `subPage()` L484 → `subOf()`
+- `settingsWhere()` L489 → `pageOf()`, `categoryLabel()`, `subPage()`
+- `settingsPlace()` L496 → `forMode()`, `subOf()`, `pageOf()`
+- `settingsGo()` L512 → `settingsNarrow()`, `renderRows()`
+- `renderNav()` L552 → `pageRows()`, `pageIcon()`, `categoryLabel()`, `settingsGo()`, `navOwner()`
+- `pageIcon()` L567 → `icon()`
+- `navOwner()` L570 → `icon()`
+- `renderRows()` L589 → `pageOf()`, `subPage()`, `categoryLabel()`, `pageNodes()`, `searchNodes()`, `updateApplyBar()`
+- `pageNodes()` L615 → `pageRows()`, `subOf()`, `buildRow()`, `subLink()`, `subPage()`, `connectionHow()`
+- `linkRow()` L630 → `icon()`, `settingsGo()`
+- `subLink()` L637 → `connectionChip()`, `lookup()`, `icon()`, `linkRow()`
+- `saysAll()` L650
+- `matches()` L651 → `forMode()`, `saysAll()`
+- `searchNodes()` L654 → `pageRows()`, `categoryLabel()`, `saysAll()`, `linkRow()`, `pageIcon()`, `matches()`, `settingsWhere()`, `pageOf()`, `settingsGo()`, `buildRow()`, +3
+- `adminNote()` L678
+- `buildRow()` L684 → `renderSide()`, `wallpaperPicker()`, `configInput()`, `adminSwitch()`, `alertsRow()`, `alertsMail()`, `adminNote()`, `connectionRow()`, `maintSetupRow()`, `maintTaskRow()`, +3
+- `wallpaperPicker()` L847 → `renderSide()`
+- `configInput()` L870 → `updateApplyBar()`
+- `configRows()` L897
+- `updateApplyBar()` L901 → `configRows()`
+- `applyPending()` L912 → `configRows()`, `confirmDialog()`, `startAction()`, `renderRows()`
+- `maintLoad()` L954
+- `maintSetupRow()` L969 → `adminNote()`, `maintLoad()`
+- `maintTaskRow()` L995 → `maintScheduleDialog()`, `maintLogs()`, `maintRun()`, `adminNote()`, `maintLoad()`, `maintWhen()`, `maintScheduleText()`, `maintWhenThere()`
+- `ordinal()` L1034
+- `maintScheduleText()` L1038 → `ordinal()`
+- `maintScheduleDialog()` L1054 → `ordinal()`, `confirmDialog()`, `maintScheduleText()`, `renderRows()`, `openModal()`
+- `maintRun()` L1122 → `confirmDialog()`, `maintLoad()`, `renderRows()`, `startAction()`
+- `maintLogs()` L1134 → `maintLoad()`, `openModal()`
+- `runAction()` L1158 → `confirmDialog()`, `startAction()`
+- `startAction()` L1168 → `jobDialog()`
+- `adminSwitch()` L1186 → `adminDialog()`, `setAdmin()`
+- `setAdmin()` L1193 → `showAdmin()`, `armAdmin()`
+- `showAdmin()` L1210 → `renderNav()`, `renderRows()`, `renderSide()`
+- `armAdmin()` L1231 → `noteAdmin()`
+- `noteAdmin()` L1235 → `showAdmin()`
+- `adminDialog()` L1243 → `setAdmin()`, `openModal()`
+- `openModal()` L1274 → `closeModal()`
+- `confirmDialog()` L1295 → `closeModal()`, `openModal()`
+- `jobDialog()` L1351 → `waitForRestart()`, `loadSettings()`, `openModal()`
 - … and 18 less-connected functions
 
 ### `app/static/standby.js`
@@ -6347,6 +6707,23 @@ flowchart LR
 - `plannedAll()` L856 → `plannedApps()`
 - `runImports()` L860 → `plannedAll()`, `renderStore()`, `webPort()`, `postAction()`, `waitForJob()`, `checkApps()`
 - `importRunStep()` L893 → `plannedAll()`, `importHead()`, `actionsRow()`, `button()`
+
+### `app/static/suggest.js`
+
+- `sgLink()` L28
+- `sgSend()` L45
+- `sgSay()` L51 → `sgSend()`
+- `sgNo()` L57 → `sgSay()`
+- `sgOff()` L58 → `sgSay()`
+- `sgNever()` L59 → `sgSay()`
+- `sgRow()` L62 → `sgNo()`, `sgOff()`, `sgNever()`
+- `sgDay()` L75 → `sgRow()`
+- `sgLine()` L82 → `sgRow()`
+- `openSuggestions()` L94 → `sgLoad()`
+- `sgLoad()` L100 → `sgDraw()`
+- `sgDraw()` L112 → `sgSend()`, `sgRow()`, `sgGone()`
+- `sgKind()` L124 → `sgLoad()`, `sgSend()`
+- `sgGone()` L136 → `sgLoad()`, `sgSend()`
 
 ### `app/static/sync-conflicts.js`
 
@@ -6604,35 +6981,35 @@ flowchart LR
 
 ### `app/static/today.js`
 
-- `tdOn()` L29
-- `openToday()` L31 → `tdTab()`, `tdLoad()`
-- `toggleToday()` L35 → `openToday()`
-- `closeToday()` L36
-- `tdTab()` L39 → `tdBuild()`
-- `tdBuild()` L52 → `tdLoad()`, `tdOn()`
-- `tdZone()` L82
-- `tdYmd()` L83
-- `tdTime()` L84
-- `tdDays()` L85
-- `tdCount()` L86
-- `tdGet()` L89
-- `tdMenu()` L100
-- `tdLine()` L101 → `tdMenu()`
-- `tdSame()` L108
-- `tdTimes()` L115 → `tdTime()`, `tdYmd()`
-- `tdEvents()` L124 → `tdLine()`, `tdSame()`, `tdTimes()`
-- `tdTile()` L130 → `tdMenu()`
-- `tdSay()` L136
-- `tdDone()` L139 → `tdGet()`, `tdYmd()`, `tdZone()`, `tdSay()`
-- `tdUntil()` L147
-- `tdAgo()` L267 → `tdTime()`, `tdYmd()`
-- `tdTask()` L274 → `tdYmd()`, `tdLine()`, `tdTime()`
-- `tdVideos()` L288
-- `tdPodcasts()` L292
-- `tdBooks()` L300
-- `tdHead()` L308
-- `tdLoad()` L314 → `tdHead()`, `tdYmd()`, `tdSay()`, `tdShow()`
-- `tdShow()` L334
+- `tdOn()` L30
+- `openToday()` L32 → `tdTab()`, `tdLoad()`
+- `toggleToday()` L36 → `openToday()`
+- `closeToday()` L37
+- `tdTab()` L40 → `tdBuild()`
+- `tdBuild()` L53 → `tdLoad()`, `tdOn()`
+- `tdZone()` L83
+- `tdYmd()` L84
+- `tdTime()` L85
+- `tdDays()` L86
+- `tdCount()` L87
+- `tdGet()` L90
+- `tdMenu()` L101
+- `tdLine()` L102 → `tdMenu()`
+- `tdSame()` L109
+- `tdTimes()` L116 → `tdTime()`, `tdYmd()`
+- `tdEvents()` L125 → `tdLine()`, `tdSame()`, `tdTimes()`
+- `tdTile()` L131 → `tdMenu()`
+- `tdSay()` L137
+- `tdDone()` L140 → `tdGet()`, `tdYmd()`, `tdSay()`
+- `tdUntil()` L148
+- `tdAgo()` L271 → `tdTime()`, `tdYmd()`
+- `tdTask()` L278 → `tdYmd()`, `tdLine()`, `tdTime()`
+- `tdVideos()` L292
+- `tdPodcasts()` L296
+- `tdBooks()` L304
+- `tdHead()` L312
+- `tdLoad()` L318 → `tdHead()`, `tdYmd()`, `tdSay()`, `tdShow()`
+- `tdShow()` L338
 
 ### `app/static/torrents-one.js`
 
@@ -7257,6 +7634,12 @@ flowchart LR
 - `headers()` L28
 - `passed_on()` L41 → `headers()`
 
+### `tests/pages/ai-keys.test.js`
+
+- `settle()` L7
+- `one()` L8
+- `settings()` L11 → `page()`
+
 ### `tests/pages/ai-page.js`
 
 - `Node` L9
@@ -7319,6 +7702,14 @@ flowchart LR
 - `put()` L29 → `field()`
 - `posted()` L30
 - `safe()` L31
+
+### `tests/pages/chats-people.test.mjs`
+
+- `chat()` L9
+- `person()` L11
+- `all()` L14
+- `sent()` L15
+- `button()` L16
 
 ### `tests/pages/chats.test.mjs`
 
@@ -7419,6 +7810,23 @@ flowchart LR
 - `words()` L12
 - `server()` L13
 
+### `tests/pages/places-live.test.mjs`
+
+- `person()` L8
+- `text()` L27
+- `button()` L28
+- `asked()` L29
+- `open()` L30
+
+### `tests/pages/suggest.test.mjs`
+
+- `thing()` L9
+- `button()` L16
+- `press()` L17 → `button()`
+- `posted()` L18
+- `put()` L19
+- `menuOf()` L21
+
 ### `tests/run.sh`
 
 - `contained()` L19
@@ -7427,8 +7835,9 @@ flowchart LR
 - `server()` L29 → `python_tests()`
 - `register()` L30 → `python_tests()`
 - `ai()` L31 → `python_tests()`
-- `chats()` L32 → `python_tests()`
-- `pages()` L33 → `contained()`
+- `suggest()` L32 → `python_tests()`
+- `chats()` L33 → `python_tests()`
+- `pages()` L34 → `contained()`
 
 ### `tests/server/ai_case.py`
 
@@ -7513,6 +7922,21 @@ flowchart LR
 - `.do_GET()` L172 → `.answer()`
 - `.do_POST()` L175 → `.answer()`
 - `.answer()` L180 → `.give()`, `.no()`
+
+### `tests/server/suggest_world.py`
+
+- `on()` L18
+- `Given` L24
+- `.__init__()` L27 → `.__init__()`, `Past`
+- `.asked()` L31
+- `Life` L44
+- `.setUp()` L45 → `.setUp()`, `card()`, `.swap()`
+- `.swap()` L56
+- `.facts()` L61 → `Given`
+- `.of()` L68 → `.facts()`
+- `.chat()` L72 → `Thing`, `on()`
+- `event()` L76 → `Thing`
+- `happened()` L80 → `Happened`
 
 ### `tests/server/test_ai.py`
 
@@ -7608,24 +8032,33 @@ flowchart LR
 - `.test_nothing_that_deletes_reaches_it()` L127
 - `.test_what_goes_outside_is_on_the_list()` L136
 - `.test_whose_words()` L153
-- `Wide` L159
-- `.add_task()` L160
-- `.test_a_card_says_what_changes_and_what_hangs_on_it()` L163 → `.add_task()`, `.card()`, `.ask()`
-- `.test_what_isnt_known_is_said()` L174 → `.card()`
-- `.test_a_yes_that_comes_too_fast()` L180 → `.card()`, `.settle()`, `.states()`
-- `.test_small_ones_dont_wait()` L191 → `.card()`, `.settle()`
-- `.test_one_at_a_time()` L195 → `calls()`, `.say()`, `.wait()`, `.settle()`
-- `.test_changed_between_the_card_and_the_yes()` L207 → `.add_task()`, `.card()`, `.wait()`, `.settle()`, `.one()`, `.sent()`
-- `Undo` L224
-- `.done()` L225 → `.card()`, `.wait()`, `.one()`, `.settle()`
-- `.undo()` L233 → `.ask()`
-- `.test_a_new_task()` L236 → `.done()`, `.undo()`, `.say()`, `.sent()`
-- `.test_not_when_it_was_changed_since()` L246 → `.done()`, `.undo()`, `.states()`
-- `.test_not_when_something_was_linked_to_it()` L254 → `.done()`, `.undo()`
-- `.test_a_changed_task()` L259 → `.done()`, `.undo()`, `.card()`
-- `.test_files_and_notes()` L268 → `.done()`, `.undo()`
-- `.test_links_alarms_and_trips()` L284 → `.done()`, `.undo()`, `.card()`
-- `.test_only_of_its_own_chat_and_never_a_tool()` L300 → `.done()`, `.undo()`, `.ask()`
+- `Wide` L160
+- `.add_task()` L161
+- `.test_a_card_says_what_changes_and_what_hangs_on_it()` L164 → `.add_task()`, `.card()`, `.ask()`
+- `.test_what_isnt_known_is_said()` L175 → `.card()`
+- `.test_a_yes_that_comes_too_fast()` L181 → `.card()`, `.settle()`, `.states()`
+- `.test_small_ones_dont_wait()` L192 → `.card()`, `.settle()`
+- `.test_one_at_a_time()` L196 → `calls()`, `.say()`, `.wait()`, `.settle()`
+- `.test_changed_between_the_card_and_the_yes()` L208 → `.add_task()`, `.card()`, `.wait()`, `.settle()`, `.one()`, `.sent()`
+- `Undo` L225
+- `.done()` L226 → `.card()`, `.wait()`, `.one()`, `.settle()`
+- `.undo()` L234 → `.ask()`
+- `.test_a_new_task()` L237 → `.done()`, `.undo()`, `.say()`, `.sent()`
+- `.test_not_when_it_was_changed_since()` L247 → `.done()`, `.undo()`, `.states()`
+- `.test_not_when_something_was_linked_to_it()` L255 → `.done()`, `.undo()`
+- `.test_a_changed_task()` L260 → `.done()`, `.undo()`, `.card()`
+- `.test_files_and_notes()` L269 → `.done()`, `.undo()`
+- `.test_links_alarms_and_trips()` L285 → `.done()`, `.undo()`, `.card()`
+- `.test_only_of_its_own_chat_and_never_a_tool()` L301 → `.done()`, `.undo()`, `.ask()`
+
+### `tests/server/test_alerts.py`
+
+- `Birthdays` L13
+- `.told()` L14
+- `.setUp()` L22 → `.setUp()`
+- `.test_each_once_with_the_age()` L31 → `.told()`
+- `.test_29_february_in_its_own_year()` L34 → `.told()`
+- `.test_nobody()` L38 → `.told()`
 
 ### `tests/server/test_automations.py`
 
@@ -7668,39 +8101,44 @@ flowchart LR
 
 ### `tests/server/test_automations_safe.py`
 
-- `whole()` L32
-- `Fields` L40
-- `.test_each_argument_of_each_tool_takes_only_whats_listed()` L41 → `does()`, `whole()`, `.post()`
-- `.test_the_list_says_nothing_dangerous()` L60
-- `.test_hostile_words_in_every_place_they_may_go()` L72 → `.save()`, `does()`, `whole()`, `.happen()`, `.look()`, `.post()`, `.get()`
-- `.test_long_words_are_cut()` L94 → `.save()`, `task()`, `.happen()`, `.look()`
-- `.test_a_line_changed_by_hand_doesnt_run()` L100 → `.save()`, `does()`, `.happen()`, `.look()`
-- `.test_days_may_go_in_a_day_and_a_new_files_name()` L110 → `.save()`, `does()`, `task()`
-- `.test_nonsense_is_refused()` L117 → `task()`, `.post()`
-- `Levels` L127
-- `.test_what_isnt_there()` L130 → `.save()`, `does()`
-- `.test_level_three_needs_its_yes_and_again_when_changed()` L134 → `.post()`, `.get()`, `does()`, `.happen()`, `.look()`
-- `.test_a_tool_that_gets_a_new_level()` L149 → `.save()`, `task()`, `.happen()`, `.look()`, `.post()`, `.get()`
-- `.test_changing_a_trip_is_more_than_adding_one()` L167 → `does()`, `.post()`
-- `.test_every_tool_says_what_it_leaves()` L171
-- `Mail` L176
-- `.setUp()` L179 → `.setUp()`
-- `.test_only_what_you_typed_and_only_with_its_yes()` L186 → `.save()`, `does()`, `.post()`, `.happen()`, `.look()`
-- `.test_one_that_comes_back_to_you_begins_nothing()` L200 → `.save()`, `.happen()`, `.look()`
-- `.test_a_server_that_says_no_is_a_failure()` L210 → `.save()`, `.happen()`, `.look()`, `.states()`
-- `Loops` L219
-- `.setUp()` L223 → `.setUp()`
-- `add()` L225
-- `.looks()` L232 → `.look()`
-- `.by_hand()` L237 → `.get()`, `.post()`
-- `.test_one_that_would_start_itself()` L243 → `.save()`, `task()`, `.by_hand()`, `.looks()`, `.states()`
-- `.test_a_circle_of_two()` L250 → `.save()`, `task()`, `.by_hand()`, `.looks()`
-- `.test_after_a_crash_what_it_may_have_made_is_its_own()` L258 → `.save()`, `task()`, `.by_hand()`, `.look()`, `.looks()`, `.states()`
-- `.test_no_more_than_five_after_one_another()` L268 → `.save()`, `task()`, `.happen()`, `.look()`, `.states()`
-- `.test_a_scene_that_opens_another_door()` L275
-- `Locked` L287
-- `.test_no_ai_and_no_key_gets_at_them()` L288 → `.save()`, `task()`, `.post()`
-- `.test_sql_stays_text()` L301 → `.save()`, `task()`, `.get()`, `.post()`
+- `whole()` L34
+- `Fields` L42
+- `.test_each_argument_of_each_tool_takes_only_whats_listed()` L43 → `does()`, `whole()`, `.post()`
+- `.test_the_list_says_nothing_dangerous()` L62
+- `.test_hostile_words_in_every_place_they_may_go()` L74 → `.save()`, `does()`, `whole()`, `.happen()`, `.look()`, `.post()`, `.get()`
+- `.test_long_words_are_cut()` L96 → `.save()`, `task()`, `.happen()`, `.look()`
+- `.test_a_line_changed_by_hand_doesnt_run()` L102 → `.save()`, `does()`, `.happen()`, `.look()`
+- `.test_days_may_go_in_a_day_and_a_new_files_name()` L112 → `.save()`, `does()`, `task()`
+- `.test_nonsense_is_refused()` L119 → `task()`, `.post()`
+- `Levels` L129
+- `.test_what_isnt_there()` L132 → `.save()`, `does()`
+- `.test_level_three_needs_its_yes_and_again_when_changed()` L136 → `.post()`, `.get()`, `does()`, `.happen()`, `.look()`
+- `.test_a_tool_that_gets_a_new_level()` L151 → `.save()`, `task()`, `.happen()`, `.look()`, `.post()`, `.get()`
+- `.test_changing_a_trip_is_more_than_adding_one()` L169 → `does()`, `.post()`
+- `.test_every_tool_says_what_it_leaves()` L173
+- `Mail` L178
+- `.setUp()` L181 → `.setUp()`
+- `.test_only_what_you_typed_and_only_with_its_yes()` L188 → `.save()`, `does()`, `.post()`, `.happen()`, `.look()`
+- `.test_one_that_comes_back_to_you_begins_nothing()` L202 → `.save()`, `.happen()`, `.look()`
+- `.test_a_server_that_says_no_is_a_failure()` L212 → `.save()`, `.happen()`, `.look()`, `.states()`
+- `Loops` L221
+- `.setUp()` L225 → `.setUp()`
+- `add()` L227
+- `.looks()` L234 → `.look()`
+- `.by_hand()` L239 → `.get()`, `.post()`
+- `.test_one_that_would_start_itself()` L245 → `.save()`, `task()`, `.by_hand()`, `.looks()`, `.states()`
+- `.test_a_circle_of_two()` L252 → `.save()`, `task()`, `.by_hand()`, `.looks()`
+- `.test_after_a_crash_what_it_may_have_made_is_its_own()` L260 → `.save()`, `task()`, `.by_hand()`, `.look()`, `.looks()`, `.states()`
+- `.test_no_more_than_five_after_one_another()` L270 → `.save()`, `task()`, `.happen()`, `.look()`, `.states()`
+- `.test_a_scene_that_opens_another_door()` L277
+- `Chats` L289
+- `.setUp()` L293 → `.setUp()`
+- `.writes()` L301
+- `.test_it_may_fill_in_a_title_and_decides_nothing()` L308 → `.save()`, `task()`, `does()`, `.writes()`, `.look()`
+- `.test_it_asks_for_a_yes_as_with_mail_and_keeps_no_words()` L320 → `does()`, `.post()`, `.save()`, `task()`, `.writes()`, `.look()`
+- `Locked` L332
+- `.test_no_ai_and_no_key_gets_at_them()` L333 → `.save()`, `task()`, `.post()`
+- `.test_sql_stays_text()` L346 → `.save()`, `task()`, `.get()`, `.post()`
 
 ### `tests/server/test_calls.py`
 
@@ -7835,6 +8273,52 @@ flowchart LR
 - `.test_a_message_from_the_future_doesnt_stay_on_top()` L295
 - `.test_reading_stays_quick()` L304
 
+### `tests/server/test_chats_people.py`
+
+- `card()` L24
+- `ago()` L31
+- `PeopleCase` L35
+- `.setUp()` L38 → `.setUp()`, `bridge()`
+- `.tearDown()` L52 → `.tearDown()`
+- `.who()` L57 → `.good()`
+- `.say()` L60 → `.good()`
+- `.page()` L63 → `.good()`
+- `Numbers` L67
+- `.test_a_whole_number_of_one_contact()` L68 → `card()`
+- `.test_the_same_end_in_two_countries()` L76 → `card()`
+- `.test_only_whatsapp_of_your_own_server()` L81
+- `.test_without_an_address_book()` L87 → `.connect()`, `.who()`, `.page()`
+- `gone()` L88
+- `Whose` L97
+- `.test_by_number_and_a_name_only_suggests()` L98 → `.who()`, `.page()`, `.connect()`
+- `.test_a_name_somebody_gave_themselves_is_never_true()` L108 → `bridge()`, `ago()`, `.connect()`, `.who()`, `.page()`, `.good()`
+- `.test_a_number_two_contacts_have()` L118 → `bridge()`, `.connect()`, `.who()`
+- `.test_saying_who_it_is_and_undoing_it()` L124 → `.connect()`, `.say()`, `.page()`
+- `.test_what_cant_be_said()` L139 → `.connect()`, `.ask()`
+- `.test_a_contact_thats_gone()` L145 → `.connect()`, `.say()`, `.page()`, `.who()`
+- `.test_a_group_makes_nobody_a_contact()` L152 → `bridge()`, `.connect()`, `.say()`, `.page()`, `.who()`
+- `.test_your_own_account_in_the_chat()` L164 → `card()`, `bridge()`, `ago()`, `.connect()`, `.who()`, `.good()`
+- `Counted` L176
+- `.wrote()` L177
+- `.test_one_person_with_two_accounts_and_an_old_chat()` L181 → `.wrote()`, `.connect()`, `.settled()`, `.say()`, `.good()`, `.page()`, `.until()`
+- `.test_days_are_the_clocks_here()` L204 → `.connect()`, `.settled()`, `.good()`
+- `.test_wrong_days()` L218 → `.connect()`, `.ask()`
+- `Waiting` L224
+- `.items()` L225 → `.good()`
+- `.test_who_waits_and_who_doesnt()` L228 → `bridge()`, `ago()`, `.connect()`, `.items()`, `.good()`
+- `chat()` L231 → `bridge()`, `ago()`
+- `.test_six_at_most_the_newest_first()` L250 → `bridge()`, `ago()`, `.connect()`, `.items()`
+- `.test_not_waiting_until_they_write_again()` L257 → `ago()`, `.connect()`, `.good()`, `.items()`, `.until()`, `.ask()`
+- `.test_an_answer_in_another_app_counts()` L272 → `ago()`, `.connect()`, `.settled()`, `.items()`, `.say()`, `.until()`
+- `.test_told_in_the_evening_only_when_you_want_it()` L283 → `ago()`, `.connect()`, `.good()`, `.until()`
+- `Registered` L301
+- `.test_found_by_name_and_by_the_contacts()` L302 → `.connect()`
+- `.test_a_new_message_says_who_and_where()` L311 → `ago()`, `.connect()`
+- `.test_away_and_not_connected()` L325 → `.ask()`, `.connect()`, `.good()`, `.until()`, `.who()`, `.page()`
+- `.test_nothing_keeps_what_was_said()` L340 → `ago()`, `.connect()`, `.settled()`, `.say()`, `.good()`, `.page()`
+- `Muted` L352
+- `.test_only_whats_silent_and_about_one_chat()` L353
+
 ### `tests/server/test_company.py`
 
 - `With` L10
@@ -7876,15 +8360,16 @@ flowchart LR
 
 ### `tests/server/test_links.py`
 
-- `end()` L11
-- `Links` L15
-- `.setUp()` L16 → `.setUp()`
-- `.both()` L21
-- `.test_the_old_ones_come_along_once()` L24 → `end()`
-- `.test_a_file_that_cant_be_read_is_tried_again()` L36 → `end()`, `.both()`
-- `.test_both_ways_and_once()` L43 → `end()`
-- `.test_gone_matched_and_one_from_two()` L55 → `end()`, `.both()`
-- `.test_moved_with_odd_names()` L67 → `end()`, `.both()`
+- `end()` L15
+- `Links` L19
+- `.setUp()` L20 → `.setUp()`
+- `.both()` L25
+- `.test_the_old_ones_come_along_once()` L28 → `end()`
+- `.test_a_file_that_cant_be_read_is_tried_again()` L40 → `end()`, `.both()`
+- `.test_both_ways_and_once()` L47 → `end()`
+- `.test_no_ai_and_no_key_hears_of_a_chat()` L59 → `end()`, `.get()`, `.tool()`
+- `.test_gone_matched_and_one_from_two()` L74 → `end()`, `.both()`
+- `.test_moved_with_odd_names()` L86 → `end()`, `.both()`
 
 ### `tests/server/test_locked_journal.py`
 
@@ -7964,6 +8449,51 @@ flowchart LR
 - `.test_you_are_left_out()` L114 → `card()`
 - `.test_suggestions_are_never_answers()` L118 → `card()`
 
+### `tests/server/test_places_live.py`
+
+- `iso()` L24
+- `state()` L28 → `iso()`
+- `pmtiles()` L32
+- `TheMap` L38
+- `.put()` L39
+- `.piece()` L44 → `.ask()`
+- `.test_none_yet()` L47 → `.get()`
+- `.test_pieces()` L50 → `pmtiles()`, `.put()`, `.piece()`
+- `.test_only_with_a_login()` L58 → `pmtiles()`, `.put()`, `.ask()`
+- `.test_nothing_outside_its_folder()` L63 → `pmtiles()`, `.put()`, `.piece()`
+- `.test_what_it_covers()` L74 → `pmtiles()`, `.put()`, `.get()`, `.ask()`
+- `Live` L88
+- `.setUp()` L89 → `.setUp()`, `state()`
+- `.hass()` L109
+- `.said()` L127
+- `.add()` L130 → `.post()`
+- `.look()` L133 → `.get()`
+- `.later()` L138
+- `.test_nobody_is_on_it_by_being_in_home_assistant()` L148 → `.look()`
+- `.test_somebody_else_has_to_agree()` L153 → `.add()`
+- `.test_what_can_be_put_on()` L163 → `.add()`
+- `.test_taken_off()` L172 → `.add()`, `.look()`, `.post()`
+- `.test_choices()` L179 → `.get()`
+- `.test_what_shows()` L187 → `.add()`, `.look()`
+- `.test_only_what_was_picked_shows()` L195 → `.add()`, `.look()`
+- `.test_odd_answers()` L204 → `.add()`, `.look()`
+- `.test_an_old_place_keeps_its_time()` L222 → `state()`, `.add()`, `.look()`
+- `.test_home_assistant_away()` L228 → `.add()`, `.get()`, `.look()`
+- `.test_looking_alone_asks_no_phone()` L242 → `.add()`, `.look()`, `.said()`
+- `.test_asked_while_somebody_looks_and_not_too_often()` L248 → `.add()`, `.post()`, `.look()`, `.said()`, `.later()`
+- `.test_it_ends_by_itself()` L263 → `.add()`, `.post()`, `.later()`, `.look()`, `.said()`
+- `.test_two_look_at_once()` L272 → `.add()`, `.post()`, `.said()`, `.look()`, `.later()`
+- `one()` L284
+- `.test_a_made_up_viewer()` L297 → `.add()`, `.post()`, `.said()`
+- `.test_a_phone_that_cant_be_reached()` L303 → `.add()`, `.post()`, `.look()`
+- `.test_ring()` L313 → `.add()`, `.post()`, `.look()`, `.said()`
+- `.test_only_those_on_the_list()` L323 → `.add()`, `.post()`, `.said()`
+- `.test_three_things_and_no_more()` L331 → `.add()`, `.post()`, `.said()`
+- `.test_only_the_page_may()` L343 → `.post()`, `.get()`
+- `.everything_kept()` L352
+- `.test_no_place_is_kept_or_given_on()` L355 → `.add()`, `.post()`, `.look()`, `.everything_kept()`, `.hass()`
+- `.test_no_tool_knows_of_it()` L373
+
 ### `tests/server/test_register.py`
 
 - `Rules` L15
@@ -7987,7 +8517,7 @@ flowchart LR
 - `Trips` L106
 - `.test_all_it_gives()` L107
 - `EveryApp` L123
-- `.test_an_ai_knows_whose_each_kind_is()` L124
+- `.test_an_ai_knows_whose_each_kind_is()` L124 → `group_of()`
 - `.test_they_keep_to_the_contract()` L131
 
 ### `tests/server/test_register_books.py`
@@ -8289,17 +8819,55 @@ flowchart LR
 
 ### `tests/server/test_register_whole.py`
 
-- `things()` L37 → `write()`
-- `calls()` L52
-- `Whole` L58
-- `.test_every_app_is_in_it_or_left_out_for_a_reason()` L59 → `own_apps()`
-- `.test_private_and_outside_are_marked()` L65
-- `.test_every_kind_can_be_linked()` L70 → `things()`, `Thing`
-- `.test_every_kind_has_one_app()` L90
-- `NothingChanges` L95
-- `.wrong_in()` L99 → `calls()`
-- `.test_no_file_of_the_register_changes_or_deletes()` L118 → `.wrong_in()`
-- `.test_it_would_see_one()` L122 → `.wrong_in()`
+- `things()` L38 → `write()`
+- `calls()` L53
+- `Whole` L59
+- `.test_every_app_is_in_it_or_left_out_for_a_reason()` L60 → `own_apps()`
+- `.test_private_and_outside_are_marked()` L66
+- `.test_an_app_that_doesnt_say_whose_words_isnt_taken()` L71
+- `.test_what_says_its_all_yours_never_gives_a_strangers()` L77 → `Thing`
+- `.test_every_kind_can_be_linked()` L85 → `things()`, `Thing`
+- `.test_every_kind_has_one_app()` L105
+- `NothingChanges` L110
+- `.wrong_in()` L114 → `calls()`
+- `.test_no_file_of_the_register_changes_or_deletes()` L133 → `.wrong_in()`
+- `.test_it_would_see_one()` L137 → `.wrong_in()`
+
+### `tests/server/test_rules.py`
+
+- `words_of()` L42
+- `changes_in()` L46 → `words_of()`
+- `tools_in_files()` L67
+- `Table` L76
+- `.test_every_change_a_tool_makes_is_on_the_list()` L79 → `changes_in()`, `tools_in_files()`
+- `.test_none_of_it_takes_away_and_none_sends()` L85
+- `.test_no_tool_gets_around_adleros_own_addresses()` L91
+- `.test_an_address_that_needs_admin_is_refused()` L101 → `.ask()`
+- `Whose` L108
+- `.test_every_group_of_tools_and_every_app_is_in_it()` L111
+- `.test_what_follows_from_it()` L117
+- `.test_searching_everything_leaves_no_app_out()` L123 → `tools_in_files()`
+- `.test_links_are_shown_by_the_same()` L128
+- `Keys` L133
+- `.names()` L134 → `.mcp()`
+- `.test_level_4_is_for_no_key()` L137 → `.names()`, `.mcp()`
+- `.test_nor_is_one_nobody_gave_a_level()` L141 → `Tool`, `.names()`, `.mcp()`
+- `.test_strangers_words_come_in_a_frame()` L149 → `.mcp()`
+- `.test_what_went_wrong_too()` L157 → `.mcp()`
+- `.test_things_to_attach_too()` L161 → `.mcp()`
+- `.test_the_page_is_told_which_ones_others_write_in()` L165 → `.get()`
+- `.test_what_an_automation_made_may_hold_a_strangers_words()` L172 → `mark()`
+
+### `tests/server/test_rules_tools.py`
+
+- `Inside` L13
+- `.test_words_cant_add_a_line_to_an_event()` L16 → `.tool()`
+- `.test_an_invitations_words_stay_in_their_line()` L25
+- `.test_a_file_that_gives_an_ai_orders_isnt_written()` L30 → `write()`, `.tool()`
+- `.test_a_locked_folder_is_closed_wherever_it_is()` L43 → `.tool()`
+- `.test_a_scene_with_a_lock_and_any_script()` L52 → `.tool()`
+- `.test_following_an_address_in_the_house()` L69 → `.tool()`
+- `.test_a_torrent_that_names_an_address_in_the_house()` L73 → `.tool()`
 
 ### `tests/server/test_search.py`
 
@@ -8307,18 +8875,147 @@ flowchart LR
 - `.find()` L8 → `.get()`
 - `.test_trips_with_it_in_the_name_first()` L13 → `.find()`
 - `.test_trips_by_note_list_and_day()` L16 → `.find()`
-- `.test_places_but_no_hidden_ones()` L22 → `.find()`
-- `.test_recipes()` L26 → `.find()`
-- `.test_documents()` L30 → `.find()`
-- `.test_code()` L34 → `.find()`
-- `.test_torrents()` L37 → `.find()`
-- `.test_every_word_has_to_be_there()` L41 → `.find()`
-- `.test_six_at_most()` L46 → `.find()`
-- `.test_a_list_is_kept_while_you_type()` L50 → `.find()`
-- `.test_one_letter_finds_nothing_and_asks_nobody()` L58 → `.find()`
-- `.test_not_set_up_is_nothing_found()` L63 → `without()`, `.find()`
-- `.test_away_is_said_and_not_kept()` L69 → `.get()`, `.find()`
-- `.test_no_such_place()` L77 → `.get()`, `.ask()`
+- `.test_a_trips_days_as_theyre_shown()` L22 → `.find()`
+- `.test_people()` L25 → `.find()`, `card()`
+- `.test_people_without_an_address_book_are_monicas()` L31 → `no_address_book()`, `.find()`
+- `.test_places_but_no_hidden_ones()` L37 → `.find()`
+- `.test_recipes()` L41 → `.find()`
+- `.test_documents()` L45 → `.find()`
+- `.test_code()` L49 → `.find()`
+- `.test_torrents()` L52 → `.find()`
+- `.test_every_word_has_to_be_there()` L56 → `.find()`
+- `.test_six_at_most()` L61 → `.find()`
+- `.test_a_list_is_kept_while_you_type()` L65 → `.find()`
+- `.test_one_letter_finds_nothing_and_asks_nobody()` L73 → `.find()`
+- `.test_not_set_up_is_nothing_found()` L78 → `without()`, `.find()`
+- `.test_away_is_said_and_not_kept()` L84 → `.get()`, `.find()`
+- `.test_no_such_place()` L92 → `.get()`, `.ask()`
+
+### `tests/server/test_suggest.py`
+
+- `Engine` L22
+- `.setUp()` L25 → `.setUp()`, `on()`, `.say()`
+- `.say()` L35
+- `.round()` L41
+- `.day()` L46 → `.get()`
+- `.page()` L51 → `.get()`
+- `.good()` L56 → `.post()`
+- `.test_the_order_and_who_shows_what()` L61 → `.day()`, `.round()`, `.page()`, `.get()`
+- `.test_three_at_most_and_one_of_each_kind()` L69 → `.round()`, `.day()`, `.page()`
+- `.test_it_rests_after_some_days()` L78 → `.round()`, `.day()`
+- `.test_not_this_one_holds()` L87 → `.round()`, `.good()`, `.day()`, `.get()`
+- `.test_until_it_begins_again()` L98 → `.round()`, `.good()`, `.day()`
+- `.test_not_this_kind()` L108 → `.good()`, `.round()`, `.page()`, `.post()`
+- `.test_never_this_person()` L120 → `.round()`, `.day()`, `.good()`, `.get()`, `.page()`, `.post()`
+- `.test_each_works_alone()` L132 → `.round()`, `.page()`
+- `.test_a_slow_one_is_left_behind()` L141 → `.say()`, `.round()`, `.page()`, `.day()`
+- `.test_a_page_doesnt_wait()` L152 → `.round()`, `.day()`, `.page()`
+- `.test_broken_ones_are_left_out()` L168 → `.round()`, `.page()`
+- `.test_midnight_and_the_day_its_too_late()` L175 → `.round()`, `.day()`
+- `.test_another_time_zone()` L187
+- `.test_only_what_is_due_again()` L195 → `.good()`
+- `.test_only_you_in_the_page()` L206 → `.round()`, `.ask()`, `.mcp()`
+- `.test_what_isnt_a_kind_or_a_key()` L216 → `.post()`
+- `.test_what_is_written_down()` L220 → `.round()`, `.day()`, `.good()`
+- `Names` L235
+- `.test_of_what_you_said_no_to()` L236
+- `TheRealOnes` L243
+- `.test_every_kind_gets_through()` L246
+- `.test_what_is_private()` L254
+- `.test_hostile_titles_are_only_text()` L257 → `on()`, `.of()`, `.get()`, `Thing`
+- `.test_a_question_that_is_too_big_is_split()` L267 → `.facts()`, `on()`, `Thing`
+- `.test_the_past_comes_in_pieces()` L274 → `.chat()`, `Given`, `Facts`
+- `.test_people_named_in_titles()` L289 → `card()`, `event()`, `on()`, `called()`
+
+### `tests/server/test_suggest_patterns.py`
+
+- `noise()` L15
+- `some()` L24
+- `Noise` L35
+- `.found()` L36 → `noise()`, `some()`
+- `.test_thirty_random_years()` L45 → `.found()`
+- `.test_moods_that_last_for_days()` L50 → `.found()`
+- `.test_without_the_guard_there_would_be_many()` L53 → `.found()`
+- `Real` L58
+- `.setUp()` L59 → `noise()`, `some()`
+- `.test_found()` L64
+- `.test_fourteen_days_on_each_side()` L71 → `noise()`
+- `.test_a_good_summer_isnt_put_down_to_it()` L78 → `noise()`
+- `.test_only_half_of_the_time()` L83
+- `.test_nothing_moves_or_nothing_there()` L88
+- `Kind` L94
+- `.setUp()` L97 → `on()`, `.swap()`, `.setUp()`
+- `.test_the_sentence()` L108 → `.of()`
+- `.test_only_on_the_page()` L115
+- `.test_too_few_days()` L120 → `.of()`
+- `.test_a_person_and_a_place()` L124 → `on()`, `.of()`, `.chat()`, `Place`, `Thing`
+- `.test_music()` L138 → `.of()`
+- `.test_away_gives_nothing()` L146 → `.of()`
+- `.test_by_the_days_here()` L153 → `on()`
+- `.test_its_name_when_its_said_no_to()` L158
+
+### `tests/server/test_suggest_people.py`
+
+- `LostTouch` L10
+- `.test_often_and_then_not()` L13 → `.chat()`, `.of()`, `on()`, `.first()`
+- `.first()` L19
+- `.test_not_when()` L23 → `.chat()`, `.of()`
+- `.test_you_see_them_soon()` L31 → `.chat()`, `event()`, `on()`, `.of()`
+- `.test_somebody_elses_words_dont_count()` L36 → `event()`, `on()`, `.of()`
+- `.test_apps_away()` L42 → `.chat()`, `.of()`
+- `.test_who_died_or_was_archived()` L50 → `.chat()`, `write()`, `.forget()`, `.of()`, `.swap()`
+- `.forget()` L70
+- `.test_monica_doesnt_answer()` L74 → `.chat()`, `.forget()`, `.of()`, `without()`
+- `.test_a_card_that_says_so()` L84 → `.swap()`, `.chat()`, `.of()`
+- `.test_never_them_and_never_you()` L93 → `.chat()`, `.of()`, `card()`
+- `Birthday` L102
+- `.setUp()` L103 → `.setUp()`, `on()`, `Thing`
+- `.test_nothing_planned()` L107 → `.of()`, `on()`
+- `.test_something_is()` L113 → `event()`, `on()`, `.of()`, `Thing`
+- `.test_apps()` L121 → `.of()`
+- `.test_the_29th_of_february()` L130
+- `Trips` L136
+- `.setUp()` L137 → `.setUp()`, `on()`, `event()`, `Place`, `Thing`
+- `.test_free_days()` L144 → `.of()`
+- `.test_not_when()` L149 → `on()`, `event()`, `.of()`, `Place`, `Thing`
+- `.test_an_empty_calendar_says_nothing_about_weekdays()` L162 → `.of()`
+- `.test_a_trip_there_already()` L167 → `on()`, `.of()`, `Thing`
+- `.test_noticed()` L171 → `on()`, `.swap()`, `.of()`
+- `.test_what_a_coming_one_needs()` L177 → `on()`, `.swap()`, `.of()`, `Thing`, `link_add()`
+
+### `tests/server/test_suggest_things.py`
+
+- `end()` L14
+- `Photos` L18
+- `.setUp()` L19 → `.setUp()`, `.swap()`
+- `.photos()` L24 → `on()`, `Place`, `Thing`
+- `.test_a_full_day()` L27 → `.photos()`, `.of()`, `on()`
+- `.test_not_when()` L33 → `.photos()`, `on()`, `.of()`, `Thing`
+- `.test_few_or_long_ago()` L45 → `.photos()`, `.of()`
+- `.test_without_a_journal()` L50 → `.photos()`, `.of()`
+- `.test_the_albums_dont_come()` L55 → `.photos()`, `.of()`
+- `.test_a_trips()` L60 → `.photos()`, `on()`, `.of()`, `link_add()`, `end()`, `Thing`
+- `.test_what_belongs_together()` L70 → `event()`, `on()`, `.photos()`, `.of()`, `link_add()`, `end()`, `Place`
+- `.test_what_doesnt()` L79 → `event()`, `on()`, `.photos()`, `.of()`, `Place`
+- `Tasks` L87
+- `.setUp()` L88 → `.setUp()`, `.swap()`, `on()`, `Thing`
+- `.test_no_time_for_it()` L94 → `event()`, `on()`, `.of()`
+- `.test_not_when()` L99 → `on()`, `.of()`, `event()`, `Thing`
+- `.test_only_before_its_due()` L109 → `on()`, `.of()`, `Thing`
+- `.test_around_midnight_and_when_the_clocks_change()` L115 → `.of()`, `Thing`
+- `.test_others_were_prepared()` L122 → `link_add()`, `end()`, `event()`, `on()`, `.of()`
+- `.test_one_other_or_only_its_time_isnt_enough()` L134 → `link_add()`, `end()`, `event()`, `on()`, `.of()`
+- `.test_a_paper()` L140 → `on()`, `happened()`, `.of()`, `link_add()`, `end()`, `Thing`
+- `LeftOff` L148
+- `.test_books()` L149 → `on()`, `.swap()`, `.of()`, `Thing`
+- `.test_podcasts()` L155 → `on()`, `.swap()`, `.of()`, `Thing`
+- `.test_films_and_series()` L163 → `.swap()`, `.of()`
+- `.test_not_set_up_or_away()` L172 → `.of()`
+- `Recipes` L178
+- `.setUp()` L179 → `.setUp()`, `.meal()`, `.swap()`
+- `.meal()` L186 → `on()`
+- `.test_often_and_not_for_long()` L189 → `event()`, `on()`, `.of()`
+- `.test_not_when()` L196 → `on()`, `.of()`, `event()`
 
 ### `tests/server/world.py`
 
@@ -8357,4 +9054,5 @@ flowchart LR
 - `.ask()` L344
 - `.get()` L358 → `.ask()`
 - `.post()` L361 → `.ask()`
-- `.tool()` L364 → `.post()`
+- `.mcp()` L364 → `.post()`
+- `.tool()` L371 → `.mcp()`
