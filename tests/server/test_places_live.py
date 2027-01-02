@@ -373,14 +373,20 @@ class Live(World):
     def test_no_tool_knows_of_it(self):
         """Nothing an AI, a key or an automation can call leads here."""
         app = w.__file__.rsplit("/features/", 1)[0]
-        users = []
+        users, by_place = [], []
         for folder, _, names in os.walk(app):
             for name in names:
                 if name.endswith(".py") and not folder.endswith("static"):
                     with open(os.path.join(folder, name)) as f:
-                        if "whereabouts" in f.read():
-                            users.append(os.path.relpath(os.path.join(folder, name), app))
-        self.assertEqual(users, ["routes/live.py"])
+                        text = f.read()
+                    if "whereabouts" in text:
+                        users.append(os.path.relpath(os.path.join(folder, name), app))
+                    if "time_tasks" in text:
+                        by_place.append(os.path.relpath(os.path.join(folder, name), app))
+        # The reminder at a place looks too, for a task you turned it on for; it
+        # leads nowhere but to the page's own addresses and the server's start.
+        self.assertEqual(sorted(users), ["features/time_tasks.py", "routes/live.py"])
+        self.assertLessEqual(set(by_place), {"features/time_watch.py", "routes/time_part.py", "server.py"})
         self.assertFalse({"live", "live_map", "whereabouts"} & set(MCP_APPS))
 
 

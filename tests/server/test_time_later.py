@@ -45,7 +45,7 @@ class Later(World):
 class Kept(Later):
     def test_a_file_of_its_own(self):
         """Overview's time on your devices has time.db, and clears it."""
-        self.assertNotEqual(watch.opened().path, time_spent.opened().path)
+        self.assertNotEqual(watch.opened().path, time_spent.DB)
 
 
 class Issues(Later):
