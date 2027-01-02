@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.18:
+New in 2.9 to 2.19:
 
+- **Chats know your [contacts](#contacts)**: all of somebody's chats on their page, and **who's waiting for you** in
+  [Your Day](#overview).
 - **[Automations](#automations)**, an optional app: when something happens in one of your apps, do something in
   another. Each can be tried on last week first, and nothing in it deletes.
 - **[Chats](#chats)**, an optional app: WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your
@@ -748,6 +750,14 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **Your login** is used once and the password isn't kept. adlerOS keeps no message text, and it can't delete a
   message or leave a chat.
 - Linking an app, starting a chat, calls and encrypted chats stay in Element.
+- **Your contacts:** a WhatsApp chat belongs to the contact with that number. For the other apps adlerOS suggests who
+  it could be, and you say so once, in the chat or on the contact's page. You can undo it, or say it's nobody.
+- **Who's waiting for you:** [Your Day](#overview) shows up to six people who wrote last and had no answer for three
+  hours to two weeks. Muted chats and groups aren't there. "Not waiting" holds until they write again. If you
+  want, one notification in the evening tells you.
+- **In Overview:** how many messages with whom, for a day and a week.
+- **Linked:** a chat to a task, a note, a trip or anything else. A new message can begin an
+  [automation](#automations), which gets who wrote and in which chat, and never what they wrote.
 
 ## News
 
@@ -879,6 +889,8 @@ server, the one your phone keeps.
 - Someone's family and friends open their own page.
 - Monica's reminders for the week are in Overview.
 - Without an address book, the people in Monica alone.
+- **Their chats** in every app on their page, old ones too, once [Chats](#chats) is connected. Over the years counts
+  your messages.
 - **You and them:** on each person's page, the mails between you, the events with
   them, the photos they're in and when you were last in touch.
 - **Over the years:** how many days you had together, since when, what there was of it in each
