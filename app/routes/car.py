@@ -3,9 +3,11 @@ Phone's favorites and recents (each kept here, the same on every device),
 and StandBy's sense of where you are."""
 from web.router import get, post
 
+from features.alerts import zone
 from features.car import car_places, car_places_set
 from features.calls import forget
 from features.clock import SYNCED, clock_get, clock_set, standby_where
+from features.time_metrics import note_rings
 
 
 @get("/api/car/places")
@@ -25,6 +27,8 @@ def synced(name):
 
     def write(req):
         got = clock_set(req.body, SYNCED[name])
+        if got and name == "clock":
+            note_rings(got["data"].get("alarms"), zone())
         return req.send_json(200, got) if got else req.send_json(400, {"error": "data: Clock's, and at: a time"})
     get(f"/api/{name}")(read)
     post(f"/api/{name}", body=128 * 1024)(write)
