@@ -237,6 +237,11 @@ changed by an AI or a key. What somebody else wrote only goes into the titles an
 an address, a path, a device or a command, and that's checked when one is saved and every time it runs. Serious
 actions need a yes to exactly that action. They keep what they did in `data/automations.db` for 90 days.
 
+**The live map** shows only who you put on its list, in `data/live-map.json`, with the day somebody else agreed. Where
+anybody is stays in memory for a few seconds, and isn't in a file, a log or the register. No AI or key gets it. A phone
+can be sent three things and nothing else: to say where it is, to ring, and to stop ringing. **Directions** opens
+Google Maps with that one place, as Navigate in Car mode does.
+
 **AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
 admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
 its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read
