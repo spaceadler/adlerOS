@@ -39,8 +39,9 @@ def lately(since, viewer):
 
     def rang(a):
         at = (a.get("lastRang") or 0) * 60
-        if since < at <= now and said(at, viewer)[11:16] == f"{a['h']:02d}:{a['m']:02d}":
-            return Happened(f"alarm-rang-{a['id']}-{at}", "rang", at, one(a), f"{line(one(a).title)} rang at {a['h']:02d}:{a['m']:02d}")
+        clock = said(at, viewer)[11:16]
+        if since < at <= now and (clock == f"{a['h']:02d}:{a['m']:02d}" or a.get("early") == a["lastRang"]):  # early: by the day's first event
+            return Happened(f"alarm-rang-{a['id']}-{at}", "rang", at, one(a), f"{line(one(a).title)} rang at {clock}")
     return sorted(good(rang, alarms()), key=lambda h: h.at)
 
 

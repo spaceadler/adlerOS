@@ -16,6 +16,7 @@ from features.alerts import moment, now, once, soon_events, was_told
 from features.birthdays import is_birthdays
 from features.clock import clock_get
 from features.hass import ENTITY, ask, hass, hass_do
+from features.time_alarm import ring_time
 
 FILE = DATA / "house.json"
 WHEN = ("start", "end", "alarm")
@@ -88,7 +89,7 @@ def alarms(at):
             # One that rings once goes off as it rings: lastRang still says so.
             rang = a.get("lastRang") == int(at.timestamp() // 60)
             if (a.get("on") or rang) and (not a.get("days") or (at.weekday() + 1) % 7 in a["days"]):
-                found.append((a["id"], at.replace(hour=a["h"], minute=a["m"], second=0, microsecond=0)))
+                found.append((a["id"], ring_time(a, at.date(), at.tzinfo) if a.get("first") else at.replace(hour=a["h"], minute=a["m"], second=0, microsecond=0)))
         except (KeyError, TypeError, ValueError, AttributeError):
             continue
     return found
