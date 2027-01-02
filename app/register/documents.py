@@ -7,7 +7,7 @@ import urllib.error
 
 from features.deadlines import deadlines, newest
 from features.documents import paperless_all, paperless_json
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, line, moment
 
 SHOWN, LAST = 60, (20, 200)  # found at once, and how many of the newest are looked through
@@ -73,5 +73,5 @@ def lately(since, viewer):
     return sorted((h for both in good(happened, docs) for h in both), key=lambda h: h.at)
 
 
-register(App("documents", ("document",), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("documents", ("document",), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"new": "A new document", "deadline": "A new document has a day to pay, cancel or answer by"}))

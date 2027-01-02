@@ -11,6 +11,7 @@ from features.together import PARTS as WITH
 from mcp.ask import Failed, get, post
 from mcp.registry import tool
 from mcp.shared import day, may_see, moment, near, short, tz
+from mcp.whose import group_of
 
 # ------------------------------------------------------------- calendar
 
@@ -270,16 +271,10 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 
 # ---------------------------------------------------------------- links
 
-SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents",
-            "call": "contacts", "alarm": "clock", "device": "home", "entry": "journal", "song": "music", "album": "music", "playlist": "music", "episode": "media", "audiobook": "media",
-            "book": "media", "film": "media", "series": "media", "recording": "tv", "article": "news", "feed": "news", "memo": "files",
-            "recipe": "recipes", "meal": "recipes", "mood": "you", "syncfolder": "sync", "syncdevice": "sync"}
-
-
 def linkable(key, kind, its_key):
     if kind not in KINDS:
         raise Failed(f"kind: one of {', '.join(KINDS)}")
-    if SHOWN_IN.get(kind) not in key["apps"] or kind in ("note", "file", "memo") and not may_see(key, its_key):
+    if group_of(kind) not in key["apps"] or kind in ("note", "file", "memo") and not may_see(key, its_key):
         raise Failed(f"this key can't see that {kind}")
 
 

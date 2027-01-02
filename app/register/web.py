@@ -1,7 +1,7 @@
 """Web in the register: your favourites. Any other page is known by its address
 alone, and isn't asked for. What you searched for stays in Web."""
 from features.websearch import address, kept
-from register import App, Thing, register
+from register import THEIRS, App, Thing, register
 from register.shared import LONGEST, good, has, line
 
 
@@ -23,4 +23,4 @@ def get(kind, key, viewer):
     return thing(key, next((f["title"] for f in kept()["favourites"] if f["url"] == url), ""))
 
 
-register(App("web", ("page",), find=find, get=get))
+register(App("web", ("page",), outside=THEIRS, find=find, get=get))

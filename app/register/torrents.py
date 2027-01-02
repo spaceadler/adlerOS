@@ -3,7 +3,7 @@ names are somebody else's words."""
 import time
 
 from features.torrents import everything, lite
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, has, line, midnight, said
 
 
@@ -46,5 +46,5 @@ def lately(since, viewer):
     return sorted(good(happened, rows()), key=lambda h: h.at)
 
 
-register(App("torrents", ("torrent",), private=True, outside=True, find=find, get=get, between=between, lately=lately,
+register(App("torrents", ("torrent",), outside=THEIRS, private=True, find=find, get=get, between=between, lately=lately,
              events={"finished": "A torrent finished"}))

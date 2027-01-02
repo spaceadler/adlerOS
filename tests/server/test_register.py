@@ -21,10 +21,10 @@ class Rules(unittest.TestCase):
         register.APPS.clear()
         register.APPS.update(self.was)
 
-    def put(self, id, answer, kind=None, **more):
+    def put(self, id, answer, kind=None, outside=False, **more):
         def find(words, viewer):
             return answer() if callable(answer) else answer
-        return register.register(App(id, (kind or id,), find=find, **more))
+        return register.register(App(id, (kind or id,), outside=outside, find=find, **more))
 
     def test_one_app_away_leaves_the_others(self):
         def wrong(e):
@@ -63,7 +63,7 @@ class Rules(unittest.TestCase):
         self.assertEqual((got["mail"][0].outside, got["mine"][0].outside), (True, False))
 
     def test_what_happened_is_marked_too(self):
-        for app, outside, thing in (("a", True, None), ("b", False, Thing("b", "1", "B", outside=True)), ("c", False, Thing("c", "1", "C"))):
+        for app, outside, thing in (("a", True, None), ("b", register.SOME, Thing("b", "1", "B", outside=True)), ("c", False, Thing("c", "1", "C"))):
             register.register(App(app, (app,), outside=outside, events={"x": "X"}, lately=lambda since, viewer, t=thing: [Happened("1", "x", 1, t, "words")]))
         got = register.lately(0, UTC)[0]
         self.assertEqual([got[a][0].outside for a in "abc"], [True, True, False])
@@ -82,7 +82,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(register.find("  ", UTC), ({}, {}))
 
     def test_the_newest_of_what_happened(self):
-        register.register(App("a", ("a",), events={"x": "X"}, lately=lambda since, viewer: [Happened(str(n), "x", n) for n in range(300)]))
+        register.register(App("a", ("a",), outside=False, events={"x": "X"}, lately=lambda since, viewer: [Happened(str(n), "x", n) for n in range(300)]))
         got = register.lately(0, UTC)[0]["a"]
         self.assertEqual((len(got), got[0].id, got[-1].id), (register.MOST, "100", "299"))
 
@@ -124,9 +124,9 @@ class EveryApp(unittest.TestCase):
     def test_an_ai_knows_whose_each_kind_is(self):
         from features.links import KINDS
         from mcp.registry import APPS
-        from mcp.tools_plan import SHOWN_IN
-        self.assertEqual(set(KINDS) - set(SHOWN_IN), set())
-        self.assertEqual(set(SHOWN_IN.values()) - set(APPS), set())
+        from mcp.whose import NO_TOOLS, group_of
+        without = {k for app in NO_TOOLS if app in register.APPS for k in register.APPS[app].kinds}
+        self.assertEqual({k for k in KINDS if group_of(k) not in APPS}, without)
 
     def test_they_keep_to_the_contract(self):
         from features.links import KINDS

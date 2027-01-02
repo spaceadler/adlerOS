@@ -6,7 +6,7 @@ import calendar
 import datetime as dt
 
 from features.journal import FRONT, journal_folder, journal_search, open_entries
-from register import App, Thing, register
+from register import NONE, App, Thing, register
 from register.shared import good, has
 
 
@@ -40,4 +40,4 @@ def between(first, last, viewer):
     return [t for t in reversed(every()) if t.start <= last and (t.end or t.start) >= first]
 
 
-register(App("journal", ("entry",), private=True, find=find, get=get, between=between))
+register(App("journal", ("entry",), outside=NONE, private=True, find=find, get=get, between=between))

@@ -5,7 +5,7 @@ import time
 import urllib.error
 
 from features.videos import JF_FIELDS, JF_ID_RE, jf_conn, jf_item, jf_json, jf_search, jf_user, videos_local, videos_progress, videos_roots
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, batches, good, keyed, line, matching, midnight, plays, said, seconds, within
 
 KINDS = {"movie": "film", "video": "film", "series": "series"}
@@ -122,5 +122,5 @@ def lately(since, viewer):
     return sorted(found, key=lambda h: h.at)
 
 
-register(App("videos", ("film", "series"), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("videos", ("film", "series"), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"new": "A new film or episodes are in Jellyfin", "finished": "You watched a film or an episode to the end"}))

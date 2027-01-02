@@ -6,7 +6,7 @@ the guide's."""
 import time
 
 from features.viniplay import recordings
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, line, matching, said, seconds
 
 
@@ -36,5 +36,5 @@ def lately(since, viewer):
     return [Happened(f"iptv-recorded-{t.key}", "recorded", at, t, f"Recorded: {t.title}") for at, t in reversed(every(viewer)) if since < at <= now]
 
 
-register(App("iptv", ("recording",), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("iptv", ("recording",), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"recorded": "A recording is done"}))

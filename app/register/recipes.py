@@ -4,7 +4,7 @@ import datetime as dt
 import urllib.error
 
 from features import recipes
-from register import App, Thing, register
+from register import TAKEN, App, Thing, register
 from register.shared import LONGEST, good, has, line
 
 
@@ -38,4 +38,4 @@ def between(first, last, viewer):
     return sorted(found, key=lambda t: t.start)
 
 
-register(App("recipes", ("recipe", "meal"), find=find, get=get, between=between))
+register(App("recipes", ("recipe", "meal"), outside=TAKEN, find=find, get=get, between=between))

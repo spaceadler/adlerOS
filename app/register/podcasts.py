@@ -9,7 +9,7 @@ import urllib.error
 from features.audiobookshelf import ABS_ID_RE, abs_conn, abs_episode, abs_item, abs_json, abs_library, abs_progress_map
 from features.inside import listed
 from features.podcasts_local import pods_local, pods_local_episode, pods_progress, pods_roots
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, keyed, line, matching, plays, said, within
 
 FRESH = 14 * 86400  # an episode that came out longer ago was fetched by you, and isn't news
@@ -130,5 +130,5 @@ def lately(since, viewer):
     return sorted(found, key=lambda h: h.at)
 
 
-register(App("podcasts", ("episode", "audiobook"), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("podcasts", ("episode", "audiobook"), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"new": "A new episode is there", "started": "You began an episode or an audiobook", "finished": "You finished an episode or an audiobook"}))

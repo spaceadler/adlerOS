@@ -8,7 +8,7 @@ import unicodedata
 
 from features.music import music_dir, music_library, music_plays
 from features.year_music import listens
-from register import App, Thing, register
+from register import THEIRS, App, Thing, register
 from register.shared import LONGEST, good, keyed, line, matching, said, within
 
 FULL = 3  # different songs, and it's the album you heard
@@ -86,4 +86,4 @@ def between(first, last, viewer):
                                 *good(lambda x: song(x[2], said(x[1], viewer)), sorted(heard.values(), key=lambda x: -x[0]))])
 
 
-register(App("music", ("song", "album", "playlist"), outside=True, find=find, get=get, between=between))
+register(App("music", ("song", "album", "playlist"), outside=THEIRS, find=find, get=get, between=between))

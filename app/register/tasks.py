@@ -5,8 +5,8 @@ import datetime as dt
 
 from features.tasks import tasks_by_id, tasks_connected, tasks_done, tasks_local, tasks_read
 from features.vikunja import vk_all, vk_task
-from register import App, Happened, Thing, register
-from register.shared import LONGEST, from_mail, good, line, midnight, moment
+from register import TAKEN, App, Happened, Thing, register
+from register.shared import LONGEST, taken, good, line, midnight, moment
 
 DAY = dt.timedelta(days=1)
 MORNING = dt.timedelta(hours=8)  # when one that's due some time that day is told, as in features/alerts.py
@@ -19,7 +19,7 @@ def due(t, viewer):
 
 
 def maker(viewer):
-    mailed = from_mail("task")
+    mailed = taken("task")
 
     def thing(t):
         start, done = "", t.get("done", True)  # tasks_done() doesn't say what's clear
@@ -81,5 +81,5 @@ def lately(since, viewer):
     return sorted((h for h in found if since < h.at <= now.timestamp()), key=lambda h: h.at)
 
 
-register(App("tasks", ("task",), find=find, get=get, between=between, lately=lately,
+register(App("tasks", ("task",), outside=TAKEN, find=find, get=get, between=between, lately=lately,
              events={"due": "A task is due", "overdue": "A task's day is over and it's still open", "done": "A task is done", "new": "A task was added"}))

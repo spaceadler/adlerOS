@@ -11,7 +11,7 @@ from features import people
 from features.alerts import BATTERY_LOW, DANGER
 from features.hass import ENTITY, SHOWN, ask, hass_home, rooms
 from features.house_days import AT_ONCE, AWAY, BACK, ON, OPENS
-from register import App, Happened, Thing, register
+from register import SOME, App, Happened, Thing, register
 from register.shared import LONGEST, good, has, line
 
 KNOWN = {"smoke": "smoke", "gas": "gas", "carbon_monoxide": "gas", "moisture": "water", "safety": "alarm", "tamper": "alarm"}
@@ -107,6 +107,6 @@ def lately(since, viewer):
     return sorted(out.values(), key=lambda h: h.at)
 
 
-register(App("hass", ("device",), find=find, get=get, lately=lately,
+register(App("hass", ("device",), outside=SOME, find=find, get=get, lately=lately,
              events={"opened": "A door or a window opened", "smoke": "Smoke", "gas": "Gas or carbon monoxide", "water": "Water where there shouldn't be any", "alarm": "An alarm went off", "battery": "A battery is low",
                      "came": "Somebody came home", "left": "Somebody left home"}))

@@ -120,7 +120,7 @@ def ask(a, one, tool, level, key):
 
 def anyone(when):
     """Whether somebody else can set it off, by writing you for one."""
-    return when["kind"] == "event" and register.APPS[when["app"]].outside
+    return when["kind"] == "event" and register.APPS[when["app"]].outside in (register.THEIRS, register.SOME)
 
 
 def shown(tool, args, names=None):
@@ -189,7 +189,7 @@ def parts():
     from mcp.tools_rest import CAN
     hints = {("home_do", "do"): sorted({x for can in CAN.values() for x in can} | {"open", "close"})}
     return {
-        "apps": [{"id": a.id, "name": fields.app_name(a), "private": a.private, "outside": a.outside, "events": a.events if a.lately else {}, "between": bool(a.between)} for a in register.APPS.values()],
+        "apps": [{"id": a.id, "name": fields.app_name(a), "private": a.private, "outside": a.outside is register.THEIRS, "events": a.events if a.lately else {}, "between": bool(a.between)} for a in register.APPS.values()],
         "fields": [{"id": f, "says": says, "outside": outside, "always": f in fields.ALWAYS} for f, (says, outside) in fields.FIELDS.items()],
         "facts": [{"id": f, "says": says, "kind": kind, "how": whens.COMPARED[kind], "always": f in whens.ALWAYS} for f, (says, kind) in whens.FACTS.items()],
         "hours": list(whens.HOURS),

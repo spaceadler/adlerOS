@@ -25,7 +25,9 @@ LEFT_OUT = {
     "chats": "comes once each account in a chat is known for the contact it belongs to",
 }
 PRIVATE = {"mail", "journal", "torrents", "places", "mood", "phone", "chats"}
-OUTSIDE = {"mail", "documents", "torrents"}
+# Whose words its things hold, as each app says it in its file. Strangers' is the answer when in doubt.
+WHOSE = {register.THEIRS: {"mail", "documents", "torrents", "news", "web", "music", "videos", "podcasts", "books", "iptv", "gallery", "voice-memos", "files", "chats"},
+         register.SOME: {"calendar", "code", "sync", "hass", "phone"}, register.TAKEN: {"tasks", "luna", "clock", "trips", "recipes", "contacts"}, register.NONE: {"journal", "places", "mood"}}
 FILES = sorted(Path(register.__file__).parent.glob("*.py"))
 
 # Names of functions that change something, here and in adlerOS's own features.
@@ -65,7 +67,21 @@ class Whole(World):
     def test_private_and_outside_are_marked(self):
         for app in register.APPS.values():
             self.assertEqual(app.private, app.id in PRIVATE, app.id)
-        self.assertEqual([i for i in OUTSIDE if not register.APPS[i].outside], [])
+            self.assertIn(app.id, WHOSE[app.outside], "whose words does it hold? Say it in its file, and here")
+
+    def test_an_app_that_doesnt_say_whose_words_isnt_taken(self):
+        for said in ({}, {"outside": None}, {"outside": "maybe"}):
+            with self.assertRaises(ValueError):
+                register.register(register.App("new", ("new",), **said))
+        self.assertNotIn("new", register.APPS)
+
+    def test_what_says_its_all_yours_never_gives_a_strangers(self):
+        for file in FILES:
+            app = next((a for a in register.APPS.values() if (a.find or a.get).__module__ == f"register.{file.stem}"), None)
+            if app and app.outside is register.NONE:
+                self.assertNotIn("outside=", file.read_text().split("register(App(")[0], file.name)
+        with self.assertRaises(ValueError):
+            register.marked(register.APPS["journal"], Thing("entry", "k", "x", outside=True))
 
     def test_every_kind_can_be_linked(self):
         found = {}

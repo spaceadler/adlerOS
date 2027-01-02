@@ -11,7 +11,7 @@ from features.mail import MailError, accounts
 from features.mail import find as searched
 from features.mail_find import mail_where, of_days, with_ids
 from features.notes_mail import ours
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, line, said
 
 MOST, KEY = 60, 1000  # messages of an account's folder; letters of a key, as a link takes them
@@ -91,5 +91,5 @@ def lately(since, viewer):
     return list(found.values())
 
 
-register(App("mail", ("mail",), private=True, outside=True, find=find, get=get, between=between, lately=lately,
+register(App("mail", ("mail",), outside=THEIRS, private=True, find=find, get=get, between=between, lately=lately,
              events={"new": "A mail came in"}))

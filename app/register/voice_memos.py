@@ -3,7 +3,7 @@ made. Only names and times, never what's said in it."""
 import time
 
 from features.memos import memos
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, keyed, line, matching, said
 
 
@@ -29,5 +29,5 @@ def lately(since, viewer):
     return [Happened(f"voice-memos-recorded-{t.key}", "recorded", at, t, f"A voice memo: {t.title}") for at, t in reversed(every(viewer)) if since < at <= now]
 
 
-register(App("voice-memos", ("memo",), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("voice-memos", ("memo",), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"recorded": "A voice memo was recorded"}))

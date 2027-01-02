@@ -118,9 +118,10 @@ def end(change, tool, said, wrong):
     moved(change["id"], "running", state)
     ai_log.ended(change["id"], state)
     settled(change)
-    heard_from(change["chat"], tool)
     if wrong:
         ai_auto.end(change["chat"], "failed")
+    if wrong or change["level"] >= ai_rules.WIDE:  # a small one's only says back what was given
+        heard_from(change["chat"], tool)
     return state, said[:500] if wrong else ""
 
 

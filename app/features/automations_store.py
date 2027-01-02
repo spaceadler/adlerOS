@@ -217,6 +217,12 @@ def mark(left, chain):
         db.execute("DELETE FROM made WHERE until < ? OR rowid <= (SELECT max(rowid) FROM made) - ?", (time.time() - 86400 * 8, MADE))
 
 
+def made_keys(kind):
+    """The keys of all of a kind that automations made or changed."""
+    with _db as db:
+        return {r[0] for r in db.execute("SELECT DISTINCT key FROM made WHERE kind = ? AND until IS NULL", (kind,))}
+
+
 def chain_of(app, happened):
     """The automations whose doing this is, [] when it's nobody's."""
     t, found = happened.thing, []

@@ -6,7 +6,7 @@ import urllib.error
 
 from features import news_local
 from features.news import ask, news_alone, news_on
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import HOUR, KEY, LONGEST, batches, good, has, line, midnight, reach, said, seconds, within
 
 NEWEST, STARRED = 100, 50
@@ -111,5 +111,5 @@ def lately(since, viewer):
     return sorted(found, key=lambda h: h.at)
 
 
-register(App("news", ("article", "feed"), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("news", ("article", "feed"), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"new": "New articles in a feed, an hour's at a time", "stopped": "A feed stopped working"}))

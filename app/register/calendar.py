@@ -10,8 +10,8 @@ from features.alerts import alert_settings
 from features.birthdays import is_birthdays
 from features.caldav import calendar_state
 from features.places import places_all
-from register import App, Happened, Place, Thing, register
-from register.shared import LONGEST, from_mail, good, has, line, moment
+from register import SOME, App, Happened, Place, Thing, register
+from register.shared import LONGEST, taken, good, has, line, moment
 
 BACK, AHEAD = dt.timedelta(days=5 * 366), dt.timedelta(days=366)  # how far Search looks
 DAY = dt.timedelta(days=1)
@@ -52,7 +52,7 @@ def where(location, mine):
 
 def maker(viewer):
     """What makes a thing of one time of an event."""
-    mine, mailed = spots(viewer), from_mail("event")
+    mine, mailed = spots(viewer), taken("event")
 
     def thing(o):
         who, names = people.found([("email", p, "") for p in o["people"]])
@@ -115,5 +115,5 @@ def lately(since, viewer):
     return list(good(lambda f: Happened(f"event-{f[1]}-{f[2]['id']}-{f[2]['start']}", f[1], f[0], thing(f[2]), f[3]), sorted(found, key=lambda f: f[0])))
 
 
-register(App("calendar", ("event",), find=find, get=get, between=between, lately=lately,
+register(App("calendar", ("event",), outside=SOME, find=find, get=get, between=between, lately=lately,
              events={"soon": "An event is about to start", "starts": "An event starts", "ends": "An event is over"}))

@@ -9,7 +9,7 @@ import time
 from features.files import locate
 from features.sync_conflicts import conflicts
 from features.syncthing import asked, troubles
-from register import App, Happened, Thing, register
+from register import SOME, App, Happened, Thing, register
 from register.shared import LONGEST, good, has, line, moment, opener
 
 _lock = threading.Lock()
@@ -79,5 +79,5 @@ def lately(since, viewer):
     return sorted((h for h in found if since < h.at <= time.time()), key=lambda h: h.at)
 
 
-register(App("sync", ("syncfolder", "syncdevice"), find=find, get=get, lately=lately,
+register(App("sync", ("syncfolder", "syncdevice"), outside=SOME, find=find, get=get, lately=lately,
              events={"stuck": "A folder can't sync", "conflict": "Two devices changed the same file", "asks": "A device wants to sync with you"}))

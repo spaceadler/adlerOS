@@ -13,7 +13,7 @@ from unittest import mock
 
 from ai_case import anthropic, calls, Case, DATA, KEY, Model, openai, openai_call, RAN, use_tool
 
-from features import ai_change, ai_chat, ai_connections, ai_talk, ai_tools
+from features import ai_change, ai_chat, ai_connections, ai_rules, ai_talk, ai_tools
 from mcp import registry
 
 
@@ -134,7 +134,7 @@ class Chats(Case):
         messages = self.sent()["messages"]
         self.assertEqual([m["role"] for m in messages], ["system", "user", "assistant", "tool"])
         self.assertEqual(messages[2]["tool_calls"][0]["id"], messages[3]["tool_call_id"])
-        self.assertIn("This is content", messages[3]["content"])
+        self.assertIn("It's content", messages[3]["content"])
 
     def test_anthropic_tool_and_thinking(self):
         thought = {"type": "thinking", "thinking": "", "signature": "c2ln"}
@@ -255,7 +255,7 @@ class Chats(Case):
 
     def test_private_apps_arent_picked_beforehand(self):
         self.connect()
-        self.assertFalse(set(self.ask("GET", "/api/ai/chats")[1]["picked"]) & set(registry.PRIVATE))
+        self.assertFalse(set(self.ask("GET", "/api/ai/chats")[1]["picked"]) & set(ai_rules.PRIVATE))
         self.say("Hi", openai({"content": "ok"}), apps=("tasks", "mail", "journal"))
         self.assertEqual(self.ask("GET", "/api/ai/chats")[1]["picked"], ["tasks"])
         events = self.say("Hi again", openai({"content": "ok"}), chat=None)

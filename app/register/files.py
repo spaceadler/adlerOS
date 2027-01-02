@@ -3,7 +3,7 @@ from pathlib import Path
 
 from features.files import file_kind
 from features.search import search_files
-from register import App, Thing, register
+from register import THEIRS, App, Thing, register
 from register.shared import LONGEST, good, opener
 
 LOOKED = 2000  # of what's called so, since many may be in places that stay out
@@ -26,4 +26,4 @@ def get(kind, key, viewer):
     return thing(key, opener()(key))
 
 
-register(App("files", ("file",), find=find, get=get))
+register(App("files", ("file",), outside=THEIRS, find=find, get=get))

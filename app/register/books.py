@@ -5,7 +5,7 @@ import time
 
 from features.books import books_dir, books_everywhere
 from features.year_apps import READ
-from register import App, Happened, Thing, register
+from register import THEIRS, App, Happened, Thing, register
 from register.shared import LONGEST, good, keyed, line, matching, said, within
 
 
@@ -37,5 +37,5 @@ def lately(since, viewer):
             for at, pct, t in sorted(every(viewer), key=lambda b: b[0]) if pct >= READ and since < at <= now]
 
 
-register(App("books", ("book",), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("books", ("book",), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"finished": "You finished a book"}))

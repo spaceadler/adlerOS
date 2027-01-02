@@ -8,7 +8,7 @@ import urllib.error
 from collections import defaultdict
 
 from features import gitea
-from register import App, Happened, Thing, register
+from register import SOME, App, Happened, Thing, register
 from register.shared import LONGEST, good, has, line, moment
 
 ISSUE = re.compile(r"([\w.-]{1,100}/[\w.-]{1,100})#([1-9]\d{0,9})")
@@ -83,6 +83,6 @@ def lately(since, viewer):
     return sorted({h.id: h for h in good(happened, feed)}.values(), key=lambda h: h.at)
 
 
-register(App("code", ("repo", "issue"), find=find, get=get, between=between, lately=lately,
+register(App("code", ("repo", "issue"), outside=SOME, find=find, get=get, between=between, lately=lately,
              events={"pushed": "Somebody pushed commits", "issue": "A new issue", "pull": "A new pull request", "said": "A comment on an issue or a pull request", "closed": "An issue or a pull request was closed", "reopened": "One was opened again",
                      "merged": "A pull request was merged", "approved": "A pull request was approved", "tagged": "A new tag", "released": "A new release", "made": "A new repository"}))

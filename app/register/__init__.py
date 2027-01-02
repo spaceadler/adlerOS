@@ -14,7 +14,8 @@ Three rules hold for all of it:
 - Nothing here changes anything, and nothing here deletes.
 - outside says whose words a thing holds. Somebody else's are shown and
   searched, and never decide what happens (an event's words can fill in a
-  title, not choose what's done)."""
+  title, not choose what's done). Each app has to say so, and what an AI, a
+  key or an automation may do goes by that (mcp/whose.py)."""
 import datetime as dt
 import sqlite3
 import threading
@@ -25,6 +26,7 @@ from typing import Callable, Optional
 
 AWAY = (LookupError, OSError, ValueError, TypeError, AttributeError, sqlite3.Error)  # isn't set up, didn't answer, or answered something odd
 PATIENCE = 8      # seconds the others wait for a slow app
+THEIRS, SOME, TAKEN, NONE = True, "some", "taken", False  # whose words an app's things hold (App.outside)
 MOST = 200        # things one app gives for a question
 LONGEST = 3660    # days asked at once
 _pool = ThreadPoolExecutor(16, "register")
@@ -87,8 +89,9 @@ class App:
     viewer is your time zone."""
     id: str                        # as in own-apps.js
     kinds: tuple                   # of its things, as in features/links.py
+    outside: object = None         # has to be said. THEIRS: all its things hold somebody else's words. SOME: others can put theirs in some.
+                                   # TAKEN: only where you, or an automation, put them in. NONE: never. Of SOME and TAKEN each thing says
     private: bool = False          # never picked beforehand for an AI or a key
-    outside: bool = False          # its things hold somebody else's words
     find: Optional[Callable] = None     # (words, viewer) -> [Thing], the best first
     get: Optional[Callable] = None      # (kind, key, viewer) -> Thing, or None when it's gone
     between: Optional[Callable] = None  # (first day, last day, viewer) -> [Thing], the ones that touch these days
@@ -100,6 +103,8 @@ APPS = {}
 
 
 def register(app):
+    if app.outside is None or app.outside not in (THEIRS, SOME, TAKEN, NONE):
+        raise ValueError(f"{app.id}: say whose words its things hold (outside)")
     if app.id in APPS or any(k in a.kinds for a in APPS.values() for k in app.kinds):
         raise ValueError(f"{app.id}: there already, or one of its kinds is")
     APPS[app.id] = app
@@ -124,11 +129,13 @@ def marked(app, got):
     thing = got.thing if isinstance(got, Happened) else got
     if thing and thing.kind not in app.kinds:
         raise ValueError(f"{app.id} gave a {thing.kind}")
-    if thing and app.outside and not thing.outside:
+    if thing and app.outside == NONE and thing.outside:
+        raise ValueError(f"{app.id} gave somebody else's words")
+    if thing and app.outside == THEIRS and not thing.outside:
         thing = Thing(**{**vars(thing), "outside": True})
     if not isinstance(got, Happened):
         return thing
-    return Happened(got.id, got.event, got.at, thing, got.words, got.outside or app.outside or bool(thing and thing.outside))
+    return Happened(got.id, got.event, got.at, thing, got.words, got.outside or app.outside == THEIRS or bool(thing and thing.outside))
 
 
 def everyone(what, *args, apps=None, patience=PATIENCE):

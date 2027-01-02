@@ -2,7 +2,7 @@
 wrote beside them is searched and never given, nor is the place or what was
 going on."""
 from features import mood
-from register import App, Thing, register
+from register import NONE, App, Thing, register
 from register.shared import good, has, line, moment
 
 
@@ -37,4 +37,4 @@ def between(first, last, viewer):
     return list(good(lambda f: thing(f, viewer), reversed(every(viewer, first, last))))
 
 
-register(App("mood", ("mood",), private=True, find=find, get=get, between=between))
+register(App("mood", ("mood",), outside=NONE, private=True, find=find, get=get, between=between))

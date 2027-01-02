@@ -5,7 +5,7 @@ import urllib.error
 
 from features.carddav import CARD_ID, card_by_id, card_public, carddav_state
 from features.monica import CONTACT_ID, contact_card, contacts_list, monica_contact
-from register import App, Happened, Place, Thing, register
+from register import TAKEN, App, Happened, Place, Thing, register
 from register.shared import LONGEST, good, has, line, midnight
 
 
@@ -86,5 +86,5 @@ def lately(since, viewer):
     return list(good(happened, birthdays(dt.datetime.fromtimestamp(max(0, since), viewer).date(), now.date())))
 
 
-register(App("contacts", ("person",), find=find, get=get, between=between, lately=lately,
+register(App("contacts", ("person",), outside=TAKEN, find=find, get=get, between=between, lately=lately,
              events={"birthday": "It's somebody's birthday"}))

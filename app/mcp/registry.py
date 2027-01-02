@@ -3,10 +3,11 @@ whether it changes something. The files tools_*.py add theirs with @tool."""
 from dataclasses import dataclass
 from typing import Callable
 
+from features import ai_rules
 from mcp.ask import Failed
 
-# id -> (its name, what a key with it may see). Private ones aren't ticked
-# to begin with when you make a key.
+# id -> (its name, what a key with it may see). Whose words each holds, and
+# which are private, is in mcp/whose.py.
 APPS = {
     "calendar": ("Calendar", "Your events, free time, and what to have ready"),
     "tasks": ("Tasks", "Your projects and to-dos"),
@@ -32,7 +33,6 @@ APPS = {
     "journal": ("Journal", "What you wrote, except in locked parts"),
     "you": ("Your Time and places", "Where your time goes, where you were, and looking back"),
 }
-PRIVATE = ("torrents", "mail", "journal", "you")
 TYPES = {"text": str, "day": str, "time": str, "number": int, "yes": bool, "words": list}
 TOOLS = {}
 
@@ -89,5 +89,6 @@ def tool(app, name, title, about, /, change=False, **takes):
 
 
 def allowed(key, app=None):
-    """The tools a key has, on the server for one app or for all of them."""
-    return [t for t in TOOLS.values() if t.app in (*key["apps"], "all") and (key["change"] or not t.change) and (not app or t.app == app)]
+    """The tools a key has, on the server for one app or for all of them. None
+    of level 4 (features/ai_rules.py), which is also one nobody gave a level."""
+    return [t for t in TOOLS.values() if t.app in (*key["apps"], "all") and (key["change"] or not t.change) and ai_rules.level(t) < ai_rules.NEVER and (not app or t.app == app)]

@@ -70,11 +70,13 @@ def good(make, rows):
             yield one
 
 
-def from_mail(kind):
-    """The keys of what was made from a mail or is linked to one: it may hold
-    the mail's words."""
+def taken(kind):
+    """The keys of what may hold somebody else's words because they were put
+    there: what was made from a mail or is linked to one, and what an
+    automation made, which can fill in a mail's or a feed's."""
+    from features.automations_store import made_keys  # it loads the tools, which load this
     ends = [(x["a"], x["b"]) for x in load()]
-    return {a["key"] for pair in ends for a, b in (pair, pair[::-1]) if a["kind"] == kind and b["kind"] == "mail"}
+    return {a["key"] for pair in ends for a, b in (pair, pair[::-1]) if a["kind"] == kind and b["kind"] == "mail"} | made_keys(kind)
 
 
 def matching(words, things):

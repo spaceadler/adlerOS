@@ -5,8 +5,9 @@ import time
 from web.router import get, post
 
 from mcp import keys
-from mcp.registry import APPS, PRIVATE, TOOLS
+from mcp.registry import APPS, allowed
 from mcp.server import answer
+from mcp.whose import PRIVATE, strangers
 
 WRONG, WRONG_FOR = 20, 60  # so many wrong keys from one place, in so many seconds
 _wrong = {}  # client -> [when]
@@ -50,8 +51,11 @@ def only_post(req):
 
 
 def told():
-    count = {a: [sum(t.app == a and not t.change for t in TOOLS.values()), sum(t.app == a and t.change for t in TOOLS.values())] for a in APPS}
-    return {"keys": keys.listed(), "log": keys.logged()[:50], "apps": [{"id": a, "name": name, "about": about, "private": a in PRIVATE, "tools": count[a]} for a, (name, about) in APPS.items()]}
+    """strangers: others can put words there, so a key that sees it and may
+    change things could be talked into some."""
+    every = {"apps": list(APPS), "change": True}
+    count = {a: [sum(t.change is change for t in allowed(every, a)) for change in (False, True)] for a in APPS}
+    return {"keys": keys.listed(), "log": keys.logged()[:50], "apps": [{"id": a, "name": name, "about": about, "private": a in PRIVATE, "strangers": strangers(a), "tools": count[a]} for a, (name, about) in APPS.items()]}
 
 
 @get("/api/ai")

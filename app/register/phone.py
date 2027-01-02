@@ -5,7 +5,7 @@ import datetime as dt
 
 from features import people
 from features.calls import made
-from register import App, Thing, register
+from register import SOME, App, Thing, register
 from register.shared import LONGEST, good, has, said
 
 
@@ -48,4 +48,4 @@ def between(first, last, viewer):
     return sorted(good(maker(viewer), made(first, last, viewer)), key=lambda t: t.start)
 
 
-register(App("phone", ("call",), private=True, find=find, get=get, between=between))
+register(App("phone", ("call",), outside=SOME, private=True, find=find, get=get, between=between))

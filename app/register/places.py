@@ -4,7 +4,7 @@ all worked out again when the phone sends what it had kept, and one's start
 can move then."""
 from features.dawarich import dawarich
 from features.places import between as stays, places_all
-from register import App, Place, Thing, register
+from register import NONE, App, Place, Thing, register
 from register.shared import LONGEST, good, has, line, midnight, said
 
 
@@ -36,4 +36,4 @@ def between(first, last, viewer):
     return list(good(lambda s: thing(known[s["id"]], said(s["at"], viewer), said(s["at"] + s["minutes"] * 60, viewer)), there))
 
 
-register(App("places", ("place",), private=True, find=find, get=get, between=between))
+register(App("places", ("place",), outside=NONE, private=True, find=find, get=get, between=between))

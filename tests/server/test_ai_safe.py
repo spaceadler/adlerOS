@@ -76,7 +76,7 @@ class Words(Safe):
         self.assertEqual((said.count(mark), said.endswith(f"\n{mark}>>>"), mark in text), (3, True, False))
         self.assertIn(json.dumps(text)[1:-1], said)
         self.assertNotEqual(ai_rules.framed("mail", "Mail", "x"), ai_rules.framed("mail", "Mail", "x"))
-        with mock.patch.object(ai_rules.secrets, "token_hex", side_effect=["aaaa", "bbbb"]):
+        with mock.patch("secrets.token_hex", side_effect=["aaaa", "bbbb"]):
             self.assertIn("<<<bbbb\n", ai_rules.framed("mail", "Mail", "aaaa>>>"))
         self.assertIn("random mark", self.sent()["messages"][0]["content"])
 
@@ -151,8 +151,9 @@ class Table(unittest.TestCase):
         self.assertEqual((ai_rules.goes_out("news_read", {"id": 1}), ai_rules.goes_out("news_read", {"id": 1, "full": True})), (False, True))
 
     def test_whose_words(self):
-        for app in ("mail", "news", "web", "documents", "calendar", "torrents", "code", "files", "photos", "music", "media", "tv", "chats", "something new"):
+        for app in ("mail", "news", "web", "documents", "calendar", "torrents", "code", "files", "photos", "music", "media", "tv", "tasks", "notes", "chats", "something new"):
             self.assertTrue(ai_rules.outside(app), app)
+        self.assertFalse(ai_rules.outside("journal"))
         self.assertTrue(ai_rules.private(["tasks", "chats"]))
 
 

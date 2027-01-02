@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from features.faces import people
 from features.gallery import UUID_RE, immich_json
 from features.shots import taken
-from register import MOST, App, Happened, Place, Thing, register
+from register import MOST, THEIRS, App, Happened, Place, Thing, register
 from register.shared import HOUR, LONGEST, batches, good, has, line, midnight, reach, seconds, within
 
 LIKE = 24          # photos that look like the words: Immich always has some, the less like them the further down
@@ -107,5 +107,5 @@ def lately(since, viewer):
     return list(good(happened, batches(rows, since)))
 
 
-register(App("gallery", ("photo",), outside=True, find=find, get=get, between=between, lately=lately,
+register(App("gallery", ("photo",), outside=THEIRS, find=find, get=get, between=between, lately=lately,
              events={"new": "New photos came in, an hour's at a time"}))
