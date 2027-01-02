@@ -95,7 +95,8 @@ function clNextFire(a, from) {
     d.setDate(d.getDate() + i);
     d.setHours(a.h, a.m, 0, 0);
     if (d <= from) continue;
-    if (!a.days?.length || a.days.includes(d.getDay())) return d;
+    const at = !a.days?.length || a.days.includes(d.getDay()) ? taNext(a, d, from) : null; // earlier by the day's first event, maybe
+    if (at) return at;
   }
   return null;
 }
@@ -330,20 +331,20 @@ function clAlarms(main) {
       t.lastRang = Math.floor(Date.now() / 60000);
       clSave(x);
       clRender();
-      if (t.on) clSaysWhen(t);
+      if (t.on) { clSaysWhen(t); taSoon(); }
     });
     const remove = clock.editing ? el("button", { type: "button", class: "cl-remove" }, "Delete") : "";
     if (remove) remove.addEventListener("click", (e) => { e.stopPropagation(); const x = clData(); x.alarms = x.alarms.filter((y) => y.id !== a.id); clSave(x); clRender(); });
     const row = el("div", { class: `cl-row cl-alarm${a.on ? "" : " off"}`, role: "button", tabindex: "0" },
       el("div", { class: "cl-row-text" }, el("div", { class: "cl-big-time" }, hm, period ? el("small", {}, period) : ""),
-        el("span", { class: "cl-sub" }, [a.label || "Alarm", clDaysText(a.days)].filter(Boolean).join(", "))),
+        el("span", { class: "cl-sub" }, [a.label || "Alarm", clDaysText(a.days)].filter(Boolean).join(", ")), taLine(a)),
       remove || toggle);
     row.addEventListener("click", () => clAlarmEditor(a));
     row.addEventListener("keydown", (e) => { if (e.key === "Enter") clAlarmEditor(a); });
     return menuOn(row, () => [{ label: "Edit…", run: () => clAlarmEditor(a) }, { label: a.on ? "Turn off" : "Turn on", run: () => toggle.click() }, ...lkItems(LK_MAKE.alarm(a)), { label: "Delete", destructive: true, run: () => { const x = clData(); x.alarms = x.alarms.filter((y) => y.id !== a.id); clSave(x); clRender(); } }]);
   });
   main.replaceChildren(el("div", { class: "mu-page cl-page" }, clHead("Alarms", { edit: d.alarms.length > 0, add: () => clAlarmEditor(null) }),
-    ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "No alarms: + sets one. They ring on every device where adlerOS is open.")])));
+    ...(rows.length ? rows : [el("p", { class: "vd-dim" }, "No alarms: + sets one. They ring on every device where adlerOS is open.")]), ...(rows.length ? [taSleep()] : [])));
 }
 
 function clSaysWhen(a) {
@@ -372,11 +373,13 @@ function clAlarmEditor(a) {
   const sound = clSoundPicker(al.sound);
   const snooze = el("input", { type: "checkbox", ...(al.snooze ? { checked: "" } : {}) });
   const snoozeMin = el("select", { class: "field-input cl-snooze-min" }, ...Array.from({ length: 15 }, (_, i) => el("option", { value: String(i + 1), ...(i + 1 === (al.snoozeMin || 9) ? { selected: "" } : {}) }, `${i + 1} min`)));
-  const row = (name, ...control) => el("label", { class: "cl-form-row" }, el("span", {}, name), ...control);
+  const row = (name, ...control) => el("label", { class: "cl-form-row" }, el("span", {}, name), ...control), by = taForm(al); // by the day's first event (time-alarm.js)
   const save = el("button", { type: "button", class: "button-primary" }, "Save");
   save.addEventListener("click", () => {
     const [h, m] = (time.value || "07:00").split(":").map(Number);
-    Object.assign(al, { h, m, label: label.value.trim(), sound: sound.value, snooze: snooze.checked, snoozeMin: Number(snoozeMin.value), on: true, snoozeUntil: null,
+    let first;
+    try { first = by.read(h, m); } catch (e) { return toast(e.message); }
+    Object.assign(al, { h, m, first, early: null, label: label.value.trim(), sound: sound.value, snooze: snooze.checked, snoozeMin: Number(snoozeMin.value), on: true, snoozeUntil: null,
       lastRang: Math.floor(Date.now() / 60000) }); // not in the minute it's set: from the next time it comes round
     const d = clData();
     const i = d.alarms.findIndex((x) => x.id === al.id);
@@ -386,6 +389,7 @@ function clAlarmEditor(a) {
     clSoundStop();
     clRender();
     clSaysWhen(al);
+    if (first) taSoon();
   });
   const cancel = el("button", { type: "button", class: "button-secondary" }, "Cancel");
   cancel.addEventListener("click", () => { clSoundStop(); closeModal(); });
@@ -396,7 +400,7 @@ function clAlarmEditor(a) {
     actions.unshift(del);
   }
   openModal(el("div", { class: "dialog material cl-dialog", role: "dialog", "aria-modal": "true" }, el("h2", {}, fresh ? "Add Alarm" : "Edit Alarm"), time,
-    el("div", { class: "cl-form" }, row("Repeat", days), row("Label", label), row("Sound", sound), row("Snooze", snooze, snoozeMin)),
+    el("div", { class: "cl-form" }, row("Repeat", days), row("Label", label), row("Sound", sound), row("Snooze", snooze, snoozeMin)), by.node, by.lights,
     el("div", { class: "dialog-actions" }, ...actions)), { onClose: clSoundStop });
   time.focus();
 }
@@ -581,21 +585,22 @@ function clCheck() {
   }
   for (const a of d.alarms) {
     if (!a.on) continue;
-    const due = a.snoozeUntil ? a.snoozeUntil <= now : clDue(a, now);
+    const due = a.snoozeUntil ? a.snoozeUntil <= now : clDue(a, now) || taDue(a, now);
     if (!due) continue;
+    taMark(a, now);
     a.snoozeUntil = null;
     a.lastRang = Math.floor(now / 60000);
     if (!a.days?.length && !a.snoozeUntil) a.on = false; // once: off after it rings
     clSave(d);
     if (isOpen("clock") && clock.tab === "alarms") clRender();
-    const { hm, period } = clAlarmTime(a);
-    return clRing({ kind: "alarm", key: `alarm:${a.id}:${a.lastRang}`, title: a.label || "Alarm", sub: `${hm}${period ? ` ${period}` : ""}`, sound: a.sound, alarm: a });
+    const { hm, period } = a.early === a.lastRang ? clParts(new Date(now)) : clAlarmTime(a);
+    return clRing({ kind: "alarm", key: `alarm:${a.id}:${a.lastRang}`, title: [a.label || "Alarm", taWhy(a)].filter(Boolean).join(". "), sub: `${hm}${period ? ` ${period}` : ""}`, sound: a.sound, alarm: a });
   }
 }
 // This minute is the alarm's, on one of its days, and it hasn't rung in it.
 function clDue(a, now) {
   const d = new Date(now);
-  return d.getHours() === a.h && d.getMinutes() === a.m && (!a.days?.length || a.days.includes(d.getDay())) && a.lastRang !== Math.floor(now / 60000);
+  return d.getHours() === a.h && d.getMinutes() === a.m && (!a.days?.length || a.days.includes(d.getDay())) && a.lastRang !== Math.floor(now / 60000) && !taRang(a, d);
 }
 
 function clRing(r) {

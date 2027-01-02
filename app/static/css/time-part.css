@@ -1,0 +1,40 @@
+/* What Calendar, Tasks, Clock, Trips and Places have of each other (time-*.js). */
+.ta-line { display: block; max-width: 46ch; margin-top: 2px; line-height: 1.35; }
+.ta-form { margin-top: 10px; }
+.ta-form [hidden] { display: none; }
+.ta-says { margin: 8px 12px 10px; font-size: 13px; line-height: 1.4; text-align: start; }
+.ta-fold { margin-top: 22px; }
+.ta-fold summary { padding: 8px 0; color: rgb(255 255 255 / 0.7); font-size: 14px; cursor: pointer; }
+.ta-day { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 12px; padding: 7px 0; border-top: 1px solid rgb(255 255 255 / 0.08); font-size: 14px; font-variant-numeric: tabular-nums; }
+.tw-self { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 14px; text-align: start; }
+.tw-on:not(:empty) { margin-top: 10px; }
+.tw-list { margin-top: 26px; }
+.tw-line { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; }
+.tw-line.off .tw-words { opacity: 0.6; }
+.tw-words { flex: 1; min-width: 0; }
+.tw-words b, .tw-words small { display: block; overflow-wrap: anywhere; }
+.tw-words b { font-size: 14px; font-weight: 550; }
+.tw-words small { color: rgb(255 255 255 / 0.55); font-size: 12.5px; }
+.tw-over { flex-shrink: 0; width: 51px; color: rgb(255 255 255 / 0.6); font-style: normal; text-align: center; }
+.tc-lists { margin-top: 14px; }
+.tc-around { text-align: start; }
+.tc-around > div:not(:empty) { margin-top: 10px; }
+.tc-person { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.tc-name { flex: 1; min-width: 0; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13.5px; font-weight: 550; overflow-wrap: anywhere; text-align: start; cursor: pointer; }
+.tc-name:hover { background: rgb(255 255 255 / 0.08); }
+.tc-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 8px; }
+.tc-photos button { aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: 6px; background: rgb(255 255 255 / 0.08); cursor: pointer; }
+.tc-photos img { width: 100%; height: 100%; object-fit: cover; }
+.tq-paper { display: flex; align-items: center; gap: 8px; }
+.tq-paper .lk-row, .tq-paper .tw-words { flex: 1; min-width: 0; }
+.tq-here { flex-shrink: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #34c759; color: #06130d; font-size: 12px; font-style: normal; font-weight: 700; }
+.tq-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tq-things { max-height: min(40vh, 340px); margin: 10px 0; overflow-y: auto; }
+.tq-thing { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 4px 2px; border-bottom: 1px solid rgb(255 255 255 / 0.08); text-align: start; }
+.tq-thing span { min-width: 0; overflow-wrap: anywhere; }
+.tq-thing .field-input { width: auto; }
+.tq-trips { display: grid; gap: 8px; margin: 12px 0; }
+.tx-done .tc-name { opacity: 0.55; text-decoration: line-through; }
+.tx-line { margin: 6px 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.tx-eaten { display: flex; gap: 8px; margin: 8px 0; }
+.tx-eaten .field-input { flex: 1; min-width: 0; }

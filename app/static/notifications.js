@@ -26,7 +26,7 @@ const NOTE_ICONS = {
 
 // Your apps' kinds: the app's name, its icon (static/dock) and what opens it.
 const NOTE_APPS = {
-  calendar: ["Calendar", () => openCalendar()], tasks: ["Tasks", () => openTasks()], mail: ["Mail", () => openMail()], contacts: ["Contacts", () => openContacts()],
+  calendar: ["Calendar", () => openCalendar()], clock: ["Clock", () => openClock("alarms")], tasks: ["Tasks", () => openTasks()], mail: ["Mail", () => openMail()], contacts: ["Contacts", () => openContacts()],
   podcasts: ["Podcasts", () => openPodcasts()], videos: ["Videos", () => openVideos()], news: ["News", () => openNews()], sync: ["Sync", () => openSync()], chats: ["Chats", () => openChats()], hass: ["Home", () => openHass()], today: ["Overview", () => openToday()], documents: ["Documents", () => openDocuments()], week: ["Your Week", () => openWeek()], year: ["Wrapped", () => openWrapped()], automations: ["Automations", () => openAutomations()],
 };
 const noteApp = (kind) => (kind === "home" || kind === "home-alarm" ? "hass" : kind === "week" || kind === "year" ? "today" : NOTE_APPS[kind] ? kind : "");
