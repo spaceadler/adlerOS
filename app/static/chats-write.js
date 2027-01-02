@@ -17,6 +17,9 @@ function chDraft(id) {
   return ch.drafts.get(id);
 }
 
+// Where typing brings up a keyboard on the screen, which covers half the chat.
+const chTouch = () => document.body.classList.contains("phone") || matchMedia("(pointer: coarse)").matches;
+
 // The box at the bottom of a chat, with what you'd begun there.
 function chWriter(c) {
   if (c.encrypted) return "";
@@ -25,6 +28,8 @@ function chWriter(c) {
   const text = el("textarea", { class: "field-input", id: "ch-text", rows: "1", dir: "auto", placeholder: c.bot ? "A command for the bridge" : "Message", "aria-label": c.bot ? "A command for the bridge" : "Message" });
   const pick = el("input", { type: "file", multiple: "", hidden: "" }), add = el("button", { type: "button", class: "ch-icon", title: "Add a photo or a file", "aria-label": "Add a photo or a file" }, svg(CH_ICONS.attach));
   const send = el("button", { type: "submit", class: "ch-icon ch-send", title: "Send", "aria-label": "Send" }, svg(CH_ICONS.send));
+  // A tap on Send leaves the cursor where it is, so the keyboard stays up, or stays away.
+  send.addEventListener("mousedown", (e) => e.preventDefault());
   const grow = () => { text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, 180)}px`; };
   text.value = d.text;
   text.addEventListener("input", () => { d.text = text.value; grow(); });
@@ -39,7 +44,7 @@ function chWriter(c) {
   pane.ondragover = (e) => { if (files(e) && $("ch-write")) { e.preventDefault(); pane.classList.add("drop"); } };
   pane.ondragleave = (e) => { if (!pane.contains(e.relatedTarget)) pane.classList.remove("drop"); };
   pane.ondrop = (e) => { pane.classList.remove("drop"); if (ch.room && $("ch-write") && e.dataTransfer?.files.length) { e.preventDefault(); chAttach(ch.room.id, [...e.dataTransfer.files]); } };
-  requestAnimationFrame(() => { chWith(); grow(); if (!phone) text.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { chWith(); grow(); if (!chTouch()) text.focus({ preventScroll: true }); });
   return box;
 }
 
