@@ -254,7 +254,8 @@ def journal_sealed(path, mtime):
     if not isinstance(mtime, (int, float)) or abs(real.stat().st_mtime - mtime) > 0.001:
         return {"error": "it was changed meanwhile"}
     real.unlink()
-    links_gone("note", path)
+    for kind in ("note", "file", "entry"):  # a link keeps the title, which would still be readable
+        links_gone(kind, path)
     return {"ok": True}
 
 
