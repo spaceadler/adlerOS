@@ -27,8 +27,9 @@ THUMBS = {"96": (96, 96, "crop"), "320": (320, 240, "scale"), "800": (800, 600, 
 
 
 # Yours for Chats, all off to begin with. tell_text: notifications say what a
-# message says. quiet: nobody sees that you've read something.
-CHOICES = ("tell_text", "quiet")
+# message says. quiet: nobody sees that you've read something. tell_waiting: one
+# in the evening says who's waiting for you.
+CHOICES = ("tell_text", "quiet", "tell_waiting")
 
 
 def chats_status():

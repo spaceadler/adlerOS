@@ -56,7 +56,7 @@ function chHead(c) {
   const back = el("button", { type: "button", class: "ch-icon ch-back", "aria-label": "Back to the list", title: "Back to the list" }, svg(CH_ICONS.back));
   back.addEventListener("click", () => chShut());
   const what = [c.app_name, c.bot ? "the bridge itself" : ch.archive.includes(c) ? "an old chat" : c.encrypted ? "encrypted" : c.direct ? "" : "a group"].filter(Boolean).join(", ");
-  return el("header", { class: "ch-head" }, back, chFace(c.name, c.picture, c.app ? chMark(c.app, c.app_name) : ""), el("div", {}, el("h1", { dir: "auto" }, c.name), el("p", {}, what)));
+  return el("header", { class: "ch-head" }, back, chFace(c.name, c.picture, c.app ? chMark(c.app, c.app_name) : ""), el("div", {}, el("h1", { dir: "auto" }, c.name), el("p", {}, what)), cwHead(c));
 }
 
 // --------------------------------------------------- what comes, older and newer

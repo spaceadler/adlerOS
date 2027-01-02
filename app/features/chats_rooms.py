@@ -3,7 +3,7 @@ person or a group, an old chat brought in or a live one, and its last message.
 All of it only in memory, made again from Synapse at each start."""
 import re
 
-from features.chats_clean import USER, as_count, as_dict, media_ref, plain, relation, reply_to, text
+from features.chats_clean import USER, as_count, as_dict, as_list, media_ref, plain, relation, reply_to, text
 
 # The apps mautrix has a bridge for, as their ids start.
 APPS = {"whatsapp": "WhatsApp", "instagram": "Instagram", "telegram": "Telegram", "signal": "Signal", "discord": "Discord", "messenger": "Messenger", "facebook": "Messenger", "slack": "Slack",
@@ -53,6 +53,19 @@ def new_content(edit, event):
     return None
 
 
+def muted(rules):
+    """The chats you muted, here or in their own app (the bridges pass it on),
+    of Matrix's rules for what may tell you something."""
+    of, out = as_dict(as_dict(rules).get("global")), set()
+    silent = lambda r: isinstance(r, dict) and r.get("enabled") is not False and isinstance(r.get("actions"), list) and "notify" not in r["actions"]
+    out |= {r.get("rule_id") for r in as_list(of.get("room")) if silent(r) and isinstance(r.get("rule_id"), str)}
+    for r in filter(silent, as_list(of.get("override"))):
+        only = as_list(r.get("conditions"))
+        if len(only) == 1 and isinstance(only[0], dict) and only[0].get("key") == "room_id" and isinstance(only[0].get("pattern"), str):
+            out.add(only[0]["pattern"])
+    return out
+
+
 def person(content):
     """(name, picture) of a member or a profile."""
     return plain(content.get("displayname")), media_ref(content.get("avatar_url"))
@@ -69,6 +82,7 @@ class Room:
         self.joined = self.unread = self.mentions = 0
         self.last, self.bridge, self.bots = None, {}, bots
         self.me, self.by, self.old_people = me, {}, False  # by: who set each thing of its state
+        self.wrote = {}  # the others -> when each last wrote
 
     def note(self, event):
         """One event of its state."""
@@ -175,11 +189,19 @@ class Room:
         part = next((end[:n] for n in cut if len(end) > 3 and name.endswith(end[:n])), "")
         return name[:len(name) - len(part)]
 
+    def facts(self, directs):
+        """What the other apps need of it, without a word of what was said."""
+        last = None if self.encrypted() or not self.last else {k: self.last[k] for k in ("id", "kind", "sender", "mine", "time")}
+        return {"id": self.id, "name": self.name(), "app": self.app(), "app_name": app_name(self.app()), "direct": self.direct(directs), "old": self.old(), "encrypted": self.encrypted(),
+                "last": last, "with": [(u, self.name_of(u)) for u in self.others()], "wrote": [(u, self.name_of(u), at) for u, at in self.wrote.items() if not self.is_bot(u)]}
+
     def saw(self, event, me):
         """A message or an edit of the last one. An older one than the last changes nothing."""
         c, at = event["content"], event["origin_server_ts"]
         self.seen(event["sender"])
         if is_message(event):
+            if event["sender"] != me and c.get("msgtype") != "m.notice":
+                self.wrote[event["sender"]] = max(at, self.wrote.get(event["sender"], 0))
             if not self.last or at >= self.last["time"]:
                 c = (new_content(event.get("edit"), event) or c)
                 kind, what = said(c, event["type"] == "m.sticker")

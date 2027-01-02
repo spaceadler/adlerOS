@@ -126,3 +126,13 @@ body:not(.wm) .ch-head { padding-right: 60px; }
   .ch-write { padding: 8px 8px max(10px, env(safe-area-inset-bottom)); }
   .ch-write textarea.field-input { font-size: 16px; } /* or an iPhone zooms in */
 }
+
+/* Who a chat is with (chats-people.js): in its header, on a contact's page and
+   in Your Day. */
+.ch-head .ch-who { flex: none; max-width: 45%; margin-left: auto; }
+.ch-who .chip-button { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.cw-row { display: flex; align-items: center; gap: 8px; }
+.cw-row > .td-line { flex: 1; min-width: 0; }
+.cw-row > button:last-child { flex: none; }
+.ga-face > .ch-face { width: 100%; height: 100%; font-size: 28px; }
+.ga-face > .ch-face .ch-mark { right: 6%; bottom: 6%; }

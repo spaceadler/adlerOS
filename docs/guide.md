@@ -1823,6 +1823,13 @@ you use linked there. Then give Chats your name and password in Matrix, once.
 - **Chats settings**, in its own list, has whether others see that you've read something, and what
   notifications say.
 
+**Who somebody is:** the name on the right of a chat's header is the contact it belongs to. **Who is this?** there
+has guesses, all your contacts and **None of my contacts**. Numbers in Contacts that begin with + and the country
+are matched exactly, so write them that way.
+
+**Who's waiting for you** is in Your Day. **Not waiting** takes somebody off until they write again. Chats settings has a
+notification for the evening.
+
 A message that starts with `!` and a word is a command to the bridge, so Chats asks before it sends one.
 Some of them log you out or delete chats.
 

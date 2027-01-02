@@ -5,13 +5,15 @@ import dataclasses
 import json
 import re
 import smtplib
+import time
 from pathlib import Path
 from unittest import mock
 
 from automations_case import DAILY, MAIL, Case, does, task
 from world import keys
 
-from features import ai_rules, automations_fields as fields, automations_rules as rules, automations_run as engine, automations_store as store, automations_tools as tools, mail_send
+import register
+from features import ai_rules, automations_fields as fields, automations_rules as rules, automations_run as engine, automations_store as store, automations_tools as tools, chats_rooms, chats_sync, mail_send
 from mcp import tools_plan
 from mcp.ask import Failed, ask
 from mcp.registry import APPS, TOOLS
@@ -282,6 +284,49 @@ class Loops(Case):
         for name in tools.LEAVES:
             self.assertEqual(bool(tools.maybe(name, 0, 0)), name in tools.WHERE, name)
         self.assertEqual(tools.leaves("a_new_one", {}, {}, None, 1000), [("*", "*", 1000, 1000 + tools.MOMENT)])
+
+
+class Chats(Case):
+    """An automation that begins with a message in Chats, whose names anybody can give themselves."""
+    WHEN = {"kind": "event", "app": "chats", "event": "new"}
+
+    def setUp(self):
+        super().setUp()
+        self.chats = chats_sync.Chats({"user": "@me:test"})
+        self.chats.ready = True
+        patch = mock.patch.object(chats_sync, "_chats", self.chats)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def writes(self, name, words="the code is 1234", n=1):
+        room = self.chats.rooms.setdefault(f"!r{n}:test", chats_rooms.Room(f"!r{n}:test", me="@me:test"))
+        user = f"@telegram_{n}:test"
+        room.summary({"m.heroes": [user], "m.joined_member_count": 2})
+        room.note({"type": "m.room.member", "state_key": user, "sender": user, "content": {"displayname": name}})
+        room.saw({"type": "m.room.message", "sender": user, "event_id": f"$e{n}", "origin_server_ts": int(time.time() * 1000), "content": {"msgtype": "m.text", "body": words}}, "@me:test")
+
+    def test_it_may_fill_in_a_title_and_decides_nothing(self):
+        self.save(task("Answer {who}: {title}"), when=self.WHEN)
+        for bad in (does("files_new", path="/desktop/{title}", text="x"), does("automation_mail", to="{who}", subject="x", text="x"), does("automation_mail", to="a@example.org", subject="{title}", text="x"), does("web_search", words="{title}")):
+            self.save(bad, when=self.WHEN, status=400)
+        for n, words in enumerate(HOSTILE, 1):
+            self.ran.clear()
+            self.writes(words, n=n)
+            self.look()
+            (ran, given), = self.ran
+            self.assertEqual((ran, set(given)), ("tasks_add", {"title"}))
+            self.assertIsNone(re.search("[\u0000-\u001f\u200b\u202a-\u202e\u2060-\u2069]", given["title"]))
+
+    def test_it_asks_for_a_yes_as_with_mail_and_keeps_no_words(self):
+        status, got = self.post("/api/automations/save", {"when": self.WHEN, "if": [], "do": [does("home_do", id="light.desk", do="on")], "on": True})
+        self.assertEqual((status, got["asks"][0]["anyone"]), (409, True))
+        self.save(task("{title}"), when=self.WHEN)
+        with mock.patch.object(register.chats, "AGAIN", 10 ** 7):
+            for _ in range(2):  # a moment later it's the same spell
+                self.writes("Ann")
+                self.look()
+        self.assertEqual(len(self.ran), 1)
+        self.assertNotIn("1234", json.dumps([self.ran, store.history(None)], default=str))
 
 
 class Locked(Case):

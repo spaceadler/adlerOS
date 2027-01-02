@@ -23,6 +23,7 @@ from features.ready import words_in
 FILE = DATA / "people.json"  # [{kind, account, person}], person "" for "none of them"
 FRESH = 60  # seconds the lists are kept: this is asked for every event and mail
 MOST, LONGEST, SUGGESTED = 5000, 300, 5
+NATIONAL = 8  # digits a number has at least when it's written without its country
 KIND = re.compile(r"[a-z]{1,20}")
 _locks = defaultdict(threading.Lock)
 _kept = {}
@@ -96,7 +97,7 @@ def everybody():
     """{"who": [(id, name, addresses)], "names": {id: name}, and for email,
     number and name {account: [the ids that have it]}}."""
     who = [(str(i), name, emails) for i, name, emails in company.everybody()]
-    got = {"who": who, "names": {i: name for i, name, _ in who}, "email": defaultdict(list), "number": defaultdict(list), "name": defaultdict(list)}
+    got = {"who": who, "names": {i: name for i, name, _ in who}, "email": defaultdict(list), "number": defaultdict(list), "name": defaultdict(list), "phones": defaultdict(list)}
     for i, name, emails in who:
         for kind, all_of_it in (("email", emails), ("name", [name])):
             for account in {plain(kind, a) for a in all_of_it} - {""}:
@@ -108,6 +109,9 @@ def everybody():
     for c in cards:
         for account in {plain("number", p["value"]) for p in c["phones"]} - {""}:
             got["number"][account].append(c["id"])
+        for p in c["phones"]:
+            if len(digits := bare(p["value"])[1]) >= NATIONAL:
+                got["phones"][digits[-NATIONAL:]].append((c["id"], p["value"]))
     return got
 
 
@@ -134,16 +138,46 @@ def of_faces():
     return found
 
 
+def said(kind, account):
+    """What you confirmed: a contact's id, "" for none of them, None for nothing
+    (or a contact that's gone)."""
+    got, everyone = kept("confirmed", confirmed).get((kind, plain(kind, account))), contacts()
+    return got if got == "" or got and (got in everyone or not everyone) else None
+
+
 def who(kind, account):
     """The id of the contact this is, or None."""
-    account, everyone = plain(kind, account), contacts()
+    account = plain(kind, account)
     if not account:
         return None
-    said = kept("confirmed", confirmed).get((kind, account))
-    if said == "" or said and (said in everyone or not everyone):
-        return said or None
+    mine = said(kind, account)
+    if mine is not None:
+        return mine or None
     have = holders(kind, account)
     return have[0] if len(have) == 1 else None
+
+
+def bare(number):
+    """(whether it says its country, its digits), of a number as somebody wrote it."""
+    number = str(number or "").replace("(0)", "").strip()
+    digits = "".join(c for c in number if c in "0123456789")
+    if number.startswith("+"):
+        return True, digits
+    return (True, digits[2:]) if digits.startswith("00") else (False, digits.lstrip("0"))
+
+
+def who_calls(digits):
+    """The id of the contact with this whole number, country first (41795550101),
+    or None. One that's written with its country has to be the very same."""
+    mine = said("number", digits)
+    if mine is not None:
+        return mine or None
+    found = set()
+    for person, number in kept("people", everybody).get("phones", {}).get(digits[-NATIONAL:], ()):
+        whole, theirs = bare(number)
+        if theirs == digits or not whole and digits.endswith(theirs) and len(digits) - len(theirs) <= 3:
+            found.add(person)
+    return found.pop() if len(found) == 1 else None
 
 
 def yours():

@@ -6,7 +6,7 @@ import time
 from features.alerts import now, zone
 from features.birthdays import is_birthdays
 from features.clock import clock_get, clock_set
-from features.links import KINDS
+from features.links import KINDS as EVERY_KIND
 from features.together import PARTS as WITH
 from mcp.ask import Failed, get, post
 from mcp.registry import tool
@@ -273,7 +273,8 @@ def contacts_add(key, id, kind, text, when=None, yearly=False):
 SHOWN_IN = {"event": "calendar", "task": "tasks", "person": "contacts", "note": "notes", "file": "files", "mail": "mail", "document": "documents", "photo": "photos", "place": "you", "trip": "you", "page": "web", "repo": "code", "issue": "code", "torrent": "torrents",
             "call": "contacts", "alarm": "clock", "device": "home", "entry": "journal", "song": "music", "album": "music", "playlist": "music", "episode": "media", "audiobook": "media",
             "book": "media", "film": "media", "series": "media", "recording": "tv", "article": "news", "feed": "news", "memo": "files",
-            "recipe": "recipes", "meal": "recipes", "mood": "you", "syncfolder": "sync", "syncdevice": "sync"}
+            "recipe": "recipes", "meal": "recipes", "mood": "you", "syncfolder": "sync", "syncdevice": "sync", "chat": "chats"}
+KINDS = tuple(k for k in EVERY_KIND if k != "chat")  # no AI and no key gets Chats, so it isn't told that one is linked either
 
 
 def linkable(key, kind, its_key):
