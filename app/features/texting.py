@@ -33,15 +33,6 @@ def usual(days):
     return statistics.median(n for n in days.values() if n) if any(days.values()) else 0
 
 
-def together(by):
-    """{day: how many} of all of them."""
-    out = defaultdict(int)
-    for on in by.values():
-        for day, both in on.items():
-            out[day] += sum(both)
-    return out
-
-
 def left_out():
     """Who isn't offered first: who died, is archived, or is never to be
     suggested. None when Monica doesn't answer, so it isn't known."""

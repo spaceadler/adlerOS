@@ -255,7 +255,7 @@ def title(key):
     try:
         labels = {t["tag"]: t["label"] for t in trackers()}
         what, _, which = other.partition(":")
-        name = {"person": lambda: people.contacts().get(which), "music": lambda: "music", "texts": lambda: "messages with " + (people.contacts().get(which) or "") if which != "all" else "messages with your contacts", "place": lambda: "a place"}.get(what, lambda: labels.get(other))()
+        name = {"person": lambda: people.contacts().get(which), "music": lambda: "music", "texts": lambda: (who := "your contacts" if which == "all" else people.contacts().get(which)) and f"messages with {who}", "place": lambda: "a place"}.get(what, lambda: labels.get(other))()
     except AWAY:
         return ""
     return line(f"{labels.get(one, one)} and {name}", 200) if name else ""

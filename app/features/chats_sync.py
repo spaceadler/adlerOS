@@ -154,7 +154,7 @@ def count(db, chats, room_id, some, daily=True):
 
 def count_sync(chats, got, since):
     """The new messages, what was left out, and where to go on: all of it or nothing."""
-    daily, either = metrics.on("texts"), metrics.on("waiting")
+    daily, sides = metrics.on("texts"), metrics.on("waiting")
     with _kept as db:
         if chats.stop.is_set():
             return
@@ -165,7 +165,7 @@ def count_sync(chats, got, since):
         for room_id, r in joined(got):
             line = as_dict(r.get("timeline"))
             new = db.execute("INSERT OR IGNORE INTO sides (room) VALUES (?)", (room_id,)).rowcount
-            if daily or either:
+            if daily or sides:
                 count(db, chats, room_id, events(line.get("events")), daily)
             if not daily:
                 if new:
