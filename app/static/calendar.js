@@ -316,7 +316,7 @@ function calDrawNow() {
   cal.drawn = v;
   $("cal-title").textContent = calTitle(v);
   calPopClose();
-  const events = calVisible(cal.shown?.events || []);
+  const events = [...calVisible(cal.shown?.events || []), ...tcBars()]; // and trips, meals, recordings (time-calendar.js)
   const scroll = main.querySelector(".cal-tscroll")?.scrollTop;
   if (v === "month") calMonth(main, events);
   else calTimeGrid(main, events, v === "day" ? 1 : 7, scroll);
@@ -394,7 +394,7 @@ function calRenderSideNow() {
     b.addEventListener("click", () => { cal.mini = null; calGo(d); });
     grid.append(b);
   }
-  side.replaceChildren(el("div", { class: "cal-mini" }, head, grid), calListsBox(), plTodoBox());
+  side.replaceChildren(el("div", { class: "cal-mini" }, head, grid), calListsBox(), tcLists(), plTodoBox());
 }
 
 // Your calendars, each with its color: a click hides it or shows it again.
@@ -414,7 +414,7 @@ function calListsBox() {
       calRenderSide();
       calDraw();
       const pop = $("cal-pop");
-      if (pop?.classList.contains("cal-pop-lists")) pop.replaceChildren(calListsBox());
+      if (pop?.classList.contains("cal-pop-lists")) pop.replaceChildren(calListsBox(), tcLists());
     });
     box.append(b);
   }
@@ -434,7 +434,7 @@ function calListsBox() {
 // A narrow window: the calendars in a pop-up from the header's button.
 function calListsPop(anchor) {
   if ($("cal-pop")?.classList.contains("cal-pop-lists")) return calPopClose();
-  calPopOpen(anchor, el("div", {}, calListsBox()), "cal-pop-lists");
+  calPopOpen(anchor, el("div", {}, calListsBox(), tcLists()), "cal-pop-lists");
 }
 
 // ------------------------------------------------------------ a month
@@ -728,6 +728,7 @@ function calNowLine() {
 // ------------------------------------------------------- an event's details
 
 function calShowEvent(ev, anchor) {
+  if (ev.run) return ev.run(); // another app's: it opens there
   const color = calEventColor(ev);
   const calendar = calCalendar(ev.calendar);
   const lastDay = calLastDay(ev);
@@ -767,7 +768,7 @@ function calShowEvent(ev, anchor) {
     el("h3", { class: "cal-pop-title" }, ev.title || "(No title)"),
     ...(calendar ? [el("div", { class: "cal-pop-cal" }, dot, el("span", {}, calendar.name))] : []),
     ...(ev.status === "TENTATIVE" ? [el("div", { class: "cal-pop-cal cal-dim" }, "Tentative")] : []),
-    ...rows, ...notes, ...(ev.uid ? [lkSection(lkEvent(ev))] : []));
+    ...rows, ...notes, ...(ev.uid ? [tcAround(ev), lkSection(lkEvent(ev))] : []));
   if (calCanEdit() && ev.href) {
     const edit = el("button", { type: "button", class: "chip-button" }, svg(CAL_ICONS.edit), "Edit");
     edit.addEventListener("click", () => calEdit(ev));
@@ -870,6 +871,7 @@ function calEventHooks(node, ev) {
   node.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (ev.run) return openMenu(e.clientX, e.clientY, [{ label: "Open", run: ev.run }]);
     const links = lkItem(lkEvent(ev));
     if (!calCanEdit() || !ev.href) return openMenu(e.clientX, e.clientY, [{ label: "Details", run: () => calShowEvent(ev, node) }, links]);
     openMenu(e.clientX, e.clientY, [
