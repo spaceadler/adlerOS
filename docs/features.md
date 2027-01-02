@@ -36,8 +36,10 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.24:
+New in 2.9 to 2.25:
 
+- **More about the people you know**: what names them and where you meet on their page, a task for their gift, notes to
+  calls, and a chat message or a mail made into what it's about.
 - **Connect to… and Around this**, for everything in every app: link any two [things](#links), and see what shares a
   thing's day, place or people.
 - **Photos a false GPS signal moved**: [Places](#places) knows 14 airports that jammers put phones at, and leaves those
@@ -744,6 +746,9 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
 - **A mail into a task or an event:** its words come along as notes, and the
   date it names (or its invitation) is filled in for you to check. An
   attachment goes to Documents with one click.
+- **Who wrote it** goes into [Contacts](#contacts), with the name and address filled in.
+- **Bookings:** a flight, a train or a hotel is offered to the [trip](#trips) on those days.
+- **An address** in a mail opens on the map. It's looked up only when you ask for it.
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
 
@@ -773,6 +778,8 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **In Overview:** how many messages with whom, for a day and a week.
 - **Linked:** a chat to a task, a note, a trip or anything else. A new message can begin an
   [automation](#automations), which gets who wrote and in which chat, and never what they wrote.
+- **Make something of a message:** a task or an event, with the day it names filled in and a
+  link back to that message. A photo or a file goes to Gallery, a folder in Files, or Documents.
 
 ## News
 
@@ -887,6 +894,7 @@ Your to-dos, from Vikunja.
 - Favorites and recents are the same on every device.
 - The calls you make from adlerOS are counted in Overview. Removing one from Recents takes it
   out there too. Your phone's own list stays on the phone.
+- **Notes to a call**, which also show on the person's page, and **Call back** as a task.
 
 ## Contacts
 
@@ -914,6 +922,10 @@ server, the one your phone keeps.
   itself. Click their picture to pick another face or say it isn't them.
 - A contact without a picture has their face from Immich, and a person in
   [Gallery](#gallery) opens their contact.
+- **What names them:** the papers, notes and open journal entries with their name in them.
+- **Where you usually meet**, from events with them and photos of them, over three years.
+- **A gift:** a task two weeks before their birthday, if you switch it on for them. Once for
+  each birthday, and it doesn't come back when you delete it.
 
 ## Places
 
@@ -965,6 +977,7 @@ nothing of its own, and it waits in All apps until you pin it.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.
   From two months before, it's in [Your Day](#overview).
 - **Your flights**, once AirTrail is connected in Settings.
+- **Who you wrote with** in those days, and the bookings in your mail.
 - **Mark as a trip** in Places, for the time you're looking at. A year's trips are in Your
   Year, and a trip can be [linked](#links) to anything.
 

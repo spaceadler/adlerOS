@@ -242,6 +242,11 @@ anybody is stays in memory for a few seconds, and isn't in a file, a log or the 
 can be sent three things and nothing else: to say where it is, to ring, and to stop ringing. **Directions** opens
 Google Maps with that one place, as Navigate in Car mode does.
 
+**What a chat or a mail can become** (`/api/keep/`) is for the page only as well. Somebody else's words are shown or filled
+in for you to check, and nothing is made, linked or looked up without your click, except the gift task you switched on.
+A file's name can't name a folder or a hidden file and never replaces one. An address goes to the address server
+(`GEOCODE_URL`) only when you press Look it up.
+
 **Suggestions** are for the page only, and no AI or key can ask for them. What they were worked out from stays in memory.
 `data/suggestions.db` keeps a kind, a key and a day of what you said no to or were shown, never a name or a reason.
 
