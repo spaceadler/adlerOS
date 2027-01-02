@@ -134,3 +134,5 @@ body:not(.wm) .ch-head { padding-right: 60px; }
 .cw-row { display: flex; align-items: center; gap: 8px; }
 .cw-row > .td-line { flex: 1; min-width: 0; }
 .cw-row > button:last-child { flex: none; }
+.ga-face > .ch-face { width: 100%; height: 100%; font-size: 28px; }
+.ga-face > .ch-face .ch-mark { right: 6%; bottom: 6%; }
