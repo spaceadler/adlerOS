@@ -49,3 +49,26 @@
 .ga-map.map-big { position: absolute; z-index: 2; flex: none; min-height: 0; margin: 0; border-radius: 0; }
 .map-hold { visibility: hidden; }
 body:not(.wm) .map-big .wr-streets { right: 68px; }
+/* Live (places-live.js) and who's on it (places-share.js). */
+.wl-say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -4px 0 14px; }
+.wl-say:empty { display: none; }
+.wl-say p { margin: 0; }
+.wl-wrong { flex: 1 1 100%; color: #ffb35c; font-size: 14px; }
+.chip-button.wl-on { background: var(--mu-accent); color: #06130d; }
+.wl-one { display: flex; align-items: center; gap: 8px; }
+.wl-one > .td-line { flex: 1; min-width: 0; }
+.wl-one .td-words small { white-space: normal; }
+.wl-more { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 50%; padding-right: 6px; }
+.wl-old .td-words, .wl-old .td-side { opacity: 0.55; }
+.wl-low .td-side { color: #ff8a65; font-weight: 650; }
+.wr-dot.live i { border-width: 3px; }
+.wr-dot.live.old { opacity: 0.6; }
+.wr-dot.live.old i { border-style: dashed; }
+.wl-means { padding: 14px 18px; }
+.wl-means p { margin: 0 0 6px; max-width: 62ch; color: rgb(255 255 255 / 0.75); font-size: 14px; line-height: 1.5; }
+.wl-means h3, .wl-dialog h3 { margin: 14px 0 4px; font-size: 14px; }
+.wl-dialog form { text-align: left; }
+.wl-tick { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.wl-tick[hidden] { display: none; }
+.wl-tick input { flex: none; width: 18px; height: 18px; accent-color: #4cc38a; }
+@container today (max-width: 520px) { .wl-one { flex-wrap: wrap; } .wl-more { max-width: none; padding: 0 0 8px 30px; } }

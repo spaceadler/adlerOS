@@ -1,4 +1,4 @@
-// Places: where you've been, a day at a time and place by place, worked out by
+// Places: where everybody is now (Live, places-live.js), and where you've been, a day at a time and place by place, worked out by
 // adlerOS from the points your phone sends to Dawarich. You name the places;
 // what was in your calendar while you were there offers itself as the name.
 // A place can be linked to anything, and Your Week, Your Month and Your Year
@@ -6,7 +6,7 @@
 // Uses $, el, svg, api, toast, openWindow, closeWindow, toggleWindow, registerWindow,
 // openMenu, openModal, closeModal, winLoad, winSave, wrMap, tdLine, tdYmd,
 // tdTime, tdDays, lkGet, lkZone, lkPlace, lkSection, lbPlus, lbFill, lbConnect,
-// ytLong, ytBars, tpEdit, LB_ICONS, calGoTo, openGallery, gaOpen.
+// ytLong, ytBars, tpEdit, LB_ICONS, calGoTo, openGallery, gaOpen, wl, wlDraw, wlLeave.
 "use strict";
 
 const WR_KINDS = { home: "Home", work: "Work", study: "Study", people: "People", food: "Food and drink", shop: "Shopping", sport: "Sport", travel: "Travel", other: "Other" };
@@ -19,7 +19,7 @@ function openPlaces({ place = null, day = null, from = null, to = null } = {}) {
   if (place) { wr.view = "place"; wr.place = place; }
   else if (from && to) Object.assign(wr, { view: "range", from, to });
   else if (day) { wr.view = "day"; wr.day = day; }
-  else { wr.view = ["places", "range"].includes(winLoad("adleros.places", {}).view) ? winLoad("adleros.places", {}).view : "day"; wr.day = tdYmd(new Date()); }
+  else { wr.view = null; wr.day = tdYmd(new Date()); } // Live, or without Home Assistant where you were the last time
   openWindow("places");
   wrLoad();
 }
@@ -49,6 +49,16 @@ async function wrChange(what) {
 
 async function wrLoad() {
   const main = $("wr-main"), ask = ++wr.ask;
+  if (!wr.view) {
+    const live = await lkGet("/api/live/list").catch(() => null), kept = winLoad("adleros.places", {}).view;
+    if (ask !== wr.ask) return;
+    wr.view = live?.connected ? "live" : ["places", "range"].includes(kept) ? kept : "day";
+    wl.page = "live";
+  }
+  if (wr.view === "live") {
+    wrAsk("").then((all) => { wr.all ||= all; }, () => {}); // your own names for places
+    return wlDraw();
+  }
   if (!wr.all) main.replaceChildren(el("p", { class: "td-none" }, "Looking where you've been…"));
   try {
     const [all, status] = await Promise.all([wrAsk(""), wr.status || lkGet("/api/places/status")]);
@@ -57,11 +67,11 @@ async function wrLoad() {
     wr.status = status.configured ? status : null; // asked again until it's connected
     if (!all.points) return wrEmpty(status);
     await wrDraw();
-  } catch (e) { if (ask === wr.ask) main.replaceChildren(el("p", { class: "td-none" }, e.message)); }
+  } catch (e) { if (ask === wr.ask) main.replaceChildren(wrHead(wr.view === "places" ? "Places" : "Timeline", ""), el("p", { class: "td-none" }, e.message)); }
 }
 
 function wrEmpty(status) {
-  $("wr-main").replaceChildren(el("header", { class: "td-head" }, el("div", {}, el("h1", {}, "Places"))), el("div", { class: "td-part wr-empty" },
+  $("wr-main").replaceChildren(wrHead(wr.view === "places" ? "Places" : "Timeline", ""), el("div", { class: "td-part wr-empty" },
     el("p", {}, status.error === "noapp" ? "Your phone tells Dawarich where it is, and adlerOS makes your days and places from that. " + (storeHas("dawarich") ? "Install Dawarich from the App Store, then its app on your phone." : "Install Dawarich, import it in the App Store, then put its app on your phone.")
       : status.configured ? "Dawarich is connected and has no points yet. Set its address and key in its app on your phone, and your first day shows up here."
         : "Dawarich is installed. With its API key adlerOS makes your days and places from what your phone sends it."),
@@ -69,15 +79,25 @@ function wrEmpty(status) {
 }
 
 function wrHead(title, small, ...buttons) {
-  const views = el("div", { class: "lp-views", role: "group", "aria-label": "Show" }, ...[["day", "Day"], ["range", "From, to"], ["places", "Places"]].map(([id, name]) => {
-    const b = el("button", { type: "button", "aria-pressed": String(wr.view === id || (id === "places" && wr.view === "place")) }, name);
-    b.addEventListener("click", () => { wr.view = id; winSave("adleros.places", { view: id }); wrDraw(); });
+  const views = el("div", { class: "lp-views", role: "group", "aria-label": "Show" }, ...[["live", "Live"], ["day", "Timeline"], ["places", "Places"]].map(([id, name]) => {
+    const b = el("button", { type: "button", "aria-pressed": String(wr.view === id || (id === "places" && wr.view === "place") || (id === "day" && wr.view === "range")) }, name);
+    b.addEventListener("click", () => { wl.page = "live"; wrTo(id); });
     return b;
   }));
   return el("header", { class: "td-head" }, el("div", {}, el("p", {}, small), el("h1", { dir: "auto" }, title)), ...buttons, views);
 }
 
+function wrTo(view) {
+  if (wr.view === "live" && view !== "live") wlLeave();
+  wr.view = view;
+  if (view !== "live") winSave("adleros.places", { view });
+  wrDraw();
+}
+// Timeline is a day, or all from one day to another.
+const wrSpan = () => (wr.view === "range" ? wrButton("One day", () => wrTo("day")) : wrButton("From, to", () => wrTo("range")));
+
 async function wrDraw() {
+  if (wr.view === "live" || !wr.all?.points) return wrLoad();
   try { await { day: wrDay, range: wrRange, places: wrPlaces, place: wrPlace }[wr.view](); }
   catch (e) { $("wr-main").replaceChildren(wrHead("Places", ""), el("p", { class: "td-none" }, e.message)); }
 }
@@ -105,7 +125,7 @@ async function wrDay() {
   }
   const none = !d.stays.length && !d.path.length, more = el("div", { class: "td-parts lb-week" });
   $("wr-main").replaceChildren(wrHead(wr.day === today ? "Today" : date.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }), wr.day === today ? date.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) : String(date.getFullYear()),
-    pick, nav("The day before", LB_ICONS.left, d.before && tdYmd(lbPlus(date, -1))), nav("The day after", LB_ICONS.right, wr.day < today && tdYmd(lbPlus(date, 1)))),
+    pick, nav("The day before", LB_ICONS.left, d.before && tdYmd(lbPlus(date, -1))), nav("The day after", LB_ICONS.right, wr.day < today && tdYmd(lbPlus(date, 1))), wrSpan()),
   ...(wr.all.behind ? [el("p", { class: "td-none" }, wr.all.behind)] : []),
   none ? el("div", { class: "td-part wr-empty" }, el("p", {}, "Your phone sent nothing on this day."), ...(d.before ? [wrButton(`Go to ${wrDate(d.before)}`, () => go(tdYmd(new Date(d.before * 1000))))] : []))
     : el("div", { class: "wr-two" }, el("div", {}, line, el("p", { class: "td-none" }, [`${spots.size} ${spots.size === 1 ? "place" : "places"}`, d.metres >= 300 && `${wrFar(d.metres)} on the way`].filter(Boolean).join(", "))), wrMap({ dots: [...spots.values()].sort((a, b) => b.seconds - a.seconds).map((s) => wrDot(s, s.seconds >= 7200 ? 20 : 14)), path: d.path })),
@@ -126,7 +146,7 @@ async function wrRange() {
   const pick = (label, value, change) => { const i = el("input", { type: "date", class: "field-input wr-date", value, max: today, "aria-label": label }); i.addEventListener("change", () => { if (i.value) change(i.value); }); return i; };
   const now = new Date(), quick = [["This month", tdYmd(new Date(now.getFullYear(), now.getMonth(), 1)), today], ["Last 3 months", tdYmd(last), today], ["This year", `${now.getFullYear()}-01-01`, today], ["Last year", `${now.getFullYear() - 1}-01-01`, `${now.getFullYear() - 1}-12-31`]];
   const chips = el("div", { class: "lp-chips wr-quick" }, ...quick.map(([name, a, b]) => { const c = wrButton(name, () => set(a, b), ""); c.setAttribute("aria-current", String(wr.from === a && wr.to === b)); return c; }));
-  const head = (small) => wrHead(between(wr.from, wr.to), small, pick("From", wr.from, (v) => set(v, wr.to)), el("span", { class: "wr-to" }, "to"), pick("To", wr.to, (v) => set(wr.from, v)), wrButton("Mark as a trip", () => tpEdit({ title: "", from: wr.from, to: wr.to, note: "", list: [] })));
+  const head = (small) => wrHead(between(wr.from, wr.to), small, pick("From", wr.from, (v) => set(v, wr.to)), el("span", { class: "wr-to" }, "to"), pick("To", wr.to, (v) => set(wr.from, v)), wrSpan(), wrButton("Mark as a trip", () => tpEdit({ title: "", from: wr.from, to: wr.to, note: "", list: [] })));
   if (!$("wr-main").querySelector(".wr-quick")) $("wr-main").replaceChildren(head("Looking…"), chips);
   const d = await wrAsk("/range", { from: wr.from, to: wr.to });
   if (ask !== wr.ask) return;
