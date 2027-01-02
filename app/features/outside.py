@@ -6,6 +6,7 @@ import ipaddress
 import socket
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, wait
 
 
 def _public(url):
@@ -19,6 +20,27 @@ def _public(url):
     except (OSError, ValueError, UnicodeError):
         return False
     return bool(found) and all(ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in found)
+
+
+def inside(urls, patience=5):
+    """Whether any of these addresses is one of your own network's. One that
+    can't be looked up, or not in time, isn't one."""
+    def own(host):
+        try:
+            return any(not ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM))
+        except (OSError, ValueError, UnicodeError):
+            return False
+    hosts = set()
+    for url in urls:
+        try:
+            hosts.add(urllib.parse.urlsplit(url).hostname)
+        except ValueError:
+            continue
+    pool = ThreadPoolExecutor(16, "inside")
+    asked = [pool.submit(own, h) for h in hosts if h]
+    done, _ = wait(asked, patience)
+    pool.shutdown(wait=False, cancel_futures=True)
+    return any(a.result() for a in done)
 
 
 class _Trail:

@@ -219,6 +219,6 @@ def news_mark(key, id, read=None, star=None):
     return {"ok": True}
 
 
-@tool("news", "news_follow", "Follow a site", "Adds a site or feed to News.", change=True, url=("text", "The site's address"))
+@tool("news", "news_follow", "Follow a site", "Adds a site or feed on the internet to News.", change=True, url=("text", "The site's address"))
 def news_follow(key, url):
-    return post("/api/news/change", do="add", url=url)
+    return post("/api/news/change", do="add", url=url, outside=True)

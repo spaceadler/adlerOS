@@ -17,6 +17,7 @@ from core.settings import install_setting, service_url
 from core.util import write_private
 from features import news_local
 from features.mail_message import Clean
+from features.outside import _public
 
 
 NEWS_FILE = DATA / "news-miniflux.json"
@@ -285,15 +286,20 @@ def news_read_all(view):
         raise ValueError("not one that can be marked read at once")
 
 
-def news_add(address, category, title=""):
+def news_add(address, category, title="", outside=False):
     """Follow a site or a feed. {ok, feed}, or {choices: [{title, url}]}
-    when the site has several."""
+    when the site has several. outside: it has to be on the internet, and so
+    has the feed its page names, since it wasn't you who gave it."""
     if not re.match(r"https?://", address):
         address = f"https://{address}"
+    if outside and not _public(address):
+        raise ValueError("that address isn't on the internet")
     found = ask("POST", "/discover", {"url": address}, timeout=60) or []
     if len(found) > 1 and address not in [f.get("url") for f in found]:
         return {"choices": [{"title": f.get("title") or f["url"], "url": f["url"]} for f in found if f.get("url")][:30]}
     feed = address if len(found) != 1 else found[0]["url"]
+    if outside and not _public(feed):
+        raise ValueError("that site's feed isn't on the internet")
     if title:
         group = ask("POST", "/categories", {"title": title})
         category = group["id"]

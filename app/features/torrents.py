@@ -22,7 +22,7 @@ from core.settings import install_setting, service_url
 from core.util import write_private
 from features.links import links_gone
 from features.files import PLACES, locate, place_host, place_on, place_path
-from features.outside import open_outside
+from features.outside import inside, open_outside
 
 LOGIN_FILE = DATA / "qbittorrent.json"
 URL = re.compile(r"https?://[^\s/?#@]+(/[^\s?#]*)?")
@@ -350,9 +350,19 @@ def fetched(address, outside=False):
     return data, None
 
 
+def asks(link, data):
+    """The addresses qBittorrent would ask by itself for one: its trackers, web
+    seeds and peers."""
+    if data is not None:
+        return [data[m.end():m.end() + int(m[1])].decode("utf-8", "replace") for m in re.finditer(rb"(?<!\d)(\d{1,4}):(?=(?:https?|udp|wss?|ftp)://)", data, re.I)]
+    given = urllib.parse.parse_qsl(urllib.parse.urlsplit(link).query)
+    return [f"//{v}" if name == "x.pe" else v for name, v in given if name == "x.pe" or "://" in v]
+
+
 def add(given):
     """link (magnet, or an address) or file (a .torrent, in base64), and folder,
-    category, paused. Gives its id, and had: it was there already."""
+    category, paused. Gives its id, and had: it was there already. outside: it
+    wasn't you who gave the link, so nothing in it may lead into your network."""
     link, data = given.get("link") or "", None
     category, folder, paused = words(given.get("category") or "", "category", needed=False), words(given.get("folder") or "", "folder", 1000, needed=False), yes(given.get("paused", False), "paused")
     if folder and (not re.match(r"/|[A-Za-z]:[\\/]", folder) or ".." in re.split(r"[\\/]", folder)):
@@ -371,6 +381,8 @@ def add(given):
     if data is None and (not re.match(r"magnet:\?", link, re.I) or re.search(r"\s", link)):
         raise ValueError("It takes a magnet link, or an address that starts with http:// or https://.")
     its_id = magnet_id(link) if data is None else torrent_id(data)
+    if given.get("outside") is True and inside(asks(link, data)):
+        raise ValueError("It names an address in your own network, so it isn't added.")
     _kept["for"] = None
     now = everything()
     if its_id in (now.get("torrents") or {}):

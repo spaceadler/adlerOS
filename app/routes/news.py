@@ -118,7 +118,7 @@ def change(req):
         address = str(b.get("url") or "").strip()
         if not address or len(address) > 2000 or re.search(r"\s", address):
             raise ValueError("expected a site's address")
-        return req.send_json(200, news_add(address, number(b["category"]) if b.get("category") else None, str(b.get("newCategory") or "").strip()[:100]))
+        return req.send_json(200, news_add(address, number(b["category"]) if b.get("category") else None, str(b.get("newCategory") or "").strip()[:100], b.get("outside") is True))
     elif do == "edit":
         what = {**({"title": str(b["title"]).strip()[:300]} if b.get("title") else {}), **({"category_id": number(b["category"])} if b.get("category") else {})}
         if what:

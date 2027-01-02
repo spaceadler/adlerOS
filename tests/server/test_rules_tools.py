@@ -6,7 +6,7 @@ from unittest import mock
 from world import STORAGE, World, write
 
 import ical
-from features import automations_tools, hass, notes
+from features import automations_tools, hass, notes, outside, torrents
 from mcp import tools_rest
 
 
@@ -65,6 +65,20 @@ class Inside(World):
             # Your own automation may, since you picked it and said yes to it.
             self.assertTrue(tools_rest.home_do(automations_tools.KEY, "script.leave", "press")["ok"])
         self.assertEqual(len(done), 2)
+
+    def test_following_an_address_in_the_house(self):
+        for url in ("http://192.168.1.1/feed", "http://127.0.0.1:8123/", "100.64.0.1:3000/rss", "http://[::1]/"):
+            self.assertIn("internet", self.tool("news_follow", change=True, url=url), url)
+
+    def test_a_torrent_that_names_an_address_in_the_house(self):
+        which = "magnet:?xt=urn:btih:" + "b" * 40
+        for more in ("&tr=http%3A%2F%2F192.168.1.1%2Fannounce", "&ws=http://127.0.0.1:8123/api", "&x.pe=10.0.0.5:22", "&xs=http://[fd00::1]/x"):
+            self.assertIn("your own network", self.tool("torrents_add", change=True, link=which + more), more)
+        with mock.patch.object(outside.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("1.1.1.1", 0))]):
+            self.assertFalse(outside.inside(torrents.asks(which + "&tr=udp%3A%2F%2Ftracker.example.org%3A80", None)))
+        file = b"d8:announce28:http://192.168.1.1/announce14:infod4:name1:xee"
+        self.assertEqual(torrents.asks("", file), ["http://192.168.1.1/announce1"[:28]])
+        self.assertTrue(outside.inside(["http://192.168.1.1/announce"]))
 
 
 if __name__ == "__main__":
