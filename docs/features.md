@@ -31,13 +31,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 - **Your homelab:** [App Store](#app-store), [Live Usage](#live-usage), [Notifications](#notifications), [Settings](#settings), [Maintenance](#maintenance), [Terminal](#terminal), [Firefox](#firefox)
 - **Files and notes:** [My Computer](#my-computer), [Notepad](#notepad), [Luna](#luna), [Documents](#documents), [Journal](#journal)
 - **Listen and watch:** [Music](#music), [Podcasts](#podcasts), [Books](#books), [Videos](#videos), [Live TV](#live-tv), [Gallery](#gallery)
-- **Your day:** [Overview](#overview), [Mail](#mail), [Chats](#chats), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai), [Automations](#automations)
+- **Your day:** [Overview](#overview), [Mail](#mail), [Chats](#chats), [News](#news), [Home](#home), [Calendar](#calendar), [Tasks](#tasks), [Clock](#clock), [Calculator](#calculator), [Voice Memos](#voice-memos), [Phone](#phone), [Contacts](#contacts), [Places](#places), [Trips](#trips), [Mood](#mood), [Recipes](#recipes), [Web](#web), [Code](#code), [Torrents](#torrents), [Sync](#sync), [That day](#that-day), [Links](#links), [AI](#ai), [Automations](#automations), [Suggestions](#suggestions)
 - **Underneath:** [Logging in and safety](#logging-in-and-safety), [Installing and running it](#installing-and-running-it), [How it sorts your apps](#how-it-sorts-your-apps)
 
 ## Newest
 
-New in 2.9 to 2.21:
+New in 2.9 to 2.22:
 
+- **[Suggestions](#suggestions)**: what you might want to do next, each with its reason, in Your Day, in the app it
+  belongs to and on a tab of their own in Overview.
 - **Safer for [AI](#ai)**: no scripts and no scenes with a lock or a garage in them, nothing that leads into your own
   network, and a warning for a key that reads what others write and may change things too.
 - **A live map in [Places](#places)**: the people and devices you picked, with how old and how exact each position is,
@@ -1118,6 +1120,24 @@ When something happens in one app, if this is so, do that in another. Optional.
 - **Words from outside**, such as a mail's subject, can only fill in titles and notes. They never decide who, where or
   what.
 - An AI can't make, change or start one. The house's own automations stay in Home Assistant.
+
+## Suggestions
+
+What you might want to do next, each with its reason in a sentence. Rules over facts in your apps, no AI.
+
+- **Where:** at most three in [Your Day](#overview), one in the app it belongs to, and all of them on Overview's own tab.
+- **People:** somebody you've been in touch with much less than usual, and birthdays nothing is planned for.
+- **Trips:** free days in a row with a town you haven't been to for long, trips that noticed themselves, and what's
+  missing for one that's coming.
+- **Photos:** days with many and no album or entry, a trip's that aren't linked, and an event and a photo that belong together.
+- **Tasks and papers:** no time planned for what's due, an event without its usual preparation, and a paper with a day
+  to pay or answer by.
+- **Left off:** a book, an episode or a series you began, and a recipe you haven't cooked for long.
+- **Side by side:** how you were on days with something and on days without, with the counts and both averages. Only when
+  it's more than chance would give, only on that page, and never as a reason why.
+- **Yours to say:** Not this one, Not this kind and Never suggest this person, each with Undo, and every kind has a
+  switch.
+- A button only opens a place with things filled in. Nothing is made, sent or changed by itself, and no AI gets these.
 
 ## Logging in and safety
 

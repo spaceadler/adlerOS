@@ -58,7 +58,8 @@ In this order:
    shows what shares its day, its place or its people.
 6. **Suggestions** in every app, each with its reason: someone to write to, a trip that fits
    a free weekend, photos that belong to an event, what goes together with a good mood.
-   You can turn off any kind of them. They say what happened together, not what caused what.
+   You can turn off any kind of them. They say what happened together, not what caused what. The
+   first sixteen kinds are there since 2.22.
 7. **A live map in Places:** your devices and the people who agreed to share with you, over
    Home Assistant, on a map from your own machine. It finds your phone and can ring it, and
    Car mode gets it as a display for the drive. A phone that's offline shows where it

@@ -242,6 +242,9 @@ anybody is stays in memory for a few seconds, and isn't in a file, a log or the 
 can be sent three things and nothing else: to say where it is, to ring, and to stop ringing. **Directions** opens
 Google Maps with that one place, as Navigate in Car mode does.
 
+**Suggestions** are for the page only, and no AI or key can ask for them. What they were worked out from stays in memory.
+`data/suggestions.db` keeps a kind, a key and a day of what you said no to or were shown, never a name or a reason.
+
 **AI keys** let an AI app in at `/mcp` without a login ([AI (MCP)](mcp.md)). Making one needs
 admin mode. A key only works there, for the apps you picked, and only `data/mcp.json` has
 its hash, never the key. It can't send mail, delete, open a lock, use admin mode, or read
