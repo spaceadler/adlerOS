@@ -126,7 +126,7 @@ class EveryApp(unittest.TestCase):
         from mcp.registry import APPS
         from mcp.tools_plan import SHOWN_IN
         self.assertEqual(set(KINDS) - set(SHOWN_IN), set())
-        self.assertEqual(set(SHOWN_IN.values()) - set(APPS), set())
+        self.assertEqual(set(SHOWN_IN.values()) - set(APPS), {"chats"})  # which no AI and no key gets
 
     def test_they_keep_to_the_contract(self):
         from features.links import KINDS

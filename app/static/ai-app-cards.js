@@ -55,7 +55,7 @@ function acLookState(x) {
 
 const AC_ENDED = { running: "It's being done…", done: "Done", failed: "It didn't work", refused: "You said no. Nothing was done", unclear: "It isn't known whether this was done. Look before you do it again",
   outdated: "It changed in the meantime, so nothing was done", undoing: "It's being put back…", undone: "Undone" };
-const AC_KINDS = { event: "An event", task: "A task", person: "A person", note: "A note", file: "A file", mail: "A mail", document: "A document", photo: "A photo", place: "A place", trip: "A trip", page: "A web page", repo: "A repository", issue: "An issue", torrent: "A torrent" };
+const AC_KINDS = { chat: "A chat", event: "An event", task: "A task", person: "A person", note: "A note", file: "A file", mail: "A mail", document: "A document", photo: "A photo", place: "A place", trip: "A trip", page: "A web page", repo: "A repository", issue: "An issue", torrent: "A torrent" };
 
 // What a level 3 card says beside the arguments.
 function acWide(x) {

@@ -188,6 +188,6 @@ def get(kind, key, viewer):
 
 
 from register import trips  # noqa: E402,F401  (each app's file, which puts itself in)
-from register import calendar, clock, contacts, home, journal, mail, phone, tasks  # noqa: E402,F401
+from register import calendar, chats, clock, contacts, home, journal, mail, phone, tasks  # noqa: E402,F401
 from register import code, documents, files, mood, notes, places, recipes, sync, torrents, web  # noqa: E402,F401
 from register import books, gallery, iptv, music, news, podcasts, videos, voice_memos  # noqa: E402,F401

@@ -13,7 +13,7 @@ LINKS_FILE = DATA / "links.json"  # where they were until 2.18, read once and le
 KINDS = ("event", "task", "person", "note", "file", "mail", "document", "photo", "place", "trip", "page", "repo", "issue", "torrent",
          "call", "alarm", "device", "entry",
          "song", "album", "playlist", "episode", "audiobook", "book", "film", "series", "recording", "article", "feed", "memo",
-         "recipe", "meal", "mood", "syncfolder", "syncdevice")
+         "recipe", "meal", "mood", "syncfolder", "syncdevice", "chat")
 PATHS = ("note", "file", "entry", "memo")  # their key is a path, which a rename changes
 MOST = 100_000
 MATCHED = "matched"  # the role of a link you didn't make: found by names, dates and files
