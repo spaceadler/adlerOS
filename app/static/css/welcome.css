@@ -100,6 +100,13 @@ img.welcome-icon { width: 36px; height: 36px; }
 .collection-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .collection-choice.current { opacity: 0.6; }
 .collection-choice .faint { color: rgb(255 255 255 / 0.5); }
+/* Arrange by kind (home/arrange.js): the pages it makes. */
+.dialog.arrange { width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.arrange-pages { display: flex; flex-direction: column; gap: 14px; margin: 0 0 22px; padding: 0; list-style: none; text-align: left; }
+.arrange-pages strong { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+.arrange-pages div { display: flex; flex-wrap: wrap; gap: 6px; }
+.arrange-pages img { width: 32px; height: 32px; }
+.arrange .dialog-actions { flex-wrap: wrap; }
 .welcome-phone { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0 0 0 22px; font-size: 13.5px; line-height: 1.4; }
 .welcome-phone li::marker { color: rgb(255 255 255 / 0.5); }
 .welcome-phone strong { display: block; color: #fff; font-weight: 600; }

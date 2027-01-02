@@ -17,8 +17,8 @@ from features.alerts import ALERTS, LEADS, alert_settings, valid_alerts
 from features.apps import installed_apps
 from features.birthdays import birthdays_changed, birthdays_on
 from features.device import backups_info, device_info
-from features.home import (BUILTIN_PINS, FOLDER_ID, app_folders, app_order, collection_choices, placements,
-                           valid_search_url)
+from features.home import (BUILTIN_PINS, FOLDER_ID, app_folders, app_order, arranged, collection_choices, own_page_ids,
+                           placements, put_back, valid_search_url)
 from features.mail import MailError
 from features.notes_mail import note_state, send_notes, valid_note_settings
 from features.wallpaper import selected_wallpaper_id, wallpaper_options, wallpaper_path
@@ -106,6 +106,24 @@ def update_settings(req):
                            and all(isinstance(a, str) and a in ids for a in v) for v in order.values())):
             return req.send_json(400, {"error": "order: {collection: [installed app ids]}"})
         changes["order"] = {**app_order(), **order}
+    if "arrange" in body:
+        # adlerOS's own pages by kind: {page: [its own apps' ids]}, each app
+        # once; null puts them back as they were.
+        order = body["arrange"]
+        if "order" in body:
+            return req.send_json(400, {"error": "arrange and order: one at a time"})
+        if order is None:
+            back = put_back()
+            if not back:
+                return req.send_json(409, {"error": "There's no earlier arrangement to go back to."})
+            changes.update(back)
+        else:
+            lists = list(order.values()) if isinstance(order, dict) else []
+            apps = [a for v in lists if isinstance(v, list) for a in v]
+            if (not lists or not set(order) <= own_page_ids() or not all(isinstance(v, list) for v in lists)
+                    or not all(isinstance(a, str) and a in BUILTIN_PINS for a in apps) or len(set(apps)) != len(apps)):
+                return req.send_json(400, {"error": "arrange: {page: [adlerOS's own apps, each once]}, or null"})
+            changes.update(arranged(order))
     if "widgets" in body:
         chosen, catalog = body["widgets"], widget_catalog()
         if (not isinstance(chosen, list) or len(chosen) > catalog["max"]

@@ -192,8 +192,14 @@ New in 1.3.0 and 1.2.0:
   apps not answering, the last backup and the clock.
 - Widgets for your apps: latest notes, Now Playing with its buttons, On This
   Day, newest documents, coming up in Calendar, and tasks due.
-- Your apps on pages: adlerOS's own by topic (adlerOS, Listen & Watch, Your
-  Day, Notes & Documents), then a page for each collection.
+- Your apps on pages: adlerOS's own by kind (Your Day, Listen & Watch, Notes &
+  Work, Home & Away, adlerOS), then a page for each collection. A newly
+  installed app goes on its collection's page.
+- **Arrange by kind**, in the menu of an empty spot on the home screen and in
+  Settings under Modes and windows. A home screen you arranged yourself keeps its pages until
+  you ask for these. It shows the pages first, with the apps you use most at the
+  front, and Undo puts everything back as it was. Your folders, the dock and the
+  pages of your installed apps don't change.
 - Swiping between pages like an iPhone's, with dots and arrows too.
 - Apps that stop answering turn dim and say *Offline*.
 - Dragging apps into your own order, onto each other to make folders, and to

@@ -43,7 +43,7 @@ const ICONS = {
 // What turning a device-switch row on or off does, beyond keeping it.
 const SWITCHES = { "adleros.osNotes": (on) => setOsNotes(on), "adleros.menuLyrics": (on) => setMenuLyrics(on), "adleros.dockHide": (on) => setDockHide(on), "adleros.drawerHide": (on) => setDrawerHide(on) };
 const CHOICES = { "adleros.landStyle": (v) => setLandStyle(v) };
-const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout() };
+const OPENERS = { terminal: () => openTerminal(), welcome: () => { closeSettings(); openWelcome(); }, keyboard: () => keyboardHelp(), logout: () => confirmLogout(), arrange: () => arrangeByKind() };
 
 // Named read-only values for "info" rows.
 const FORMATTERS = {
@@ -424,11 +424,11 @@ function renderSide() {
   else if (mode === "tv") preview.replaceChildren(...previewTv(icon));
   else if (mode === "car") preview.replaceChildren(...previewCar(icon));
   // The home screen's first page: the search bar, your widgets (if you have
-  // any), the adlerOS page's apps and the dock.
+  // any), its apps and the dock.
   else preview.replaceChildren(
     el("div", { class: "preview-search" }),
     widgetCount ? el("div", { class: "preview-widgets" }, ...Array.from({ length: widgetCount }, () => el("span"))) : "",
-    el("div", { class: "preview-apps" }, ...ownApps(OWN_PAGES[0]).slice(0, 18).map(iconOf)),
+    el("div", { class: "preview-apps" }, ...ownApps(ownPages()[0]).slice(0, 18).map(iconOf)),
     dock());
 
   const first = (d.name || "").split(/\s+/)[0];

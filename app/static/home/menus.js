@@ -215,6 +215,7 @@ function menuForItem(target) {
   }
   return [{ label: "Edit widgets", run: editWidgets },
     arrange,
+    { label: "Arrange by kind…", run: arrangeByKind },
     // Desktop mode's own menu (desk.js) has the way back.
     { label: "Mode", items: modeItems() },
     { label: "Change wallpaper", run: () => openSettings("wallpaper") },

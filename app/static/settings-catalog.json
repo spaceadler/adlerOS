@@ -454,6 +454,19 @@
       }
     },
     {
+      "id": "arrange-pages",
+      "category": "modes",
+      "icon": "windows",
+      "title": "Arrange the home screen by kind",
+      "description": "adlerOS's own apps on pages by what they're for, the ones you use most first. It shows the pages before anything moves, and can put them back as they were. Folders, the dock and the apps you installed stay where they are.",
+      "keywords": "home screen pages arrange sort organise organize apps split kind tidy undo put back",
+      "control": {
+        "type": "open",
+        "target": "arrange",
+        "label": "Arrange"
+      }
+    },
+    {
       "id": "open-apps",
       "category": "modes",
       "icon": "windows",

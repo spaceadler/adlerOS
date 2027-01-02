@@ -12,7 +12,7 @@ from core.util import read_env_file
 from features.apps import available_apps, built_on, installed_apps
 from features.frames import frame_answer
 from features.home import (app_folders, app_order, collection_choices, collections, dock_icon_path, dock_pins,
-                           placed)
+                           home_pages, homes_before, placed)
 from features.icons import app_icon
 from features.notifications import load_notifications, update_notifications
 from features.status import app_status
@@ -72,6 +72,7 @@ def apps(req):
                                "welcomed": bool(load_settings().get("welcomed")),
                                "keys": load_settings().get("keys") or {},
                                "collections": collections(apps), "order": app_order(),
+                               "homePages": home_pages(), "homeBefore": bool(homes_before()),
                                "choices": collection_choices(), "builtOn": built_on(),
                                "host": {"tsIp": env.get("TS_IP", ""), "domain": env.get("DOMAIN", "")},
                                "apps": [
