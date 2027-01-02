@@ -39,6 +39,9 @@ from features.chats_sync import start_chats
 from features.notes_mail import start_notes_mail
 from features.house import start_house
 from features.house_days import house_keeper
+from features import time_away, time_tasks  # noqa: F401  (each a way to wait: features/time_watch.py)
+from features.time_alarm import evening
+from features.time_watch import start_time
 from features.birthdays import birthdays_keeper
 from features.news import news_alone
 from features.news_local import news_keeper
@@ -71,6 +74,7 @@ def main():
     start_notes_mail()
     start_alerts()
     start_house()
+    start_time(evening)
     start_chats()
     threading.Thread(target=house_keeper, name="house-days", daemon=True).start()
     threading.Thread(target=birthdays_keeper, name="birthdays", daemon=True).start()
