@@ -9,7 +9,7 @@ from unittest import mock
 
 from world import DATA, HERE, TODAY, World, write
 
-from features import automations_store, time_away as away_, time_tasks, time_watch as watch
+from features import automations_store, time_away as away_, time_spent, time_tasks, time_watch as watch
 from features.tasks import tasks_by_id, tasks_write
 from mcp import keys
 from mcp.registry import APPS
@@ -40,6 +40,12 @@ class Later(World):
             return json.loads((DATA / "notifications.json").read_text())["items"]
         except OSError:
             return []
+
+
+class Kept(Later):
+    def test_a_file_of_its_own(self):
+        """Overview's time on your devices has time.db, and clears it."""
+        self.assertNotEqual(watch.opened().path, time_spent.opened().path)
 
 
 class Issues(Later):

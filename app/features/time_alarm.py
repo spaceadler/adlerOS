@@ -10,7 +10,7 @@ is in, or that came from a mail, may make it; "" leaves those out.
 
 Whole-day events, birthdays and cancelled ones don't count, nor one that begins
 before the alarm's earliest time, since it couldn't wake you for it: that's said
-in the evening. A day's plan is kept (data/time.db), so when the calendar stops
+in the evening. A day's plan is kept (data/later.db), so when the calendar stops
 answering at night the last answer still holds."""
 import datetime as dt
 import json

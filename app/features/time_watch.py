@@ -1,7 +1,7 @@
 """What the time part does by itself, later: tick a task off once its issue is
 closed or its book is finished, remind you of one at a place, and turn things
 off at home while you're on a trip. Each line here was asked for by you, for
-that one thing (data/time.db, readable only by you). It happens once: a line is
+that one thing (data/later.db, readable only by you). It happens once: a line is
 taken before anything is done, so a restart in the middle can't do it twice.
 The window Automations lists them, with a switch each, and its one switch for
 everything holds these too.
@@ -27,7 +27,7 @@ from register import AWAY
 
 MOST, KEPT, TICK = 300, 60 * 86400, 20  # lines; seconds one that's done stays listed; between two looks at the time
 STATES = ("waiting", "doing", "away", "done", "failed", "unclear")
-_db = Kept(DATA / "time.db", """
+_db = Kept(DATA / "later.db", """
 CREATE TABLE IF NOT EXISTS watches (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, about TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, state TEXT NOT NULL DEFAULT 'waiting',
     since REAL NOT NULL, ended REAL, said TEXT NOT NULL DEFAULT '');
 CREATE UNIQUE INDEX IF NOT EXISTS watches_key ON watches (kind, key);
