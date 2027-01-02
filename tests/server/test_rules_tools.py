@@ -1,11 +1,13 @@
 """Where a tool could do more than it says when a stranger's words chose what
 it's given (PLAN's "Outside text is never an order")."""
 import unittest
+from unittest import mock
 
 from world import STORAGE, World, write
 
 import ical
-from features import notes
+from features import automations_tools, hass, notes
+from mcp import tools_rest
 
 
 class Inside(World):
@@ -46,6 +48,23 @@ class Inside(World):
         (folder / notes.LOCK).write_text("{}")
         self.assertIn("locked", self.tool("files_read", path="/user/Old journal/Private/day.md"))
         self.assertIn("locked", self.tool("files_new", change=True, path="/user/Old journal/Private/new.txt", text="x"))
+
+    def test_a_scene_with_a_lock_and_any_script(self):
+        state = lambda id, **more: {"entity_id": id, "state": "off", "attributes": {"friendly_name": id, **more}}  # noqa: E731
+        states = [state("light.desk"), state("cover.garage", device_class="garage"), state("cover.study", device_class="blind"), state("script.leave"), state("scene.evening", entity_id=["light.desk", "cover.study"]),
+                  state("scene.home", entity_id=["light.desk", "lock.front"]), state("scene.car", entity_id=["cover.garage"]), state("scene.hidden", entity_id=["cover.unknown"]), state("scene.more", entity_id=["script.leave"]), state("scene.old")]
+        done = []
+        with mock.patch.object(hass, "ask", lambda method, path, *a, **k: states if path == "states" else done.append(path)), mock.patch.object(hass, "rooms", lambda: {"rooms": [], "hidden": []}):
+            can = {d["id"]: d.get("can") for d in self.tool("home_devices")["devices"]}
+            self.assertEqual([can[f"scene.{n}"] for n in ("evening", "home", "car", "hidden", "more", "old")], [["press"], None, None, None, None, ["press"]])
+            self.assertIsNone(can["script.leave"])
+            for id in ("script.leave", "scene.home", "scene.car"):
+                self.assertIn("nothing", self.tool("home_do", change=True, id=id, do="press"))
+            self.assertEqual(done, [])
+            self.assertTrue(self.tool("home_do", change=True, id="scene.evening", do="press")["ok"])
+            # Your own automation may, since you picked it and said yes to it.
+            self.assertTrue(tools_rest.home_do(automations_tools.KEY, "script.leave", "press")["ok"])
+        self.assertEqual(len(done), 2)
 
 
 if __name__ == "__main__":

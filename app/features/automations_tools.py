@@ -15,7 +15,7 @@ from mcp import server  # noqa: F401  (it loads every tool)
 from mcp.ask import Failed
 from mcp.registry import APPS, TOOLS, Tool
 
-KEY = {"id": "automations", "name": "Automations", "apps": list(APPS), "change": True}
+KEY = {"id": "automations", "name": "Automations", "apps": list(APPS), "change": True, "yours": True}
 
 
 def show(key, title, text=""):

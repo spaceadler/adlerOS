@@ -109,10 +109,20 @@ BLINDS = ("blind", "curtain", "shade", "shutter", "awning")
 CAN = {**MAY, "light": ("on", "off", "brightness"), "climate": ("temperature",)}
 
 
-def can(d):
-    """What may be done with a device from here."""
+def can(d, devices=(), yours=False):
+    """What may be done with a device from here. A scene only when everything
+    in it may be switched from here too, since one can open a lock or a garage,
+    and no script, since nobody can see what it does. yours: you picked it
+    yourself and said yes to it beforehand."""
     if d["kind"] == "cover":
         return ("open", "close") if d.get("device_class") in BLINDS else ()
+    if d["kind"] == "script" and not yours:
+        return ()
+    if d["kind"] == "scene" and not yours:
+        within = d.get("entity_id") if isinstance(d.get("entity_id"), list) else []
+        blinds = {x["id"] for x in devices if x["kind"] == "cover" and can(x)}
+        if not all(e in blinds or str(e).split(".")[0] in CAN and not str(e).startswith(("scene.", "script.")) for e in within):
+            return ()
     return CAN.get(d["kind"], ())
 
 
@@ -122,19 +132,20 @@ def home_devices(key, room=None):
     rooms = {r["id"]: r["name"] for r in got["rooms"]}
     if room and room.casefold() not in (n.casefold() for n in rooms.values()):
         raise Failed(f"there's no room {room!r}. There are: {', '.join(rooms.values())}")
-    found = [{**short(d, "id", "name", "brightness", "temperature", "current_temperature", "unit_of_measurement"), "state": d["state"], **({"room": rooms[d["room"]]} if d["room"] in rooms else {}), **({"can": list(can(d))} if can(d) else {})}
+    found = [{**short(d, "id", "name", "brightness", "temperature", "current_temperature", "unit_of_measurement"), "state": d["state"], **({"room": rooms[d["room"]]} if d["room"] in rooms else {}), **({"can": list(can(d, got["devices"]))} if can(d, got["devices"]) else {})}
              for d in got["devices"] if not room or rooms.get(d["room"], "").casefold() == room.casefold()]
     return {"rooms": list(rooms.values()), "devices": found[:400], "more": max(0, len(found) - 400)}
 
 
-@tool("home", "home_do", "Switch something", "Switches a device, sets a light's brightness (percent) or a temperature, or runs a scene (press).", change=True,
+@tool("home", "home_do", "Switch something", "Switches a device, sets a light's brightness (percent) or a temperature, or sets a scene (press). Not a script, nor a scene with a lock or a door in it.", change=True,
       id=("text", "The device's id, from home_devices"), do=("text", "One of what home_devices says it can"), value_=("number", "For brightness and temperature"))
 def home_do(key, id, do, value=None):
-    d = next((d for d in get("/api/hass/home")["devices"] if d["id"] == id), None)
+    devices, yours = get("/api/hass/home")["devices"], key.get("yours") is True
+    d = next((d for d in devices if d["id"] == id), None)
     if not d:
         raise Failed(f"there's no device {id!r}")
-    if do not in can(d):
-        raise Failed(f"with {d['name']} an AI can do: {', '.join(can(d)) or 'nothing'}")
+    if do not in can(d, devices, yours):
+        raise Failed(f"with {d['name']} an AI can do: {', '.join(can(d, devices, yours)) or 'nothing'}")
     post("/api/hass/do", id=id, do=do, **({} if value is None else {"value": value}))
     return {"ok": True, "device": d["name"]}
 

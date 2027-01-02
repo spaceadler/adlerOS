@@ -31,7 +31,7 @@ SHOWN = {
     "media_player": ("media_title", "media_artist", "app_name", "volume_level", "source_list", "source", "supported_features"),
     "vacuum": ("battery_level", "supported_features"), "lawn_mower": ("supported_features",),
     "number": ("min", "max", "step", "unit_of_measurement"), "input_number": ("min", "max", "step", "unit_of_measurement"),
-    "select": ("options",), "input_select": ("options",), "button": (), "input_button": (), "scene": ("id",), "script": (), "automation": ("id", "last_triggered"),
+    "select": ("options",), "input_select": ("options",), "button": (), "input_button": (), "scene": ("id", "entity_id"), "script": (), "automation": ("id", "last_triggered"),
     "update": ("installed_version", "latest_version", "in_progress", "supported_features"),
     "sensor": ("unit_of_measurement", "device_class"), "binary_sensor": ("device_class",), "camera": (), "alarm_control_panel": ("code_format", "code_arm_required", "supported_features"),
     "person": (), "weather": ("temperature", "temperature_unit", "humidity"),
