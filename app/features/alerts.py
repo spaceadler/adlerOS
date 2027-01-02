@@ -18,7 +18,7 @@ from core.util import write_private
 from features.audiobookshelf import abs_conn, abs_json
 from features.caldav import BIRTHDAYS, caldav
 from features.calendar import calendar_events
-from features.carddav import carddav, carddav_state
+from features.carddav import carddav
 from features.chats_alerts import check_chats
 from features.deadlines import deadlines, newest
 from features.device import device_info
@@ -264,14 +264,12 @@ def check_contacts():
     url, login = carddav()
     if not url or not login or not daytime(at) or was_told(f"birthdays|{at.date()}"):
         return
-    _, cards = carddav_state()
+    from register.contacts import birthdays  # the register's calendar and house use this file
+    today = birthdays(at.date(), at.date())
     if not once(f"birthdays|{at.date()}"):
         return
-    leap = (at.month, at.day) == (2, 28) and at.year % 4 != 0  # 29 February's, in other years
-    for name, day in sorted({(c["name"], c["birthday"]) for c in cards if c.get("birthday")}):
-        if day[-5:] == f"{at:%m-%d}" or leap and day[-5:] == "02-29":
-            years = at.year - int(day[:4]) if len(day) == 10 else 0
-            notify("contacts", f"It's {name}'s birthday", f"Turning {years} today" if 0 < years < 130 else "Today", "app:contacts")
+    for _, c, age in today:
+        notify("contacts", f"It's {c['name']}'s birthday", f"Turning {age} today" if age else "Today", "app:contacts")
 
 
 def check_podcasts():

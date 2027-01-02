@@ -4,7 +4,7 @@ import datetime as dt
 
 from features import trips
 from register import TAKEN, App, Happened, Thing, register
-from register.shared import taken
+from register.shared import has, taken
 
 
 def thing(t, theirs):
@@ -21,8 +21,11 @@ def every():
 
 
 def find(words, viewer):
-    one, wanted = maker(), words.casefold().split()
-    return [one(t) for t in every() if all(w in " ".join((t["title"], t["note"], *(x["text"] for x in t["list"]))).casefold() for w in wanted)]
+    """By its name, its days, its note and its list. Those with all of it in
+    the name first, the newest on top."""
+    one = maker()
+    found = [t for t in every() if has(words, t["title"], f"{t['from']} to {t['to']}", t["note"], *(x["text"] for x in t["list"]))]
+    return [one(t) for t in sorted(found, key=lambda t: not has(words, t["title"]))]
 
 
 def get(kind, key, viewer):

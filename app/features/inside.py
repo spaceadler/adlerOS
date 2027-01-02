@@ -1,18 +1,20 @@
 """Search, inside your apps: events, tasks, people, the words of your notes,
-your email, and what Trips, Places, Recipes, Documents, Code and Torrents have. The page asks for each by itself, so a slow mail server
-doesn't hold up the rest."""
+your email, and what Trips, Places, Recipes, Documents, Code and Torrents have.
+The page asks for each by itself, so a slow mail server doesn't hold up the rest.
+
+People and trips come from the register. The others don't: what's shown of an
+event, a task or a mail is more than a Thing has, and the register asks Places,
+Recipes, Code and Torrents every time, where a list is kept here while you type."""
 import datetime as dt
 import threading
 import time as clock
 from concurrent.futures import ThreadPoolExecutor
 
 import ical
-from features import gitea, recipes, torrents, trips
+from features import gitea, recipes, torrents
 from features.caldav import calendar_state
-from features.carddav import card_public, carddav_state
 from features.documents import paperless_json
 from features.mail import MailError, accounts, find
-from features.monica import contacts_list
 from features.notes import vault_list, vault_search
 from features.places import places_all
 from features.tasks import tasks_read
@@ -27,6 +29,11 @@ def has(words, *texts):
     """Every word is somewhere in these."""
     all_of_it = "\n".join(str(t or "") for t in texts).casefold()
     return all(w in all_of_it for w in words)
+
+
+def of_register(app):
+    from register import APPS  # its Podcasts use listed()
+    return APPS[app]
 
 
 def events(q, viewer):
@@ -58,19 +65,9 @@ def tasks(q, viewer):
 
 
 def people(q, viewer):
-    words = q.casefold().split()
-    number = "".join(ch for ch in q if ch.isdigit())
-    try:
-        cards = [card_public(c) for c in carddav_state()[1]]
-    except LookupError:  # no address book: the people in Monica
-        return [{"id": c["id"], "name": c["name"], "about": ""} for c in contacts_list(q)["contacts"][:MOST]]
-    found = []
-    for c in cards:
-        phones, emails = ([x["value"] for x in c[k]] for k in ("phones", "emails"))
-        dialled = len(number) > 3 and any(number in "".join(ch for ch in p if ch.isdigit()) for p in phones)
-        if dialled or has(words, c["name"], c["nickname"], c["company"], *phones, *emails):
-            found.append((not has(words, c["name"]), c["name"].casefold(), {"id": c["id"], "name": c["name"], "about": next(iter(phones + emails), c["company"])}))
-    return [one for *_, one in sorted(found, key=lambda x: x[:2])[:MOST]]
+    """Monica's, without an address book, have a number, and nothing beside the name."""
+    found = of_register("contacts").find(q, viewer)[:MOST]
+    return [{"id": int(t.key), "name": t.title, "about": ""} if t.at else {"id": t.key, "name": t.title, "about": t.about} for t in found]
 
 
 def notes(q, viewer):
@@ -121,8 +118,7 @@ def things(kind, rows, q, about):
 
 
 def of_trips(q, viewer):
-    rows = sorted(trips.load()["trips"], key=lambda t: t["from"], reverse=True)
-    return things("trip", rows, q, lambda t: (t["id"], t["title"], t["from"] if t["from"] == t["to"] else f"{t['from']} to {t['to']}", (t["note"], *(x["text"] for x in t["list"]))))
+    return [{"kind": t.kind, "key": t.key, "title": t.title, "sub": t.start if t.start == t.end else f"{t.start} to {t.end}"} for t in of_register("trips").find(q, viewer)[:MOST]]
 
 
 def of_places(q, viewer):

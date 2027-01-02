@@ -1,7 +1,7 @@
 """Search inside trips, places, recipes, documents, code and torrents."""
 import unittest
 
-from world import World, Y, P, ZONE, asked, away, trips, without
+from world import World, Y, P, ZONE, asked, away, card, no_address_book, trips, without
 
 
 class Search(World):
@@ -18,6 +18,21 @@ class Search(World):
             with self.subTest(q):
                 self.assertEqual([t["key"] for t in self.find("trips", q)], ["t1"])
         self.assertEqual([t["key"] for t in self.find("trips", str(P))], ["t2"])
+
+    def test_a_trips_days_as_theyre_shown(self):
+        self.assertEqual({t["key"] for t in self.find("trips", f"{Y}-05-09 to")}, {"t1"})
+
+    def test_people(self):
+        got = self.find("people", "MIRA")
+        self.assertEqual((got[0]["id"], got[0]["name"], set(got[0])), (card("Mira Falk"), "Mira Falk", {"id", "name", "about"}))
+        self.assertTrue(got[0]["about"])
+        self.assertEqual(self.find("people", got[0]["about"])[0], got[0])
+
+    def test_people_without_an_address_book_are_monicas(self):
+        no_address_book()
+        got = self.find("people", "mira")
+        self.assertEqual([(type(p["id"]), p["about"]) for p in got], [(int, "")] * len(got))
+        self.assertTrue(got)
 
     def test_places_but_no_hidden_ones(self):
         self.assertEqual(self.find("places", "boat"), [{"kind": "place", "key": "1", "title": "Boathouse", "sub": "Lucerne"}])
