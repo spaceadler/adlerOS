@@ -9,7 +9,7 @@ import time as clock
 from collections import defaultdict
 
 import ical
-from features import company, gitea, mood
+from features import company, gitea, metrics, mood
 from features.birthdays import is_birthdays
 from features.calendar import calendar_events, calendar_state
 from features.gallery import immich_json
@@ -36,7 +36,7 @@ def buckets():
 
 def firsts():
     """The year each app but the photos begins with."""
-    yield lambda: min(e["date"] for _, e in open_entries() if e["date"])
+    yield lambda: metrics.need("journal") or min(e["date"] for _, e in open_entries() if e["date"])
     yield lambda: spent("1970-01-01", "2999-12-31")["since"]
     yield places_began
 
@@ -51,7 +51,7 @@ def years(zone):
     """The years before this one that may have something, the latest first."""
     now = dt.datetime.now(ical.named_zone(zone) or dt.timezone.utc).year
     found, began = set(), now
-    for look in (lambda: {int(m[:4]) for m, n in buckets().items() if n}, events_years):
+    for look in (lambda: metrics.need("photos") or {int(m[:4]) for m, n in buckets().items() if n}, lambda: metrics.need("events") or events_years()):
         try:
             found |= look()
         except AWAY:
@@ -169,6 +169,7 @@ def grown(part, day, span, zone):
     viewer, day, days = ical.named_zone(zone) or dt.timezone.utc, dt.date.fromisoformat(day), SPANS[span]
     if not 1970 <= day.year <= 2999:
         raise ValueError("a day")
+    metrics.need_part(part)
     key, now = (part, day, span, str(viewer)), clock.monotonic()
     with _lock:
         if key in _kept and now - _kept[key][0] < KEPT:

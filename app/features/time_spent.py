@@ -10,11 +10,13 @@ from collections import defaultdict
 
 from core.config import DATA
 from core.settings import load_settings, save_settings
+from features import metrics
 
 DB = DATA / "time.db"
 APP = re.compile(r"[a-z0-9:_.-]{1,80}")
 KINDS = ("song", "station", "podcast", "book", "video", "channel")
 DEVICES = ("phone", "tablet", "computer", "tv", "car")
+METRIC = {"song": "music", "channel": "tv"}  # the switch each kind of play goes by (metrics.py), heard for the rest
 LIMIT_MIN, LIMIT_MAX = 5, 24 * 60
 _lock = threading.Lock()
 
@@ -73,6 +75,10 @@ def whole(value, most):
     return max(0, min(int(value), most)) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
 
 
+def kinds_on():
+    return [k for k in KINDS if metrics.on(METRIC.get(k, "heard"))]
+
+
 def told(beat):
     """What a page counted since it last told: {day, hour, device, apps:
     {app: [seconds, times opened]}, plays: [{at, kind, item, title, by, of,
@@ -86,13 +92,14 @@ def told(beat):
     device = beat.get("device") if beat.get("device") in DEVICES else "computer"
     apps = beat.get("apps") if isinstance(beat.get("apps"), dict) else {}
     plays = beat.get("plays") if isinstance(beat.get("plays"), list) else []
+    wanted = kinds_on()
     with opened() as db:
         for app, n in list(apps.items())[:60]:
             if APP.fullmatch(app) and isinstance(n, list) and len(n) == 2:
                 db.execute("INSERT INTO spent VALUES (?,?,?,?,?,?) ON CONFLICT DO UPDATE SET seconds = min(3600, seconds + excluded.seconds), opens = opens + excluded.opens",
                            (day, hour, app, device, whole(n[0], 3600), whole(n[1], 500)))
         for p in plays[:40]:
-            if not isinstance(p, dict) or p.get("kind") not in KINDS or not whole(p.get("seconds"), 86400):
+            if not isinstance(p, dict) or p.get("kind") not in wanted or not whole(p.get("seconds"), 86400):
                 continue
             text = [str(p.get(k) or "")[:300] for k in ("item", "title", "by", "of")]
             db.execute("INSERT INTO plays VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE SET seconds = seconds + excluded.seconds",
@@ -105,6 +112,7 @@ def told(beat):
 
 def spent(start, end, by="day"):
     """Each app's seconds and times opened, by day (or month) and hour, all devices together."""
+    metrics.need("time")
     with opened() as db:
         rows = db.execute("SELECT substr(day, 1, ?) AS part, hour, app, sum(seconds), sum(opens) FROM spent WHERE day BETWEEN ? AND ? GROUP BY part, hour, app", (7 if by == "month" else 10, day_of(start), day_of(end))).fetchall()
         first = db.execute("SELECT min(day) FROM spent").fetchone()[0]
@@ -113,9 +121,10 @@ def spent(start, end, by="day"):
 
 def played(start, end):
     """What you listened to and watched, each for at least half a minute."""
+    wanted = kinds_on()
     with opened() as db:
         rows = db.execute("SELECT at, day, hour, kind, item, title, by, of, seconds FROM plays WHERE day BETWEEN ? AND ? AND seconds >= 30 ORDER BY at", (day_of(start), day_of(end))).fetchall()
-    return [dict(zip(("at", "day", "hour", "kind", "item", "title", "by", "of", "seconds"), r)) for r in rows]
+    return [dict(zip(("at", "day", "hour", "kind", "item", "title", "by", "of", "seconds"), r)) for r in rows if r[3] in wanted]
 
 
 def listed(start, end):
@@ -172,10 +181,13 @@ def change(body):
     return now
 
 
-def forget():
+def forget(metric=None):
+    """All of it, or what one metric has here."""
     with opened() as db:
-        db.execute("DELETE FROM spent")
-        db.execute("DELETE FROM plays")
-        db.execute("DELETE FROM lists")
+        if metric in (None, "time"):
+            db.execute("DELETE FROM spent")
+        if metric in (None, "music"):
+            db.execute("DELETE FROM lists")
+        db.executemany("DELETE FROM plays WHERE kind = ?", [(k,) for k in KINDS if metric in (None, METRIC.get(k, "heard"))])
         db.commit()
         db.execute("VACUUM")

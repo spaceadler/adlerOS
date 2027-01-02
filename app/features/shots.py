@@ -15,6 +15,7 @@ import time
 from collections import Counter, defaultdict
 
 from core.config import DATA
+from features import metrics
 from features.gallery import immich_json
 from features.places import DAY, HOUR, NEAR, metres, opened, stretch
 
@@ -114,6 +115,7 @@ def wrong_ones(rows):
 def refresh_shots():
     """Takes in Immich's photos: all of them the first time and once a week
     (what's deleted goes), else those that changed since."""
+    metrics.need("photo-places")
     now = int(time.time())
     with opened() as db:
         db.executescript(TABLE)
@@ -144,12 +146,23 @@ def refresh_shots():
     return len(rows)
 
 
+def any_kept():
+    with opened() as db:
+        db.executescript(TABLE)
+        return db.execute("SELECT 1 FROM shots LIMIT 1").fetchone() is not None
+
+
+def forget():
+    with opened() as db:
+        db.executescript(f"{TABLE} DELETE FROM shots; DELETE FROM shots_asked;")
+
+
 def shots_keeper():
     while True:
         try:
             refresh_shots()
         except LookupError:
-            pass  # no Immich here
+            pass  # no Immich here, or it's off in Metrics
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as e:
             print(f"photos' places: {type(e).__name__}", flush=True)
         time.sleep(HOUR)
@@ -160,7 +173,9 @@ def shots_keeper():
 
 def taken(first, last):
     """The photos of those days that say where: (id, at, day, lat, lon, town,
-    country). None from near a place you've hidden."""
+    country). None from near a place you've hidden, and none when that's off in Metrics."""
+    if not metrics.on("photo-places"):
+        return []
     with opened() as db:
         db.executescript(TABLE)
         rows = db.execute("SELECT id, at, day, lat, lon, town, country FROM shots WHERE wrong = 0 AND day BETWEEN ? AND ? ORDER BY at", (first, last)).fetchall()

@@ -9,6 +9,7 @@ What a message says is never written down.
     gaps     what Synapse left out because it was too much at once, and at
              the first connection all of the past: read page by page between
              two waits, and counted the same way
+    off      with "Messages a day" off in Metrics there's none of that (chats_off.py)
 """
 import json
 import threading
@@ -17,7 +18,7 @@ import urllib.error
 
 from core.config import DATA
 from core.kept import Kept
-from features import chats_api as api
+from features import chats_api as api, chats_off, metrics
 from features.chats_clean import ROOM, as_count, as_dict, as_list, events
 from features.chats_rooms import STATE, Room, is_message, muted
 
@@ -135,8 +136,8 @@ def apply_room(chats, room, r):
 
 # ------------------------------------------------------------------ counting
 
-def count(db, chats, room_id, some):
-    """Who wrote, by the day. The bridges' own words, and your commands to them, aren't messages."""
+def count(db, chats, room_id, some, daily=True):
+    """Who wrote, by the day, and when each side last did. The bridges' own words, and your commands to them, aren't messages."""
     room = chats.rooms.get(room_id)
     if room and room.bot():
         return
@@ -144,24 +145,52 @@ def count(db, chats, room_id, some):
         sender, at = e["sender"], e["origin_server_ts"]
         if not at or not is_message(e) or e["content"].get("msgtype") == "m.notice" or room and room.is_bot(sender):
             continue
-        day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
-        db.execute("INSERT INTO days VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1", (room_id, day, sender))
+        if daily:
+            day = time.strftime("%Y-%m-%d", time.localtime(at / 1000))
+            db.execute("INSERT INTO days VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1", (room_id, day, sender))
         mine = sender == chats.me
         db.execute("UPDATE sides SET mine = MAX(mine, ?), theirs = MAX(theirs, ?) WHERE room = ?", (at if mine else 0, 0 if mine else at, room_id))
 
 
 def count_sync(chats, got, since):
     """The new messages, what was left out, and where to go on: all of it or nothing."""
+    daily, either = metrics.on("texts"), metrics.on("waiting")
     with _kept as db:
         if chats.stop.is_set():
             return
+        if daily:
+            chats_off.ended(db, since)
+        else:
+            chats_off.began(db, since)
         for room_id, r in joined(got):
             line = as_dict(r.get("timeline"))
             new = db.execute("INSERT OR IGNORE INTO sides (room) VALUES (?)", (room_id,)).rowcount
-            count(db, chats, room_id, events(line.get("events")))
-            if line.get("limited") and isinstance(line.get("prev_batch"), str):
+            if daily or either:
+                count(db, chats, room_id, events(line.get("events")), daily)
+            if not daily:
+                if new:
+                    chats_off.new_chat(db, room_id, since)
+            elif line.get("limited") and isinstance(line.get("prev_batch"), str):
                 db.execute("INSERT INTO gaps (room, at, until) VALUES (?, ?, ?)", (room_id, line["prev_batch"], "" if new else since or ""))
         db.execute("INSERT OR REPLACE INTO here VALUES ('next', ?)", (got["next_batch"],))
+
+
+def forget():
+    """The messages a day, while counting them is off."""
+    with _kept as db:
+        chats_off.forget(db)
+
+
+def forget_sides():
+    """When each side last wrote. The chats stay known, so none counts as new."""
+    with _kept as db:
+        db.execute("UPDATE sides SET mine = 0, theirs = 0")
+
+
+def reading():
+    """Whether some of the past is still to be read and counted."""
+    with _kept as db:
+        return db.execute("SELECT 1 FROM gaps WHERE at != '' LIMIT 1").fetchone() is not None
 
 
 def place():
@@ -189,6 +218,8 @@ def same_person(conn):
 
 def fill_gap(chats):
     """One page of what was left out. False when there's nothing left."""
+    if not metrics.on("texts"):
+        return False
     with _kept as db:
         gap = db.execute("SELECT id, room, at, until FROM gaps ORDER BY id LIMIT 1").fetchone()
     if not gap:
@@ -382,12 +413,14 @@ def chats_now():
 def counted(first, last, me):
     """[(the chat, the day, yours, theirs)]: how many messages on these days,
     which are the days of the clock here."""
+    metrics.need("texts")
     with _kept as db:
         return db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE day BETWEEN ? AND ? GROUP BY room, day", (me, me, first, last)).fetchall()
 
 
 def counted_in(rooms, me):
     """The same of these chats, from the first day on."""
+    metrics.need("texts")
     with _kept as db:
         return [row for room in rooms for row in db.execute("SELECT room, day, SUM(CASE WHEN sender = ? THEN n ELSE 0 END), SUM(CASE WHEN sender = ? THEN 0 ELSE n END) FROM days WHERE room = ? GROUP BY day", (me, me, room))]
 

@@ -14,6 +14,7 @@ from collections import defaultdict
 import ical
 from core.config import DATA
 from core.kept import Kept
+from features import metrics
 from features.hass import ask, hass, rooms
 
 BACK, EVERY, AT_ONCE = 9, 3600, 40  # days Home Assistant still has, seconds between looks, devices in one question
@@ -93,11 +94,16 @@ def count_days():
             db.execute("INSERT OR IGNORE INTO counted VALUES (?)", (day.isoformat(),))
 
 
+def forget():
+    with _kept as db:
+        db.executescript("DELETE FROM did; DELETE FROM counted;")
+
+
 def house_keeper():
     said = ""
     while True:
         try:
-            if all(hass()):
+            if metrics.on("home") and all(hass()):
                 count_days()
             said = ""
         except (LookupError, OSError, ValueError, TypeError, sqlite3.Error) as e:  # away: the next look counts it

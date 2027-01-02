@@ -7,7 +7,7 @@ chat has nothing to tell. A chat that keeps going is told about once in a few
 minutes, until you read it."""
 import time
 
-from features import chats_api, chats_sync
+from features import chats_api, chats_sync, metrics
 from features.chats_clean import plain
 from features.notifications import notify
 
@@ -46,7 +46,7 @@ KINDS = {"image": "A photo", "video": "A video", "audio": "A recording", "file":
 def tell_waiting(once, at):
     """Once in an evening, and of each message once."""
     from features import chats_people  # here, since what it's made of has alerts.py in it
-    some = chats_people.waiting()
+    some = chats_people.waiting() if metrics.on("waiting") else []
     if not some or not once(f"chats waiting {at.date()}"):
         return
     some = [w for w in some if once(f"chats waits {w['room']} {w['message']}")]

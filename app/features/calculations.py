@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 
 from core.config import DATA
 from core.kept import Kept
+from features import metrics
 
 VIEWS = ("basic", "sci", "graph")
 KIND = re.compile(r"[a-z]{1,12}")
@@ -51,9 +52,12 @@ def row(item):
 
 def keep(items):
     """Keeps what a page made. One it told already is kept once, and one that
-    makes no sense is left out, so it isn't sent for ever."""
+    makes no sense is left out, so it isn't sent for ever.
+    With Calculator off in Metrics nothing is kept, and it isn't sent again either."""
     if not isinstance(items, list) or len(items) > AT_ONCE:
         raise ValueError(f"up to {AT_ONCE} calculations")
+    if not metrics.on("calculator"):
+        return {"ok": True}
     good = []
     for item in items:
         try:

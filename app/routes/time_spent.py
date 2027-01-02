@@ -4,6 +4,7 @@ import sqlite3
 
 from web.router import get, post
 
+from features.metrics import Off
 from features.time_spent import advice, change, forget, played, prefs, spent, told
 
 BEAT = 64 * 1024
@@ -21,7 +22,12 @@ def answered(req, make):
 @get("/api/time")
 def time_spent(req):
     """?from=&to= (days)[&by=month]: by day or month, hour and app, with your limits."""
-    return answered(req, lambda: {**prefs(), **spent(req.arg("from"), req.arg("to"), req.arg("by"))})
+    def find():
+        try:
+            return {**prefs(), **spent(req.arg("from"), req.arg("to"), req.arg("by"))}
+        except Off:  # the page offers to count again
+            return {**prefs(), "rows": [], "since": None}
+    return answered(req, find)
 
 
 @get("/api/time/plays")
@@ -31,7 +37,7 @@ def plays(req):
 
 @get("/api/time/advice")
 def worth_knowing(req):
-    return answered(req, lambda: {"advice": advice(req.arg("day"))})
+    return answered(req, lambda: {"advice": advice(req.arg("day")) if prefs()["on"] else []})
 
 
 @post("/api/time/beat", body=BEAT)
@@ -41,6 +47,9 @@ def beat(req):
 
 @post("/api/time/change")
 def settings(req):
+    """Limits, and the switch, which is the one in Metrics: only the page's."""
+    if "on" in (req.body or {}) and not req.logged_in():
+        return req.send_json(403, {"error": "Only you can do that, in the page."})
     return answered(req, lambda: change(req.body))
 
 

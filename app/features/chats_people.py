@@ -12,7 +12,7 @@ import re
 import time
 from collections import defaultdict
 
-from features import chats_sync, people
+from features import chats_sync, metrics, people
 from features.chats_rooms import GHOST, OLD_PERSON
 from features.ready import words_in
 
@@ -187,7 +187,7 @@ def person(contact):
     sides = chats_sync.last_written([c["id"] for c in mine]) if mine else {}
     when = lambda c: max((c["last"] or {}).get("time", 0), *sides.get(c["id"], (0, 0)))
     years = defaultdict(int)
-    for on in tallies(chats_sync.counted_in([c["id"] for c in mine], me), chats).values():
+    for on in tallies(chats_sync.counted_in([c["id"] for c in mine], me) if metrics.on("texts") else (), chats).values():
         for day, both in on.items():
             years[day[:4]] += sum(both)
     return {"ready": bool(chats), "chats": [{**{k: c[k] for k in ("name", "app", "app_name", "old", "how")}, "room": c["id"], "time": when(c)} for c in sorted(mine, key=when, reverse=True)],
@@ -218,6 +218,7 @@ def waits(c, me, now):
 def waiting(now=None):
     """The chats where somebody waits for you, the newest first, each person
     once. Who you wrote to since, with another app too, doesn't wait."""
+    metrics.need("waiting")
     now = now or time.time()
     me, chats = there()
     some = sorted((c for c in chats.values() if waits(c, me, now)), key=lambda c: c["last"]["time"], reverse=True)

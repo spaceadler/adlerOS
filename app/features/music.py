@@ -16,6 +16,7 @@ import musictags
 from core.config import DATA
 from core.settings import install_setting
 from core.util import write_private
+from features import metrics
 from features.files import INLINE_TYPES, PLACES, TRASH, WRITABLE, locate, place_on, place_path
 
 
@@ -251,6 +252,8 @@ def write_playlist(real, items, songs):
 
 
 def music_plays():
+    if not metrics.on("play-counts"):
+        return {}
     try:
         data = json.loads(MUSIC_PLAYS.read_text())
     except (OSError, ValueError):
@@ -260,6 +263,8 @@ def music_plays():
 
 def music_played(sid):
     """One more play: counted, and first in what you played lately."""
+    if not metrics.on("play-counts"):
+        return
     with _plays_lock:
         data = music_plays()
         counts = data.get("counts") if isinstance(data.get("counts"), dict) else {}
@@ -272,6 +277,8 @@ def music_played(sid):
 def music_played_list(kind, key):
     """An album, a playlist or a station started: first in Recently Played,
     on every device (Music's Home, the TV, the car)."""
+    if not metrics.on("play-counts"):
+        return
     with _plays_lock:
         data = music_plays()
         lists = [x for x in data.get("lists", []) if isinstance(x, dict) and (x.get("kind"), x.get("key")) != (kind, key)]

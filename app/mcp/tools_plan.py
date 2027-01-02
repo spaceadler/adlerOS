@@ -4,6 +4,7 @@ import secrets
 import time
 
 from features.alerts import now, zone
+from features import metrics
 from features.birthdays import is_birthdays
 from features.clock import clock_get, clock_set
 from features.links import KINDS as EVERY_KIND
@@ -237,7 +238,7 @@ def contacts_person(key, id, together=False):
         said["about"] = {"description": c["monica"].get("description", ""), "notes": [short(n, "body", "at") for n in c["monica"].get("notes") or []], **known(id)}
     needs = {"mail": ("mail",), "events": ("calendar",), "photos": ("photos",), "over": ("calendar", "photos", "you")}  # over the years is made of all three
     for part in WITH if together else ():
-        if part in needs and set(needs[part]) <= set(key["apps"]):
+        if part in needs and set(needs[part]) <= set(key["apps"]) and metrics.on("people" if part == "over" else "together"):
             try:
                 said[part] = get("/api/contacts/together", part=part, name=c["name"], emails=",".join(said.get("emails", [])), phones=",".join(said.get("phones", [])), key=str(id), tz=tz())
             except Failed as e:

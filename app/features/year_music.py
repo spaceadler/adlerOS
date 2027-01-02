@@ -11,6 +11,7 @@ import sqlite3
 from collections import Counter, defaultdict
 
 from core.settings import install_setting
+from features import metrics
 from features.files import PLACES
 from features.journal_numbers import streak
 from features.music import music_dir, music_library
@@ -73,6 +74,7 @@ def logged(start, end):
 
 def listens(first, last, viewer):
     """Every song you played, the oldest first, from both."""
+    metrics.need("music")
     start, end = (dt.datetime.combine(dt.date.fromisoformat(d) + dt.timedelta(days=n), dt.time(), viewer).timestamp() for d, n in ((first, 0), (last, 1)))
     log, old, since = logged(start, end)
     lib = music_library()

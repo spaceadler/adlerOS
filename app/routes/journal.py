@@ -4,6 +4,7 @@ import datetime
 
 from web.router import get, post
 
+from features import metrics
 from features.files import good_name
 from features.journal_numbers import numbers
 from features.journal import good_lock, journal, journal_choose, journal_lock, journal_part, journal_relock, journal_sealed, journal_search, journal_start
@@ -21,6 +22,8 @@ def in_numbers(req):
         today = datetime.date.fromisoformat(req.arg("today"))
     except ValueError:
         today = datetime.date.today()
+    if not metrics.on("journal"):
+        return req.send_json(409, {"error": "You turned this off in Metrics."})
     return req.send_json(200, numbers(today=today))
 
 
