@@ -21,6 +21,7 @@ class Before(ChatsCase):
     def setUp(self):
         super().setUp()
         chats_before._met.clear()
+        chats_before._reactions.clear()
         s = self.s
         s.room(LIVE, members=[(ANN, "Ann S."), (WABOT, "WhatsApp bridge")], state=[there("10001@lid")])
         s.room(BEFORE, "Ann Stone (WhatsApp)", [(OLD_ANN, "Ann Stone")], state=[IMPORTED])
@@ -80,6 +81,17 @@ class Before(ChatsCase):
         self.s.redact(LIVE, self.s.text(LIVE, "oops", ANN, at=NOON - DAY + 60000))
         self.connect()
         self.assertEqual([m["text"] for m in self.all_of(LIVE, 40)], ["first"])
+
+    def test_reactions_that_all_come_after_the_last_message(self):
+        want, rel = self.past(), "m.relates_to"
+        for i, (_, e) in enumerate([x for x in self.s.rooms[BEFORE]["events"] if x[1]["type"] == "m.room.message"] * 3):
+            self.s.say(BEFORE, "m.reaction", {rel: {"rel_type": "m.annotation", "event_id": e["event_id"], "key": "abc"[i % 3]}}, OLD_ANN, at=NOON)
+        self.s.say(ALONE, "m.reaction", {rel: {"rel_type": "m.annotation", "event_id": self.s.text(ALONE, "bye", OLD_BOB), "key": "x"}}, OLD_BOB)
+        self.connect()
+        got = self.all_of(LIVE, 3)
+        self.assertEqual([m["text"] for m in got], want)
+        self.assertTrue(all(m["reactions"] for m in got if m["old"]))
+        self.assertEqual([(m["text"], m["reactions"][0]["key"]) for m in self.all_of(ALONE, 1)], [("bye", "x")])
 
     def test_a_live_chat_with_nothing_in_it_yet(self):
         self.s.text(BEFORE, "long ago", OLD_ANN, at=NOON - DAY)

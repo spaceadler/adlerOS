@@ -152,9 +152,9 @@ def dressed(room_id, some, state, known, conn):
     return out, {to: got for to, es in reactions.items() if (got := grouped(es, people, me))}
 
 
-def read_on(conn, room_id, way, at, most, wanted=is_message):
+def read_on(conn, room_id, way, at, most, wanted=is_message, types=SHOWN):
     """(events in the way they're read, state, where to go on or "")."""
-    some, state, which = [], [], json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})
+    some, state, which = [], [], json.dumps({"types": types, "lazy_load_members": True, "include_redundant_members": True})
     for _ in range(TRIES):  # a page can be all reactions, or empty
         got = api.ask("GET", api.room_path(room_id, "messages"), {"dir": way, "limit": max(1, min(most, PAGE_MOST)), "filter": which, **({"from": at} if at else {})}, conn=conn)
         some += events(got.get("chunk"))
@@ -167,11 +167,11 @@ def read_on(conn, room_id, way, at, most, wanted=is_message):
     return some, state, on
 
 
-def context(conn, room_id, event_id, most):
+def context(conn, room_id, event_id, most, types=SHOWN):
     """(events newest first, state, the places before and after them) around a message, or None."""
     try:
         got = api.ask("GET", api.room_path(room_id, f"context/{api.part(event_id)}"),
-                      {"limit": max(2, min(most, PAGE_MOST)), "filter": json.dumps({"types": SHOWN, "lazy_load_members": True, "include_redundant_members": True})}, conn=conn)
+                      {"limit": max(2, min(most, PAGE_MOST)), "filter": json.dumps({"types": types, "lazy_load_members": True, "include_redundant_members": True})}, conn=conn)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
@@ -184,6 +184,8 @@ def as_one(room_id, parts, older, newer, conn):
     has can be read and not answered."""
     messages, late = [], {}
     for room, some, state in parts:
+        if room != room_id:
+            some = chats_before.reacted(conn, room, some)
         got, more = dressed(room, some, state, chats_sync.chat(room)[1], conn) if some else ([], {})
         late.update(more)
         for m in got:
@@ -205,9 +207,11 @@ def chat_messages(room_id, before="", after="", most=PAGE):
     if old:
         return as_one(live, *chats_before.read(conn, live, old, before, after, max(1, min(most, PAGE_MOST)), read_on), conn)
     way = "f" if after and not before else "b"
-    some, state, on = read_on(conn, room_id, way, before or after, most)
+    some, state, on = (chats_before.past if entry["old"] else lambda page, *a: page(*a))(read_on, conn, room_id, way, before or after, most)
     if way == "f":
         some.reverse()
+    if entry["old"]:
+        some = chats_before.reacted(conn, room_id, some)
     messages, late = dressed(room_id, some, state, known, conn)
     return {"room": room_id, "encrypted": False, "messages": messages, "older": on if way == "b" else "", "newer": on if way == "f" else "", "late": late}
 
@@ -221,10 +225,12 @@ def chat_around(room_id, event_id, most=PAGE):
     live, old = chats_sync.both(room_id)
     if old:
         return as_one(live, *chats_before.around(conn, live, old, event_id, most, read_on, context), conn)
-    got = context(conn, room_id, event_id, most)
+    got = context(conn, room_id, event_id, most, *([chats_before.MESSAGES] if entry["old"] else []))
     if not got:
         raise KeyError("No such message")
     some, state, older, newer = got
+    if entry["old"]:
+        some = chats_before.reacted(conn, room_id, some)
     messages, late = dressed(room_id, some, state, known, conn)
     return {"room": room_id, "encrypted": False, "messages": messages, "older": older, "newer": newer, "late": late}
 

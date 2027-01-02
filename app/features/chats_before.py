@@ -16,19 +16,21 @@ import threading
 from core.config import DATA
 from features import chats_api as api
 from features import chats_sync
-from features.chats_clean import ROOM, relation
+from features.chats_clean import ROOM, events, relation
 from features.chats_rooms import app_name, is_message
 
 FILE = DATA / "chats-before.json"
 FAR = 10 ** 15       # later than any message, in milliseconds
 SAME = 1000          # a message and its copy have the same second
 PAGES, MANY = 40, 100
+MESSAGES, AT_ONCE = ("m.room.message", "m.sticker"), 1000
 PLACE = re.compile(r"~([lo])(\d{1,16})\.(.*)")  # in the live or the old one, the time it's at, and Synapse's own place
 # What a bridge is told to open a chat with one person, and to bring in the groups you're in.
 OPENS = {"whatsapp": (re.compile(r"[0-9]{5,25}@(lid|s\.whatsapp\.net)"), "!wa start-chat {}", re.compile(r"[0-9]{5,25}(-[0-9]{5,15})?@g\.us"), "!wa sync groups")}
 PATIENCE = 40        # seconds for a bridge to open one
 
 _kept = {"at": None, "ids": {}}
+_reactions = {}      # old chat -> {message: the reactions to it}
 _met = {}            # (live, old) -> where the live one begins, and what only the old one has from there on
 _opening = threading.Lock()
 
@@ -67,6 +69,28 @@ def written(e):
     return e["type"] in ("m.room.message", "m.sticker") and relation(e["content"])[0] != "m.replace"
 
 
+def past(page, *more):
+    """A page of an old chat without its reactions: the import put those of
+    all its years after the last message."""
+    return page(*more, types=MESSAGES)
+
+
+def reacted(conn, old, some):
+    """These events of an old chat, with the reactions to them. Nothing comes
+    in there any more, so they're read once."""
+    if old not in _reactions:
+        of, at = {}, ""
+        for _ in range(PAGES):
+            got = api.ask("GET", api.room_path(old, "messages"), {"dir": "b", "limit": AT_ONCE, "filter": json.dumps({"types": ["m.reaction"]}), **({"from": at} if at else {})}, conn=conn)
+            for e in events(got.get("chunk")):
+                of.setdefault(relation(e["content"])[1], []).append(e)
+            if not got.get("end") or got["end"] == at:
+                break
+            at = got["end"]
+        _reactions[old] = of
+    return [*some, *(r for e in some for r in _reactions[old].get(e["event_id"], ()))]
+
+
 def meeting(conn, live, old, page):
     """(when the live one begins, the old one's messages from then on that the
     live one lacks, newest first). Both pasts stay as they are, so it's looked
@@ -80,7 +104,7 @@ def meeting(conn, live, old, page):
     start = min(map(at_of, here))
     late, at = [], ""
     for _ in range(PAGES):
-        some, _, at = page(conn, old, "b", at, MANY, written)
+        some, _, at = past(page, conn, old, "b", at, MANY, written)
         late += some
         if not at or any(written(e) and at_of(e) < start for e in some):
             break
@@ -95,12 +119,12 @@ def meeting(conn, live, old, page):
     times = {side: [at_of(e) for e in here if mine(e) == side] for side in (True, False)}
     only = [e for e in copies if not any(abs(t - at_of(e)) <= SAME for t in times[mine(e)])]
     about = {e["event_id"] for e in only}
-    _met[live, old] = start, [e for e in late if e["event_id"] in about or relation(e["content"])[1] in about]
+    _met[live, old] = start, [e for e in late if e["event_id"] in about or relation(e["content"])[1] in about]  # with their edits
     return _met[live, old]
 
 
 def between(only, first, last):
-    """Those of the old one's own messages in this time, with what was said to them."""
+    """Those of the old one's own messages in this time, with their edits."""
     some = {e["event_id"] for e in only if written(e) and first <= at_of(e) < last}
     return [e for e in only if e["event_id"] in some or relation(e["content"])[1] in some]
 
@@ -123,7 +147,7 @@ def read(conn, live, old, before, after, most, page):
         parts, n = [(live, some, state), (old, between(only, low, edge), [])], len(times(some))
         if at or n >= most:
             return parts, f"~l{low}.{at}" if at else "~o0.", ""
-    some, state, at = page(conn, old, "b", at, most - n, lambda e: is_message(e) and at_of(e) < start)
+    some, state, at = past(page, conn, old, "b", at, most - n, lambda e: is_message(e) and at_of(e) < start)
     return [*parts, (old, earlier(some, start), state)], f"~o0.{at}" if at else "", ""
 
 
@@ -136,7 +160,7 @@ def forwards(conn, live, old, which, edge, at, most, page, start, only):
         some, state, at = page(conn, live, "f", at, most)
         high = max(times(some), default=edge) if at else FAR
         return [(live, some[::-1], state), (old, between(only, edge + 1, high + 1), [])], "", f"~l{high}.{at}" if at else ""
-    some, state, at = page(conn, old, "f", at, most)
+    some, state, at = past(page, conn, old, "f", at, most)
     there = not at or any(written(e) and at_of(e) >= start for e in some)  # the live one goes on from here
     return [(old, earlier(some, start)[::-1], state)], "", f"~o0.{at}" if not there else "" if start == FAR else f"~l{start - 1}."
 
@@ -149,7 +173,7 @@ def around(conn, live, old, event_id, most, page, context):
         some, state, a, z = got
         low, high = min(times(some), default=0), max(times(some), default=0)
         return [(live, some, state), (old, between(only, low, high + 1), [])], f"~l{low}.{a}", f"~l{high}.{z}"
-    got = context(conn, old, event_id, most)
+    got = context(conn, old, event_id, most, MESSAGES)
     if not got:
         raise KeyError("No such message")
     some, state, a, z = got
