@@ -1,0 +1,13 @@
+/* The parts about people: a person's page, a mail's offers, a folder to pick. */
+.keep-part { min-height: 1px; }
+.keep-away { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0; }
+.keep-tick { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.keep-note { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.keep-here { overflow-wrap: anywhere; color: rgb(255 255 255 / 0.6); font-size: 13px; }
+.keep-offers:not(:empty) { margin: 0 0 12px; }
+.keep-offers .ml-blocked span, .keep-trip .ml-blocked span { min-width: 0; overflow-wrap: anywhere; }
+.keep-trip .ml-blocked { flex-wrap: wrap; }
+.keep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.keep-chips .chip-button { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.keep-map .wr-map { height: 260px; min-height: 0; margin: 10px 0; }
+.keep-words { width: 100%; margin: 8px 0; }

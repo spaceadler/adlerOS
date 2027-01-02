@@ -275,7 +275,7 @@ function musicAlbumView(album) {
       el("div", { class: "mu-hero-text" }, el("p", { class: "mu-kicker" }, "Album"), el("h1", {}, album.title), artist,
         el("p", { class: "mu-head-sub" }, [album.year, muCount(album.ids.length, "song"), muLength(album.ids)].filter(Boolean).join(" · ")),
         el("div", { class: "mu-head-actions" }, ...musicPlayButtons(album.ids, album.title, { kind: "album", key: album.key, label: album.title }), more))),
-    discs ? musicDiscs(album) : musicTable({ ids: album.ids, from: album.title, number: "track" }));
+    discs ? musicDiscs(album) : musicTable({ ids: album.ids, from: album.title, number: "track" }), lkSection(LK_MAKE.album(album), { seen: true }));
 }
 
 function musicDiscs(album) {
@@ -364,7 +364,7 @@ function musicPlaylistView(p) {
         el("p", { class: "mu-head-sub" }, [muCount(p.items.length, "song"), muLength(p.items), p.missing ? `${p.missing} not found` : ""].filter(Boolean).join(" · ")),
         el("div", { class: "mu-head-actions" }, ...musicPlayButtons(p.items, p.name, { kind: "playlist", key: p.id, label: p.name }), more))),
     p.items.length ? musicTable({ ids: p.items, from: p.name, playlist: p, number: "index" })
-      : el("p", { class: "mu-empty-line" }, "Nothing in it yet: right-click a song, then Add to playlist."));
+      : el("p", { class: "mu-empty-line" }, "Nothing in it yet: right-click a song, then Add to playlist."), lkSection(LK_MAKE.playlist(p), { seen: true }));
 }
 
 async function musicSaveList(p, items, name = p?.name) {
@@ -425,7 +425,7 @@ function musicListMenu(p) {
     { label: "Play", run: () => musicPlayList(p.items, 0, { from: p.name, shuffle: false }) },
     { label: "Shuffle", run: () => musicPlayList(p.items, -1, { from: p.name, shuffle: true }) },
     { label: "Play next", run: () => musicPlayNext(p.items) }, { label: "Add to queue", run: () => musicAddToQueue(p.items) },
-    { label: "Start radio", run: () => musicRadio({ kind: "playlist", key: p.id, label: p.name }) },
+    { label: "Start radio", run: () => musicRadio({ kind: "playlist", key: p.id, label: p.name }) }, ...lkItems(LK_MAKE.playlist(p)),
     ...(p.writable ? [{ label: "Rename…", run: () => musicRenameList(p) }, { label: "Delete", run: () => musicDeleteList(p), destructive: true }] : []),
     ...(p.path ? [{ label: `Show in ${computerName()}`, run: () => openFiles(p.path.split("/").slice(0, -1).join("/")) }] : []),
   ];
@@ -492,6 +492,8 @@ function musicIdsMenu(ids, ctx = {}) {
   if (s && music.songs.has(ids[0])) {
     items.push({ label: music.favorites.has(ids[0]) ? "Remove from Favorites" : "Add to Favorites", run: () => musicToggleFavorite(ids[0]) });
   }
+  if (ctx.album) items.push(...lkItems(LK_MAKE.album(ctx.album)));
+  else if (s && music.songs.has(ids[0])) items.push(...lkItems(LK_MAKE.song(s)));
   if (ctx.playlist?.writable && ctx.index !== undefined) {
     items.push({ label: `Remove from ${ctx.playlist.name}`, run: async () => {
       const left = ctx.playlist.items.filter((_, i) => i !== ctx.index);

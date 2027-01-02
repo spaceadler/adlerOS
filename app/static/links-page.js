@@ -65,7 +65,7 @@ function lpDraw() {
   back.addEventListener("click", () => { lp.subject = null; lpDraw(); });
   main.replaceChildren(el("header", { class: "td-head" }, subject ? back : "", el("div", {}, el("p", {}, subject ? s(subject.to.length, "link") : `${s(lp.links.length, "link")} between ${s(lp.things.size, "thing")}`), el("h1", { dir: "auto" }, subject ? subject.title : "Links")), views, more), body);
   if (subject) return lpSubject(body, subject);
-  if (!lp.links.length) return body.replaceChildren(el("p", { class: "td-none" }, "Nothing's linked yet. Use Linked on an event, a contact, a task or a document, or Links… in the menu of a note, a file, a photo or an email."));
+  if (!lp.links.length) return body.replaceChildren(el("p", { class: "td-none" }, "Nothing's linked yet. Use Linked on an event, a contact, a task or a document, or Connect to… in the menu of a note, a file, a photo or an email."));
   if (lp.view === "list") { body.before(lpChips()); lpList(body); } else lpSubjects(body);
 }
 

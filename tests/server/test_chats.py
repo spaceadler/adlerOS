@@ -119,8 +119,8 @@ class ChatsCase(unittest.TestCase):
             time.sleep(0.03)
         self.fail("it never happened")
 
-    def entry(self, room, where="chats"):
-        return next((c for c in self.good("GET", "list")[where] if c["id"] == room), None)
+    def entry(self, room):
+        return next((c for c in self.good("GET", "list")["chats"] if c["id"] == room), None)
 
     def rows(self, sql, *args):
         db = sqlite3.connect(DATA / "chats.db")
@@ -205,15 +205,15 @@ class List(ChatsCase):
     def test_the_list(self):
         self.connect()
         got = self.until(lambda: (g := self.good("GET", "list")) and all(c["last"] for c in g["chats"] if c["id"] in (DM, BOT)) and g)
-        self.assertEqual({c["id"] for c in got["chats"]}, {DM, GROUP, BOT, SECRET})
-        self.assertEqual([c["id"] for c in got["archive"]], [OLD])
+        self.assertEqual({c["id"] for c in got["chats"]}, {DM, GROUP, BOT, SECRET, OLD})
+        self.assertEqual([c["id"] for c in got["chats"] if c["old"]], [OLD])
         self.assertEqual(got["invites"], 1)
         dm = self.entry(DM)
         self.assertEqual((dm["name"], dm["picture"], dm["app"], dm["direct"], dm["bot"]), ("Ann", "test/face3", "whatsapp", True, False))
         self.assertEqual((dm["last"]["text"], dm["last"]["mine"], dm["last"]["name"]), ("hi Ann", True, "Me"))
         group = self.entry(GROUP)
         self.assertEqual((group["name"], group["picture"], group["app"], group["direct"], group["last"]), ("Climbing", "test/rope", "whatsapp", False, None))
-        old = self.entry(OLD, "archive")
+        old = self.entry(OLD)
         self.assertEqual((old["name"], old["app"], old["direct"], old["last"]["name"]), ("Hut trip", "whatsapp", False, "Bob"))
         self.assertTrue(self.entry(BOT)["bot"])
         secret = self.entry(SECRET)
@@ -310,7 +310,7 @@ class List(ChatsCase):
         s.room("!beeper:test", "Beeper archive", state=[("m.space.child", {"via": ["test"]}), IMPORTED])
         s.rooms["!beeper:test"]["events"][0][1]["content"]["type"] = "m.space"
         self.connect()
-        self.assertFalse(self.entry("!beeper:test") or self.entry("!beeper:test", "archive"))
+        self.assertFalse(self.entry("!beeper:test"))
 
 
 class Tells(ChatsCase):
@@ -335,7 +335,7 @@ class Tells(ChatsCase):
     def came(self, room, text, sender, unread=1):
         at = self.s.text(room, text, sender)
         self.s.unread(room, unread)
-        self.until(lambda: (e := self.entry(room) or self.entry(room, "archive")) and e["last"] and e["last"]["id"] == at and e["unread"] == unread)
+        self.until(lambda: (e := self.entry(room)) and e["last"] and e["last"]["id"] == at and e["unread"] == unread)
         return at
 
     def test_who_and_where_but_not_what(self):

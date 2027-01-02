@@ -14,12 +14,12 @@ const cwAsk = async (path) => { const { status, body } = await api(`/api/chats/$
 // A contact's id as Contacts has it: Monica's are numbers.
 const cwId = (id) => (/^\d{1,12}$/.test(id) ? Number(id) : id);
 
-// One chat, from anywhere.
-async function chGoTo(room) {
+// One chat, from anywhere. message: opened at that one.
+async function chGoTo(room, message = "") {
   await openChats();
   if (ch.page !== "chats" || !$("ch-split")) return; // it says itself what's wrong
   if (!ch.ready) return toast("Your chats are still loading. Try again in a moment.");
-  chOpen(room);
+  chOpen(room, message);
 }
 
 // ------------------------------------------------------------- saying who it is
@@ -97,7 +97,7 @@ function cwSection(p, chats) {
 // A chat of theirs that isn't known as theirs yet.
 async function cwLink(p, got, then) {
   const list = await cwAsk("list"), have = new Set(got.chats.map((c) => c.room));
-  const some = [...(list?.chats || []), ...(list?.archive || [])].filter((c) => c.direct && !c.bot && !have.has(c.id));
+  const some = (list?.chats || []).filter((c) => c.direct && !c.bot && !have.has(c.id));
   if (!some.length) return toast(list ? "There's no other chat with one person." : "Chats didn't answer. Try again.");
   cfPicker({ title: `Which chat is with ${p.name}?`, say: "Your chats with one person.", people: some.map((c) => ({ ...c, face: el("span", { class: "ga-face cf-none" }, chFace(c.name, c.picture, c.app ? chMark(c.app, c.app_name) : "")) })),
     run: (c) => cwSay(c.id, String(p.id), `That chat is ${p.name}'s.`, then) });

@@ -4,7 +4,8 @@
 // plan, and Shopping its lists.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, toggleWindow, registerWindow,
 // openMenu, openModal, closeModal, confirmDialog, tdYmd, tdLine, lbPlus, lbMonday,
-// lkGet, storeHas, clStartTimer, moMany, serviceApp, LB_ICONS, WR_ICONS.
+// lkGet, storeHas, clStartTimer, moMany, serviceApp, LB_ICONS, WR_ICONS,
+// lkItems, lkSection, LK_MAKE.
 "use strict";
 
 const RP_VIEWS = [["recipes", "Recipes"], ["week", "This week"], ["shopping", "Shopping"]];
@@ -83,7 +84,7 @@ function rpList() {
     grid.replaceChildren(...found.slice(0, 300).map((r) => {
       const b = el("button", { type: "button", class: "rp-card" }, rpPhoto(r), el("b", { dir: "auto" }, r.name), el("small", { dir: "auto" }, [r.time, r.tags.slice(0, 2).join(", ")].filter(Boolean).join(" · ")));
       b.addEventListener("click", () => rpGo(r.slug));
-      return menuOn(b, () => [{ label: "Open", run: () => rpGo(r.slug) }, { label: "Plan it…", run: () => rpPlan({ recipe: r }) }, { label: "I made it today", run: async () => { if (await rpChange({ do: "made", slug: r.slug })) toast("Kept in Mealie."); } }, { label: "Copy the name", run: () => copyText(r.name) }]);
+      return menuOn(b, () => [{ label: "Open", run: () => rpGo(r.slug) }, { label: "Plan it…", run: () => rpPlan({ recipe: r }) }, { label: "I made it today", run: async () => { if (await rpChange({ do: "made", slug: r.slug })) toast("Kept in Mealie."); } }, ...lkItems(LK_MAKE.recipe(r)), { label: "Copy the name", run: () => copyText(r.name) }]);
     }), ...(found.length ? [] : [el("p", { class: "td-none" }, rp.all.length ? "None of your recipes has that." : "No recipes yet. Give Add a recipe the address of one you like.")]));
     chips.replaceChildren(...[...count].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => { const b = rpButton(t, () => { rp.tag = rp.tag === t ? "" : t; draw(); }, ""); b.setAttribute("aria-current", String(rp.tag === t)); return b; }));
   };
@@ -141,12 +142,13 @@ async function rpRecipe() {
   const more = el("button", { type: "button", class: "mu-icon", title: "More", "aria-label": "More" }, svg(WR_ICONS.more));
   more.addEventListener("click", () => {
     const b = more.getBoundingClientRect(), web = (url) => window.open(url, "_blank", "noopener,noreferrer");
-    openMenu(b.left, b.bottom + 4, [{ label: "I made it today", run: async () => { if (await rpChange({ do: "made", slug: r.slug })) { toast("Kept in Mealie."); rpLoad(); } } }, ...(/^https?:/.test(r.from) ? [{ label: "Where it's from", run: () => web(r.from) }] : []), { label: "Change it in Mealie", run: () => web(`${serviceApp("mealie")?.url || rp.status.url}/g/home/r/${encodeURIComponent(r.slug)}`) }]);
+    openMenu(b.left, b.bottom + 4, [{ label: "I made it today", run: async () => { if (await rpChange({ do: "made", slug: r.slug })) { toast("Kept in Mealie."); rpLoad(); } } }, ...(/^https?:/.test(r.from) ? [{ label: "Where it's from", run: () => web(r.from) }] : []), ...lkItems(LK_MAKE.recipe(r)), { label: "Change it in Mealie", run: () => web(`${serviceApp("mealie")?.url || rp.status.url}/g/home/r/${encodeURIComponent(r.slug)}`) }]);
   });
   $("rp-main").replaceChildren(el("header", { class: "td-head" }, rpButton("‹ Recipes", () => { rp.view = "recipes"; rpLoad(); }), el("div", {}, el("p", { dir: "auto" }, r.tags.join(", ")), el("h1", { dir: "auto" }, r.name)), ...(r.steps.length ? [rpButton("Cook", () => rpCook(r), "button-primary")] : []), rpButton("Plan it", () => rpPlan({ recipe: r })), rpButton("Buy for it", (e) => rpBuy(r, times(), e)), more),
     el("div", { class: "rp-top" }, el("div", { class: "rp-photo" }, rpPhoto(r, true)), el("div", {}, r.about ? el("p", { dir: "auto" }, r.about) : "", el("dl", { class: "rp-facts" }, ...[["Prepare", r.prep], ["Cook", r.cook], ["In all", r.time], ["Makes", r.yield], ["Last made", r.made && new Date(r.made).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })]].filter(([, v]) => v).flatMap(([k, v]) => [el("dt", {}, k), el("dd", { dir: "auto" }, String(v))])))),
     el("div", { class: "rp-two" }, el("section", { class: "td-part" }, el("div", { class: "rp-for" }, el("h2", { class: "lb-title" }, "Ingredients"), ...(most ? [step("−", -1), many, step("+", 1)] : [])), list),
-      el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Steps"), el("ol", { class: "rp-steps" }, ...r.steps.map((s) => el("li", { dir: "auto" }, s.title ? el("b", {}, s.title) : "", ...rpTimed(s.text, r.name)))), ...r.notes.map((n) => el("p", { class: "rp-note", dir: "auto" }, n.title ? el("b", {}, n.title) : "", n.text)))));
+      el("section", { class: "td-part" }, el("h2", { class: "lb-title" }, "Steps"), el("ol", { class: "rp-steps" }, ...r.steps.map((s) => el("li", { dir: "auto" }, s.title ? el("b", {}, s.title) : "", ...rpTimed(s.text, r.name)))), ...r.notes.map((n) => el("p", { class: "rp-note", dir: "auto" }, n.title ? el("b", {}, n.title) : "", n.text)))),
+    el("section", { class: "td-part" }, lkSection(LK_MAKE.recipe(r), { seen: true })));
 }
 
 // One step at a time, large, with the screen kept on.
@@ -175,6 +177,8 @@ function rpSleep() { rp.awake?.release().catch(() => {}); rp.awake = null; }
 
 // --------------------------------------------------------------- this week
 
+// One of the week's meals. off: its button that takes it off the plan.
+const rpMealRow = (p, off) => el("div", { class: "rp-meal" }, tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", menu: () => [...lkItems(LK_MAKE.meal(p)), { label: "Take off the plan", destructive: true, run: () => off.click() }], run: () => (p.recipe ? rpGo(p.recipe.slug) : rpPlan({ day: p.day, meal: p.meal })) }), off);
 async function rpWeek() {
   const ask = ++rp.ask, from = rp.monday, to = lbPlus(from, 6), { plan } = await rpAsk("/plan", { from: tdYmd(from), to: tdYmd(to) }), today = tdYmd(new Date());
   if (ask !== rp.ask) return;
@@ -185,7 +189,7 @@ async function rpWeek() {
       return el("section", { class: `td-part${ymd === today ? " now" : ""}` }, el("h2", { class: "lb-title" }, d.toLocaleDateString([], { weekday: "long", day: "numeric" })), ...plan.filter((p) => p.day === ymd).map((p) => {
         const off = el("button", { type: "button", class: "lk-x", title: "Take it off the plan", "aria-label": `Take ${p.title} off the plan` }, svg(LB_ICONS.close));
         off.addEventListener("click", async () => { if (await rpChange({ do: "unplan", id: p.id })) rpDraw(); });
-        return el("div", { class: "rp-meal" }, tdLine({ title: p.title, sub: RP_MEALS[p.meal] || "", menu: () => [{ label: "Take off the plan", destructive: true, run: () => off.click() }], run: () => (p.recipe ? rpGo(p.recipe.slug) : rpPlan({ day: ymd, meal: p.meal })) }), off);
+        return rpMealRow(p, off);
       }), rpButton("+ Add", () => rpPlan({ day: ymd }), "lk-add"));
     })));
 }

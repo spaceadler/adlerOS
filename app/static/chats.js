@@ -8,17 +8,18 @@
 // chat changes.
 // Uses $, el, svg, api, toast, showLock, state, openApp, openWindow, closeWindow,
 // toggleWindow, registerWindow, registerNav, sideToggle, menuOn, confirmDialog,
-// isOpen, winLoad, winSave, lkItem, lkChat, and Mail's list and form styles (ml-).
+// isOpen, winLoad, winSave, lkItem, lkChat, and Mail's list and form styles (ml-),
+// lkItems.
 "use strict";
 
 const CH_ICONS = {
-  all: ["M4 5h16v11H9l-5 4z"], unread: ["M4 5h16v11H9l-5 4z", "M12 10.5h.01"], old: ["M4 7h16v12H4z", "M3 4h18v3H3z", "M10 11h4"], bots: ["M7 9h10v9H7z", "M12 9V5", "M10 13h.01", "M14 13h.01", "M4 13v2", "M20 13v2"],
+  all: ["M4 5h16v11H9l-5 4z"], unread: ["M4 5h16v11H9l-5 4z", "M12 10.5h.01"], bots: ["M7 9h10v9H7z", "M12 9V5", "M10 13h.01", "M14 13h.01", "M4 13v2", "M20 13v2"],
   search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3"], close: ["M18 6 6 18", "M6 6l12 12"], back: ["m15 18-6-6 6-6"], settings: ["M4 7h10", "M18 7h2", "M16 5v4", "M4 17h2", "M10 17h10", "M8 15v4"],
   link: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1", "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"], reply: ["m9 7-5 5 5 5", "M4 12h10a6 6 0 0 1 6 6"], react: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M8.5 14a4 4 0 0 0 7 0", "M9 9.5h.01", "M15 9.5h.01"],
   more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"], file: ["M6 3h8l4 4v14H6z", "M14 3v4h4"], play: ["M8 5v14l11-7z"], down: ["M12 5v14", "m6 13 6 6 6-6"], attach: ["M12 5v14", "M5 12h14"], send: ["M12 20V5", "m6 11 6-6 6 6"],
 };
 const CH_KINDS = { image: "Photo", video: "Video", audio: "Recording", file: "File", sticker: "Sticker", location: "A place", other: "Something only Element shows" };
-const ch = { built: false, status: null, list: [], archive: [], at: 0, ready: false, invites: 0, view: "all", q: "", found: null, page: "chats", room: null, out: [], drafts: new Map(), loop: 0, wait: null };
+const ch = { built: false, status: null, list: [], at: 0, ready: false, invites: 0, view: "all", q: "", found: null, page: "chats", room: null, out: [], drafts: new Map(), loop: 0, wait: null };
 
 async function chApi(path, options) {
   const { status, body } = await api(`/api/chats/${path}`, options).catch(() => ({ status: 0 }));
@@ -129,9 +130,10 @@ function chMain() {
 
 async function chFetch() {
   const got = await chApi("list");
-  Object.assign(ch, { list: got.chats, archive: got.archive, at: got.at, ready: got.ready, invites: got.invites });
+  Object.assign(ch, { list: got.chats, at: got.at, ready: got.ready, invites: got.invites });
 }
-const chEntry = (id) => ch.list.find((c) => c.id === id) || ch.archive.find((c) => c.id === id) || null;
+// An old chat that goes on in a live one is found there.
+const chEntry = (id) => (id && ch.list.find((c) => c.id === id || c.before === id)) || null;
 const chRest = () => { ch.loop++; ch.wait?.abort(); };
 
 async function chResume() {
@@ -167,7 +169,9 @@ async function chNews(got) {
   if (ch.status.error === "refused" || !ch.status.connected) return chLoad();
   if (ch.page !== "chats") return chSide();
   chList();
-  if (ch.room && !chEntry(ch.room.id) && ch.ready) return chShut();
+  const here = ch.room && chEntry(ch.room.id);
+  if (ch.room && !here && ch.ready) return chShut();
+  if (here && here.id !== ch.room.id) return chOpen(here.id); // the old chat you read goes on in a live one now
   if (ch.room && (got.reset || got.rooms.includes(ch.room.id))) await chCatch();
 }
 
@@ -175,7 +179,7 @@ async function chNews(got) {
 
 const chIsView = (c) => (ch.view === "unread" ? c.unread > 0 && !c.bot : ch.view === "bots" ? c.bot : ch.view.startsWith("app-") ? c.app === ch.view.slice(4) && !c.bot : !c.bot);
 const chFold = (s) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase();
-const CH_VIEWS = { all: "Chats", unread: "Unread", old: "Old chats", bots: "Bridges" };
+const CH_VIEWS = { all: "Chats", unread: "Unread", bots: "Bridges" };
 
 function chSide() {
   const apps = new Map(), people = ch.list.filter((c) => !c.bot);
@@ -191,7 +195,7 @@ function chSide() {
   set.addEventListener("click", () => chSettingsPage());
   $("ch-side").replaceChildren(...(ch.status?.connected ? [row("all", svg(CH_ICONS.all), "All chats"), row("unread", svg(CH_ICONS.unread), "Unread", unread),
     ...[...apps].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, a]) => row(`app-${id}`, chMark(id, a.name), a.name, a.n)),
-    ...(ch.archive.length ? [row("old", svg(CH_ICONS.old), "Old chats")] : []), ...(bots.length ? [row("bots", svg(CH_ICONS.bots), "Bridges", bots.reduce((n, c) => n + c.unread, 0))] : []), set] : []));
+    ...(bots.length ? [row("bots", svg(CH_ICONS.bots), "Bridges", bots.reduce((n, c) => n + c.unread, 0))] : []), set] : []));
 }
 function chPick(view) {
   ch.view = view;
@@ -241,7 +245,7 @@ function chLast(c) {
 
 function chList() {
   chSide();
-  const q = chFold(ch.q.trim()), from = ch.view === "old" ? ch.archive : q ? [...ch.list, ...ch.archive] : ch.list.filter(chIsView);
+  const q = chFold(ch.q.trim()), from = q ? ch.list : ch.list.filter(chIsView);
   const rows = from.filter((c) => !q || chFold(c.name).includes(q)), here = ch.room?.id;
   $("ch-title").textContent = q ? "Search" : CH_VIEWS[ch.view] || ch.list.find((c) => c.app === ch.view.slice(4))?.app_name || "Chats";
   $("ch-sub").textContent = ch.status?.error === "unreachable" ? "Matrix isn't answering. This is from before." : !ch.ready ? "Reading your chats. The first time takes a while." : ch.view === "bots" && !q ? "Here you talk to the bridges, not to people." : ch.view === "old" && !q ? "Brought in from Beeper. Nothing new comes in here." : "";
@@ -252,7 +256,7 @@ function chList() {
   if (q) out.push(...chFoundRows());
   chFill($("ch-rows"), out);
 }
-const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) }, lkItem(lkChat(c)),
+const chRowMenu = (c) => [{ label: "Open", run: () => chOpen(c.id) }, ...lkItems(lkChat(c)),
   c.unread && c.last && { label: "Mark as read", run: () => chPost("read", { room: c.id, id: c.last.id }).then(chFetch).then(chList, (e) => toast(chDot(e.message))) }];
 
 // The app Matrix's chats are seen in otherwise, for what Chats can't do.
@@ -312,7 +316,7 @@ function chChoices(s) {
   const off = async () => {
     if (!(await confirmDialog({ title: "Disconnect Chats?", body: "adlerOS forgets its login. Your chats stay in Matrix, and the apps stay linked there.", button: "Disconnect" }))) return;
     try { await chPost("disconnect", {}); } catch (e) { return toast(chDot(e.message)); }
-    Object.assign(ch, { list: [], archive: [], out: [], ready: false, room: null, status: null });
+    Object.assign(ch, { list: [], out: [], ready: false, room: null, status: null });
     ch.drafts.clear();
     chLoad();
   };

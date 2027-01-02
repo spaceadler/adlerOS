@@ -4,9 +4,10 @@ import os
 import unittest
 from unittest import mock
 
-from world import DATA, World
+from world import DATA, STORAGE, World
 
-from features import ai_present, links
+from core.settings import save_settings
+from features import ai_present, journal, links
 from features.lookback import PARTS as LOOKBACK
 from mcp import tools_plan
 from mcp.registry import TOOLS
@@ -70,6 +71,25 @@ class Links(World):
         for tool in TOOLS.values():
             self.assertNotEqual(tool.app, "chats")
         self.assertNotIn("chats", LOOKBACK)  # /api/lookback is a tool's, too
+
+    def test_an_entry_in_a_locked_part_leaves_no_title_behind(self):
+        for kind in ("entry", "note", "file"):
+            with self.assertRaises(ValueError):
+                links.link_add(end(kind, "/user/Notes/Journal/Dreams/2030-05-10.md.locked"), end("task", "1"))
+        top = STORAGE / "Notes" / "Journal"
+        (top / "Dreams").mkdir(parents=True)
+        entry = top / "Dreams" / "2030-05-10.md"
+        entry.write_text("About marmalade")
+        save_settings({"journalFolder": "/user/Notes/Journal", "vaults": ["/user/Notes"]})
+        path = "/user/Notes/Journal/Dreams/2030-05-10.md"
+        for kind in ("entry", "note", "file"):
+            links.link_add(end(kind, path, "About marmalade"), end("task", kind))
+        links.link_add(end("entry", "/user/Notes/Journal/Diary/2030-05-10.md", "Another"), end("task", "1"))
+        lock = {"v": 1, "iterations": 200000, "salt": "A" * 24, "iv": "A" * 24, "key": "A" * 64}
+        self.assertEqual(journal.journal_lock("Dreams", lock), {"ok": True})
+        entry.with_name(entry.name[:-3] + journal.LOCKED).write_bytes(journal.LOCKED_HEAD + b"x")
+        self.assertEqual(journal.journal_sealed(path, entry.stat().st_mtime), {"ok": True})
+        self.assertEqual([x["a"]["title"] for x in links.load()], ["Another"])
 
     def test_gone_matched_and_one_from_two(self):
         links.link_add(end("person", "old"), end("task", "1"))

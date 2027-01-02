@@ -95,6 +95,8 @@ def thing(given):
     at = given.get("at") or {}
     if not isinstance(at, dict) or len(at) > 6 or not all(isinstance(v, str) and len(k) <= 20 and len(v) <= 1000 for k, v in at.items()):
         raise ValueError("at: a few words")
+    if given["kind"] in PATHS and str(given.get("key")).endswith(".md.locked"):
+        raise ValueError("an entry in a locked part can't be linked: its title would be readable")
     return {"kind": given["kind"], "key": text(given.get("key"), "key", 1000), "title": text(given.get("title") or "", "title", 500, needed=False), "at": at}
 
 

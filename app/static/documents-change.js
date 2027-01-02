@@ -4,7 +4,8 @@
 // in the side), to put back or to delete for good.
 // Without Paperless, files are renamed and go to adlerOS's Trash. The files
 // Paperless keeps are left alone then: it would look for them in vain.
-// Uses documents.js, openMenu, openModal, confirmDialog, nameDialog, filesPost.
+// Uses documents.js, openMenu, openModal, confirmDialog, nameDialog, filesPost,
+// lkItem.
 "use strict";
 
 const docThings = new WeakMap(); // a card, a row, a line in the side: what it stands for
@@ -49,7 +50,7 @@ function docDocMenu(d, open = false) {
     }) }] : []),
     ...one("From", m?.correspondents, "correspondent"),
     ...one("Type", m?.types, "document_type"),
-    { label: "Links…", run: () => lkDialog(lkDocument(d)) },
+    lkItem(lkDocument(d)),
     { label: "Delete", destructive: true, run: () => docDelete(d) },
   ];
 }

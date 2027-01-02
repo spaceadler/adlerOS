@@ -6,7 +6,8 @@
 // video files in your Media folders (Documentaries, Movies, Shows,
 // Videos), played as they are, your place kept by adlerOS.
 // Uses $, el, svg, api, toast, showLock, openWindow, closeWindow,
-// registerWindow, toggleWindow, sideToggle, fileUrl, openMenu, phoneLayout.
+// registerWindow, toggleWindow, sideToggle, fileUrl, openMenu, phoneLayout,
+// lkItems, lkSection, LK_MAKE.
 "use strict";
 
 const VD_ICONS = {
@@ -188,6 +189,7 @@ function vdMenu(item) {
     items.push({ label: item.played ? "Mark as not watched" : "Mark as watched", run: () => vdMark(item, !item.played) });
   }
   items.push({ label: "Details", run: () => vdShow({ kind: "item", id: item.id, item }) });
+  if (item.type !== "folder") items.push(...lkItems(LK_MAKE[item.type === "series" ? "series" : "film"](item)));
   return items;
 }
 
@@ -279,6 +281,7 @@ async function vdItemPage(page, v) {
     page.append(el("h2", { class: "mu-section" }, s.name), el("div", { class: "vd-episodes" }, ...s.episodes.map((e) => vdEpisodeRow(e, eps))));
   }
   if (item.items?.length) page.append(el("div", { class: "mu-wrap vd-wrap" }, ...item.items.map((i) => vdCard(i))));
+  if (item.type !== "folder") page.append(lkSection(LK_MAKE[item.type === "series" ? "series" : "film"](item), { seen: true }));
 }
 
 const vdClock = (s) => `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ""}${String(Math.floor((s % 3600) / 60)).padStart(Math.floor(s / 3600) ? 2 : 1, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

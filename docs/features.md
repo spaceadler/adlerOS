@@ -36,8 +36,15 @@ much need them. Which app wants which is in the [roadmap](roadmap.md). More in
 
 ## Newest
 
-New in 2.9 to 2.23:
+New in 2.9 to 2.27:
 
+- **Metrics**: everything adlerOS counts about you on one page, each with a switch, and your mood next to how much you
+  text somebody.
+- **Old chats and live ones are one chat**, and an old one can be gone on with.
+- **More about the people you know**: what names them and where you meet on their page, a task for their gift, notes to
+  calls, and a chat message or a mail made into what it's about.
+- **Connect to… and Around this**, for everything in every app: link any two [things](#links), and see what shares a
+  thing's day, place or people.
 - **Photos a false GPS signal moved**: [Places](#places) knows 14 airports that jammers put phones at, and leaves those
   photos out of where you were.
 - **[Suggestions](#suggestions)**: what you might want to do next, each with its reason, in Your Day, in the app it
@@ -689,6 +696,12 @@ year, [your time](#your-time) and your [links](#links).
 
   A notification offers it in November, and search opens it (and any year
   before) at any time. It's put together on your machine and isn't kept.
+- **Metrics:** everything adlerOS counts or compares about you, what each one reads, where it
+  shows, what's kept and whether an AI can ask for it. Each has a switch, and so does each
+  group. Off means it isn't worked out at all. What was kept stays until you delete it there, and
+  turning one on again says what can be counted again and what's lost.
+- **Mood next to texting**, in Metrics: your mood beside the messages of each day, with everybody or
+  one person. It's among the patterns in [Suggestions](#suggestions) when it's more than chance.
 - A click opens that very thing in its app. An app that isn't set up is left
   out, and one that doesn't answer says so.
 
@@ -742,6 +755,9 @@ home did, commits, meals, mail and news in numbers, torrents, files synced, and 
 - **A mail into a task or an event:** its words come along as notes, and the
   date it names (or its invitation) is filled in for you to check. An
   attachment goes to Documents with one click.
+- **Who wrote it** goes into [Contacts](#contacts), with the name and address filled in.
+- **Bookings:** a flight, a train or a hotel is offered to the [trip](#trips) on those days.
+- **An address** in a mail opens on the map. It's looked up only when you ask for it.
 - Pictures from the internet blocked until you ask for them.
 - The mail stays on its own server.
 
@@ -753,7 +769,9 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **Writing:** read, answer, react, and send photos and files by button, drag or paste. A message that couldn't be
   sent stays with Retry, and never arrives twice.
 - **Search** chats by name and every message by its words, and open one where it was said.
-- **Old chats** brought in from Beeper are kept apart, to read and search.
+- **Old chats** brought in from Beeper are in the list of their own app. One that's live now
+  too is a single chat, and scrolling up in it goes on into the old messages. One that isn't has a
+  button to go on with it, and its bridge opens it without telling anybody.
 - **Read or not:** whether others see that you've read something is one setting for all your devices.
 - **Notifications** say who wrote and in which chat. What it says is only in them if you turn that on, and muted
   chats tell nothing.
@@ -771,6 +789,8 @@ WhatsApp, Instagram, Telegram, Signal and Discord in one window, over your own M
 - **In Overview:** how many messages with whom, for a day and a week.
 - **Linked:** a chat to a task, a note, a trip or anything else. A new message can begin an
   [automation](#automations), which gets who wrote and in which chat, and never what they wrote.
+- **Make something of a message:** a task or an event, with the day it names filled in and a
+  link back to that message. A photo or a file goes to Gallery, a folder in Files, or Documents.
 
 ## News
 
@@ -885,6 +905,7 @@ Your to-dos, from Vikunja.
 - Favorites and recents are the same on every device.
 - The calls you make from adlerOS are counted in Overview. Removing one from Recents takes it
   out there too. Your phone's own list stays on the phone.
+- **Notes to a call**, which also show on the person's page, and **Call back** as a task.
 
 ## Contacts
 
@@ -912,6 +933,10 @@ server, the one your phone keeps.
   itself. Click their picture to pick another face or say it isn't them.
 - A contact without a picture has their face from Immich, and a person in
   [Gallery](#gallery) opens their contact.
+- **What names them:** the papers, notes and open journal entries with their name in them.
+- **Where you usually meet**, from events with them and photos of them, over three years.
+- **A gift:** a task two weeks before their birthday, if you switch it on for them. Once for
+  each birthday, and it doesn't come back when you delete it.
 
 ## Places
 
@@ -963,6 +988,7 @@ nothing of its own, and it waits in All apps until you pin it.
 - **One that's still to come** counts the days, with a note and a list of what to bring and to do.
   From two months before, it's in [Your Day](#overview).
 - **Your flights**, once AirTrail is connected in Settings.
+- **Who you wrote with** in those days, and the bookings in your mail.
 - **Mark as a trip** in Places, for the time you're looking at. A year's trips are in Your
   Year, and a trip can be [linked](#links) to anything.
 
@@ -1061,11 +1087,17 @@ The folders Syncthing keeps the same on all your devices. An optional app.
 
 What belongs together, linked across your apps.
 
-- Contacts, events, tasks, notes, mails, documents, photos, files, places, trips,
-  web pages, repositories, issues and torrents, each to any other.
-- **Linked** on a contact, an event, a task, a document and a torrent, and **Links…** in the
-  menu of the rest.
-- Picking the other end by searching all your apps at once.
+- 35 kinds of things, each to any other: contacts, events, tasks, notes, mails, photos, papers
+  and places, and also songs, films, books, episodes, articles, recipes, calls, journal entries,
+  chats, alarms and devices.
+- **Connect to…** is in the menu of everything. It shows what it's linked to, offers what shares
+  its day first, and searches all your apps at once, or one kind of thing.
+- **Linked** is on the page of everything that has one.
+- **Around this** shows what in your other apps shares a thing's day, place or people, and says
+  which. The strongest come first, and one click links them. It's worked out when you open it,
+  nothing is kept, and an app that doesn't answer is named.
+- Around this is for you alone: no AI, key or automation gets it. An entry in a locked part of
+  the journal isn't in it and can't be linked, and locking one deletes the links it had.
 - A link shows at both its ends, and a click opens the other one in its app.
 - **Unlink** with a right click on it, or its ×, wherever it shows. After making a link or
   taking one away, **Undo** is there for a few seconds.

@@ -100,7 +100,7 @@ function cmDraw(at) {
 
   const past = [
     ...m.activities.map((a) => { const others = a.people.filter((p) => p.id !== m.id).map((p) => p.name); return { kind: "activities", x: a, say: { title: a.title, sub: [a.typeName, others.length && `with ${others.join(", ")}`, a.text].filter(Boolean).join(" · ") } }; }),
-    ...m.calls.map((c) => ({ kind: "calls", x: c, say: { title: c.them ? `${cmFirst()} called` : "You called", sub: c.text } })),
+    ...m.calls.map((c) => ({ kind: "calls", x: c, say: { title: c.them ? `${cmFirst()} called` : "You called", sub: c.text, menu: c.them ? [{ label: "Call back, as a task…", run: () => cnBack(ct.person.name, "", lkPerson(ct.person)) }] : [] } })),
     ...m.conversations.map((c) => { const last = c.messages.at(-1); return { kind: "conversations", x: c, say: { title: c.wayName ? `You wrote (${c.wayName})` : "You wrote", sub: last ? `${last.me ? "You" : cmFirst()}: ${last.text}` : "" } }; }),
   ].sort((a, b) => b.x.date.localeCompare(a.x.date));
   const lines = (at.all ? past : past.slice(0, CM_SHOWN)).map(({ kind, x, say }) => row(kind, x, { label: cmDay(x.date), ...say }));

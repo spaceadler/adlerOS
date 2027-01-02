@@ -21,7 +21,7 @@ COPY = "a copy of something, to have it sooner"
 NOT_COUNTED = {
     **dict.fromkeys(("addresses.json", "agent", "gitea.json", "airtrail.json", "books-abs.json", "contacts-monica.json", "dawarich.json", "home-assistant.json", "iptv.json", "mail.json", "matrix.json", "mcp.json", "mealie.json", "music.json", "news-miniflux.json",
                      "nomie.json", "podcasts-abs.json", "qbittorrent.json", "syncthing.json", "tasks.json", "videos-jellyfin.json", "viniplay.json", "ai.json", "books.json"), LOGIN),
-    **dict.fromkeys(("ai.db", "automations.db", "birthdays.json", "car-places.json", "clock.json", "contacts-faces.json", "contacts-links.json", "home-favourites.json", "house.json", "jammed.json", "links.db", "links.json", "live-map.json", "mail-pins.json", "metrics.json",
+    **dict.fromkeys(("ai.db", "automations.db", "birthdays.json", "call-notes.db", "car-places.json", "chats-before.json", "clock.json", "contacts-faces.json", "contacts-links.json", "gifts.db", "home-favourites.json", "house.json", "jammed.json", "links.db", "links.json", "live-map.json", "mail-pins.json", "metrics.json",
                      "mood.json", "music-favorites.json", "people.json", "radio-stations.json", "settings.json", "share-links.json", "trips.json", "alerts.json", "web.json"), YOURS),
     **dict.fromkeys(("books", "icons", "maps", "radio-logos", "videos-cache"), COPY),
     **dict.fromkeys(("podcasts-progress.json", "videos-progress.json"), "where you were in something, to go on there"),

@@ -10,7 +10,7 @@
 // Browsers give the microphone only to an https page.
 // Uses $, el, svg, api, toast, openMenu, openWindow, closeWindow, isOpen,
 // registerWindow, toggleWindow, winLoad, winSave, nameDialog, openFiles,
-// showLock, and pauses music and pc (podcasts).
+// showLock, and pauses music and pc (podcasts), lkItems, LK_MAKE.
 "use strict";
 
 const VM_PLACE = "/user", VM_FOLDER = "Voice Memos", VM_DIR = `${VM_PLACE}/${VM_FOLDER}`;
@@ -113,7 +113,7 @@ function vmRow(m) {
   return row;
 }
 function vmMenu(m, x, y) {
-  openMenu(x, y, [{ label: "Rename", run: () => vmRename(m) }, { label: "Download", run: () => vmDownload(vmUrl(m, false), m.name) }, { label: "Show in Files", run: () => openFiles(VM_DIR) }, { label: "Delete", destructive: true, run: () => vmDelete(m) }]);
+  openMenu(x, y, [{ label: "Rename", run: () => vmRename(m) }, { label: "Download", run: () => vmDownload(vmUrl(m, false), m.name) }, { label: "Show in Files", run: () => openFiles(VM_DIR) }, ...lkItems(LK_MAKE.memo(m)), { label: "Delete", destructive: true, run: () => vmDelete(m) }]);
 }
 function vmDownload(href, name) { const a = el("a", { href, download: name }); document.body.append(a); a.click(); a.remove(); }
 async function vmRename(m) {

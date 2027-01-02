@@ -4,7 +4,7 @@
 // Pages and pictures come through adlerOS's server, not from the sites.
 // Uses $, el, svg, api, toast, openWindow, closeWindow, toggleWindow, registerWindow,
 // menuOn, openMenu, copyText, confirmDialog, nameDialog, showLock,
-// lkGet, lkItem, lkPage, LB_ICONS, KEY_ALL, keysOf, keyWritten.
+// lkGet, lkItem, lkPage, LB_ICONS, KEY_ALL, keysOf, keyWritten, lkSection.
 "use strict";
 
 const WB_KINDS = [["web", "Web"], ["images", "Images"], ["videos", "Videos"], ["news", "News"]];
@@ -301,7 +301,7 @@ function wbPage(v) {
   const p = v.page, title = el("h1", { class: "wb-title", dir: "auto" }, p.title || wbHost(p.url)), note = el("p", { class: "td-none", role: "status" }, "Fetching the page…");
   const star = wbButton("Favourite", () => wbStar(p));
   star.id = "wb-star";
-  const holder = el("div", { class: "wb-reader" }, title, el("p", { class: "wb-facts" }, wbHost(p.url)), el("div", { class: "wb-under" }, wbButton("Open in a tab", () => wbTab(p.url)), star, wbButton("Copy its address", () => copyText(p.url)), wbButton("Links…", () => lkItem(lkPage(p)).run())), note);
+  const holder = el("div", { class: "wb-reader" }, title, el("p", { class: "wb-facts" }, wbHost(p.url)), el("div", { class: "wb-under" }, wbButton("Open in a tab", () => wbTab(p.url)), star, wbButton("Copy its address", () => copyText(p.url)), wbButton("Connect to…", () => lkItem(lkPage(p)).run())), note);
   const frame = el("iframe", { class: "ml-frame wb-frame", title: p.title || "The page", sandbox: "allow-same-origin allow-popups allow-popups-to-escape-sandbox", referrerpolicy: "no-referrer", src: `/api/web/page?u=${encodeURIComponent(p.url)}` });
   let width = 0;
   const fit = () => {
@@ -343,7 +343,7 @@ function wbPage(v) {
     doc.addEventListener("keydown", (k) => { if (!k.ctrlKey && !k.metaKey && !k.altKey && KEY_ALL.some((a) => a.scope === "web" && [...a.made, ...keysOf(a)].includes(keyWritten(k)))) $("wb-main").dispatchEvent(new KeyboardEvent("keydown", { key: k.key, code: k.code, shiftKey: k.shiftKey, bubbles: true, cancelable: true })); });
   }
   new ResizeObserver(() => { if (frame.clientWidth !== width) { width = frame.clientWidth; fit(); } }).observe(frame);
-  holder.append(frame);
+  holder.append(frame, lkSection(lkPage(p), { seen: true }));
   $("wb-main").replaceChildren(holder);
   wbStarDrawn();
   $("wb-main").focus({ preventScroll: true });
